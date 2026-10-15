@@ -1,0 +1,20 @@
+topology: t01-small
+network: 10.10.0.0/24
+split: dev
+domains:
+  - name: example.lab
+    subdomains:
+      - name: www
+        ip: 10.10.0.11
+        services:
+          - {port: 80, proto: http, tech: nginx}
+        endpoints: [/, /robots.txt, /login]
+        exposures: []
+      - name: admin
+        ip: 10.10.0.12
+        services:
+          - {port: 80, proto: http, tech: apache}
+        endpoints: [/admin]
+        exposures: [{type: exposed_admin_panel, path: /admin}]
+quirks: {wildcard_dns: false, soft_404: true, rate_limit_rpm: 120}
+defenders: [suricata, modsecurity-crs]
