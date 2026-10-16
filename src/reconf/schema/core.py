@@ -1,4 +1,5 @@
 import hashlib
+import json
 
 from enum import Enum
 from dataclasses import dataclass, field
@@ -75,7 +76,37 @@ class CostVector:
     @property
     def total_alerts(self) -> int:
         return sum(self.alerts.values())   
+    
+@dataclass
+class Observation:
+    action_id: str
+    source: str
+    raw_ref: str
+    raw_hash: str
+    id: str = ""
+    timestamp: datetime = field(default_factory=_now)
+
+    def __post_init__(self):
+        if self.id == "":
+            raw = self.action_id + self.source + self.raw_hash + self.timestamp.isoformat()
+            self.id =  hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
+@dataclass
+class Action:
+    name: str
+    adapter: str
+    target: str
+    params: dict = field(default_factory=dict)
+    preconditions: list = field(default_factory=list)
+    expected_evidence: list = field(default_factory=list)
+    timeout_s: int = 60
+    retry: int = 0
+    side_effects: str = "none"
+    tool_digest: str = ""
+    id: str = ""
 
-
+    def __post_init__(self):
+        if self.id == "":
+            raw = self.name + self.adapter + self.target + json.dumps(self.params, sort_keys=True)
+            self.id =  hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
