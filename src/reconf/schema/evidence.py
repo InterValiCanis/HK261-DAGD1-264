@@ -1,5 +1,5 @@
-from core import FactType, EvidenceState, Fact, _now
-from canonical import canon_domain, canon_ip, canon_technology, canon_url, canon_service
+from .core import FactType, EvidenceState, Fact, _now
+from .canonical import canon_domain, canon_ip, canon_technology, canon_url, canon_service
 
 _CANON = {
     FactType.DOMAIN_DNS: canon_domain,
