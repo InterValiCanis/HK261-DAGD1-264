@@ -12,7 +12,8 @@ def load_spec(path: str) -> dict:
 
 def validate_spec(spec: dict) -> None:
     allowed_quirks = ["wildcard_dns", "soft_404", "rate_limit_rpm"]
-    key = ["name", "ip", "services", "endpoints", "exposures"]
+    key = ["name", "ip", "services"]
+    svc_key = ["port", "proto", "tech"]
 
 
     if not isinstance(spec,dict):
@@ -28,6 +29,12 @@ def validate_spec(spec: dict) -> None:
             for k in key:
                 if k not in subdomain:
                     raise SpecError(f"subdomain[domain[{di}].subdomain[{si}]] thiếu khoá '{k}'")
+            for vi, svc in enumerate(subdomain["services"]):
+                for k in svc_key:
+                    if k not in svc:
+                        raise SpecError(f"service[domain[{di}].subdomain[{si}].service[{vi}]] thiếu khoá '{k}'")
+                if "endpoints" in svc and not isinstance(svc["endpoints"], list):
+                    raise SpecError(f"service[domain[{di}].subdomain[{si}].service[{vi}]] endpoints không phải list")
     unknown = set(spec["quirks"]) - set(allowed_quirks)
     if unknown:
         raise SpecError(f"Quirk lạ: {sorted(unknown)}")
