@@ -9,7 +9,7 @@ def canon_ip(ip: str) -> str:
     return str(ipaddress.ip_address(ip.strip()))
 
 def canon_service(ip: str, port: int, proto: str) -> str:
-    return (ip + ":" + str(port) + proto).lower()
+    return f"{canon_ip(ip)}:{port}/{proto.strip().lower()}"
 
 def canon_technology(name: str) -> str:
     return name.strip().lower()
