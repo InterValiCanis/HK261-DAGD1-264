@@ -50,3 +50,12 @@ class Gateway:
         if not self.within_budget():
             return Decision(False, "budget_exceeded")
         return Decision(True, "ok")
+
+    def execute(self, action, runner, dry_run=False):
+        decision = self.authorize(action)
+        if not decision.allow:
+            return decision, None
+        if dry_run:
+            return decision, None
+        result = runner(action)
+        return decision, result
