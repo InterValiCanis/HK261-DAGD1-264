@@ -1,0 +1,50 @@
+topology: t04-apache
+network: 10.10.0.0/24
+domains:
+- name: example.lab
+  subdomains:
+  - name: portal
+    ip: 10.10.0.11
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /
+      - /help
+  - name: admin
+    ip: 10.10.0.12
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /admin
+    exposures:
+    - type: exposed_admin_panel
+      path: /admin
+  - name: legacy
+    ip: 10.10.0.13
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /
+      - /old
+  - name: dev
+    ip: 10.10.0.14
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /status
+      waf: true
+quirks:
+  wildcard_dns: false
+  soft_404: false
+defenders:
+- suricata
+- modsecurity-crs

@@ -58,7 +58,13 @@ def test_oracle_counts():
 
 
 if __name__ == "__main__":
-    spec = load_spec(os.path.join(HERE, "..", "spec", "t01.yaml"))
+    import sys
+    from collections import Counter
+    name = sys.argv[1] if len(sys.argv) > 1 else "t01.yaml"
+    topo = os.path.splitext(name)[0]
+    spec = load_spec(os.path.join(HERE, "..", "spec", name))
     idx = generate_facts(spec)
-    dump_ground_truth(idx, os.path.join(HERE, "ground_truth_t01.json"))
-    test_oracle_counts()
+    out = os.path.join(HERE, "build", topo, "ground_truth.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    dump_ground_truth(idx, out)
+    print(topo, "GT total", len(idx), dict(Counter(k[0] for k in idx)))

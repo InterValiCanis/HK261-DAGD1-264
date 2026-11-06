@@ -1,0 +1,13 @@
+# Manifest topology N8 — held-out split (chia theo TOPOLOGY)
+# GĐ2 đánh giá trên heldout để chống overfit range.
+# Quy tắc: không để run/action của cùng một topology rơi vào cả dev lẫn heldout.
+split_rule: "split theo topology; dev = phát triển/quan sát, heldout = chỉ test ở GĐ2"
+topologies:
+  - {id: t01, file: t01.yaml, split: dev,     hosts: 2, gt_facts: 13, note: "www nginx+WAF+rate, admin apache; soft404"}
+  - {id: t02, file: t02.yaml, split: dev,     hosts: 3, gt_facts: 17, note: "wildcard DNS ON, khong WAF, soft404 OFF (404 that)"}
+  - {id: t03, file: t03.yaml, split: dev,     hosts: 4, gt_facts: 23, note: "WAF-heavy (www+api), 1 exposure admin"}
+  - {id: t04, file: t04.yaml, split: dev,     hosts: 4, gt_facts: 22, note: "apache-heavy, soft404 OFF, 1 exposure admin"}
+  - {id: t05, file: t05.yaml, split: heldout, hosts: 5, gt_facts: 27, note: "rate-limit da dang (120/30), 1 exposure admin"}
+  - {id: t06, file: t06.yaml, split: heldout, hosts: 6, gt_facts: 34, note: "lon, wildcard+soft404, 1 exposure admin"}
+# KPI NFR4: 6 topology (>=4), >=6 loai fact (gop lai), >=2 defender view (ModSecurity+Suricata)
+# Han che da ghi nhan: technology chi nginx/apache (gioi han image); 1 service/host (khop compose._svc0)

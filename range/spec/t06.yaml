@@ -1,0 +1,72 @@
+topology: t06-large
+network: 10.10.0.0/24
+domains:
+- name: example.lab
+  subdomains:
+  - name: www
+    ip: 10.10.0.11
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /robots.txt
+      - /login
+      waf: true
+      rate_limit_rpm: 120
+  - name: api
+    ip: 10.10.0.12
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /v1/health
+      waf: true
+  - name: admin
+    ip: 10.10.0.13
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /admin
+    exposures:
+    - type: exposed_admin_panel
+      path: /admin
+  - name: blog
+    ip: 10.10.0.14
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /feed.xml
+  - name: shop
+    ip: 10.10.0.15
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /
+      - /cart
+      - /checkout
+  - name: static
+    ip: 10.10.0.16
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /assets/app.js
+quirks:
+  wildcard_dns: true
+  soft_404: true
+defenders:
+- suricata
+- modsecurity-crs

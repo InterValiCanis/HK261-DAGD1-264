@@ -9,6 +9,8 @@ domains:
           - port: 80
             proto: http
             tech: nginx
+            waf: true
+            rate_limit_rpm: 120
             endpoints: [/, /robots.txt, /login]
       - name: admin
         ip: 10.10.0.12
@@ -19,5 +21,5 @@ domains:
             endpoints: [/admin]
         exposures:
           - {type: exposed_admin_panel, path: /admin}
-quirks: {wildcard_dns: false, soft_404: true, rate_limit_rpm: 120}
+quirks: {wildcard_dns: false, soft_404: true}
 defenders: [suricata, modsecurity-crs]

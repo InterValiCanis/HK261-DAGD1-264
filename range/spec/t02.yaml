@@ -1,0 +1,38 @@
+topology: t02-wildcard
+network: 10.10.0.0/24
+domains:
+- name: example.lab
+  subdomains:
+  - name: www
+    ip: 10.10.0.11
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /about
+  - name: blog
+    ip: 10.10.0.12
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      endpoints:
+      - /
+      - /feed.xml
+  - name: shop
+    ip: 10.10.0.13
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /
+      - /cart
+quirks:
+  wildcard_dns: true
+  soft_404: false
+defenders:
+- suricata
+- modsecurity-crs
