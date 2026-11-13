@@ -31,8 +31,23 @@ def _svc0(sd): return sd["services"][0]
 def _rate_of(sd): return _svc0(sd).get("rate_limit_rpm")
 def _waf_of(sd): return _svc0(sd).get("waf", False)
 
-def _nginx_conf(soft404, rate_rpm):
+def _ports(sd):
+    seen = []
+    for svc in sd["services"]:
+        if svc["port"] not in seen: seen.append(svc["port"])
+    return seen
+
+def _is_proxy(sd): return any("proxy_pass" in s for s in sd["services"])
+
+def _host_ip(spec, name):
+    for d in spec["domains"]:
+        for sd in d["subdomains"]:
+            if sd["name"] == name: return sd["ip"]
+    return None
+
+def _nginx_conf(soft404, rate_rpm, ports):
     head, rl = "", ""
+    listens = "".join(f"    listen {p};\n" for p in ports)
     if rate_rpm:
         head = (f"limit_req_zone $binary_remote_addr zone=rl:10m rate={rate_rpm}r/m;\n"
                 "limit_req_status 429;\n")
@@ -42,12 +57,13 @@ def _nginx_conf(soft404, rate_rpm):
                '    location @soft404 { default_type text/html; return 200 "soft-404\\n"; }\n')
     else:
         loc = "    location / { try_files $uri $uri/ =404; }\n"
-    return (head + "server {\n    listen 80;\n    server_name _;\n"
+    return (head + "server {\n" + listens + "    server_name _;\n"
             "    root /usr/share/nginx/html;\n    index index.html;\n" + rl + loc + "}\n")
 
 def write_webroots(spec, build_dir, soft404):
     for domain in spec["domains"]:
         for sd in domain["subdomains"]:
+            if _is_proxy(sd): continue
             fqdn = f"{sd['name']}.{domain['name']}"
             root = os.path.join(build_dir, "www", sd["name"])
             os.makedirs(root, exist_ok=True)
@@ -69,13 +85,33 @@ def write_nginx_confs(spec, build_dir, soft404):
             if _svc0(sd)["tech"] != "nginx":
                 continue
             rate_rpm, waf = _rate_of(sd), _waf_of(sd)
-            if soft404 or rate_rpm or waf:
+            ports = _ports(sd)
+            if soft404 or rate_rpm or waf or len(ports) > 1:
                 with open(os.path.join(conf_dir, f"{sd['name']}.conf"), "w", encoding="utf-8") as fh:
-                    fh.write(_nginx_conf(soft404, rate_rpm))
+                    fh.write(_nginx_conf(soft404, rate_rpm, ports))
+
+def write_proxy_confs(spec, build_dir):
+    conf_dir = os.path.join(build_dir, "nginx"); os.makedirs(conf_dir, exist_ok=True)
+    for domain in spec["domains"]:
+        for sd in domain["subdomains"]:
+            if not _is_proxy(sd): continue
+            svc = next(s for s in sd["services"] if "proxy_pass" in s)
+            bip = _host_ip(spec, svc["proxy_pass"])
+            conf = (f'server {{\n    listen 80;\n    server_name _;\n'
+                    f'    proxy_hide_header Server;\n'
+                    f'    add_header X-Cache "HIT" always;\n'
+                    f'    location / {{\n'
+                    f'        proxy_pass http://{bip}:80;\n'
+                    f'        proxy_set_header Host $host;\n'
+                    f'    }}\n}}\n')
+            with open(os.path.join(conf_dir, f"{sd['name']}.conf"), "w", encoding="utf-8") as fh:
+                fh.write(conf)
 
 _LOCAL_RULES = (
     'alert tcp any any -> any 80 (msg:"RANGE tcp syn to 80"; flags:S; '
     'sid:1000002; rev:1;)\n'
+    'alert tcp any any -> 10.10.0.0/24 [22,23,3306,3389,8443] '
+    '(msg:"RANGE scan: SYN to non-web port"; flags:S; sid:1000003; rev:1;)\n'
 )
 
 def write_suricata(build_dir):
@@ -140,18 +176,30 @@ def build_compose(spec):
     }
     for domain in spec["domains"]:
         for sd in domain["subdomains"]:
-            name, tech, waf = sd["name"], _svc0(sd)["tech"], _waf_of(sd)
+            name = sd["name"]
+            if _is_proxy(sd):
+                services[name] = {"image": _IMAGE["nginx"], "container_name": name, "expose": ["80"],
+                                  "volumes": [f"./nginx/{name}.conf:/etc/nginx/conf.d/default.conf:ro"],
+                                  "dns": [dns_ip],
+                                  "networks": {"range_net": {"ipv4_address": sd["ip"]}}}
+                continue
+            tech, waf = _svc0(sd)["tech"], _waf_of(sd)
             image = (_IMAGE_WAF if waf else _IMAGE)[tech]
-            svc = {"image": image, "container_name": name, "expose": ["80"],
+            ports = _ports(sd)
+            svc = {"image": image, "container_name": name, "expose": [str(p) for p in ports],
                    "volumes": [f"./www/{name}:{_DOCROOT[tech]}:ro"],
                    "dns": [dns_ip],
                    "networks": {"range_net": {"ipv4_address": sd["ip"]}}}
-            if tech == "nginx" and (soft404 or _rate_of(sd) or waf):
+            if tech == "nginx" and (soft404 or _rate_of(sd) or waf or len(ports) > 1):
                 target = ("/etc/nginx/templates/conf.d/default.conf.template" if waf
                           else "/etc/nginx/conf.d/default.conf")
                 svc["volumes"].append(f"./nginx/{name}.conf:{target}:ro")
-            if tech == "apache" and soft404 and not waf:
-                svc["command"] = ["httpd-foreground", "-c", "FallbackResource /soft404.html"]
+            if tech == "apache" and not waf:
+                cmd = ["httpd-foreground"]
+                for p in ports:
+                    if p != 80: cmd += ["-c", f"Listen {p}"]
+                if soft404: cmd += ["-c", "FallbackResource /soft404.html"]
+                if len(cmd) > 1: svc["command"] = cmd
             services[name] = svc
     return {"services": services,
             "networks": {"range_net": {"name": "range_net", "driver": "bridge",
@@ -166,6 +214,7 @@ def generate(spec, build_dir=BUILD):
     os.makedirs(build_dir, exist_ok=True)
     write_webroots(spec, build_dir, quirks.get("soft_404", False))
     write_nginx_confs(spec, build_dir, quirks.get("soft_404", False))
+    write_proxy_confs(spec, build_dir)
     write_dns(spec, build_dir, quirks.get("wildcard_dns", False))
     write_suricata(build_dir)
     write_zeek(build_dir)

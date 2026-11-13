@@ -9,5 +9,7 @@ topologies:
   - {id: t04, file: t04.yaml, split: dev,     hosts: 4, gt_facts: 22, note: "apache-heavy, soft404 OFF, 1 exposure admin"}
   - {id: t05, file: t05.yaml, split: heldout, hosts: 5, gt_facts: 27, note: "rate-limit da dang (120/30), 1 exposure admin"}
   - {id: t06, file: t06.yaml, split: heldout, hosts: 6, gt_facts: 34, note: "lon, wildcard+soft404, 1 exposure admin"}
+  - {id: t07, file: t07.yaml, split: dev,     hosts: 2, gt_facts: 15, note: "da-cong (:80+:8080) nginx & apache cung host; soft404"}
+  - {id: t08, file: t08.yaml, split: dev,     hosts: 2, gt_facts: 12, note: "reverse-proxy/CDN: edge nginx proxy_pass -> backend apache; Server=cdn-edge"}
 # KPI NFR4: 6 topology (>=4), >=6 loai fact (gop lai), >=2 defender view (ModSecurity+Suricata)
 # Han che da ghi nhan: technology chi nginx/apache (gioi han image); 1 service/host (khop compose._svc0)

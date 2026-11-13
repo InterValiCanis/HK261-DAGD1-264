@@ -5,9 +5,9 @@ from reconf.schema import canon_service, canon_url
 
 HTTPX_IMAGE = "projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc"
 
-def _run_httpx(target, resolver, network, timeout_s):
+def _run_httpx(url, resolver, network, timeout_s):
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
-           "-u","http://"+target,"-json","-td","-silent","-duc"]
+           "-u",url,"-json","-td","-silent","-duc"]
     t0 = time.perf_counter()
     try:
         proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
@@ -20,7 +20,9 @@ def run_http_probe(action):
     target = action.target
     resolver = action.params["resolver"]
     network = action.params["network"]
-    stdout, wall_ms = _run_httpx(target, resolver, network, action.timeout_s)
+    port = action.params.get("port", 80)
+    url = f"http://{target}" if port == 80 else f"http://{target}:{port}"
+    stdout, wall_ms = _run_httpx(url, resolver, network, action.timeout_s)
 
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
     HERE = os.path.dirname(__file__)
@@ -194,7 +196,8 @@ if __name__ == "__main__":
         print("FOOTPRINT waf:", waf_fp)
 
     print("##### CONTENT DISCOVERY #####")
-    wl = ["", "robots.txt","login","admin","backup",".git/config","server-status","api","config.php"]
+    from reconf.wet_slice import load_wordlist
+    wl = load_wordlist("content_discovery.txt")
     for tgt in ["www.example.lab","admin.example.lab"]:
         n0 = len(ids_lines())
         t0 = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")

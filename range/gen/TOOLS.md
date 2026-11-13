@@ -20,3 +20,20 @@ Mọi image dùng theo digest `@sha256` để cố định bản dựng range + 
 |---|---|---|---|
 | projectdiscovery/dnsx | latest | `projectdiscovery/dnsx@sha256:8fced0bedf3655e06c9f1805f6277d60d4988a4b13209e24b3d7cde7baa656ec` | src/reconf/actions/passive_dns.py |
 | projectdiscovery/httpx | latest | `projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc` | src/reconf/actions/http_probe.py |
+| projectdiscovery/naabu | latest | `projectdiscovery/naabu@sha256:67c120a669954b768354197fc04328e08027898dc821bc8f276b3e26cd21f6aa` | src/reconf/actions/naabu.py |
+| projectdiscovery/nuclei | latest | `projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb` | src/reconf/actions/nuclei.py |
+
+## Wordlists
+
+| file | số dòng | sha256 | dùng bởi |
+|---|---|---|---|
+| range/wordlists/dns.txt | 8 | `3de0bf47b01d8a44c2a1f3c0f615a3635122d56241052f777690cf1d3d4d2a53` | passive_dns (wet_slice.build_plan) |
+| range/wordlists/content_discovery.txt | 9 (dòng 1 rỗng = root `/`) | `037ec5e76ceb77819b440fe80639801e782d683931a4ff53c087a8c189c4601d` | content_discovery (wet_slice.build_plan) |
+
+## Nuclei templates
+
+| file | template-id | sha256 |
+|---|---|---|
+| range/nuclei/templates/exposed-admin-panel.yaml | exposed-admin-panel | `3c0d6dbb85a21aac0b7d6164d372bdb649665b8f25e6593af0b21e98331f5a02` |
+
+sha256 tính trên file LF. nuclei.py ghi sha256 này vào `attributes["template_sha256"]` của exposure fact.

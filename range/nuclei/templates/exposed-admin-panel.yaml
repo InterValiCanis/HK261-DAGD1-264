@@ -1,0 +1,18 @@
+id: exposed-admin-panel
+info:
+  name: Exposed Admin Panel
+  author: lab
+  severity: info
+  tags: exposure,panel
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/admin"
+    matchers-condition: and
+    matchers:
+      - type: status
+        status: [200, 301, 302]
+      - type: word
+        words: ["soft-404"]
+        part: body
+        negative: true

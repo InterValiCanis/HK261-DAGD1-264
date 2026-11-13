@@ -22,6 +22,7 @@ def validate_spec(spec: dict) -> None:
         raise SpecError("Spec thiếu khóa topology hoặc network hoặc domains")
     if not isinstance(spec["domains"],list):
         raise SpecError("spec[\"domains\"] không phải list")
+    host_names = {sd["name"] for d in spec["domains"] for sd in d["subdomains"]}
     for di, domain in enumerate(spec["domains"]):
         if "name" not in domain or "subdomains" not in domain or not isinstance(domain["subdomains"],list):
             raise SpecError(f"domain['{di}'] thiếu khóa hoặc không phải là list")
@@ -35,6 +36,11 @@ def validate_spec(spec: dict) -> None:
                         raise SpecError(f"service[domain[{di}].subdomain[{si}].service[{vi}]] thiếu khoá '{k}'")
                 if "endpoints" in svc and not isinstance(svc["endpoints"], list):
                     raise SpecError(f"service[domain[{di}].subdomain[{si}].service[{vi}]] endpoints không phải list")
+                if "proxy_pass" in svc and svc["proxy_pass"] not in host_names:
+                    raise SpecError(f"proxy_pass tới backend không tồn tại: {svc['proxy_pass']}")
+            techs = {svc["tech"] for svc in subdomain["services"]}
+            if len(techs) > 1:
+                raise SpecError(f"subdomain[{di}.{si}] có nhiều tech {sorted(techs)} - không hỗ trợ; tách thành host riêng")
     unknown = set(spec["quirks"]) - set(allowed_quirks)
     if unknown:
         raise SpecError(f"Quirk lạ: {sorted(unknown)}")

@@ -1,0 +1,18 @@
+topology: t07-multiport
+network: 10.10.0.0/24
+domains:
+- name: example.lab
+  subdomains:
+  - name: www
+    ip: 10.10.0.11
+    services:
+    - {port: 80,   proto: http, tech: nginx, endpoints: [/, /login]}
+    - {port: 8080, proto: http, tech: nginx, endpoints: [/status]}
+  - name: admin
+    ip: 10.10.0.12
+    services:
+    - {port: 80,   proto: http, tech: apache, endpoints: [/admin]}
+    - {port: 8080, proto: http, tech: apache, endpoints: []}
+    exposures: [{type: exposed_admin_panel, path: /admin}]
+quirks: {wildcard_dns: false, soft_404: true}
+defenders: [suricata, modsecurity-crs]

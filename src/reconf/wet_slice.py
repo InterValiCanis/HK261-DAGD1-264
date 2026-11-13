@@ -18,6 +18,14 @@ RUNNERS = {
 
 _ADMIN_EXPOSURE = {"/admin": "exposed_admin_panel"}
 
+_WORDLISTS = os.path.join(os.path.dirname(__file__), "..", "..", "range", "wordlists")
+
+def load_wordlist(name):
+    with open(os.path.join(_WORDLISTS, name), encoding="utf-8") as f:
+        words = f.read().split("\n")
+    if words and words[-1] == "": words.pop()
+    return words
+
 def _read_lines(path):
     if not os.path.exists(path): return []
     with open(path, encoding="utf-8") as f: return f.readlines()
@@ -44,8 +52,8 @@ def infer_exposures(found: dict) -> list:
 
 def build_plan():
     resolver, network = "10.10.0.53", "range_net"
-    wl_dns = ["www","admin","mail","ftp","dev","staging","api","admin-old"]
-    wl_cd = ["", "robots.txt","login","admin","backup",".git/config","server-status","api","config.php"]
+    wl_dns = load_wordlist("dns.txt")
+    wl_cd = load_wordlist("content_discovery.txt")
     base = {"resolver": resolver, "network": network}
     return [
         Action(name="passive_dns", adapter="dnsx", target="example.lab",

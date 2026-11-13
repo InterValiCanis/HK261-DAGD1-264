@@ -1,0 +1,15 @@
+topology: t08-cdn
+network: 10.10.0.0/24
+domains:
+- name: example.lab
+  subdomains:
+  - name: backend
+    ip: 10.10.0.21
+    services:
+    - {port: 80, proto: http, tech: apache, endpoints: [/, /app]}
+  - name: edge
+    ip: 10.10.0.11
+    services:
+    - {port: 80, proto: http, tech: nginx, proxy_pass: backend, endpoints: [/, /app]}
+quirks: {wildcard_dns: false, soft_404: false}
+defenders: [suricata, modsecurity-crs]

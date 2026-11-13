@@ -75,6 +75,7 @@ if __name__ == "__main__":
     from reconf.schema.evidence import lineage_ratio
     from reconf.gateway.gateway import Gateway
     from reconf.telemetry import collect_ids_alerts
+    from reconf.wet_slice import load_wordlist
 
     eve = os.path.join(HERE, "..", "..", "..", "range", "gen", "build",
                        "suricata", "logs", "eve.json")
@@ -87,8 +88,7 @@ if __name__ == "__main__":
     before = ids_total()
 
     action = Action(name="passive_dns", adapter="dnsx", target="example.lab",
-                    params={"wordlist": ["www", "admin", "mail", "ftp",
-                                         "admin-old", "dev", "staging", "api"],
+                    params={"wordlist": load_wordlist("dns.txt"),
                             "resolver": "10.10.0.53", "network": "range_net"},
                     expected_evidence=[FactType.DOMAIN_DNS, FactType.IP],
                     side_effects="none", tool_digest=DNSX_IMAGE, timeout_s=30)
