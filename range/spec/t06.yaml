@@ -1,4 +1,4 @@
-topology: t06-large
+topology: t06-large-multiport
 network: 10.10.0.0/24
 domains:
 - name: example.lab
@@ -55,6 +55,15 @@ domains:
       - /
       - /cart
       - /checkout
+    - port: 8000
+      proto: http
+      tech: apache
+      endpoints:
+      - /orders
+    - port: 8081
+      proto: http
+      tech: apache
+      endpoints: []
   - name: static
     ip: 10.10.0.16
     services:

@@ -1,4 +1,4 @@
-topology: t03-wafheavy
+topology: t03-wafheavy-multiport
 network: 10.10.0.0/24
 domains:
 - name: example.lab
@@ -45,6 +45,10 @@ domains:
       endpoints:
       - /
       - /assets/app.js
+    - port: 8080
+      proto: http
+      tech: nginx
+      endpoints: []
 quirks:
   wildcard_dns: false
   soft_404: true

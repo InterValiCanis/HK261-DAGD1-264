@@ -1,4 +1,4 @@
-topology: t04-apache
+topology: t04-apache-proxy
 network: 10.10.0.0/24
 domains:
 - name: example.lab
@@ -42,6 +42,16 @@ domains:
       - /
       - /status
       waf: true
+  - name: edge
+    ip: 10.10.0.15
+    services:
+    - port: 80
+      proto: http
+      tech: nginx
+      proxy_pass: portal
+      endpoints:
+      - /
+      - /help
 quirks:
   wildcard_dns: false
   soft_404: false

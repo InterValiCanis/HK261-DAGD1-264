@@ -1,4 +1,4 @@
-topology: t05-ratelimit
+topology: t05-ratelimit-cdn
 network: 10.10.0.0/24
 domains:
 - name: example.lab
@@ -30,6 +30,7 @@ domains:
     - port: 80
       proto: http
       tech: nginx
+      proxy_pass: origin
       endpoints:
       - /
       - /img/logo.png
@@ -53,6 +54,15 @@ domains:
       endpoints:
       - /
       - /webmail
+  - name: origin
+    ip: 10.10.0.16
+    services:
+    - port: 80
+      proto: http
+      tech: apache
+      endpoints:
+      - /
+      - /img/logo.png
 quirks:
   wildcard_dns: false
   soft_404: true
