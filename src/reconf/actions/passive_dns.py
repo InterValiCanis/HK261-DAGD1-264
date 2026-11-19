@@ -1,27 +1,16 @@
 import hashlib
 import json
 import os
-import subprocess
-import time
 
 from reconf.schema import FactType, make_fact, Observation, CostVector
+from reconf.actions._docker import run_tool, bump
 
 DNSX_IMAGE = "projectdiscovery/dnsx@sha256:8fced0bedf3655e06c9f1805f6277d60d4988a4b13209e24b3d7cde7baa656ec"
 
-def _run_dnsx(candidates: list[str], resolver: str, network: str, timeout_s: int) -> tuple[str, int]:
+def _run_dnsx(candidates: list[str], resolver: str, network: str, timeout_s: int) -> tuple[str, int, str]:
     cmd = ["docker", "run", "-i", "--rm", "--network", network, DNSX_IMAGE,
            "-r", resolver, "-a", "-resp", "-json", "-silent", "-duc"]
-    t0 = time.perf_counter()
-    try:
-        proc = subprocess.run(cmd, input="\n".join(candidates), capture_output=True,
-                              text=True, timeout=timeout_s)
-    except subprocess.TimeoutExpired:
-        wall_ms = int((time.perf_counter() - t0) * 1000)
-        return "", wall_ms
-    wall_ms = int((time.perf_counter() - t0) * 1000)
-    if proc.returncode != 0:
-        return "", wall_ms
-    return proc.stdout, wall_ms
+    return run_tool(cmd, timeout_s, input="\n".join(candidates))
 
 def _parse(stdout: str) -> list[tuple[str, list[str]]]:
     out = []
@@ -45,7 +34,7 @@ def run_passive_dns(action):
     resolver = action.params["resolver"]
     network = action.params["network"]
     candidates = [f"{w}.{zone}" for w in wordlist]
-    stdout, wall_ms = _run_dnsx(candidates, resolver, network, action.timeout_s)
+    stdout, wall_ms, outcome = _run_dnsx(candidates, resolver, network, action.timeout_s)
 
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
     from datetime import datetime, timezone
@@ -58,13 +47,19 @@ def run_passive_dns(action):
         f.write(stdout)
 
     obs = Observation(action_id=action.id, source="dnsx",
-                      raw_ref="file://" + raw_ref, raw_hash=raw_hash)
+                      raw_ref="file://" + raw_ref, raw_hash=raw_hash,
+                      status="ok" if outcome == "ok" else "degraded")
+    responses = {}
+    bump(responses, outcome, outcome != "ok")
+    for line in stdout.splitlines():
+        try: bump(responses, json.loads(line).get("status_code") or "other")
+        except json.JSONDecodeError: pass
     facts = []
     for host, ips in _parse(stdout):
         facts.append(make_fact(FactType.DOMAIN_DNS, host, provenance=[obs.id]))
         for ip in ips:
             facts.append(make_fact(FactType.IP, ip, provenance=[obs.id]))
-    cost = CostVector(requests=len(candidates), wall_ms=wall_ms, alerts={})
+    cost = CostVector(requests=len(candidates), wall_ms=wall_ms, alerts={}, responses=responses)
     return facts, cost, obs
 
 if __name__ == "__main__":

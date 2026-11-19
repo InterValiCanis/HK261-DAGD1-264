@@ -1,0 +1,234 @@
+import json, os, subprocess, sys, time
+from dataclasses import dataclass, asdict
+from datetime import datetime, timezone
+
+from reconf.schema import CostVector, upsert
+from reconf.gateway.gateway import Gateway
+from reconf.gateway.audit import AuditLog
+from reconf.eval.metrics import prf1_by_type
+from reconf.telemetry import collect_ids_alerts, collect_waf_alerts, collect_zeek_events
+from reconf.wet_slice import infer_exposures, _read_lines
+from reconf.actions.passive_dns import run_passive_dns
+from reconf.actions.http_probe import run_http_probe, run_content_discovery, HTTPX_IMAGE
+from reconf.actions.naabu import run_naabu, parse_naabu_ports
+from reconf.actions.nuclei import run_nuclei
+from baselines.policy import POLICIES, freeze
+
+RUNNERS = {"passive_dns": run_passive_dns, "http_probe": run_http_probe, "naabu": run_naabu,
+           "content_discovery": run_content_discovery, "nuclei": run_nuclei}
+VIEWS = ("waf", "ids", "zeek")
+FAILURES = ("timeout", "error")
+
+@dataclass(frozen=True)
+class Budget:
+    max_requests: int
+    max_wall_ms: int
+
+    def as_gateway(self):
+        return {"requests": self.max_requests, "wall_ms": self.max_wall_ms}
+
+# Quyen oracle cua phong lab: doc log defender quanh moi action. Policy/adapter khong thay.
+class Oracle:
+    def __init__(self, build_dir, waf_containers, settle_s=3):
+        self.eve = os.path.join(build_dir, "suricata", "logs", "eve.json")
+        self.zh = os.path.join(build_dir, "zeek", "logs", "http.log")
+        self.zd = os.path.join(build_dir, "zeek", "logs", "dns.log")
+        self.waf, self.settle_s = list(waf_containers), settle_s
+
+    def _zeek(self):
+        return collect_zeek_events(_read_lines(self.zh), _read_lines(self.zd))
+
+    def mark(self):
+        t0 = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        return len(_read_lines(self.eve)), self._zeek(), t0
+
+    def measure(self, mark):
+        n0, z0, t0 = mark
+        time.sleep(self.settle_s)
+        alerts = collect_ids_alerts(_read_lines(self.eve)[n0:])
+        for c in self.waf:
+            p = subprocess.run(["docker", "logs", "--since", t0, c], capture_output=True, text=True, timeout=20)
+            for k, v in collect_waf_alerts((p.stdout + p.stderr).splitlines()).items():
+                alerts[k] = alerts.get(k, 0) + v
+        z1 = self._zeek()
+        alerts.update({k: z1[k] - z0.get(k, 0) for k in z1 if z1[k] - z0.get(k, 0) > 0})
+        return alerts
+
+# Readiness: gui probe warm-up (ngoai so do) toi khi IDS + Zeek(http, dns) deu thuc su ghi nhan.
+def warm_up(oracle, env, host, timeout_s=120):
+    t0, tries = time.monotonic(), 0
+    while time.monotonic() - t0 < timeout_s:
+        tries += 1
+        mark = oracle.mark()
+        subprocess.run(["docker", "run", "--rm", "--dns", env["resolver"], "--network", env["network"],
+                        HTTPX_IMAGE, "-u", f"http://{host}", "-silent", "-duc"],
+                       capture_output=True, text=True, timeout=60)
+        got = oracle.measure(mark)
+        if (any(k.startswith("ids:") for k in got) and any(k.startswith("zeek:http") for k in got)
+                and any(k.startswith("zeek:dns") for k in got)):
+            return {"ready": True, "tries": tries, "elapsed_s": round(time.monotonic() - t0, 1), "probe": by_view(got)}
+    raise RuntimeError(f"range chua san sang sau {timeout_s}s ({tries} lan warm-up)")
+
+def by_view(alerts):
+    out = dict.fromkeys(VIEWS, 0)
+    for k, v in alerts.items():
+        out[k.split(":", 1)[0]] += v
+    return out
+
+def _cost(c):
+    return {"requests": c.requests, "bytes": c.bytes_, "wall_ms": c.wall_ms,
+            "alerts": dict(c.alerts), "responses": dict(c.responses)}
+
+def _params(a):
+    return {k: (len(v) if k == "wordlist" else v) for k, v in a.params.items()
+            if k not in ("resolver", "network", "templates_dir")}
+
+def run_policy(policy, budget, truth, oracle, scope, audit_path):
+    gw = Gateway(scope["domains"], scope["cidrs"], budget=budget.as_gateway(), killfile=scope["killfile"])
+    if os.path.exists(audit_path): os.remove(audit_path)
+    audit = AuditLog(audit_path)
+    found, open_ports, total, trace, stop = {}, {}, CostVector(), [], None
+    while stop is None:
+        view = freeze(found, open_ports, {k: gw.budget[k] - gw.spent[k] for k in gw.budget})
+        nxt = policy.next(view)
+        if nxt is None:
+            break
+        kind, action = nxt
+        if action.name not in policy.allowed:
+            raise PermissionError(f"{policy.name} sinh action ngoai tap cho phep: {action.name}")
+        mark = oracle.mark()
+        decision, result = gw.execute(action, RUNNERS[action.name])
+        entry = {"action_id": action.id, "name": action.name, "target": action.target,
+                 "allow": decision.allow, "reason": decision.reason}
+        if not decision.allow:
+            audit.append(entry)
+            if decision.reason in ("budget_exceeded", "kill_switch"):
+                stop = decision.reason
+            continue
+        facts, cost, obs = result
+        cost.alerts = oracle.measure(mark)
+        if action.name == "naabu":
+            with open(obs.raw_ref[len("file://"):], encoding="utf-8") as fh:
+                open_ports[action.target] = parse_naabu_ports(fh.read())
+        for f in facts: upsert(found, f)
+        for ef in infer_exposures(found): upsert(found, ef)
+        gw.charge({"requests": cost.requests, "wall_ms": cost.wall_ms})
+        total = total.merge(cost)
+        m = prf1_by_type(found, truth)
+        audit.append({**entry, "n_facts": len(facts), "footprint": cost.alerts})
+        trace.append({"i": len(trace), "step": kind, "obs_status": obs.status,
+                      "action": {"name": action.name, "target": action.target, "params": _params(action)},
+                      "cost": _cost(cost), "cum_cost": _cost(total),
+                      "footprint_by_view": by_view(cost.alerts), "cum_footprint_by_view": by_view(total.alerts),
+                      "n_found": len(found), "n_verified": m["overall"]["tp"], "prf1": m})
+    degraded = [{"i": s["i"], "name": s["action"]["name"], "target": s["action"]["target"],
+                 "responses": {k: v for k, v in s["cost"]["responses"].items() if k in FAILURES}}
+                for s in trace if s["obs_status"] == "degraded"]
+    return {"policy": policy.name, "budget": asdict(budget), "config": policy.describe(),
+            "stop_reason": stop or "plan_exhausted", "audit_ok": audit.verify(),
+            "degraded": bool(degraded), "degraded_actions": degraded, "trace": trace,
+            "final": trace[-1]["prf1"] if trace else prf1_by_type({}, truth),
+            "facts": [{"type": k[0], "value": k[1], "state": f.state.value, "n_prov": len(f.provenance)}
+                      for k, f in sorted(found.items())]}
+
+# Run DEGRADED (co action timeout/error) -> chay lai toan bo run, toi da k lan. Adapter KHONG tu retry,
+# nen cost moi run van trung thuc; cac lan degraded duoc giu lai lam bang chung.
+def run_clean(make_policy, budget, truth, oracle, scope, stem, out_dir, k=2, log=print):
+    attempts = []
+    for j in range(k + 1):
+        run = run_policy(make_policy(), budget, truth, oracle, scope,
+                         os.path.join(out_dir, f"{stem}_a{j}_audit.jsonl"))
+        attempts.append({"attempt": j, "degraded": run["degraded"], "degraded_actions": run["degraded_actions"]})
+        if not run["degraded"]:
+            break
+        with open(os.path.join(out_dir, f"{stem}_a{j}_DEGRADED.json"), "w", encoding="utf-8") as fh:
+            json.dump(run, fh, indent=1, ensure_ascii=False)
+        log(f"  [DEGRADED] {stem} attempt {j}: {run['degraded_actions']}"
+            + (" -> chay lai" if j < k else " -> het luot, giu run degraded"))
+    run["attempts"], run["reruns"] = attempts, len(attempts) - 1
+    return run
+
+def summarize(run, checkpoints):
+    t = run["trace"]
+    last = t[-1] if t else None
+    first = next((s for s in t if s["n_verified"] > 0), None)
+    cov = {}
+    for b in checkpoints:
+        within = [s for s in t if s["cum_cost"]["requests"] <= b]
+        cov[b] = within[-1]["prf1"]["overall"]["recall"] if within else 0.0
+    req = last["cum_cost"]["requests"] if last else 0
+    ver = last["n_verified"] if last else 0
+    return {"requests": req, "wall_ms": last["cum_cost"]["wall_ms"] if last else 0,
+            "alerts": last["cum_footprint_by_view"] if last else dict.fromkeys(VIEWS, 0),
+            "coverage_at": cov, "req_per_verified": (req / ver) if ver else None,
+            "ttfv_requests": first["cum_cost"]["requests"] if first else None,
+            "ttfv_wall_ms": first["cum_cost"]["wall_ms"] if first else None,
+            "n_actions": len(t), "stop_reason": run["stop_reason"], "audit_ok": run["audit_ok"]}
+
+if __name__ == "__main__":
+    import argparse, statistics as st
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    ROOT = os.path.join(HERE, "..")
+    sys.path.insert(0, os.path.join(ROOT, "range", "gen"))
+    from groundtruth import generate_facts
+    from loader import load_spec
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("topo", nargs="?", default="t01")
+    ap.add_argument("--policies", default="passive_only,fixed_low,fixed_default,fixed_aggressive,random,greedy_static_yield")
+    ap.add_argument("--seeds", default="1,2,3,4,5")
+    ap.add_argument("--runs", type=int, default=3)
+    ap.add_argument("--max-requests", type=int, default=200)
+    ap.add_argument("--max-wall-ms", type=int, default=600000)
+    ap.add_argument("--checkpoints", default="10,25,50")
+    ap.add_argument("--tag", default="")
+    ap.add_argument("--max-reruns", type=int, default=2)
+    a = ap.parse_args()
+
+    spec = load_spec(os.path.join(ROOT, "range", "spec", f"{a.topo}.yaml"))
+    truth = generate_facts(spec)
+    sds = [sd for d in spec["domains"] for sd in d["subdomains"]]
+    waf = [sd["name"] for sd in sds if any(s.get("waf") for s in sd["services"])]
+    oracle = Oracle(os.path.join(ROOT, "range", "gen", "build", a.topo), waf)
+    scope = {"domains": [d["name"] for d in spec["domains"]], "cidrs": [spec["network"]], "killfile": "KILL"}
+    env = {"resolver": "10.10.0.53", "network": "range_net",
+           "templates_dir": os.path.abspath(os.path.join(ROOT, "range", "nuclei", "templates"))}
+    budget = Budget(a.max_requests, a.max_wall_ms)
+    cps = [int(x) for x in a.checkpoints.split(",")]
+    out_dir = os.path.join(HERE, "out"); os.makedirs(out_dir, exist_ok=True)
+    warm_host = f"{sds[0]['name']}.{spec['domains'][0]['name']}"
+    print("warm-up:", warm_up(oracle, env, warm_host))
+
+    for pname in a.policies.split(","):
+        sums = []
+        reps = ([("s", int(x)) for x in a.seeds.split(",")] if pname == "random"
+                else [("run", i + 1) for i in range(a.runs)])
+        for i, (lbl, val) in enumerate(reps):
+            stem = f"{a.topo}_{pname}{a.tag}_{lbl}{val}"
+            make = ((lambda v=val: POLICIES[pname](scope["domains"], env, seed=v)) if pname == "random"
+                    else (lambda: POLICIES[pname](scope["domains"], env)))
+            run = run_clean(make, budget, truth, oracle, scope, stem, out_dir, k=a.max_reruns)
+            with open(os.path.join(out_dir, stem + ".json"), "w", encoding="utf-8") as fh:
+                json.dump(run, fh, indent=1, ensure_ascii=False)
+            s = summarize(run, cps); sums.append((run, s))
+            print(f"[{pname} {lbl}{val}] actions={s['n_actions']} req={s['requests']} alerts={s['alerts']} "
+                  f"recall={run['final']['overall']['recall']:.3f} stop={s['stop_reason']} audit_ok={s['audit_ok']} "
+                  f"reruns={run['reruns']} degraded={run['degraded']}")
+        print(f"\n===== {pname} @ budget(req={budget.max_requests}, wall_ms={budget.max_wall_ms}) x{len(reps)} =====")
+        print(f"  config          : {json.dumps(sums[0][0]['config'], ensure_ascii=False)}")
+        for t, v in sums[0][0]["final"].items():
+            f1s = [r["final"][t]["f1"] if t in r["final"] else 0.0 for r, _ in sums]
+            print(f"  {t:12s} P={v['precision']:.2f} R={v['recall']:.2f} F1={v['f1']:.2f} (tp={v['tp']} fp={v['fp']} fn={v['fn']})  F1/run={f1s}")
+        col = lambda k: [s[k] for _, s in sums]
+        print(f"  requests        : {col('requests')}")
+        print(f"  wall_ms(adapter): {col('wall_ms')}")
+        for vw in VIEWS:
+            print(f"  alerts {vw:5s}    : {[s['alerts'][vw] for _, s in sums]}")
+        for b in cps:
+            print(f"  coverage@{b:<4d}   : {[round(s['coverage_at'][b], 3) for _, s in sums]}")
+        print(f"  req/verified    : {[round(x, 2) if x else None for x in col('req_per_verified')]}")
+        print(f"  TTFV (req, ms)  : {list(zip(col('ttfv_requests'), col('ttfv_wall_ms')))}")
+        print(f"  reruns          : {[r['reruns'] for r, _ in sums]}")
+        print(f"  responses/run   : {[r['trace'][-1]['cum_cost']['responses'] if r['trace'] else {} for r, _ in sums]}")
+        print(f"  order run1      : {[t['step'][:5] + '@' + t['action']['target'].split('.')[0] for t in sums[0][0]['trace']]}")
+        print(f"  stop / audit_ok : {col('stop_reason')} / {col('audit_ok')}\n")

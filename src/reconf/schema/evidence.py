@@ -16,6 +16,8 @@ def make_fact(ftype, raw_value, attributes=None, provenance=None, state=Evidence
                 provenance=provenance or [],
                 state=state, confidence=confidence)
 
+_STRENGTH = {EvidenceState.OBSERVED: 3, EvidenceState.INFERRED: 2, EvidenceState.STALE: 1}
+
 def upsert(index: dict, fact: Fact) -> Fact:
     old = index.get(fact.key)
     if old is None:
@@ -27,6 +29,8 @@ def upsert(index: dict, fact: Fact) -> Fact:
             old.provenance.append(p)
     old.last_seen = _now()
     old.confidence = 1 - (1 - old.confidence)*(1 - fact.confidence)
+    if old.state != EvidenceState.CONFLICTING and _STRENGTH.get(fact.state, 0) > _STRENGTH.get(old.state, 0):
+        old.state = fact.state
     for k, v in fact.attributes.items():
         if k in old.attributes and old.attributes[k] != v:
             old.state = EvidenceState.CONFLICTING

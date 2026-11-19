@@ -2,19 +2,20 @@ import hashlib, json, os, subprocess, time
 from datetime import datetime, timezone
 from reconf.schema import FactType, make_fact, Observation, CostVector
 from reconf.schema import canon_service, canon_url
+from reconf.actions._docker import run_tool, bump
+
+def _status_class(code):
+    if code in (403, 404, 429): return str(code)
+    if code and 200 <= code < 300: return "2xx"
+    if code and 300 <= code < 400: return "3xx"
+    return "other"
 
 HTTPX_IMAGE = "projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc"
 
 def _run_httpx(url, resolver, network, timeout_s):
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
            "-u",url,"-json","-td","-silent","-duc"]
-    t0 = time.perf_counter()
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
-    except subprocess.TimeoutExpired:
-        return "", int((time.perf_counter()-t0)*1000)
-    wall_ms = int((time.perf_counter()-t0)*1000)
-    return (proc.stdout if proc.returncode==0 else ""), wall_ms
+    return run_tool(cmd, timeout_s)
 
 def run_http_probe(action):
     target = action.target
@@ -22,7 +23,7 @@ def run_http_probe(action):
     network = action.params["network"]
     port = action.params.get("port", 80)
     url = f"http://{target}" if port == 80 else f"http://{target}:{port}"
-    stdout, wall_ms = _run_httpx(url, resolver, network, action.timeout_s)
+    stdout, wall_ms, outcome = _run_httpx(url, resolver, network, action.timeout_s)
 
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
     HERE = os.path.dirname(__file__)
@@ -32,10 +33,13 @@ def run_http_probe(action):
     raw_ref = os.path.join(out_dir, f"{action.id}_{ts}.jsonl")
     with open(raw_ref,"w",encoding="utf-8") as f: f.write(stdout)
     obs = Observation(action_id=action.id, source="httpx",
-                      raw_ref="file://"+raw_ref, raw_hash=raw_hash)
+                      raw_ref="file://"+raw_ref, raw_hash=raw_hash,
+                      status="ok" if outcome == "ok" else "degraded")
 
     facts = []
     nbytes = 0
+    responses = {}
+    bump(responses, outcome, outcome != "ok")
     for line in stdout.splitlines():
         line = line.strip()
         if not line: continue
@@ -47,13 +51,15 @@ def run_http_probe(action):
         ip = a[0] if a else rec.get("host")
         server = rec.get("webserver") or ""
         nbytes += int(rec.get("content_length") or 0)
+        bump(responses, _status_class(rec.get("status_code")))
         if server:
             prod = server.split("/")[0].strip().lower()
             facts.append(make_fact(FactType.TECHNOLOGY, prod, attributes={"server": server}, provenance=[obs.id]))
         if ip:
             facts.append(make_fact(FactType.SERVICE, canon_service(ip, int(port), scheme), provenance=[obs.id]))
 
-    cost = CostVector(requests=1, bytes_=nbytes, wall_ms=wall_ms, alerts={})
+    if not responses: bump(responses, "no_response")
+    cost = CostVector(requests=1, bytes_=nbytes, wall_ms=wall_ms, alerts={}, responses=responses)
     return facts, cost, obs
 
 def _run_httpx_list(urls, resolver, network, timeout_s, rate_per_min, delay_ms=0):
@@ -61,14 +67,7 @@ def _run_httpx_list(urls, resolver, network, timeout_s, rate_per_min, delay_ms=0
            "-json","-silent","-hash","sha256","-t","1","-rlm",str(rate_per_min),"-duc"]
     if delay_ms:
         cmd += ["-delay", f"{delay_ms}ms"]
-    t0 = time.perf_counter()
-    try:
-        proc = subprocess.run(cmd, input="\n".join(urls), capture_output=True,
-                              text=True, timeout=timeout_s)
-    except subprocess.TimeoutExpired:
-        return "", int((time.perf_counter()-t0)*1000)
-    wall_ms = int((time.perf_counter()-t0)*1000)
-    return (proc.stdout if proc.returncode==0 else ""), wall_ms
+    return run_tool(cmd, timeout_s, input="\n".join(urls))
 
 def _body_hash(rec):
     h = rec.get("hash") or {}
@@ -92,8 +91,12 @@ def run_content_discovery(action):
     raw_all = []
     delay_ms = 0
     rounds = 0
+    responses = {}
+    degraded = False
     while pending and rounds < max_rounds:
-        stdout, wall = _run_httpx_list(pending, resolver, network, action.timeout_s, rate_per_min, delay_ms)
+        stdout, wall, outcome = _run_httpx_list(pending, resolver, network, action.timeout_s, rate_per_min, delay_ms)
+        if outcome != "ok":
+            bump(responses, outcome); degraded = True
         total_requests += len(pending)
         total_wall += wall
         raw_all.append(stdout)
@@ -106,11 +109,13 @@ def run_content_discovery(action):
             except json.JSONDecodeError: continue
             iu = rec.get("input") or rec.get("url")
             seen.add(iu)
+            bump(responses, _status_class(rec.get("status_code")))
             if rec.get("status_code") == 429:
                 retry.append(iu)
             else:
                 results[iu] = rec
         missing = [u for u in pending if u not in seen]
+        if outcome == "ok": bump(responses, "no_response", len(missing))
         pending = retry + missing
         rounds += 1
         delay_ms = 300 if delay_ms == 0 else delay_ms * 2
@@ -126,7 +131,8 @@ def run_content_discovery(action):
     raw_ref = os.path.join(out_dir, f"{action.id}_{ts}.jsonl")
     with open(raw_ref,"w",encoding="utf-8") as f: f.write(stdout_all)
     obs = Observation(action_id=action.id, source="httpx-cd",
-                      raw_ref="file://"+raw_ref, raw_hash=raw_hash)
+                      raw_ref="file://"+raw_ref, raw_hash=raw_hash,
+                      status="degraded" if degraded else "ok")
 
     sentinel_url = f"http://{base}/{sentinel}"
     soft = results.get(sentinel_url)
@@ -142,7 +148,7 @@ def run_content_discovery(action):
         if status and status < 400 and not (bh and bh == soft_hash):
             facts.append(make_fact(FactType.ENDPOINT, r.get("url"), provenance=[obs.id]))
 
-    cost = CostVector(requests=total_requests, bytes_=nbytes, wall_ms=total_wall, alerts={})
+    cost = CostVector(requests=total_requests, bytes_=nbytes, wall_ms=total_wall, alerts={}, responses=responses)
     if soft is None:
         print("  [WARN] sentinel khong lay duoc dap an that -> loc soft-404 vo hieu")
     if pending:

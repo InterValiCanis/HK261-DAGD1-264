@@ -59,6 +59,8 @@ class CostVector:
     mem_mb: float = 0.0
     # alerts: khóa "rule|severity" : số lần
     alerts: dict[str, int] = field(default_factory=dict)
+    # responses: lop ket qua "2xx"/"3xx"/"403"/"429"/"timeout"/"error"/... : so lan
+    responses: dict[str, int] = field(default_factory=dict)
 
     def merge(self, other: "CostVector") -> "CostVector":
         requests = self.requests + other.requests
@@ -71,7 +73,10 @@ class CostVector:
             alerts[k] = alerts.get(k,0) + v
         for k, v in other.alerts.items():
             alerts[k] = alerts.get(k,0) + v
-        return CostVector(requests,bytes_,wall_ms,cpu_ms,mem_mb,alerts)
+        responses = dict(self.responses)
+        for k, v in other.responses.items():
+            responses[k] = responses.get(k,0) + v
+        return CostVector(requests,bytes_,wall_ms,cpu_ms,mem_mb,alerts,responses)
     
     @property
     def total_alerts(self) -> int:
@@ -85,6 +90,7 @@ class Observation:
     raw_hash: str
     id: str = ""
     timestamp: datetime = field(default_factory=_now)
+    status: str = "ok"   # "degraded" khi tool timeout/loi -> rong KHONG co nghia la "khong co gi"
 
     def __post_init__(self):
         if self.id == "":

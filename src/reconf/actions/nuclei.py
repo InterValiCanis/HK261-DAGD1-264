@@ -1,6 +1,7 @@
-import hashlib, json, os, subprocess, time
+import hashlib, json, os
 from datetime import datetime, timezone
 from reconf.schema import FactType, EvidenceState, make_fact, Observation, CostVector
+from reconf.actions._docker import run_tool, bump
 
 NUCLEI_IMAGE = "projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb"
 
@@ -15,20 +16,14 @@ def _run_nuclei(url, templates_dir, resolver, network, timeout_s):
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,
            "-v", f"{templates_dir}:/templates:ro", NUCLEI_IMAGE,
            "-u", url, "-t", "/templates/", "-jsonl", "-silent", "-duc"]
-    t0 = time.perf_counter()
-    try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout_s)
-    except subprocess.TimeoutExpired:
-        return "", int((time.perf_counter()-t0)*1000)
-    wall_ms = int((time.perf_counter()-t0)*1000)
-    return (proc.stdout or ""), wall_ms
+    return run_tool(cmd, timeout_s)
 
 def run_nuclei(action):
     target = action.target
     resolver = action.params["resolver"]; network = action.params["network"]
     templates_dir = action.params["templates_dir"]
     url = f"http://{target}"
-    stdout, wall_ms = _run_nuclei(url, templates_dir, resolver, network, action.timeout_s)
+    stdout, wall_ms, outcome = _run_nuclei(url, templates_dir, resolver, network, action.timeout_s)
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
     HERE = os.path.dirname(__file__)
     out_dir = os.path.join(HERE,"..","..","..","runs","nuclei"); os.makedirs(out_dir, exist_ok=True)
@@ -36,7 +31,8 @@ def run_nuclei(action):
     raw_ref = os.path.join(out_dir, f"{action.id}_{ts}.jsonl")
     with open(raw_ref,"w",encoding="utf-8") as f: f.write(stdout)
     obs = Observation(action_id=action.id, source="nuclei",
-                      raw_ref="file://"+raw_ref, raw_hash=raw_hash)
+                      raw_ref="file://"+raw_ref, raw_hash=raw_hash,
+                      status="ok" if outcome == "ok" else "degraded")
     facts = []
     for line in stdout.splitlines():
         line=line.strip()
@@ -49,5 +45,8 @@ def run_nuclei(action):
             facts.append(make_fact(FactType.EXPOSURE, val, attributes={"path":"/admin","via":"nuclei",
                                                "template_sha256": _template_sha256(templates_dir, tid)},
                                    state=EvidenceState.OBSERVED, provenance=[obs.id]))
-    cost = CostVector(requests=1, wall_ms=wall_ms, alerts={})
+    responses = {}
+    if outcome == "ok": bump(responses, "match" if facts else "nomatch")
+    else: bump(responses, outcome)
+    cost = CostVector(requests=1, wall_ms=wall_ms, alerts={}, responses=responses)
     return facts, cost, obs
