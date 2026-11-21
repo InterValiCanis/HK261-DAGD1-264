@@ -12,7 +12,7 @@ from reconf.actions.passive_dns import run_passive_dns
 from reconf.actions.http_probe import run_http_probe, run_content_discovery, HTTPX_IMAGE
 from reconf.actions.naabu import run_naabu, parse_naabu_ports
 from reconf.actions.nuclei import run_nuclei
-from baselines.policy import POLICIES, freeze
+from baselines.policy import POLICIES, PROFILES, freeze
 
 RUNNERS = {"passive_dns": run_passive_dns, "http_probe": run_http_probe, "naabu": run_naabu,
            "content_discovery": run_content_discovery, "nuclei": run_nuclei}
@@ -166,7 +166,7 @@ def summarize(run, checkpoints):
             "n_actions": len(t), "stop_reason": run["stop_reason"], "audit_ok": run["audit_ok"]}
 
 if __name__ == "__main__":
-    import argparse, statistics as st
+    import argparse, dataclasses, statistics as st
     HERE = os.path.dirname(os.path.abspath(__file__))
     ROOT = os.path.join(HERE, "..")
     sys.path.insert(0, os.path.join(ROOT, "range", "gen"))
@@ -183,7 +183,19 @@ if __name__ == "__main__":
     ap.add_argument("--checkpoints", default="10,25,50")
     ap.add_argument("--tag", default="")
     ap.add_argument("--max-reruns", type=int, default=2)
+    ap.add_argument("--skip-existing", action="store_true")
+    ap.add_argument("--allow-heldout", action="store_true")
+    ap.add_argument("--no-wildcard-filter", action="store_true")
     a = ap.parse_args()
+    if a.no_wildcard_filter and not a.tag:
+        sys.exit("--no-wildcard-filter can --tag rieng (vd _naive) de khong lan vao dataset chinh")
+    variant = "naive_nowildcard" if a.no_wildcard_filter else None
+
+    import yaml
+    with open(os.path.join(ROOT, "range", "spec", "manifest.yaml"), encoding="utf-8") as fh:
+        split = {t["id"]: t["split"] for t in yaml.safe_load(fh)["topologies"]}
+    if split.get(a.topo) != "dev" and not a.allow_heldout:
+        sys.exit(f"{a.topo}: split={split.get(a.topo)} -> tu choi chay (held-out de danh GD2)")
 
     spec = load_spec(os.path.join(ROOT, "range", "spec", f"{a.topo}.yaml"))
     truth = generate_facts(spec)
@@ -205,10 +217,19 @@ if __name__ == "__main__":
                 else [("run", i + 1) for i in range(a.runs)])
         for i, (lbl, val) in enumerate(reps):
             stem = f"{a.topo}_{pname}{a.tag}_{lbl}{val}"
-            make = ((lambda v=val: POLICIES[pname](scope["domains"], env, seed=v)) if pname == "random"
-                    else (lambda: POLICIES[pname](scope["domains"], env)))
+            path = os.path.join(out_dir, stem + ".json")
+            if a.skip_existing and os.path.exists(path):
+                with open(path, encoding="utf-8") as fh: run = json.load(fh)
+                s = summarize(run, cps); sums.append((run, s))
+                print(f"[{pname} {lbl}{val}] (da co, bo qua)")
+                continue
+            cls = POLICIES[pname]
+            kw = {"intensity": dataclasses.replace(PROFILES[cls.profile], wildcard_filter=False)} if variant else {}
+            make = ((lambda v=val: cls(scope["domains"], env, seed=v, **kw)) if pname == "random"
+                    else (lambda: cls(scope["domains"], env, **kw)))
             run = run_clean(make, budget, truth, oracle, scope, stem, out_dir, k=a.max_reruns)
-            with open(os.path.join(out_dir, stem + ".json"), "w", encoding="utf-8") as fh:
+            run.update({"topology": a.topo, "rep": f"{lbl}{val}", "variant": variant})
+            with open(path, "w", encoding="utf-8") as fh:
                 json.dump(run, fh, indent=1, ensure_ascii=False)
             s = summarize(run, cps); sums.append((run, s))
             print(f"[{pname} {lbl}{val}] actions={s['n_actions']} req={s['requests']} alerts={s['alerts']} "

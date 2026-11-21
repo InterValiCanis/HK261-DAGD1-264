@@ -129,14 +129,12 @@ def write_zeek(build_dir):
 def write_dns(spec, build_dir, wildcard):
     dns_dir = os.path.join(build_dir, "dns")
     os.makedirs(dns_dir, exist_ok=True)
-    dns_ip = _dns_ip(spec["network"])
     blocks = []
     for domain in spec["domains"]:
         dn = domain["name"]
         zone = [f"$ORIGIN {dn}.", "$TTL 60",
                 f"@ IN SOA ns.{dn}. admin.{dn}. (1 7200 3600 1209600 60)",
-                f"@ IN NS ns.{dn}.",
-                f"ns IN A {dns_ip}"]
+                f"@ IN NS ns.{dn}."]
         for sd in domain["subdomains"]:
             zone.append(f'{sd["name"]} IN A {sd["ip"]}')
         if wildcard:

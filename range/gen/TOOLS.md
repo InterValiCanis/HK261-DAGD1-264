@@ -29,6 +29,7 @@ Mọi image dùng theo digest `@sha256` để cố định bản dựng range + 
 |---|---|---|---|
 | range/wordlists/dns.txt | 8 | `3de0bf47b01d8a44c2a1f3c0f615a3635122d56241052f777690cf1d3d4d2a53` | passive_dns (wet_slice.build_plan) |
 | range/wordlists/content_discovery.txt | 9 (dòng 1 rỗng = root `/`) | `037ec5e76ceb77819b440fe80639801e782d683931a4ff53c087a8c189c4601d` | content_discovery (wet_slice.build_plan) |
+| range/wordlists/dns_common.txt | 53 (8 dòng đầu = dns.txt + 45 subdomain chung theo thứ tự danh sách top-N công khai; KHÔNG chọn theo range) | `2919cc9324d82ea4a26d5ee8b33f8ddafe63c2b9d259b0e82169373c724b82f4` | baselines (mọi profile; low = 4 từ đầu) |
 | range/wordlists/content_discovery_ext.txt | 29 (9 dòng đầu = content_discovery.txt + 20 path chung, 0 trùng GT t01–t06) | `66d412477bf950f271ca84eb458e126f2174121e60e32b6414cac2d1c363ed9d` | baselines profile `aggressive` |
 
 ## Nuclei templates

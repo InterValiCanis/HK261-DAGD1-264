@@ -19,11 +19,12 @@ _KIND_ACTION = {"naabu_httpx": "http_probe"}
 class Intensity:
     rate_per_min: int = 60
     concurrency: int = 1
-    dns_wordlist: str = "dns.txt"
+    dns_wordlist: str = "dns_common.txt"
     dns_wordlist_size: Optional[int] = None
     cd_wordlist: str = "content_discovery.txt"
     cd_wordlist_size: Optional[int] = None
     ports: str = "22,80,443,3306,8080,8443"
+    wildcard_filter: bool = True
 
 TOP20 = "21,22,23,25,53,80,110,143,443,445,3306,3389,5432,6379,8000,8080,8081,8443,8888,9200"
 PROFILES = {
@@ -86,7 +87,8 @@ class Policy:
 
     def _passive_dns(self, view):
         wl = load_wordlist(self.intensity.dns_wordlist)[:self.intensity.dns_wordlist_size]
-        return [self._act("passive_dns", "dnsx", z, DNSX_IMAGE, 30, wordlist=wl) for z in self.seeds]
+        extra = {} if self.intensity.wildcard_filter else {"wildcard_filter": False}
+        return [self._act("passive_dns", "dnsx", z, DNSX_IMAGE, 30, wordlist=wl, **extra) for z in self.seeds]
 
     def _http_probe(self, view):
         return [self._act("http_probe", "httpx", h, HTTPX_IMAGE, 30, port=80) for h in view.hosts()]

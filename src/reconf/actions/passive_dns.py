@@ -34,7 +34,10 @@ def run_passive_dns(action):
     resolver = action.params["resolver"]
     network = action.params["network"]
     candidates = [f"{w}.{zone}" for w in wordlist]
-    stdout, wall_ms, outcome = _run_dnsx(candidates, resolver, network, action.timeout_s)
+    # Sentinel wildcard: ten chac chan khong ton tai; neu no phan giai -> zone co wildcard.
+    sentinel = f"wc-{action.id[:12]}.{zone}" if action.params.get("wildcard_filter", True) else None
+    queries = candidates + ([sentinel] if sentinel else [])
+    stdout, wall_ms, outcome = _run_dnsx(queries, resolver, network, action.timeout_s)
 
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
     from datetime import datetime, timezone
@@ -54,12 +57,19 @@ def run_passive_dns(action):
     for line in stdout.splitlines():
         try: bump(responses, json.loads(line).get("status_code") or "other")
         except json.JSONDecodeError: pass
+    resolved = _parse(stdout)
+    wildcard_ips = {ip for host, ips in resolved if host == sentinel for ip in ips}
     facts = []
-    for host, ips in _parse(stdout):
+    for host, ips in resolved:
+        if host == sentinel:
+            continue
+        if wildcard_ips and set(ips) <= wildcard_ips:
+            bump(responses, "wildcard_filtered")
+            continue
         facts.append(make_fact(FactType.DOMAIN_DNS, host, provenance=[obs.id]))
         for ip in ips:
             facts.append(make_fact(FactType.IP, ip, provenance=[obs.id]))
-    cost = CostVector(requests=len(candidates), wall_ms=wall_ms, alerts={}, responses=responses)
+    cost = CostVector(requests=len(queries), wall_ms=wall_ms, alerts={}, responses=responses)
     return facts, cost, obs
 
 if __name__ == "__main__":
