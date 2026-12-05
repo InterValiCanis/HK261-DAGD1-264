@@ -1,4 +1,4 @@
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, threading, time
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 
@@ -27,23 +27,93 @@ class Budget:
     def as_gateway(self):
         return {"requests": self.max_requests, "wall_ms": self.max_wall_ms}
 
+# Do CPU/RAM cua container cong cu reconf-* qua cgroup v2 (chinh xac hon tich phan `docker stats`):
+# helper khong mang, mount /sys/fs/cgroup chi-doc, in usage_usec (CPU tich luy) + memory.peak moi ~0.1 s;
+# `docker events` cho id->ten. cpu_ms = usage cuoi cung truoc khi container thoat (thieu toi da ~0.1 s cuoi);
+# mem_mb = memory.peak. Container song < 0.1 s co the khong co mau -> dem vao "unmetered".
+METER_NAME = "meter-reconf"
+_METER_SH = ('while :; do for d in /cg/docker/*/; do i=${d%/}; i=${i##*/}; '
+             'u=$(grep usage_usec "$d/cpu.stat" 2>/dev/null); p=$(cat "$d/memory.peak" 2>/dev/null); '
+             'echo "$i ${u#usage_usec } $p"; done; sleep 0.1; done')
+
+class CgroupMeter:
+    def __init__(self, image, prefix="reconf-"):
+        self.image, self.prefix, self.lock = image, prefix, threading.Lock()
+        self.starts, self.last = [], {}   # starts: [(id, name)]; last: id -> (usage_usec, peak_bytes, n)
+        self.procs = []
+        self._start()
+
+    def _start(self):
+        subprocess.run(["docker", "rm", "-f", METER_NAME], capture_output=True, timeout=30)
+        ev = subprocess.Popen(["docker", "events", "--filter", "type=container", "--filter", "event=start",
+                               "--format", "{{.ID}} {{.Actor.Attributes.name}}"],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        me = subprocess.Popen(["docker", "run", "--rm", "--name", METER_NAME, "--network", "none",
+                               "-v", "/sys/fs/cgroup:/cg:ro", "--entrypoint", "sh", self.image, "-c", _METER_SH],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1,
+                              env={**os.environ, "MSYS_NO_PATHCONV": "1"})
+        self.procs = [ev, me]
+        threading.Thread(target=self._events, args=(ev,), daemon=True).start()
+        threading.Thread(target=self._meter, args=(me,), daemon=True).start()
+        time.sleep(2)
+
+    def _events(self, proc):
+        for line in proc.stdout:
+            parts = line.split()
+            if len(parts) == 2 and parts[1].startswith(self.prefix):
+                with self.lock: self.starts.append((parts[0], parts[1]))
+
+    def _meter(self, proc):
+        for line in proc.stdout:
+            parts = line.split()
+            if len(parts) < 2 or not parts[1].isdigit():
+                continue
+            peak = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 0
+            with self.lock:
+                u0, p0, n = self.last.get(parts[0], (0, 0, 0))
+                self.last[parts[0]] = (max(u0, int(parts[1])), max(p0, peak), n + 1)
+
+    def mark(self):
+        if any(p.poll() is not None for p in self.procs):
+            self.close(); self._start()
+        with self.lock:
+            return len(self.starts)
+
+    def measure(self, i0):
+        with self.lock:
+            started = self.starts[i0:]
+            got = [self.last.get(cid) for cid, _ in started]
+        cpu_us = sum(g[0] for g in got if g)
+        peak = max((g[1] for g in got if g), default=0)
+        return (int(cpu_us / 1000), round(peak / 2**20, 2),
+                {"n_containers": len(started), "unmetered": sum(1 for g in got if not g),
+                 "n_readings": sum(g[2] for g in got if g)})
+
+    def close(self):
+        for p in self.procs:
+            if p.poll() is None: p.terminate()
+        subprocess.run(["docker", "rm", "-f", METER_NAME], capture_output=True, timeout=30)
+
 # Quyen oracle cua phong lab: doc log defender quanh moi action. Policy/adapter khong thay.
 class Oracle:
-    def __init__(self, build_dir, waf_containers, settle_s=3):
+    def __init__(self, build_dir, waf_containers, settle_s=3, sampler=None):
         self.eve = os.path.join(build_dir, "suricata", "logs", "eve.json")
         self.zh = os.path.join(build_dir, "zeek", "logs", "http.log")
         self.zd = os.path.join(build_dir, "zeek", "logs", "dns.log")
-        self.waf, self.settle_s = list(waf_containers), settle_s
+        self.waf, self.settle_s, self.sampler = list(waf_containers), settle_s, sampler
 
     def _zeek(self):
         return collect_zeek_events(_read_lines(self.zh), _read_lines(self.zd))
 
     def mark(self):
         t0 = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        return len(_read_lines(self.eve)), self._zeek(), t0
+        return len(_read_lines(self.eve)), self._zeek(), t0, (self.sampler.mark() if self.sampler else 0)
+
+    def resources(self, mark):
+        return self.sampler.measure(mark[3]) if self.sampler else (0, 0.0, {})
 
     def measure(self, mark):
-        n0, z0, t0 = mark
+        n0, z0, t0 = mark[:3]
         time.sleep(self.settle_s)
         alerts = collect_ids_alerts(_read_lines(self.eve)[n0:])
         for c in self.waf:
@@ -76,8 +146,37 @@ def by_view(alerts):
     return out
 
 def _cost(c):
-    return {"requests": c.requests, "bytes": c.bytes_, "wall_ms": c.wall_ms,
+    return {"requests": c.requests, "bytes": c.bytes_, "wall_ms": c.wall_ms, "cpu_ms": c.cpu_ms, "mem_mb": c.mem_mb,
             "alerts": dict(c.alerts), "responses": dict(c.responses)}
+
+def _template_paths(templates_dir):
+    import glob, yaml
+    out = []
+    for p in sorted(glob.glob(os.path.join(templates_dir, "*.yaml"))):
+        with open(p, encoding="utf-8") as fh:
+            for blk in yaml.safe_load(fh).get("http", []):
+                out += [x.replace("{{BaseURL}}", "") or "/" for x in blk.get("path", [])]
+    return out
+
+# Khoa (lop:dich:duong dan) cua tung request ma action gui, dung de do request lap. Phan giai DNS noi bo
+# cua httpx/nuclei khong tinh (adapter khong dem no la request). Request retry 429 dem rieng (= lap).
+def request_keys(a, cost):
+    p, t = a.params, a.target
+    if a.name == "passive_dns":
+        names = [f"{w}.{t}" for w in p["wordlist"]]
+        if p.get("wildcard_filter", True): names.append(f"wc-{a.id[:12]}.{t}")
+        keys = ["dns:" + n for n in names]
+    elif a.name == "http_probe":
+        keys = [f"http:{t}:{p.get('port', 80)}/"]
+    elif a.name == "naabu":
+        keys = [f"tcp:{t}:{x}" for x in p["ports"].split(",") if x]
+    elif a.name == "content_discovery":
+        keys = [f"http:{t}:80/" + w.lstrip("/") for w in ["_recon_404_probe_zzq"] + list(p["wordlist"])]
+    elif a.name == "nuclei":
+        keys = [f"http:{t}:80/" + x.lstrip("/") for x in _template_paths(p["templates_dir"])]
+    else:
+        keys = []
+    return keys, max(cost.requests - len(keys), 0), cost.requests - len(keys) < 0
 
 def _params(a):
     return {k: (len(v) if k == "wordlist" else v) for k, v in a.params.items()
@@ -107,18 +206,23 @@ def run_policy(policy, budget, truth, oracle, scope, audit_path):
             continue
         facts, cost, obs = result
         cost.alerts = oracle.measure(mark)
+        cost.cpu_ms, cost.mem_mb, res = oracle.resources(mark)
+        keys, retries, key_mismatch = request_keys(action, cost)
         if action.name == "naabu":
             with open(obs.raw_ref[len("file://"):], encoding="utf-8") as fh:
                 open_ports[action.target] = parse_naabu_ports(fh.read())
         for f in facts: upsert(found, f)
         for ef in infer_exposures(found): upsert(found, ef)
         gw.charge({"requests": cost.requests, "wall_ms": cost.wall_ms})
+        peak = max(total.mem_mb if trace else 0.0, cost.mem_mb)
         total = total.merge(cost)
+        total.mem_mb = peak   # merge cong don mem_mb; voi RAM chi dinh moi co nghia
         m = prf1_by_type(found, truth)
         audit.append({**entry, "n_facts": len(facts), "footprint": cost.alerts})
         trace.append({"i": len(trace), "step": kind, "obs_status": obs.status,
                       "action": {"name": action.name, "target": action.target, "params": _params(action)},
-                      "cost": _cost(cost), "cum_cost": _cost(total),
+                      "cost": _cost(cost), "cum_cost": _cost(total), "resource_sampling": res,
+                      "req_keys": keys, "req_retries": retries, "req_key_mismatch": key_mismatch,
                       "footprint_by_view": by_view(cost.alerts), "cum_footprint_by_view": by_view(total.alerts),
                       "n_found": len(found), "n_verified": m["overall"]["tp"], "prf1": m})
     degraded = [{"i": s["i"], "name": s["action"]["name"], "target": s["action"]["target"],
@@ -175,7 +279,7 @@ if __name__ == "__main__":
 
     ap = argparse.ArgumentParser()
     ap.add_argument("topo", nargs="?", default="t01")
-    ap.add_argument("--policies", default="passive_only,fixed_low,fixed_default,fixed_aggressive,random,greedy_static_yield")
+    ap.add_argument("--policies", default="passive_only,fixed_low,fixed_default,fixed_aggressive,random,greedy_static_yield,auto_recon_historical")
     ap.add_argument("--seeds", default="1,2,3,4,5")
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--max-requests", type=int, default=200)
@@ -186,10 +290,12 @@ if __name__ == "__main__":
     ap.add_argument("--skip-existing", action="store_true")
     ap.add_argument("--allow-heldout", action="store_true")
     ap.add_argument("--no-wildcard-filter", action="store_true")
+    ap.add_argument("--variant", default="", help="nhan run phu (vd unbounded); can --tag, khong vao dataset chinh")
+    ap.add_argument("--no-resources", action="store_true")
     a = ap.parse_args()
-    if a.no_wildcard_filter and not a.tag:
-        sys.exit("--no-wildcard-filter can --tag rieng (vd _naive) de khong lan vao dataset chinh")
-    variant = "naive_nowildcard" if a.no_wildcard_filter else None
+    if (a.no_wildcard_filter or a.variant) and not a.tag:
+        sys.exit("--no-wildcard-filter/--variant can --tag rieng de khong lan vao dataset chinh")
+    variant = "naive_nowildcard" if a.no_wildcard_filter else (a.variant or None)
 
     import yaml
     with open(os.path.join(ROOT, "range", "spec", "manifest.yaml"), encoding="utf-8") as fh:
@@ -201,7 +307,8 @@ if __name__ == "__main__":
     truth = generate_facts(spec)
     sds = [sd for d in spec["domains"] for sd in d["subdomains"]]
     waf = [sd["name"] for sd in sds if any(s.get("waf") for s in sd["services"])]
-    oracle = Oracle(os.path.join(ROOT, "range", "gen", "build", a.topo), waf)
+    sampler = None if a.no_resources else CgroupMeter(HTTPX_IMAGE)
+    oracle = Oracle(os.path.join(ROOT, "range", "gen", "build", a.topo), waf, sampler=sampler)
     scope = {"domains": [d["name"] for d in spec["domains"]], "cidrs": [spec["network"]], "killfile": "KILL"}
     env = {"resolver": "10.10.0.53", "network": "range_net",
            "templates_dir": os.path.abspath(os.path.join(ROOT, "range", "nuclei", "templates"))}
@@ -224,7 +331,7 @@ if __name__ == "__main__":
                 print(f"[{pname} {lbl}{val}] (da co, bo qua)")
                 continue
             cls = POLICIES[pname]
-            kw = {"intensity": dataclasses.replace(PROFILES[cls.profile], wildcard_filter=False)} if variant else {}
+            kw = {"intensity": dataclasses.replace(PROFILES[cls.profile], wildcard_filter=False)} if a.no_wildcard_filter else {}
             make = ((lambda v=val: cls(scope["domains"], env, seed=v, **kw)) if pname == "random"
                     else (lambda: cls(scope["domains"], env, **kw)))
             run = run_clean(make, budget, truth, oracle, scope, stem, out_dir, k=a.max_reruns)
@@ -253,3 +360,4 @@ if __name__ == "__main__":
         print(f"  responses/run   : {[r['trace'][-1]['cum_cost']['responses'] if r['trace'] else {} for r, _ in sums]}")
         print(f"  order run1      : {[t['step'][:5] + '@' + t['action']['target'].split('.')[0] for t in sums[0][0]['trace']]}")
         print(f"  stop / audit_ok : {col('stop_reason')} / {col('audit_ok')}\n")
+    if sampler: sampler.close()

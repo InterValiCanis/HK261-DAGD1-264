@@ -25,13 +25,29 @@ class Intensity:
     cd_wordlist_size: Optional[int] = None
     ports: str = "22,80,443,3306,8080,8443"
     wildcard_filter: bool = True
+    cd_extensions: tuple = ()
 
 TOP20 = "21,22,23,25,53,80,110,143,443,445,3306,3389,5432,6379,8000,8080,8081,8443,8888,9200"
+# nmap top-100 TCP (= tap `-top-ports 100` mac dinh cua naabu, cung la top-100 bigRecon dung)
+TOP100 = ("7,9,13,21,22,23,25,26,37,53,79,80,81,88,106,110,111,113,119,135,139,143,144,179,199,389,427,443,444,"
+          "445,465,513,514,515,543,544,548,554,587,631,646,873,990,993,995,1025,1026,1027,1028,1029,1110,1433,1720,"
+          "1723,1755,1900,2000,2001,2049,2121,2717,3000,3128,3306,3389,3986,4899,5000,5009,5051,5060,5101,5190,"
+          "5357,5432,5631,5666,5800,5900,6000,6001,6646,7070,8000,8008,8009,8080,8081,8443,8888,9100,9999,10000,"
+          "32768,49152,49153,49154,49155,49156,49157")
+BIGRECON_EXT = ("php", "asp", "aspx", "txt", "conf", "db", "sql", "json")
 PROFILES = {
     "low": Intensity(rate_per_min=30, dns_wordlist_size=4, cd_wordlist_size=3, ports="80,443"),
     "default": Intensity(),
     "aggressive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
+    "historical_basic": Intensity(rate_per_min=300, ports="80,443"),
+    "historical_moderate": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
+    "historical_comprehensive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt",
+                                          ports=TOP100, cd_extensions=BIGRECON_EXT),
 }
+
+def with_extensions(words, exts):
+    """Kieu dirsearch -e/-f cua bigRecon: giu tu goc, them w.ext cho tu chua co duoi."""
+    return list(words) + [f"{w}.{e}" for w in words if w and "." not in w.rsplit("/", 1)[-1] for e in exts]
 
 # Thu duy nhat policy duoc thay: fact da thu + cong mo (stdout naabu) + ngan sach con lai.
 # Khong co truong telemetry/alert/footprint -> policy attacker-blind theo cau truc.
@@ -102,6 +118,8 @@ class Policy:
 
     def _content_discovery(self, view):
         wl = load_wordlist(self.intensity.cd_wordlist)[:self.intensity.cd_wordlist_size]
+        if self.intensity.cd_extensions:
+            wl = with_extensions(wl, self.intensity.cd_extensions)
         return [self._act("content_discovery", "httpx", h, HTTPX_IMAGE, 180,
                           wordlist=wl, rate_per_min=self.intensity.rate_per_min) for h in view.hosts()]
 
@@ -141,6 +159,31 @@ class FixedDefault(StepPolicy):
 
 class FixedAggressive(StepPolicy):
     name, profile, steps = "fixed_aggressive", "aggressive", FULL
+
+# Baseline lich su: tai lap WORKFLOW (khong chep ma Go) cua hai cong cu tien nhiem
+#   - nguyenminhlinh/recon (autorecon): preset basic/moderate/comprehensive, pipeline
+#     subdomain -> port/service -> tech -> dir/url -> vuln, chay het moi buoc.
+#   - Ptchakra/bigRecon: naabu top-100 -> httpx -> dirsearch -e php,asp,aspx,txt,conf,db,sql,json -> nuclei.
+# Triet ly "run everything": khong doc budget/footprint; budget chi cat cut qua Gateway nhu moi policy.
+# Khac ban goc (co chu dich, do range dong):
+#   - OSINT (amass/subfinder, crt.sh) + wordlist trieu dong -> co lai thanh brute-force DNS dns_common.
+#   - fetch_url/crawl (waybackurls, gau, katana) -> ngoai lab, khong tai lap; chi giu dir brute-force.
+#   - Chay TUAN TU (concurrency=1) thay vi song song: chi doi wall-time, khong doi coverage/so alert.
+#   - nuclei: toan bo template co trong range (= template da pin).
+class AutoReconHistorical(StepPolicy):
+    name, profile, steps = "auto_recon_historical", "historical_comprehensive", FULL
+    PRESETS = ("basic", "moderate", "comprehensive")
+
+    def __init__(self, seeds, env, preset="comprehensive", **k):
+        if preset not in self.PRESETS:
+            raise ValueError(preset)
+        k.setdefault("intensity", PROFILES["historical_" + preset])
+        super().__init__(seeds, env, **k)
+        self.preset = preset
+
+    def describe(self):
+        return {**super().describe(), "preset": self.preset,
+                "provenance": ["github.com/nguyenminhlinh/recon", "github.com/Ptchakra/bigRecon"]}
 
 # Doi chung ngay tho: moi buoc chon ngau nhien LOAI action hop le, roi ngau nhien MUC TIEU. Khong hoc.
 class RandomPolicy(Policy):
@@ -203,4 +246,5 @@ class GreedyStaticYield(Policy):
         best = min(scored, key=lambda s: (-s[0], s[1], s[2], s[3]))
         return self._issue(best[4], best[5])
 
-POLICIES = {p.name: p for p in (PassiveOnly, FixedLow, FixedDefault, FixedAggressive, RandomPolicy, GreedyStaticYield)}
+POLICIES = {p.name: p for p in (PassiveOnly, FixedLow, FixedDefault, FixedAggressive, RandomPolicy,
+                                GreedyStaticYield, AutoReconHistorical)}

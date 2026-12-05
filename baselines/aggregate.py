@@ -8,16 +8,29 @@ from baselines.runner import summarize
 
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 CPS = (10, 25, 50, 100, 200)
-STAT_METRICS = ("recall", "precision", "requests", "waf", "ids", "zeek", "cov@25", "cov@50", "cov@100")
-PARETO_PAIRS = (("recall", "ids"), ("recall", "requests"))
-ORDER = ("passive_only", "fixed_low", "fixed_default", "fixed_aggressive", "random", "greedy_static_yield")
+STAT_METRICS = ("recall", "precision", "requests", "waf", "ids", "zeek", "cov@25", "cov@50", "cov@100",
+                "cpu_ms", "mem_mb", "dup_rate", "dup_rate_noretry")
+PARETO_PAIRS = (("recall", "ids"), ("recall", "requests"), ("recall", "cpu_ms"))
+ORDER = ("passive_only", "fixed_low", "fixed_default", "fixed_aggressive", "random", "greedy_static_yield",
+         "auto_recon_historical")
+NOISE = ("requests", "ids", "zeek", "waf", "cpu_ms")
 
 def dev_topologies(root):
     import yaml
     with open(os.path.join(root, "range", "spec", "manifest.yaml"), encoding="utf-8") as fh:
         return {t["id"] for t in yaml.safe_load(fh)["topologies"] if t["split"] == "dev"}
 
-def load_rows(out_dir, dev):
+# Ti le request lap: cung khoa lop:dich:duong-dan da gui truoc do trong run, cong request retry 429.
+def dup_stats(trace):
+    if not trace or "req_keys" not in trace[0]:
+        return None, None, None
+    keys = [k for s in trace for k in s["req_keys"]]
+    retries = sum(s["req_retries"] for s in trace)
+    rep = len(keys) - len(set(keys))
+    tot = len(keys) + retries
+    return ((rep + retries) / tot if tot else 0.0), (rep / len(keys) if keys else 0.0), retries
+
+def load_rows(out_dir, dev, variants=False):
     rows = []
     for p in sorted(glob.glob(os.path.join(out_dir, "*.json"))):
         if p.endswith("_DEGRADED.json"):
@@ -25,12 +38,14 @@ def load_rows(out_dir, dev):
         with open(p, encoding="utf-8") as fh:
             r = json.load(fh)
         topo = r.get("topology") or os.path.basename(p).split("_")[0]
-        if topo not in dev or r.get("variant"):
+        if topo not in dev or bool(r.get("variant")) != variants:
             continue
         s = summarize(r, CPS)
         resp = r["trace"][-1]["cum_cost"]["responses"] if r["trace"] else {}
         f = r["final"]
-        row = {"policy": r["policy"], "topology": topo, "rep": r.get("rep", os.path.basename(p)[:-5].rsplit("_", 1)[-1]),
+        dup, dup_nr, retries = dup_stats(r["trace"])
+        cum = r["trace"][-1]["cum_cost"] if r["trace"] else {}
+        row = {"policy": r["policy"], "variant": r.get("variant") or "", "topology": topo, "rep": r.get("rep", os.path.basename(p)[:-5].rsplit("_", 1)[-1]),
                "precision": f["overall"]["precision"], "recall": f["overall"]["recall"], "f1": f["overall"]["f1"]}
         for t in TYPES:
             row[f"recall_{t}"] = f[t]["recall"] if t in f else None
@@ -39,6 +54,8 @@ def load_rows(out_dir, dev):
         row.update({"req_per_verified": s["req_per_verified"], "ttfv_requests": s["ttfv_requests"],
                     "resp_403": resp.get("403", 0), "resp_429": resp.get("429", 0),
                     "resp_timeout": resp.get("timeout", 0), "resp_error": resp.get("error", 0),
+                    "cpu_ms": cum.get("cpu_ms"), "mem_mb": cum.get("mem_mb"),
+                    "dup_rate": dup, "dup_rate_noretry": dup_nr, "retry_requests": retries,
                     "n_actions": s["n_actions"], "stop_reason": s["stop_reason"],
                     "reruns": r.get("reruns", 0), "degraded": r.get("degraded", False)})
         rows.append(row)
@@ -70,7 +87,8 @@ def stats(rows):
     return {k: {m: describe([r[m] for r in v]) for m in STAT_METRICS} for k, v in group(rows).items()}
 
 def pareto(stat, topo, benefit, cost):
-    pts = {p: (s[benefit]["median"], s[cost]["median"]) for (t, p), s in stat.items() if t == topo}
+    pts = {p: (s[benefit]["median"], s[cost]["median"]) for (t, p), s in stat.items()
+           if t == topo and s.get(benefit) and s.get(cost)}
     out = {}
     for p, (b, c) in pts.items():
         dom = [q for q, (b2, c2) in pts.items() if q != p and b2 >= b and c2 <= c and (b2 > b or c2 < c)]
@@ -112,16 +130,39 @@ def main(out_dir, res_dir):
 
     cross = []
     for t in topos:
-        for p in ("fixed_default", "greedy_static_yield"):
+        for p in ("fixed_default", "greedy_static_yield", "auto_recon_historical"):
             if (t, p) in stat:
                 s = stat[(t, p)]
                 svc = describe([r["recall_service"] for r in group(rows)[(t, p)]])
                 cross.append({"topology": t, "policy": p, "recall": s["recall"]["median"], "recall_service": svc["median"],
                               "requests": s["requests"]["median"], "ids": s["ids"]["median"], "zeek": s["zeek"]["median"],
+                              "waf": s["waf"]["median"], "cpu_ms": s["cpu_ms"]["median"] if s["cpu_ms"] else None,
                               "front_recall_ids": pareto(stat, t, "recall", "ids")[p]["front"]})
     if cross:
         _write_csv(os.path.join(res_dir, "crossover.csv"), cross)
-    return rows, stat, topos, cross
+
+    # Historical (tool thuc te) so voi greedy/default: boi so footprint, ca ban cat budget lan ban chay het.
+    var = load_rows(out_dir, dev, variants=True)
+    if var:
+        _write_csv(os.path.join(res_dir, "variants.csv"), var)
+    hist = {t: ("budget", {m: stat[(t, "auto_recon_historical")][m]["median"] for m in ("recall",) + NOISE})
+            for t in topos if (t, "auto_recon_historical") in stat}
+    noise = []
+    for t in topos:
+        refs = [("auto_recon_historical", "budget", hist[t][1])] if t in hist else []
+        refs += [(r["policy"], r["variant"], {m: r[m] for m in ("recall",) + NOISE})
+                 for r in var if r["topology"] == t and r["policy"] == "auto_recon_historical"]
+        for hp, hv, h in refs:
+            for base in ("greedy_static_yield", "fixed_default"):
+                if (t, base) not in stat: continue
+                b = {m: stat[(t, base)][m]["median"] for m in ("recall",) + NOISE}
+                noise.append({"topology": t, "historical": hv, "baseline": base,
+                              "recall_hist": h["recall"], "recall_base": b["recall"],
+                              **{f"x_{m}": (h[m] / b[m]) if b[m] else None for m in NOISE},
+                              **{f"{m}_hist": h[m] for m in NOISE}, **{f"{m}_base": b[m] for m in NOISE}})
+    if noise:
+        _write_csv(os.path.join(res_dir, "historical_noise.csv"), noise)
+    return rows, stat, topos, cross, var, noise
 
 def fmt(d, ratio):
     if not d:
@@ -132,13 +173,13 @@ def fmt(d, ratio):
 if __name__ == "__main__":
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "out")
     res_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.join(HERE, "results")
-    rows, stat, topos, cross = main(out_dir, res_dir)
+    rows, stat, topos, cross, var, noise = main(out_dir, res_dir)
     print(f"{len(rows)} run, topology: {topos} -> {res_dir}")
-    for m in ("recall", "requests", "ids", "zeek", "waf", "cov@25", "cov@50", "cov@100"):
+    for m in ("recall", "requests", "ids", "zeek", "waf", "cov@25", "cov@50", "cov@100", "cpu_ms", "mem_mb", "dup_rate", "dup_rate_noretry"):
         print(f"\n== {m}: median [IQR] ==")
         print(f"{'policy':20s} " + " ".join(f"{t:>20s}" for t in topos))
         for p in ORDER:
-            print(f"{p:20s} " + " ".join(f"{fmt(stat.get((t, p), {}).get(m), m.startswith(('recall', 'precision', 'cov'))):>20s}" for t in topos))
+            print(f"{p:20s} " + " ".join(f"{fmt(stat.get((t, p), {}).get(m), m.startswith(('recall', 'precision', 'cov', 'dup'))):>20s}" for t in topos))
     print("\n== bootstrap 95% CI cua median (recall | ids) ==")
     for p in ORDER:
         cells = []
@@ -149,12 +190,22 @@ if __name__ == "__main__":
     for t in topos:
         for b, c in PARETO_PAIRS:
             par = pareto(stat, t, b, c)
+            if not par: continue
             front = sorted((p for p in par if par[p]["front"]), key=lambda p: par[p]["cost"])
             print(f"\n[{t}] Pareto ({b} max, {c} min): front = " + ", ".join(f"{p}({par[p]['benefit']:.2f},{par[p]['cost']:g})" for p in front))
             for p in ORDER:
                 if p in par and not par[p]["front"]:
                     print(f"   bi troi: {p}({par[p]['benefit']:.2f},{par[p]['cost']:g}) <- {par[p]['dominated_by']}")
     if cross:
-        print("\n== cross-over greedy vs fixed_default ==")
+        print("\n== cross-over greedy vs fixed_default vs historical ==")
         for c in cross:
-            print(f"  {c['topology']} {c['policy']:20s} recall={c['recall']:.3f} service={c['recall_service']:.2f} req={c['requests']:g} ids={c['ids']:g} zeek={c['zeek']:g} front(recall,ids)={c['front_recall_ids']}")
+            print(f"  {c['topology']} {c['policy']:22s} recall={c['recall']:.3f} service={c['recall_service']:.2f} req={c['requests']:g} ids={c['ids']:g} zeek={c['zeek']:g} waf={c['waf']:g} cpu_ms={c['cpu_ms']} front(recall,ids)={c['front_recall_ids']}")
+    if var:
+        print("\n== run phu (variant, khong vao dataset chinh) ==")
+        for r in var:
+            print(f"  {r['topology']} {r['policy']} [{r['variant']}] recall={r['recall']:.3f} P={r['precision']:.3f} req={r['requests']} ids={r['ids']} zeek={r['zeek']} waf={r['waf']} cpu_ms={r['cpu_ms']} mem_mb={r['mem_mb']} dup={r['dup_rate']} stop={r['stop_reason']}")
+    if noise:
+        print("\n== historical / baseline (boi so footprint, median) ==")
+        for n in noise:
+            xs = " ".join(f"{m}x{n['x_'+m]:.2f}" if n['x_'+m] is not None else f"{m}x-" for m in NOISE)
+            print(f"  {n['topology']} hist[{n['historical']}] vs {n['baseline']:20s} recall {n['recall_hist']:.3f} vs {n['recall_base']:.3f} | {xs}")
