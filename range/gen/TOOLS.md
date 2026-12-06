@@ -45,3 +45,8 @@ sha256 tính trên file LF. nuclei.py ghi sha256 này vào `attributes["template
 | thành phần | image | ghi chú |
 |---|---|---|
 | `meter-reconf` (CgroupMeter) | httpx digest ở mục Adapter recon, `--entrypoint sh` | `--network none`, mount `/sys/fs/cgroup` chỉ-đọc; đọc `cpu.stat usage_usec` + `memory.peak` của container `reconf-*` mỗi ~0.1 s. Không gửi traffic, policy không đọc được. |
+
+## Defender rules (eval)
+- ET Open: sha256 314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c, 53,151 luật, EXTERNAL_NET=any (attacker cùng /24).
+- CRS: BLOCKING_PARANOIA=1 + DETECTION_PARANOIA=2 (PL2 chỉ log).
+- Cờ compose.py: --et-open, --crs-detect-pl=2 (mặc định tắt → M3 tái lập nguyên trạng).
