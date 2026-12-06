@@ -34,11 +34,13 @@ TOP100 = ("7,9,13,21,22,23,25,26,37,53,79,80,81,88,106,110,111,113,119,135,139,1
           "1723,1755,1900,2000,2001,2049,2121,2717,3000,3128,3306,3389,3986,4899,5000,5009,5051,5060,5101,5190,"
           "5357,5432,5631,5666,5800,5900,6000,6001,6646,7070,8000,8008,8009,8080,8081,8443,8888,9100,9999,10000,"
           "32768,49152,49153,49154,49155,49156,49157")
+TOP10 = "21,22,23,25,80,110,139,443,445,3389"   # nmap --top-ports 10
 BIGRECON_EXT = ("php", "asp", "aspx", "txt", "conf", "db", "sql", "json")
 PROFILES = {
     "low": Intensity(rate_per_min=30, dns_wordlist_size=4, cd_wordlist_size=3, ports="80,443"),
     "default": Intensity(),
     "aggressive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
+    "default_top10": Intensity(ports=TOP10),
     "historical_basic": Intensity(rate_per_min=300, ports="80,443"),
     "historical_moderate": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
     "historical_comprehensive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt",
@@ -69,6 +71,7 @@ class Policy:
     """next(view) -> (kind, Action) | None. Chi nhan AttackerView; moi action phat toi da 1 lan."""
     name = "base"
     profile = "default"
+    seeded = False
 
     def __init__(self, seeds, env, intensity=None, allowed=PASSIVE | ACTIVE):
         intensity = intensity or PROFILES[self.profile]
@@ -187,7 +190,7 @@ class AutoReconHistorical(StepPolicy):
 
 # Doi chung ngay tho: moi buoc chon ngau nhien LOAI action hop le, roi ngau nhien MUC TIEU. Khong hoc.
 class RandomPolicy(Policy):
-    name = "random"
+    name, seeded = "random", True
 
     def __init__(self, seeds, env, seed=0, **k):
         super().__init__(seeds, env, **k)
@@ -203,6 +206,44 @@ class RandomPolicy(Policy):
         names = sorted({a.name for _, a in cands})
         name = self.rng.choice(names)
         pool = sorted((c for c in cands if c[1].name == name), key=lambda c: (c[1].target, str(c[1].params.get("port"))))
+        return self._issue(*self.rng.choice(pool))
+
+class DefaultTop10(StepPolicy):
+    name, profile, steps = "default_top10", "default_top10", FULL
+
+# Bandit epsilon-greedy theo LOAI action. Phan thuong chi tu thu attacker thay duoc:
+# so fact moi / so request ton (delta budget_left) cua action truoc. Khoi tao lac quan: thu moi loai 1 lan.
+class EpsGreedyBandit(Policy):
+    name, seeded = "bandit_eps", True
+
+    def __init__(self, seeds, env, seed=0, eps=0.1, **k):
+        super().__init__(seeds, env, **k)
+        self.seed, self.eps, self.rng = seed, eps, random.Random(seed)
+        self.q, self.n, self._last = {}, {}, None
+
+    def describe(self):
+        return {**super().describe(), "seed": self.seed, "eps": self.eps, "reward": "new_facts/request"}
+
+    def next(self, view):
+        if self._last:
+            kind, nf, left = self._last
+            spent = left - view.budget_left.get("requests", 0)
+            r = (len(view.facts) - nf) / max(spent, 1)
+            self.n[kind] = self.n.get(kind, 0) + 1
+            self.q[kind] = self.q.get(kind, 0.0) + (r - self.q.get(kind, 0.0)) / self.n[kind]
+        cands = self.candidates(view)
+        if not cands:
+            return None
+        arms = [k for k in KINDS if any(c[0] == k for c in cands)]
+        untried = [k for k in arms if k not in self.n]
+        if untried:
+            kind = untried[0]
+        elif self.rng.random() < self.eps:
+            kind = self.rng.choice(arms)
+        else:
+            kind = max(arms, key=lambda k: (self.q[k], -KINDS.index(k)))
+        pool = sorted((c for c in cands if c[0] == kind), key=lambda c: (c[1].target, str(c[1].params.get("port"))))
+        self._last = (kind, len(view.facts), view.budget_left.get("requests", 0))
         return self._issue(*self.rng.choice(pool))
 
 # Prior TINH cua operator (fact moi ky vong / action), quyet dinh truoc khi chay, KHONG cap nhat.
@@ -247,4 +288,4 @@ class GreedyStaticYield(Policy):
         return self._issue(best[4], best[5])
 
 POLICIES = {p.name: p for p in (PassiveOnly, FixedLow, FixedDefault, FixedAggressive, RandomPolicy,
-                                GreedyStaticYield, AutoReconHistorical)}
+                                GreedyStaticYield, AutoReconHistorical, DefaultTop10, EpsGreedyBandit)}

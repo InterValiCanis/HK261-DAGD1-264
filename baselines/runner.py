@@ -16,7 +16,21 @@ from baselines.policy import POLICIES, PROFILES, freeze
 
 RUNNERS = {"passive_dns": run_passive_dns, "http_probe": run_http_probe, "naabu": run_naabu,
            "content_discovery": run_content_discovery, "nuclei": run_nuclei}
-VIEWS = ("waf", "ids", "zeek")
+VIEWS = ("waf", "ids", "zeek", "waf_pl2", "ids_et")
+_CRS_PL_MAP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "range", "rules", "crs", "crs-4.30.0-paranoia.json")
+with open(_CRS_PL_MAP, encoding="utf-8") as _fh:
+    CRS_PL = json.load(_fh)["rule_pl"]
+
+# ids = luat tu viet (sid 1xxxxxx), ids_et = ET Open; waf = rule CRS <= PL1 (= view cu), waf_pl2 = <= PL2.
+def views_of(key):
+    src, rest = key.split(":", 1)
+    rid = rest.split("|")[0]
+    if src == "ids":
+        return ("ids",) if rid.isdigit() and 1000000 <= int(rid) < 2000000 else ("ids_et",)
+    if src == "waf":
+        pl = CRS_PL.get(rid) or 1
+        return ("waf", "waf_pl2") if pl <= 1 else (("waf_pl2",) if pl == 2 else ())
+    return (src,)
 FAILURES = ("timeout", "error")
 
 @dataclass(frozen=True)
@@ -125,7 +139,7 @@ class Oracle:
         return alerts
 
 # Readiness: gui probe warm-up (ngoai so do) toi khi IDS + Zeek(http, dns) deu thuc su ghi nhan.
-def warm_up(oracle, env, host, timeout_s=120):
+def warm_up(oracle, env, host, timeout_s=300):
     t0, tries = time.monotonic(), 0
     while time.monotonic() - t0 < timeout_s:
         tries += 1
@@ -142,7 +156,8 @@ def warm_up(oracle, env, host, timeout_s=120):
 def by_view(alerts):
     out = dict.fromkeys(VIEWS, 0)
     for k, v in alerts.items():
-        out[k.split(":", 1)[0]] += v
+        for vw in views_of(k):
+            out[vw] += v
     return out
 
 def _cost(c):
@@ -229,7 +244,7 @@ def run_policy(policy, budget, truth, oracle, scope, audit_path):
                  "responses": {k: v for k, v in s["cost"]["responses"].items() if k in FAILURES}}
                 for s in trace if s["obs_status"] == "degraded"]
     return {"policy": policy.name, "budget": asdict(budget), "config": policy.describe(),
-            "stop_reason": stop or "plan_exhausted", "audit_ok": audit.verify(),
+            "stop_reason": stop or "plan_exhausted", "audit_ok": audit.verify() if trace else True,
             "degraded": bool(degraded), "degraded_actions": degraded, "trace": trace,
             "final": trace[-1]["prf1"] if trace else prf1_by_type({}, truth),
             "facts": [{"type": k[0], "value": k[1], "state": f.state.value, "n_prov": len(f.provenance)}
@@ -292,6 +307,7 @@ if __name__ == "__main__":
     ap.add_argument("--no-wildcard-filter", action="store_true")
     ap.add_argument("--variant", default="", help="nhan run phu (vd unbounded); can --tag, khong vao dataset chinh")
     ap.add_argument("--no-resources", action="store_true")
+    ap.add_argument("--out-dir", default="")
     a = ap.parse_args()
     if (a.no_wildcard_filter or a.variant) and not a.tag:
         sys.exit("--no-wildcard-filter/--variant can --tag rieng de khong lan vao dataset chinh")
@@ -314,13 +330,13 @@ if __name__ == "__main__":
            "templates_dir": os.path.abspath(os.path.join(ROOT, "range", "nuclei", "templates"))}
     budget = Budget(a.max_requests, a.max_wall_ms)
     cps = [int(x) for x in a.checkpoints.split(",")]
-    out_dir = os.path.join(HERE, "out"); os.makedirs(out_dir, exist_ok=True)
+    out_dir = a.out_dir or os.path.join(HERE, "out"); os.makedirs(out_dir, exist_ok=True)
     warm_host = f"{sds[0]['name']}.{spec['domains'][0]['name']}"
     print("warm-up:", warm_up(oracle, env, warm_host))
 
     for pname in a.policies.split(","):
         sums = []
-        reps = ([("s", int(x)) for x in a.seeds.split(",")] if pname == "random"
+        reps = ([("s", int(x)) for x in a.seeds.split(",")] if POLICIES[pname].seeded
                 else [("run", i + 1) for i in range(a.runs)])
         for i, (lbl, val) in enumerate(reps):
             stem = f"{a.topo}_{pname}{a.tag}_{lbl}{val}"
@@ -332,7 +348,7 @@ if __name__ == "__main__":
                 continue
             cls = POLICIES[pname]
             kw = {"intensity": dataclasses.replace(PROFILES[cls.profile], wildcard_filter=False)} if a.no_wildcard_filter else {}
-            make = ((lambda v=val: cls(scope["domains"], env, seed=v, **kw)) if pname == "random"
+            make = ((lambda v=val: cls(scope["domains"], env, seed=v, **kw)) if cls.seeded
                     else (lambda: cls(scope["domains"], env, **kw)))
             run = run_clean(make, budget, truth, oracle, scope, stem, out_dir, k=a.max_reruns)
             run.update({"topology": a.topo, "rep": f"{lbl}{val}", "variant": variant})
