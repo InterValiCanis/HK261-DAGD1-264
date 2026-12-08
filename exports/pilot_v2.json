@@ -1,0 +1,884 @@
+[
+ {
+  "template": "t01",
+  "seed": 1,
+  "free_c_gb_before": 10.71,
+  "manifest_sha256": "cdc5469a759b870b2a48ad07f3e8e6603f9361e9a847794e2bdff4fe72fdfbf2",
+  "network_internal": true,
+  "health_last": {
+   "home.example.lab:80": 301,
+   "home.example.lab:443": 404,
+   "objects.example.lab:9000": 403,
+   "objects.example.lab:9001": 200,
+   "orders.example.lab:80": 301,
+   "orders.example.lab:443": 404,
+   "orders.example.lab:8080": 301
+  },
+  "startup_s": 12.6,
+  "ram_mib_total": 972.8,
+  "ram_mib": {
+   "range_ids": 566.8,
+   "range_zeek": 92.4,
+   "v2_ct": 7.7,
+   "v2_dns": 10.2,
+   "v2_proxy": 18.0,
+   "v2_shop": 157.0,
+   "v2_storage": 69.3,
+   "v2_waf_shop": 45.5,
+   "v2_www": 5.9
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "home.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.237:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://home.example.lab:80",
+     "status": 301,
+     "location": "https://home.example.lab/",
+     "server": null
+    }
+   },
+   {
+    "endpoint": "home.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.237:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://home.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": "nginx"
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "home.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "objects.example.lab:9000",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.74:9000/http"
+    ],
+    "redirect_candidates": [
+     "http://objects.example.lab:9001"
+    ],
+    "exact": {
+     "url": "http://objects.example.lab:9000",
+     "status": 307,
+     "location": "http://objects.example.lab:9001",
+     "server": null
+    }
+   },
+   {
+    "endpoint": "objects.example.lab:9001",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.74:9001/http",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://objects.example.lab:9001",
+     "status": 200,
+     "location": null,
+     "server": "MinIO Console"
+    }
+   },
+   {
+    "endpoint": "orders.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.237:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://orders.example.lab:80",
+     "status": 301,
+     "location": "https://orders.example.lab/",
+     "server": null
+    }
+   },
+   {
+    "endpoint": "orders.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.237:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://orders.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": "nginx"
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "orders.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "orders.example.lab:8080",
+    "via": "proxy-dashboard",
+    "decision": "ok",
+    "responses": {
+     "404": 1
+    },
+    "facts": [
+     "service:10.10.0.237:8080/https"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://orders.example.lab:8080",
+     "status": 301,
+     "location": "http://orders.example.lab:8080/dashboard/",
+     "server": null
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.71
+ },
+ {
+  "template": "t01",
+  "seed": 2,
+  "free_c_gb_before": 10.71,
+  "manifest_sha256": "4475bd28d6be72354ff3a1adcf36b7210702912a402a85295df84a8b83eabe72",
+  "network_internal": true,
+  "health_last": {
+   "files.example.lab:9000": 403,
+   "files.example.lab:9001": 200,
+   "home.example.lab:80": 200,
+   "juice.example.lab:80": 301,
+   "juice.example.lab:443": 404,
+   "juice.example.lab:8080": 301
+  },
+  "startup_s": 10.6,
+  "ram_mib_total": 944.0,
+  "ram_mib": {
+   "range_ids": 547.4,
+   "range_zeek": 89.9,
+   "v2_ct": 5.6,
+   "v2_dns": 10.1,
+   "v2_proxy": 18.8,
+   "v2_shop": 155.2,
+   "v2_storage": 67.4,
+   "v2_waf_shop": 43.8,
+   "v2_www": 5.8
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "files.example.lab:9000",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.55:9000/http"
+    ],
+    "redirect_candidates": [
+     "http://files.example.lab:9001"
+    ],
+    "exact": {
+     "url": "http://files.example.lab:9000",
+     "status": 307,
+     "location": "http://files.example.lab:9001",
+     "server": null
+    }
+   },
+   {
+    "endpoint": "files.example.lab:9001",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.55:9001/http",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://files.example.lab:9001",
+     "status": 200,
+     "location": null,
+     "server": "MinIO Console"
+    }
+   },
+   {
+    "endpoint": "home.example.lab:80",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "404": 1
+    },
+    "facts": [
+     "service:10.10.0.165:443/https"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://home.example.lab:80",
+     "status": 200,
+     "location": null,
+     "server": "nginx"
+    }
+   },
+   {
+    "endpoint": "juice.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.165:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://juice.example.lab:80",
+     "status": 301,
+     "location": "https://juice.example.lab/",
+     "server": null
+    }
+   },
+   {
+    "endpoint": "juice.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.165:443/https",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://juice.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": "nginx"
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "juice.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "juice.example.lab:8080",
+    "via": "proxy-dashboard",
+    "decision": "ok",
+    "responses": {
+     "404": 1
+    },
+    "facts": [
+     "service:10.10.0.165:8080/https"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://juice.example.lab:8080",
+     "status": 301,
+     "location": "http://juice.example.lab:8080/dashboard/",
+     "server": null
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.71
+ },
+ {
+  "template": "t02",
+  "seed": 1,
+  "free_c_gb_before": 10.71,
+  "manifest_sha256": "0ed2306c6f11b7cc7f44099bff8e9ab1e6aaef541623db3e807a02f5619ed9aa",
+  "network_internal": true,
+  "health_last": {
+   "journal.example.lab:80": 500,
+   "mysql-admin.example.lab:8080": 200
+  },
+  "startup_s": 15.7,
+  "ram_mib_total": 947.6,
+  "ram_mib": {
+   "range_ids": 548.1,
+   "range_zeek": 90.3,
+   "v2_blog": 96.9,
+   "v2_ct": 5.6,
+   "v2_db_blog": 102.7,
+   "v2_dbadmin": 31.8,
+   "v2_dns": 10.4,
+   "v2_proxy": 6.0,
+   "v2_seed_blog": 0.0,
+   "v2_waf_blog": 55.8
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "journal.example.lab:80",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.220:80/http",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://journal.example.lab:80",
+     "status": 200,
+     "location": null,
+     "server": "nginx/1.27.5"
+    }
+   },
+   {
+    "endpoint": "mysql-admin.example.lab:8080",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.83:8080/http",
+     "technology:apache"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://mysql-admin.example.lab:8080",
+     "status": 200,
+     "location": null,
+     "server": "Apache/2.4.71 (Debian)"
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.71
+ },
+ {
+  "template": "t02",
+  "seed": 2,
+  "free_c_gb_before": 10.71,
+  "manifest_sha256": "b73f45195d3f062ba1fcaf4bfa75db99bb28237c6ca59825283f2d5d5b98c499",
+  "network_internal": true,
+  "health_last": {
+   "dbadmin.example.lab:8081": 200,
+   "updates.example.lab:80": 500
+  },
+  "startup_s": 17.2,
+  "ram_mib_total": 911.8,
+  "ram_mib": {
+   "range_ids": 549.3,
+   "range_zeek": 90.9,
+   "v2_blog": 75.0,
+   "v2_ct": 5.8,
+   "v2_db_blog": 90.9,
+   "v2_dbadmin": 27.1,
+   "v2_dns": 10.5,
+   "v2_proxy": 6.8,
+   "v2_seed_blog": 0.0,
+   "v2_waf_blog": 55.5
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "dbadmin.example.lab:8081",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.66:8081/http",
+     "technology:apache"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://dbadmin.example.lab:8081",
+     "status": 200,
+     "location": null,
+     "server": "Apache/2.4.71 (Debian)"
+    }
+   },
+   {
+    "endpoint": "updates.example.lab:80",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.88:80/http",
+     "technology:nginx"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://updates.example.lab:80",
+     "status": 200,
+     "location": null,
+     "server": "nginx"
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.66
+ },
+ {
+  "template": "t03",
+  "seed": 1,
+  "free_c_gb_before": 10.66,
+  "manifest_sha256": "753cb74908fe75163b2bd8dcb30e321e5adbcf0e94321a02d254a3948c349d4e",
+  "network_internal": true,
+  "health_last": {
+   "grafana.example.lab:80": 308,
+   "grafana.example.lab:443": 400,
+   "juice.example.lab:3000": 200,
+   "s3.example.lab:80": 308,
+   "s3.example.lab:443": 400,
+   "storage-admin.example.lab:80": 308,
+   "storage-admin.example.lab:443": 400
+  },
+  "startup_s": 14.8,
+  "ram_mib_total": 1092.2,
+  "ram_mib": {
+   "range_ids": 566.8,
+   "range_zeek": 91.0,
+   "v2_ct": 6.8,
+   "v2_dns": 10.4,
+   "v2_metrics": 185.5,
+   "v2_proxy": 10.8,
+   "v2_shop": 152.0,
+   "v2_storage": 68.9
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "grafana.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://grafana.example.lab:80",
+     "status": 308,
+     "location": "https://grafana.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "grafana.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://grafana.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": null
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "grafana.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "juice.example.lab:3000",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.85:3000/http"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://juice.example.lab:3000",
+     "status": 200,
+     "location": null,
+     "server": null
+    }
+   },
+   {
+    "endpoint": "s3.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https"
+    ],
+    "redirect_candidates": [
+     "http://s3.example.lab:9001"
+    ],
+    "exact": {
+     "url": "http://s3.example.lab:80",
+     "status": 308,
+     "location": "https://s3.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "s3.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https"
+    ],
+    "redirect_candidates": [
+     "http://s3.example.lab:9001"
+    ],
+    "exact": {
+     "url": "https://s3.example.lab:443",
+     "status": 307,
+     "location": "http://s3.example.lab:9001",
+     "server": null
+    },
+    "https_check": {
+     "status": 307,
+     "subject_an": [
+      "s3.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "storage-admin.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://storage-admin.example.lab:80",
+     "status": 308,
+     "location": "https://storage-admin.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "storage-admin.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.58:443/https",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://storage-admin.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": "MinIO Console"
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "storage-admin.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.64
+ },
+ {
+  "template": "t03",
+  "seed": 2,
+  "free_c_gb_before": 10.64,
+  "manifest_sha256": "33200337d035f6f8f6f3e7dc9896380c4103025401f491f216ce70391636c7a2",
+  "network_internal": true,
+  "health_last": {
+   "console.example.lab:80": 308,
+   "console.example.lab:443": 400,
+   "dash.example.lab:80": 308,
+   "dash.example.lab:443": 400,
+   "juice.example.lab:3000": 200,
+   "minio.example.lab:80": 308,
+   "minio.example.lab:443": 400
+  },
+  "startup_s": 15.6,
+  "ram_mib_total": 1058.1,
+  "ram_mib": {
+   "range_ids": 549.5,
+   "range_zeek": 92.1,
+   "v2_ct": 7.2,
+   "v2_dns": 11.2,
+   "v2_metrics": 157.7,
+   "v2_proxy": 10.8,
+   "v2_shop": 157.0,
+   "v2_storage": 72.6
+  },
+  "prober_routes": [
+   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+  ],
+  "no_default_route": true,
+  "probes": [
+   {
+    "endpoint": "console.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://console.example.lab:80",
+     "status": 308,
+     "location": "https://console.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "console.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https",
+     "technology:minio console"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "https://console.example.lab:443",
+     "status": 200,
+     "location": null,
+     "server": "MinIO Console"
+    },
+    "https_check": {
+     "status": 200,
+     "subject_an": [
+      "console.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "dash.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https"
+    ],
+    "redirect_candidates": [
+     "https://dash.example.lab/login"
+    ],
+    "exact": {
+     "url": "http://dash.example.lab:80",
+     "status": 308,
+     "location": "https://dash.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "dash.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https"
+    ],
+    "redirect_candidates": [
+     "https://dash.example.lab:443/login"
+    ],
+    "exact": {
+     "url": "https://dash.example.lab:443",
+     "status": 302,
+     "location": "/login",
+     "server": null
+    },
+    "https_check": {
+     "status": 302,
+     "subject_an": [
+      "dash.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   },
+   {
+    "endpoint": "juice.example.lab:3000",
+    "via": "direct",
+    "decision": "ok",
+    "responses": {
+     "2xx": 1
+    },
+    "facts": [
+     "service:10.10.0.92:3000/http"
+    ],
+    "redirect_candidates": [],
+    "exact": {
+     "url": "http://juice.example.lab:3000",
+     "status": 200,
+     "location": null,
+     "server": null
+    }
+   },
+   {
+    "endpoint": "minio.example.lab:80",
+    "via": "proxy-redirect",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https"
+    ],
+    "redirect_candidates": [
+     "http://minio.example.lab:9001"
+    ],
+    "exact": {
+     "url": "http://minio.example.lab:80",
+     "status": 308,
+     "location": "https://minio.example.lab/",
+     "server": "Caddy"
+    }
+   },
+   {
+    "endpoint": "minio.example.lab:443",
+    "via": "proxy",
+    "decision": "ok",
+    "responses": {
+     "3xx": 1
+    },
+    "facts": [
+     "service:10.10.0.77:443/https"
+    ],
+    "redirect_candidates": [
+     "http://minio.example.lab:9001"
+    ],
+    "exact": {
+     "url": "https://minio.example.lab:443",
+     "status": 307,
+     "location": "http://minio.example.lab:9001",
+     "server": null
+    },
+    "https_check": {
+     "status": 307,
+     "subject_an": [
+      "minio.example.lab"
+     ],
+     "issuer_cn": "Range Lab CA"
+    }
+   }
+  ],
+  "ct_status": 200,
+  "ct_denied_for_active": "active_on_passive_source",
+  "status": "ok",
+  "clean": true,
+  "free_c_gb_after": 10.64
+ }
+]

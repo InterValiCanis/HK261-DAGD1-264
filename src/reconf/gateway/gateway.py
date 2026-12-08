@@ -44,18 +44,30 @@ def cost_bound(action):
         return {"requests": (len(p["wordlist"]) + 1) * rounds, "wall_ms": wall * rounds}
     if name == "nuclei":
         return {"requests": 1, "wall_ms": wall}
+    if name in PASSIVE_ACTIONS:
+        return {"requests": 1, "wall_ms": wall}
     return None
 
 
+# Action loai THU DONG: chi doc nguon thu dong (vd. CT log), khong gui goi nao toi ha tang muc tieu.
+PASSIVE_ACTIONS = frozenset({"ct_lookup"})
+
+
+def is_passive(action) -> bool:
+    return action.name in PASSIVE_ACTIONS
+
+
 class Gateway:
-    """Deny-by-default: kill switch -> scope -> ngan sach CUNG.
+    """Deny-by-default: kill switch -> passive_sources -> scope -> ngan sach CUNG.
 
     Ngan sach (che do duy nhat): action chi duoc phep khi, voi MOI chieu k co trong budget,
     spent[k] + c_max(action)[k] <= budget[k]. c_max tinh tu tham so action (so dong wordlist, so cong, ...),
     nen tong chi phi da tieu khong bao gio vuot budget (khong co action cuoi "vuot tran")."""
 
-    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL"):
+    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
+        # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
+        self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
         self.allow_cidrs = [ipaddress.ip_network(c) for c in allow_cidrs]
         self.budget = budget or {}
         self.spent = {k: 0 for k in self.budget}
@@ -87,10 +99,18 @@ class Gateway:
             return False
         return all(self.spent[k] + cmax.get(k, 0) <= self.budget[k] for k in self.budget)
 
+    def is_passive_source(self, target: str) -> bool:
+        return target.strip().lower().rstrip(".") in self.passive_sources
+
     def authorize(self, action) -> Decision:
         if self.killed():
             return Decision(False, "kill_switch")
-        if not self.in_scope(action.target):
+        to_passive = self.is_passive_source(action.target)
+        if to_passive and not is_passive(action):
+            return Decision(False, "active_on_passive_source")
+        if is_passive(action) and not to_passive:
+            return Decision(False, "passive_off_source")
+        if not to_passive and not self.in_scope(action.target):
             return Decision(False, "out_of_scope")
         if self.budget and cost_bound(action) is None:
             return Decision(False, "unbounded_cost")

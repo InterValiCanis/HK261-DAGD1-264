@@ -1,0 +1,36 @@
+# t03 (DEV): Caddy (rate limit) + Grafana + MinIO qua proxy; Juice Shop truy cap truc tiep :3000.
+id: t03
+domain: example.lab
+network: 10.10.0.0/16
+target_cidr: 10.10.0.0/24
+dns: {wildcard: false}
+proxy:
+  app: caddy
+  variant: ratelimit
+  options:
+    rate_limit: {choice: [60, 120, 300]}   # events / 1m / client
+passive_sources: [ct]
+hosts:
+  - role: metrics
+    app: grafana
+    names: metrics
+    expose: proxy
+    tls: true
+    options:
+      anonymous_viewer: {choice: [false, true]}
+  - role: storage
+    app: minio
+    names: storage
+    expose: proxy
+    tls: true
+    vhosts:
+      - {names: storage, port: api}
+      - {names: console, port: console}
+    options:
+      console: {choice: [true]}
+  - role: shop
+    app: juice-shop
+    names: shop
+    expose: direct
+    options:
+      port: {choice: [3000]}

@@ -1,0 +1,261 @@
+# Danh muc ung dung cho range v2. Moi image ghim theo digest; moi tuy chon bien thien deu la cau hinh
+# THAT cua nha phat trien (kem link tai lieu). KHONG co tuy chon kieu "ti le ro ri tin hieu".
+# `probe:` chi dung cho scripts/probe_catalog.py (chay rieng le tren mang internal).
+# Ghi chu nguon: image chinh thuc lay tu Docker Hub; MinIO/PetClinic/Caddy+ratelimit build tu ma nguon
+# tai commit ghim bang scripts/build_apps.py (tai phu thuoc o muc Docker host luc build, khong tu mang lab).
+version: 2
+apps:
+  juice-shop:
+    image: bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f
+    version: "20.5.0"
+    license: MIT                      # label org.opencontainers.image.licenses
+    source: https://github.com/juice-shop/juice-shop
+    ports: [3000]
+    docs: https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html
+    options:
+      port:
+        values: [3000, 8000]
+        how: "env PORT (server.ts: process.env.PORT ?? config server.port)"
+        doc: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
+    probe: {port: 3000, path: /, ok: [200]}
+
+  wordpress:
+    image: wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905
+    tag: 6-apache
+    version: "6.9.4 (PHP 8.3.31, Apache)"
+    license: GPL-2.0-or-later         # khong co label -> theo https://wordpress.org/about/license/
+    source: https://github.com/docker-library/wordpress
+    ports: [80]
+    requires: [mariadb]
+    docs: https://hub.docker.com/_/wordpress
+    options:
+      post_count:
+        values: {min: 3, max: 25}
+        how: "wp post generate --count=N (wordpress:cli)"
+        doc: https://developer.wordpress.org/cli/commands/post/generate/
+      permalinks:
+        values: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]
+        how: "wp rewrite structure"
+        doc: https://developer.wordpress.org/cli/commands/rewrite/structure/
+      site_install:
+        how: "wp core install --skip-email (title/admin seeded, chi luu trong build dir)"
+        doc: https://developer.wordpress.org/cli/commands/core/install/
+    probe:
+      port: 80
+      path: /
+      ok: [200, 302]                  # chua cai dat -> 302 toi install.php (KHONG theo)
+      env: {WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: wp, WORDPRESS_DB_PASSWORD: "{pw}", WORDPRESS_DB_NAME: wp}
+      deps:
+        - name: db
+          image: mariadb@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+          env: {MARIADB_RANDOM_ROOT_PASSWORD: "1", MARIADB_DATABASE: wp, MARIADB_USER: wp, MARIADB_PASSWORD: "{pw}"}
+
+  wordpress-cli:
+    image: wordpress@sha256:06b0e31efc424ad870f9c536eb9cf9f10073d854ef8fa7f33d3702d340218df8
+    tag: cli
+    version: "WP-CLI 3.0.1 (PHP 8.3.37)"
+    license: MIT                      # wp-cli/wp-cli LICENSE
+    role: "build-time seeding only (khong phai dich vu)"
+    docs: https://developer.wordpress.org/cli/commands/
+
+  mariadb:
+    image: mariadb@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    tag: "11.4"
+    version: "11.4.14"
+    license: GPL-2.0                  # label
+    ports: [3306]
+    role: "backend cua WordPress (khong expose qua proxy)"
+    docs: https://mariadb.com/kb/en/mariadb-server-docker-official-image-environment-variables/
+
+  phpmyadmin:
+    image: phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd
+    tag: "5"
+    version: "5.2.3"
+    license: GPL-2.0-only             # label
+    ports: [80]
+    docs: https://docs.phpmyadmin.net/en/latest/setup.html#installing-using-docker
+    options:
+      alt_port:
+        values: [8080, 8081, 8888]
+        how: "env APACHE_PORT"
+        doc: https://docs.phpmyadmin.net/en/latest/setup.html#docker-environment-variables
+      pma_host:
+        how: "env PMA_HOST (tro toi MariaDB cua topology)"
+        doc: https://docs.phpmyadmin.net/en/latest/setup.html#docker-environment-variables
+    probe: {port: 80, path: /, ok: [200], env: {PMA_ARBITRARY: "1"}}
+
+  grafana:
+    image: grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
+    version: "13.0.2"                 # grafana --version (khong co label version)
+    license: AGPL-3.0-only            # https://github.com/grafana/grafana/blob/main/LICENSE
+    ports: [3000]
+    docs: https://grafana.com/docs/grafana/latest/setup-grafana/configure-docker/
+    options:
+      http_port:
+        values: [3000, 3001]
+        how: "env GF_SERVER_HTTP_PORT"
+        doc: https://grafana.com/docs/grafana/latest/setup-grafana/configure-grafana/#http_port
+      anonymous_viewer:
+        values: [false, true]
+        how: "env GF_AUTH_ANONYMOUS_ENABLED"
+        doc: https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/configure-authentication/grafana/#anonymous-authentication
+    probe: {port: 3000, path: /api/health, ok: [200]}
+
+  minio:
+    image: range/minio@sha256:39b48eb4bec59bc5c96699166c063b3e271a1470bda7b8ae224c41324ba9c923
+    build: "range/apps/minio/Dockerfile"
+    upstream: "https://github.com/minio/minio @ RELEASE.2025-10-15T17-29-55Z (9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a)"
+    version: "RELEASE.2025-10-15T17-29-55Z"
+    license: AGPL-3.0-or-later        # LICENSE trong repo
+    note: "minio/minio tren Docker Hub tra 'repository does not exist' (2026-12-08) -> build tu ma nguon"
+    ports: [9000, 9001]
+    docs: https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/docs/config/README.md
+    options:
+      console:
+        values: [true, false]
+        how: "env MINIO_BROWSER=on|off"
+        doc: https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/docs/config/README.md#browser
+      addresses:
+        how: "minio server --address :9000 --console-address :9001"
+        doc: https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/README.md
+    probe:
+      port: 9000
+      path: /minio/health/live
+      ok: [200]
+      env: {MINIO_ROOT_USER: rangeadmin, MINIO_ROOT_PASSWORD: "{pw}"}
+      extra_ports: [{port: 9001, path: /}]
+
+  gitea:
+    image: gitea/gitea@sha256:87a67ee09d3ae0d1df5fda5dcda3e2a1f9236a45b0a59025d6e00e46adc43bef
+    tag: "1"
+    version: "1.27.3"                 # gitea --version
+    license: MIT                      # https://github.com/go-gitea/gitea/blob/main/LICENSE
+    ports: [3000, 22]
+    docs: https://docs.gitea.com/installation/install-with-docker
+    options:
+      http_port:
+        values: [3000, 3080]
+        how: "env GITEA__server__HTTP_PORT"
+        doc: https://docs.gitea.com/administration/config-cheat-sheet#server-server
+      api_swagger:
+        values: [true, false]
+        how: "env GITEA__api__ENABLE_SWAGGER"
+        doc: https://docs.gitea.com/administration/config-cheat-sheet#api-api
+    probe: {port: 3000, path: /, ok: [200]}
+
+  petclinic:
+    image: range/petclinic@sha256:41c03b678aaae26d04915d6094c58a4d56c0a85fad41cacc21644a6904af9801
+    build: "range/apps/petclinic/Dockerfile"
+    upstream: "https://github.com/spring-projects/spring-petclinic @ 1a87d2987d2cb7bd4247859db286b068cad1c40c"
+    version: "4.0.0-SNAPSHOT@1a87d29 (Spring Boot 4.2.0, JRE 17)"
+    license: Apache-2.0
+    ports: [8080]
+    docs: https://github.com/spring-projects/spring-petclinic#readme
+    options:
+      server_port:
+        values: [8080, 9966]
+        how: "env SERVER_PORT"
+        doc: https://docs.spring.io/spring-boot/reference/features/external-config.html#features.external-config.typesafe-configuration-properties.relaxed-binding.environment-variables
+      actuator_exposure:
+        values: ["health", "health,info"]
+        how: "env MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE"
+        doc: https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.exposing
+    probe: {port: 8080, path: /, ok: [200]}
+
+  petstore3:
+    image: swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+    tag: unstable
+    version: "1.0.17 (openapi info.version; OpenAPI 3.0.2)"
+    license: Apache-2.0               # https://github.com/swagger-api/swagger-petstore/blob/master/LICENSE
+    ports: [8080]
+    docs: https://github.com/swagger-api/swagger-petstore#readme
+    options:
+      openapi_path:
+        how: "co dinh /api/v3/openapi.json (dac ta OpenAPI 3 cua app)"
+        doc: https://github.com/swagger-api/swagger-petstore#readme
+    probe: {port: 8080, path: /api/v3/openapi.json, ok: [200]}
+
+  traefik:
+    image: traefik@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
+    tag: v3
+    version: "v3.8.1"                 # label
+    license: MIT                      # https://github.com/traefik/traefik/blob/master/LICENSE.md
+    ports: [80, 443, 8080]
+    docs: https://doc.traefik.io/traefik/
+    options:
+      dashboard:
+        values: [false, true]
+        how: "--api.dashboard / --api.insecure (entrypoint traefik :8080)"
+        doc: https://doc.traefik.io/traefik/operations/dashboard/
+      tls:
+        how: "file provider tls.certificates (cert lab CA)"
+        doc: https://doc.traefik.io/traefik/https/tls/
+      file_provider:
+        doc: https://doc.traefik.io/traefik/providers/file/
+      rate_limit:
+        how: "middleware ratelimit"
+        doc: https://doc.traefik.io/traefik/middlewares/http/ratelimit/
+    probe:
+      port: 80
+      path: /ping
+      ok: [200]
+      args: ["--entrypoints.web.address=:80", "--ping=true", "--ping.entrypoint=web"]
+
+  caddy:
+    image: caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+    tag: "2"
+    version: "v2.11.9"                # label/CADDY_VERSION
+    license: Apache-2.0               # label
+    ports: [80, 443]
+    docs: https://caddyserver.com/docs/caddyfile
+    variants:
+      ratelimit:
+        image: range/caddy-ratelimit@sha256:2ff51005598349e62ae9e411f6a4e2f4f296926270e65da3fb1df82c64ee7b7a
+        build: "range/apps/caddy-ratelimit/Dockerfile (xcaddy + github.com/mholt/caddy-ratelimit@5625512f24f6f59d6f64fb3aafe5eecff0b286db)"
+        why: "directive rate_limit khong co trong ban Caddy chinh thuc"
+        doc: https://github.com/mholt/caddy-ratelimit#readme
+    options:
+      tls:
+        how: "tls <cert> <key> (cert lab CA; tat ACME)"
+        doc: https://caddyserver.com/docs/caddyfile/directives/tls
+      rate_limit:
+        how: "rate_limit { zone ... events N window 1m } (variant ratelimit)"
+        doc: https://github.com/mholt/caddy-ratelimit#readme
+      reverse_proxy:
+        doc: https://caddyserver.com/docs/caddyfile/directives/reverse_proxy
+    probe: {port: 80, path: /, ok: [200]}
+
+  nginx:
+    image: nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+    version: "1.27.5"                 # env NGINX_VERSION (cung digest voi range v1)
+    license: BSD-2-Clause             # https://nginx.org/LICENSE
+    ports: [80, 443]
+    docs: https://nginx.org/en/docs/
+    options:
+      listen:
+        doc: https://nginx.org/en/docs/http/ngx_http_core_module.html#listen
+      server_tokens:
+        values: ["on", "off"]
+        doc: https://nginx.org/en/docs/http/ngx_http_core_module.html#server_tokens
+      tls:
+        doc: https://nginx.org/en/docs/http/configuring_https_servers.html
+      wildcard_server_name:
+        doc: https://nginx.org/en/docs/http/server_names.html#wildcard_names
+      limit_req:
+        doc: https://nginx.org/en/docs/http/ngx_http_limit_req_module.html
+    probe: {port: 80, path: /, ok: [200]}
+
+# Thanh phan phong thu (khong phai muc tieu trinh sat; giu nguyen tu range v1)
+defenders:
+  crs:
+    image: owasp/modsecurity-crs@sha256:7698c48a41a43138ae317feeec964d1515b861cc1d9e50617bc1cdfe9f314e1d
+    version: "CRS 4.30.0 (nginx 1.30.6)"
+    license: Apache-2.0
+    docs: https://github.com/coreruleset/modsecurity-crs-docker#environment-variables
+    options:
+      paranoia:
+        how: "env BLOCKING_PARANOIA=1, DETECTION_PARANOIA=2 (giu nhu eval v1)"
+        doc: https://coreruleset.org/docs/concepts/paranoia_levels/
+      backend:
+        how: "env BACKEND=http://<app>:<port> (reverse proxy truoc app)"
+        doc: https://github.com/coreruleset/modsecurity-crs-docker#environment-variables

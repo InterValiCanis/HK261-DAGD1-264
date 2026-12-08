@@ -1,0 +1,34 @@
+# t01 (DEV): Traefik + Juice Shop (sau CRS) + MinIO (API :9000, console :9001 truc tiep) + static site.
+id: t01
+domain: example.lab
+network: 10.10.0.0/16        # mang docker (internal)
+target_cidr: 10.10.0.0/24    # pham vi ROE + BPF cam bien
+dns: {wildcard: false}
+proxy:
+  app: traefik
+  options:
+    dashboard: {choice: [false, true]}
+passive_sources: [ct]
+hosts:
+  - role: shop
+    app: juice-shop
+    names: shop
+    expose: proxy
+    tls: true
+    waf: crs
+    options:
+      port: {choice: [3000, 8000]}
+  - role: storage
+    app: minio
+    names: storage
+    expose: direct
+    ports: [api, console]
+    options:
+      console: {choice: [true]}
+  - role: www
+    app: nginx
+    names: www
+    expose: proxy
+    tls: {choice: [true, false]}
+    options:
+      server_tokens: {choice: ["on", "off"]}

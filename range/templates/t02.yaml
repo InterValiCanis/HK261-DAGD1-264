@@ -1,0 +1,28 @@
+# t02 (DEV): Nginx + WordPress/MariaDB (sau CRS) + phpMyAdmin cong thay the; wildcard DNS.
+id: t02
+domain: example.lab
+network: 10.10.0.0/16
+target_cidr: 10.10.0.0/24
+dns: {wildcard: true}        # *.example.lab -> proxy
+proxy:
+  app: nginx
+  options:
+    server_tokens: {choice: ["on", "off"]}
+passive_sources: [ct]
+hosts:
+  - role: blog
+    app: wordpress
+    names: blog
+    expose: proxy
+    tls: {choice: [true, false]}
+    waf: crs
+    options:
+      post_count: {range: [3, 25]}
+      permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
+  - role: dbadmin
+    app: phpmyadmin
+    names: dbadmin
+    expose: direct
+    links: {pma_host: blog}  # PMA_HOST -> MariaDB cua blog
+    options:
+      alt_port: {choice: [8080, 8081, 8888]}

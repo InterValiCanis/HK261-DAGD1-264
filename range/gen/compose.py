@@ -165,14 +165,10 @@ def write_dns(spec, build_dir, wildcard):
     with open(os.path.join(dns_dir, "Corefile"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks) + "\n")
 
-def build_compose(spec, et_open=False, detect_pl=None):
-    quirks = spec.get("quirks", {})
-    soft404 = quirks.get("soft_404", False)
-    dns_ip = _dns_ip(spec["network"])
-    services = {"dns": {"image": _COREDNS, "container_name": "range_dns",
-                        "command": ["-conf", "/etc/coredns/Corefile"],
-                        "volumes": ["./dns:/etc/coredns:ro"],
-                        "networks": {"range_net": {"ipv4_address": dns_ip}}}}
+def sensor_services(network, et_open=False):
+    """Suricata (+ET Open) va Zeek, network_mode host, bat goi tren bridge cua `network`. Dung chung v1/v2."""
+    spec = {"network": network}
+    services = {}
     services["ids"] = {
         "image": _SURICATA, "container_name": "range_ids",
         "network_mode": "host",
@@ -199,6 +195,17 @@ def build_compose(spec, et_open=False, detect_pl=None):
         "volumes": ["./zeek/logs:/logs"],
         "command": ["sh", "-c", zeek_cmd],
     }
+    return services
+
+def build_compose(spec, et_open=False, detect_pl=None):
+    quirks = spec.get("quirks", {})
+    soft404 = quirks.get("soft_404", False)
+    dns_ip = _dns_ip(spec["network"])
+    services = {"dns": {"image": _COREDNS, "container_name": "range_dns",
+                        "command": ["-conf", "/etc/coredns/Corefile"],
+                        "volumes": ["./dns:/etc/coredns:ro"],
+                        "networks": {"range_net": {"ipv4_address": dns_ip}}}}
+    services.update(sensor_services(spec["network"], et_open))
     for domain in spec["domains"]:
         for sd in domain["subdomains"]:
             name = sd["name"]
