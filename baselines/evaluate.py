@@ -15,9 +15,9 @@ DIMS = ("requests",) + VIEWS + ("cpu_ms",)
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 BUDGET_AWARE = {"greedy_static_yield"}            # chi policy nay doc budget_left de chon action
 FIXED = ("passive_only", "fixed_low", "fixed_default", "fixed_aggressive", "greedy_static_yield",
-         "auto_recon_historical", "default_top10")
+         "auto_recon_historical", "default_top10", "fixed_webports")
 SAME_POOL = ("fixed_default", "random", "bandit_eps")  # cung tap action profile default, khac thu tu
-ORDER = FIXED[:4] + ("random", "greedy_static_yield", "bandit_eps", "default_top10", "auto_recon_historical")
+ORDER = FIXED[:4] + ("random", "greedy_static_yield", "bandit_eps", "default_top10", "fixed_webports", "auto_recon_historical")
 with open(os.path.join(ROOT, "range", "rules", "crs", "crs-4.30.0-paranoia.json"), encoding="utf-8") as _fh:
     CRS_MSG = json.load(_fh)["rule_msg"]
 

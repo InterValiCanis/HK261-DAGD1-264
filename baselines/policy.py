@@ -35,12 +35,14 @@ TOP100 = ("7,9,13,21,22,23,25,26,37,53,79,80,81,88,106,110,111,113,119,135,139,1
           "5357,5432,5631,5666,5800,5900,6000,6001,6646,7070,8000,8008,8009,8080,8081,8443,8888,9100,9999,10000,"
           "32768,49152,49153,49154,49155,49156,49157")
 TOP10 = "21,22,23,25,80,110,139,443,445,3389"   # nmap --top-ports 10
+WEBPORTS = "80,443,8000,8080,8443"              # chi cong Web pho bien, khong quet rong
 BIGRECON_EXT = ("php", "asp", "aspx", "txt", "conf", "db", "sql", "json")
 PROFILES = {
     "low": Intensity(rate_per_min=30, dns_wordlist_size=4, cd_wordlist_size=3, ports="80,443"),
     "default": Intensity(),
     "aggressive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
     "default_top10": Intensity(ports=TOP10),
+    "webports": Intensity(ports=WEBPORTS),
     "historical_basic": Intensity(rate_per_min=300, ports="80,443"),
     "historical_moderate": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt", ports=TOP20),
     "historical_comprehensive": Intensity(rate_per_min=300, cd_wordlist="content_discovery_ext.txt",
@@ -211,6 +213,9 @@ class RandomPolicy(Policy):
 class DefaultTop10(StepPolicy):
     name, profile, steps = "default_top10", "default_top10", FULL
 
+class FixedWebports(StepPolicy):
+    name, profile, steps = "fixed_webports", "webports", FULL
+
 # Bandit epsilon-greedy theo LOAI action. Phan thuong chi tu thu attacker thay duoc:
 # so fact moi / so request ton (delta budget_left) cua action truoc. Khoi tao lac quan: thu moi loai 1 lan.
 class EpsGreedyBandit(Policy):
@@ -288,4 +293,4 @@ class GreedyStaticYield(Policy):
         return self._issue(best[4], best[5])
 
 POLICIES = {p.name: p for p in (PassiveOnly, FixedLow, FixedDefault, FixedAggressive, RandomPolicy,
-                                GreedyStaticYield, AutoReconHistorical, DefaultTop10, EpsGreedyBandit)}
+                                GreedyStaticYield, AutoReconHistorical, DefaultTop10, EpsGreedyBandit, FixedWebports)}

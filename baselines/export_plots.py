@@ -1,22 +1,23 @@
 """Xuat CSV ve bieu do tu run eval da luu (khong chay lai):
-exports/coverage_budget.csv (recall theo B, bac thang) + exports/pareto.csv (recall vs alert ET Open)."""
+exports/coverage_budget.csv (recall theo B, bac thang) + exports/pareto.csv (recall vs alert ET Open)
++ exports/utility_by_facttype.csv (TP/GT theo loai fact, tinh lai U = sum_k w_k*|F∩GT|_k)."""
 import os, sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
-from baselines.evaluate import load, at_budget, med, write, BUDGET_AWARE, FIXED, ORDER
+from baselines.evaluate import load, at_budget, med, write, BUDGET_AWARE, FIXED, ORDER, TYPES, ROOT
 
 GRID = sorted({10, 25} | set(range(40, 501, 15)) | {50, 100, 200, 500})
 PARETO_B = (100, 500)
 
-def tp_at(run, B):
+def tp_at(run, B, ty="overall"):
     t, k = run["trace"], -1
     for i in range(len(t)):
         if (t[i - 1]["cum_cost"]["requests"] if i else 0) >= B:
             break
         k = i
-    return t[k]["prf1"]["overall"]["tp"] if k >= 0 else 0
+    return t[k]["prf1"].get(ty, {}).get("tp", 0) if k >= 0 else 0
 
 def breakpoints(run):
     t = run["trace"]
@@ -68,12 +69,33 @@ def pareto_rows(runs):
         out.append({**best, "policy": "oracle_best_fixed", "source": "pick=" + best["policy"]})
     return out
 
+def utility_rows(runs):
+    from groundtruth import generate_facts
+    from loader import load_spec
+    main = [r for r in runs if r["_kind"] == "main"]
+    gt = {}
+    for t in sorted({r["topology"] for r in main}):
+        keys = generate_facts(load_spec(os.path.join(ROOT, "range", "spec", f"{t}.yaml")))
+        gt[t] = {ty: sum(1 for k in keys if getattr(k[0], "value", k[0]) == ty) for ty in TYPES}
+    g = defaultdict(list)
+    for r in main:
+        for B in PARETO_B:
+            if (r["_B"] == B) if r["policy"] in BUDGET_AWARE else (r["_B"] == 500):
+                g[(r["topology"], r["policy"], B)].append(r)
+    out = []
+    for (t, p, B), rs in sorted(g.items(), key=lambda x: (x[0][0], ORDER.index(x[0][1]), x[0][2])):
+        for ty in TYPES:
+            out.append({"topology": t, "policy": p, "B": B, "fact_type": ty,
+                        "tp": med(tp_at(r, B, ty) for r in rs), "gt": gt[t][ty]})
+    return out
+
 def main(out_dir, exp_dir):
     runs = load(out_dir)
     os.makedirs(exp_dir, exist_ok=True)
     cov = coverage(runs, ("t01", "t03")); par = pareto_rows(runs)
     write(os.path.join(exp_dir, "coverage_budget.csv"), cov)
     write(os.path.join(exp_dir, "pareto.csv"), par)
+    ut = utility_rows(runs); write(os.path.join(exp_dir, "utility_by_facttype.csv"), ut)
     print(f"{len(runs)} run -> coverage_budget.csv ({len(cov)} hang), pareto.csv ({len(par)} hang)")
 
 if __name__ == "__main__":
