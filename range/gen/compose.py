@@ -9,6 +9,8 @@ _IMAGE     = {"nginx": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f
 _IMAGE_WAF = {"nginx": "owasp/modsecurity-crs@sha256:7698c48a41a43138ae317feeec964d1515b861cc1d9e50617bc1cdfe9f314e1d",
               "apache": "owasp/modsecurity-crs@sha256:e387db49158de654328b5cc5eff9588ff03131d9b081ddfae29a953ecf92b66a"}
 _DOCROOT   = {"nginx": "/usr/share/nginx/html", "apache": "/usr/local/apache2/htdocs"}
+# NL1: httpd mac dinh bat Indexes -> docroot khong co index.html se lo "Index of /" (endpoint ngoai GT).
+_APACHE_NOINDEX = '<Directory "/usr/local/apache2/htdocs">\n    Options -Indexes\n</Directory>\n'
 _COREDNS   = "coredns/coredns@sha256:9caabbf6238b189a65d0d6e6ac138de60d6a1c419e5a341fbbb7c78382559c6e"
 _SURICATA  = "jasonish/suricata@sha256:b76d6bc42a572757d01b9289f1da250c6414ae69183505f694f75cd14025129f"
 _ZEEK      = "zeek/zeek@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0"
@@ -225,6 +227,9 @@ def build_compose(spec, et_open=False, detect_pl=None):
                 for p in ports:
                     if p != 80: cmd += ["-c", f"Listen {p}"]
                 if soft404: cmd += ["-c", "FallbackResource /soft404.html"]
+                else:
+                    svc["volumes"].append("./apache/noindex.conf:/usr/local/apache2/conf/extra/noindex.conf:ro")
+                    cmd += ["-c", "Include conf/extra/noindex.conf"]
                 if len(cmd) > 1: svc["command"] = cmd
             services[name] = svc
     return {"services": services,
@@ -233,12 +238,15 @@ def build_compose(spec, et_open=False, detect_pl=None):
 
 def generate(spec, build_dir=BUILD, et_open=False, detect_pl=None):
     quirks = spec.get("quirks", {})
-    for sub in ("www", "dns", "nginx", "suricata/rules"):
+    for sub in ("www", "dns", "nginx", "suricata/rules", "apache"):
         p = os.path.join(build_dir, sub)
         if os.path.exists(p):
             shutil.rmtree(p)
     os.makedirs(build_dir, exist_ok=True)
     write_webroots(spec, build_dir, quirks.get("soft_404", False))
+    os.makedirs(os.path.join(build_dir, "apache"), exist_ok=True)
+    with open(os.path.join(build_dir, "apache", "noindex.conf"), "w", encoding="utf-8") as fh:
+        fh.write(_APACHE_NOINDEX)
     write_nginx_confs(spec, build_dir, quirks.get("soft_404", False))
     write_proxy_confs(spec, build_dir)
     write_dns(spec, build_dir, quirks.get("wildcard_dns", False))

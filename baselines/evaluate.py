@@ -56,10 +56,10 @@ def med(xs):
     xs = [x for x in xs if x is not None]
     return st.median(xs) if xs else None
 
-def write(path, rows):
-    if not rows:
+def write(path, rows, header=None):
+    if not rows and not header:
         return
-    keys = list(dict.fromkeys(k for r in rows for k in r))
+    keys = list(dict.fromkeys(k for r in rows for k in r)) or header
     with open(path, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader(); w.writerows(rows)
@@ -280,7 +280,8 @@ def main(out_dir, res_dir, m3_dir):
     gp = gap(summ); write(os.path.join(res_dir, "adaptivity_gap.csv"), gp)
     sp = spearman_rows(runs); write(os.path.join(res_dir, "spearman.csv"), sp)
     prf, fps = prf_rows(runs)
-    write(os.path.join(res_dir, "prf_by_type.csv"), prf); write(os.path.join(res_dir, "false_positives.csv"), fps)
+    write(os.path.join(res_dir, "prf_by_type.csv"), prf); write(os.path.join(res_dir, "false_positives.csv"), fps,
+                                                                  header=["topology", "policy", "type", "value", "n_runs", "n_runs_total"])
     wr, by_rule, tot1 = waf_rows(runs, "eval_ET_PL2")
     m3 = []
     for p in sorted(glob.glob(os.path.join(m3_dir, "t0*.json"))):
