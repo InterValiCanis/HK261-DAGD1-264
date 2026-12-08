@@ -1,0 +1,245 @@
+"""Bo xac minh oracle cho GT range v2 (CO DAC QUYEN; KHONG danh cho policy).
+
+    python scripts/gt_oracle.py build/t01-s1        # topology phai dang chay (pilot_v2.py goi run())
+
+Vi tri: container python:3.12-alpine tren range_net (nhu ke tan cong, KHONG xac thuc, IP ngoai target_cidr) va
+gan them range_backend CHI de hoi lai backend khi WAF/rate limit chan (dac quyen, ghi rieng).
+GET tung muc manifest dung scheme/cong/vhost, KHONG theo redirect. Quy tac phan xu: range/gen/v2/gt/adjudicate.py.
+Ghi: <build>/gt.json, <build>/gt_audit.jsonl (moi muc bi loai/them + ly do + bang chung), tong so request oracle.
+"""
+import json, os, secrets, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+from v2 import generate as gen  # noqa: E402
+from v2.gt import routes as R, adjudicate as A, build as B  # noqa: E402
+
+IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
+ORACLE_IP = "10.10.250.6"
+NAME = "v2_oracle"
+
+
+def sh(args, check=True):
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check)
+
+
+class Oracle:
+    def __init__(self, build_dir, m):
+        self.dir = build_dir
+        self.odir = os.path.join(build_dir, "oracle")
+        os.makedirs(self.odir, exist_ok=True)
+        self.m = m
+        self.requests = 0
+        self.phase = 0
+
+    def __enter__(self):
+        sh(["docker", "rm", "-f", NAME], check=False)
+        sh(["docker", "run", "-d", "--name", NAME, "--network", gen.NETWORK_NAME, "--ip", ORACLE_IP,
+            "--dns", self.m["dns"]["ip"], "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+            "-v", self.odir + ":/o", IMAGE, "sleep", "infinity"])
+        sh(["docker", "network", "connect", gen.BACKEND_NAME, NAME])
+        return self
+
+    def __exit__(self, *a):
+        sh(["docker", "rm", "-f", NAME], check=False)
+
+    def run(self, reqs):
+        if not reqs:
+            return {}
+        self.phase += 1
+        plan = os.path.join(self.odir, f"plan_{self.phase}.json")
+        with open(plan, "w", encoding="utf-8") as fh:
+            json.dump({"requests": reqs}, fh)
+        sh(["docker", "exec", NAME, "python", "/w/gt_oracle_worker.py", f"/o/plan_{self.phase}.json",
+            f"/o/res_{self.phase}.json"])
+        with open(os.path.join(self.odir, f"res_{self.phase}.json"), encoding="utf-8") as fh:
+            res = json.load(fh)
+        self.requests += res["requests"]
+        return res["results"]
+
+
+def _req(rid, origin, path, want_body=False, backend=None):
+    scheme, rest = origin.split("://", 1)
+    host, port = rest.rsplit(":", 1)
+    if backend:
+        return {"rid": rid, "scheme": backend["scheme"], "connect": backend["connect"], "port": backend["port"],
+                "path": path, "host": backend["host"], "want_body": want_body}
+    return {"rid": rid, "scheme": scheme, "connect": host, "port": int(port), "path": path, "host": host,
+            "want_body": want_body}
+
+
+def _url(origin, path):
+    return origin.rsplit(":", 1)[0] + ":" + origin.rsplit(":", 1)[1] + path
+
+
+def _audit(fh, **kw):
+    fh.write(json.dumps(kw, ensure_ascii=False, sort_keys=True) + "\n")
+
+
+def run(build_dir):
+    with open(os.path.join(build_dir, "resolved_manifest.json"), encoding="utf-8") as fh:
+        m = json.load(fh)
+    msha = gen.manifest_hash(m)
+    cat = gen.catalog()
+    orgs = {R.origin_key(o): o for o in R.origins(m)}
+    cands = R.candidates(m)
+    need_body = {"dir_listing", "metrics_unauth"}
+    audit_path = os.path.join(build_dir, "gt_audit.jsonl")
+    stats = {"blocked_waf": 0, "rate_limited": 0}
+    with Oracle(build_dir, m) as orc, open(audit_path, "w", encoding="utf-8") as af:
+        # ---- pha 1: van tay soft-404 (truoc, de khong bi rate limit) + moi ung vien + wildcard
+        reqs, tokens = [], {}
+        for ok in orgs:
+            for i, suffix in enumerate(("", ".html")):
+                tok = A.NX_TOKEN + secrets.token_hex(6)
+                tokens[f"fp{i}|{ok}"] = tok
+                reqs.append(_req(f"fp{i}|{ok}", ok, "/" + tok + suffix))
+        for c in cands:
+            reqs.append(_req(c["id"], c["origin"], c["path"], want_body=c["listing"] or bool(set(c["tags"]) & need_body)))
+        wild = []
+        if m["dns"]["wildcard"]:
+            for i in range(2):
+                name = f"oracle-wild-{secrets.token_hex(4)}.{m['domain']}"
+                wild.append(name)
+                reqs.append({"rid": f"wild|{name}", "scheme": "http", "connect": name, "port": 80, "path": "/",
+                             "host": name})
+        r1 = orc.run(reqs)
+        fps = {}
+        for ok in orgs:
+            samples = [(_url(ok, "/" + tokens[f"fp{i}|{ok}"] + s), tokens[f"fp{i}|{ok}"], r1[f"fp{i}|{ok}"])
+                       for i, s in enumerate(("", ".html"))]
+            fps[ok] = A.fingerprint(samples)
+            _audit(af, kind="soft404_fingerprint", origin=ok, fingerprint=fps[ok],
+                   probes=[{"status": s[2].get("status"), "body_sha256": s[2].get("body_sha256")} for s in samples])
+        verdicts = {}
+        for c in cands:
+            o = orgs[c["origin"]]
+            resp = r1[c["id"]]
+            v = A.classify(resp, _url(c["origin"], c["path"]), c["path"], fps[c["origin"]], waf=o["waf"])
+            verdicts[c["id"]] = {"cand": c, "verdict": v, "resp": resp, "front_resp": resp, "front_verdict": v}
+        # wildcard: ten chi tro qua wildcard -> so voi server mac dinh cua proxy
+        default_origin = next((k for k, o in orgs.items() if o["via"] == "proxy-default"), None)
+        default_resp = next((verdicts[c["id"]]["resp"] for c in cands
+                             if c["origin"] == default_origin and c["path"] == "/"), {})
+        for name in wild:
+            rn = r1[f"wild|{name}"]
+            is_host = A.wildcard_is_host(name, {r["name"] for r in m["dns"]["records"]},
+                                         {v["fqdn"] for h in m["hosts"] for v in h["vhosts"]}, default_resp, rn)
+            _audit(af, kind="host", action="drop" if not is_host else "add", value=name,
+                   reason="wildcard_only_default_server" if not is_host else "wildcard_distinct_vhost",
+                   status=rn.get("status"), body_sha256=rn.get("body_sha256"),
+                   default_body_sha256=default_resp.get("body_sha256"))
+        # ---- pha 2+: bypass (WAF / rate limit) + mo rong thu muc liet ke
+        listing_added = {}
+        pending_bypass = [cid for cid, v in verdicts.items() if v["verdict"] in ("waf_blocked", "rate_limited")]
+        pending_listing = [cid for cid, v in verdicts.items()
+                           if v["cand"]["listing"] and v["verdict"] == "exists" and A.is_listing(v["resp"])]
+        loops = 0
+        backend_fp = {}
+        seen_paths = {(c["origin"], c["path"]) for c in cands}
+        while (pending_bypass or pending_listing) and loops < 4:
+            loops += 1
+            reqs = []
+            for cid in pending_listing:
+                v = verdicts.get(cid) or listing_added[cid]
+                c = v["cand"]
+                for path in A.listing_entries(v["resp"].get("body_head"), c["path"]):
+                    if (c["origin"], path) in seen_paths:
+                        continue
+                    seen_paths.add((c["origin"], path))
+                    if R.is_static(path):
+                        _audit(af, kind="endpoint", action="skip", url=_url(c["origin"], path),
+                               reason="static_asset_in_listing (tinh vao do phu, khong vao GT)")
+                        continue
+                    nid = f"L{len(listing_added)}_{cid}"
+                    nc = {**c, "id": nid, "path": path, "route": R.normalize_route(path), "listing": path.endswith("/"),
+                          "tags": [], "from_listing": c["path"], "src": f"directory listing {c['path']} (oracle)"}
+                    listing_added[nid] = {"cand": nc, "verdict": None, "resp": None}
+                    reqs.append(_req(nid, c["origin"], path, want_body=nc["listing"]))
+            for cid in pending_bypass:
+                v = verdicts.get(cid) or listing_added[cid]
+                o = orgs[v["cand"]["origin"]]
+                if not o["backend"]:
+                    continue
+                if v["cand"]["origin"] not in backend_fp:
+                    backend_fp[v["cand"]["origin"]] = None
+                    for i in range(2):
+                        tok = A.NX_TOKEN + secrets.token_hex(6)
+                        tokens[f"bfp{i}|{v['cand']['origin']}"] = tok
+                        reqs.append(_req(f"bfp{i}|{v['cand']['origin']}", v["cand"]["origin"], "/" + tok,
+                                         backend=o["backend"]))
+                reqs.append(_req("B|" + cid, v["cand"]["origin"], v["cand"]["path"], backend=o["backend"],
+                                 want_body=v["cand"]["listing"]))
+            res = orc.run(reqs)
+            for ok, f in list(backend_fp.items()):
+                if f is None and f"bfp0|{ok}" in res:
+                    b = orgs[ok]["backend"]
+                    burl = lambda p: f"http://{b['host']}:{b['port']}{p}"  # noqa: E731
+                    backend_fp[ok] = A.fingerprint([(burl("/" + tokens[f"bfp{i}|{ok}"]), tokens[f"bfp{i}|{ok}"],
+                                                     res[f"bfp{i}|{ok}"]) for i in range(2)])
+            new_listing, new_bypass = [], []
+            for nid, lv in listing_added.items():
+                if lv["verdict"] is None and nid in res:
+                    c = lv["cand"]
+                    lv["resp"] = lv["front_resp"] = res[nid]
+                    lv["verdict"] = lv["front_verdict"] = A.classify(res[nid], _url(c["origin"], c["path"]), c["path"],
+                                                                     fps[c["origin"]], waf=orgs[c["origin"]]["waf"])
+                    if lv["verdict"] in ("waf_blocked", "rate_limited"):
+                        new_bypass.append(nid)
+            for cid in pending_bypass:
+                v = verdicts.get(cid) or listing_added[cid]
+                rb = res.get("B|" + cid)
+                if rb is None:
+                    continue
+                stats["blocked_waf" if v["front_verdict"] == "waf_blocked" else "rate_limited"] += 1
+                o = orgs[v["cand"]["origin"]]
+                b = o["backend"]
+                v["resp"] = rb
+                v["via_backend"] = True
+                v["verdict"] = A.classify(rb, f"http://{b['host']}:{b['port']}{v['cand']['path']}", v["cand"]["path"],
+                                          backend_fp.get(v["cand"]["origin"]), waf=False)
+                if v["verdict"] == "exists" and v["cand"]["listing"] and A.is_listing(rb):
+                    new_listing.append(cid)
+            for nid, lv in listing_added.items():
+                if nid in res and lv["verdict"] == "exists" and lv["cand"]["listing"] and A.is_listing(lv["resp"]):
+                    new_listing.append(nid)
+            pending_bypass, pending_listing = new_bypass, new_listing
+        # ---- header lo phien ban: phan hoi '/' cua moi origin
+        origin_headers = {}
+        for c in cands:
+            if c["path"] == "/":
+                origin_headers[c["origin"]] = verdicts[c["id"]]["front_resp"].get("headers") or {}
+        # ---- audit endpoint
+        for v in list(verdicts.values()) + list(listing_added.values()):
+            c, r = v["cand"], v["resp"] or {}
+            keep = v["verdict"] == "exists"
+            _audit(af, kind="endpoint", action=("add" if c.get("from_listing") else "keep") if keep else "drop",
+                   url=_url(c["origin"], c["path"]), route=c["route"], verdict=v["verdict"],
+                   front_verdict=v.get("front_verdict"), via_backend=v.get("via_backend", False),
+                   status=r.get("status"), location=r.get("location"), body_sha256=r.get("body_sha256"),
+                   src=c["src"])
+        meta = {"requests": orc.requests, "phases": orc.phase, "candidates": len(cands),
+                "listing_added": len(listing_added), "bypass": stats, "oracle_ip": ORACLE_IP,
+                "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"}
+        gt = B.assemble(m, cat, verdicts, listing_added, origin_headers, meta, msha)
+        # exposure bi loai (tag co nhung khong dat dieu kien) -> audit
+        kept_exp = {f["value"] for f in gt["facts"] if f["type"] == "exposure"}
+        for v in list(verdicts.values()):
+            c = v["cand"]
+            for tag in c["tags"]:
+                val = f"{tag}:{B.endpoint_url(c['origin'], c['route'])}"
+                if val not in kept_exp:
+                    fr = v.get("front_resp") or {}
+                    _audit(af, kind="exposure", action="drop", value=val, verdict=v["verdict"],
+                           front_verdict=v.get("front_verdict"), status=fr.get("status"),
+                           body_sha256=fr.get("body_sha256"), reason="endpoint_not_verified" if v["verdict"] != "exists"
+                           else "verify_condition_failed")
+        _audit(af, kind="summary", requests=orc.requests, phases=orc.phase)
+    B.validate(gt)
+    B.dump(gt, os.path.join(build_dir, "gt.json"))
+    return gt, audit_path
+
+
+if __name__ == "__main__":
+    gt, ap = run(sys.argv[1])
+    print(json.dumps({"counts": gt["counts"], "oracle": gt["oracle"]}, indent=1))

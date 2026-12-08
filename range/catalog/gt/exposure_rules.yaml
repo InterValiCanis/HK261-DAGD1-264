@@ -1,0 +1,37 @@
+# Quy tac exposure (P3). Exposure CHI duoc gan khi endpoint/service tuong ung da duoc oracle xac nhan.
+# KHONG cay them file/cau hinh: chi danh dau nhung gi ung dung (dung phien ban ghim) tu co.
+version: 1
+rules:
+  admin_login:
+    id: a
+    desc: "Giao dien quan tri/quan ly truy cap duoc tu mang (trang dang nhap hoac UI quan ly khong xac thuc)"
+    match: {route_tag: admin_login}
+    verify: {status: [200]}
+  api_docs:
+    id: b
+    desc: "Tai lieu/dac ta API cong khai (Swagger UI, OpenAPI, REST index)"
+    match: {route_tag: api_docs}
+    verify: {status: [200]}
+  dir_listing:
+    id: c
+    desc: "Liet ke thu muc"
+    match: {route_tag: dir_listing}
+    verify: {status: [200], body_any: ["Index of", "<title>listing directory", "id=\"files\""]}
+  metrics_unauth:
+    id: d
+    desc: "Endpoint metrics khong can xac thuc"
+    match: {route_tag: metrics_unauth}
+    verify: {status: [200], body_any: ["# HELP", "# TYPE"]}
+  version_disclosure:
+    id: e
+    desc: "Lo phien ban qua readme/changelog/API phien ban hoac header (Server, X-Powered-By)"
+    match: {route_tag: version_disclosure}
+    verify: {status: [200]}
+    header_rule:
+      headers: [server, x-powered-by]
+      regex: "[A-Za-z][\\w.-]*/\\d+(\\.\\d+)+"     # vd. nginx/1.27.5, Apache/2.4.71, PHP/8.3
+  backup_config:
+    id: f
+    desc: "File sao luu/cau hinh truy cap duoc NEU ung dung tu co (khong cay them)"
+    match: {route_tag: backup_config}
+    verify: {status: [200]}

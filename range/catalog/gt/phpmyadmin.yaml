@@ -1,0 +1,32 @@
+app: phpmyadmin
+version: "5.2.3"
+source: https://github.com/phpmyadmin/phpmyadmin/tree/RELEASE_5_2_3
+# Danh sach file goc lay tu image (ls /var/www/html); Apache conf phpmyadmin: Options -Indexes.
+src_default: "image:/var/www/html (phpmyadmin:5 @ 5.2.3)"
+routes:
+  - {path: "/", tags: [admin_login]}
+  - {path: "/index.php", tags: [admin_login]}
+  - {path: "/robots.txt"}
+  - {path: "/README", tags: [version_disclosure]}
+  - {path: "/ChangeLog", tags: [version_disclosure]}
+  - {path: "/LICENSE"}
+  - {path: "/composer.json", tags: [version_disclosure]}
+  - {path: "/composer.lock"}
+  - {path: "/package.json", tags: [version_disclosure]}
+  - {path: "/yarn.lock"}
+  - {path: "/config.sample.inc.php"}
+  - {path: "/show_config_errors.php"}
+  - {path: "/url.php"}
+  - {path: "/doc/"}
+  - {path: "/libraries/"}
+  - {path: "/templates/"}
+  - {path: "/vendor/"}
+  - {path: "/sql/"}
+  - {path: "/locale/"}
+  - {path: "/tmp/"}
+  - {path: "/setup/", src: "https://docs.phpmyadmin.net/en/latest/setup.html#using-the-setup-script (khong co trong image -> mong 404)"}
+coverage_only:
+  - {pattern: "/js/**"}
+  - {pattern: "/themes/**"}
+  - {pattern: "/favicon.ico"}
+  - {pattern: "/index.php?route=*"}

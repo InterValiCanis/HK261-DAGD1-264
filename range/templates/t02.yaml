@@ -1,9 +1,10 @@
-# t02 (DEV): Nginx + WordPress/MariaDB (sau CRS) + phpMyAdmin cong thay the; wildcard DNS.
+# t02 (DEV): Nginx + WordPress/MariaDB (sau CRS) + Ghost (:2368 truc tiep) + phpMyAdmin cong thay the
+#            + site tinh (www + apex, TLS co dinh); wildcard DNS.
 id: t02
 domain: example.lab
 network: 10.10.0.0/16
 target_cidr: 10.10.0.0/24
-dns: {wildcard: true}        # *.example.lab -> proxy
+dns: {wildcard: true}        # *.example.lab -> proxy (server mac dinh)
 proxy:
   app: nginx
   options:
@@ -19,10 +20,25 @@ hosts:
     options:
       post_count: {range: [3, 25]}
       permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
+  - role: news
+    app: ghost
+    names: news
+    expose: direct
+    options:
+      database: {choice: ["sqlite3"]}
   - role: dbadmin
     app: phpmyadmin
     names: dbadmin
     expose: direct
-    links: {pma_host: blog}  # PMA_HOST -> MariaDB cua blog
+    links: {pma_host: blog}  # PMA_HOST -> MariaDB cua blog (qua range_backend)
     options:
       alt_port: {choice: [8080, 8081, 8888]}
+  - role: www
+    app: nginx
+    expose: proxy
+    tls: true
+    vhosts:
+      - {names: www, port: http}
+      - {names: "@", port: http}
+    options:
+      server_tokens: {choice: ["on", "off"]}

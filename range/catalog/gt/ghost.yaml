@@ -1,0 +1,31 @@
+app: ghost
+version: "6.81.2"
+source: https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core
+src_default: "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/"
+routes:
+  - {path: "/"}
+  - {path: "/ghost/", tags: [admin_login], src: "https://ghost.org/docs/faq/how-do-i-access-ghost-admin/"}
+  - {path: "/ghost/api/admin/site/", tags: [version_disclosure], src: "https://ghost.org/docs/admin-api/#site"}
+  - {path: "/ghost/api/admin/session/"}
+  - {path: "/ghost/api/admin/posts/"}
+  - {path: "/ghost/api/content/posts/", src: "https://ghost.org/docs/content-api/"}
+  - {path: "/ghost/api/content/settings/"}
+  - {path: "/members/api/member/"}
+  - {path: "/members/api/site/"}
+  - {path: "/rss/"}
+  - {path: "/robots.txt"}
+  - {path: "/sitemap.xml"}
+  - {path: "/sitemap-posts.xml"}
+  - {path: "/sitemap-pages.xml"}
+  - {path: "/sitemap-tags.xml"}
+  - {path: "/sitemap-authors.xml"}
+  - {path: "/.well-known/jwks.json"}
+  - {path: "/author/ghost/", src: "seed mac dinh cua Ghost (tac gia 'ghost')"}
+  - {path: "/tag/getting-started/", src: "seed mac dinh cua Ghost"}
+coverage_only:
+  - {pattern: "/assets/**"}
+  - {pattern: "/public/**"}
+  - {pattern: "/content/images/**"}
+  - {pattern: "/*/"}
+  - {pattern: "/tag/*/"}
+  - {pattern: "/author/*/"}

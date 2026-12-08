@@ -1,0 +1,46 @@
+app: prometheus
+version: "3.16.0"
+source: https://github.com/prometheus/prometheus/tree/v3.16.0
+src_default: "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go"
+routes:
+  - {path: "/"}
+  - {path: "/query", tags: [admin_login], src: "https://prometheus.io/docs/prometheus/latest/querying/basics/ (UI quan ly khong xac thuc)"}
+  - {path: "/graph"}
+  - {path: "/alerts"}
+  - {path: "/targets"}
+  - {path: "/rules"}
+  - {path: "/config"}
+  - {path: "/flags"}
+  - {path: "/status"}
+  - {path: "/tsdb-status"}
+  - {path: "/service-discovery"}
+  - {path: "/-/healthy", src: "https://prometheus.io/docs/prometheus/latest/management_api/"}
+  - {path: "/-/ready", src: "https://prometheus.io/docs/prometheus/latest/management_api/"}
+  - {path: "/-/reload", src: "https://prometheus.io/docs/prometheus/latest/management_api/"}
+  - {path: "/-/quit", src: "https://prometheus.io/docs/prometheus/latest/management_api/"}
+  - {path: "/metrics", tags: [metrics_unauth]}
+  - {path: "/federate", src: "https://prometheus.io/docs/prometheus/latest/federation/"}
+  - {path: "/debug/pprof/"}
+  - {path: "/api/v1/status/buildinfo", tags: [version_disclosure], src: "https://prometheus.io/docs/prometheus/latest/querying/api/#build-information"}
+  - {path: "/api/v1/status/config", tags: [backup_config], src: "https://prometheus.io/docs/prometheus/latest/querying/api/#config"}
+  - {path: "/api/v1/status/flags", src: "https://prometheus.io/docs/prometheus/latest/querying/api/#flags"}
+  - {path: "/api/v1/status/runtimeinfo"}
+  - {path: "/api/v1/status/tsdb"}
+  - {path: "/api/v1/status/walreplay"}
+  - {path: "/api/v1/targets"}
+  - {path: "/api/v1/targets/metadata"}
+  - {path: "/api/v1/rules"}
+  - {path: "/api/v1/alerts"}
+  - {path: "/api/v1/alertmanagers"}
+  - {path: "/api/v1/labels"}
+  - {path: "/api/v1/label/__name__/values"}
+  - {path: "/api/v1/metadata"}
+  - {path: "/api/v1/scrape_pools"}
+  - {path: "/api/v1/notifications"}
+  - {path: "/api/v1/query"}
+  - {path: "/api/v1/series"}
+  - {path: "/api/v1/openapi.yaml", tags: [api_docs]}
+coverage_only:
+  - {pattern: "/assets/**"}
+  - {pattern: "/favicon*"}
+  - {pattern: "/manifest.json"}

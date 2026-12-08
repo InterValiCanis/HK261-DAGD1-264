@@ -1,0 +1,9 @@
+app: adminer
+version: "6.3.1"
+source: https://github.com/vrana/adminer/tree/v6.3.1
+src_default: "https://hub.docker.com/_/adminer (index.php -> adminer.php)"
+routes:
+  - {path: "/", tags: [admin_login]}
+coverage_only:
+  - {pattern: "/?file=*"}
+  - {pattern: "/?username=*"}

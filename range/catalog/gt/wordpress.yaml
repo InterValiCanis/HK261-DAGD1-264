@@ -1,0 +1,67 @@
+app: wordpress
+version: "6.9.4"
+source: https://github.com/WordPress/WordPress/tree/6.9.4
+# when: pretty = permalink khac "plain" (REST /wp-json, feed, sitemap, robots dung rewrite rules); plain = chi khi "plain".
+src_default: "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4"
+routes:
+  - {path: "/"}
+  - {path: "/wp-login.php", tags: [admin_login], src: "https://github.com/WordPress/WordPress/blob/6.9.4/wp-login.php"}
+  - {path: "/wp-admin/", src: "https://github.com/WordPress/WordPress/blob/6.9.4/wp-admin/index.php"}
+  - {path: "/wp-admin/install.php"}
+  - {path: "/wp-admin/upgrade.php"}
+  - {path: "/wp-admin/admin-ajax.php"}
+  - {path: "/wp-admin/admin-post.php"}
+  - {path: "/wp-signup.php"}
+  - {path: "/wp-activate.php"}
+  - {path: "/wp-cron.php"}
+  - {path: "/wp-links-opml.php"}
+  - {path: "/wp-trackback.php"}
+  - {path: "/wp-comments-post.php"}
+  - {path: "/wp-mail.php"}
+  - {path: "/xmlrpc.php", src: "https://github.com/WordPress/WordPress/blob/6.9.4/xmlrpc.php"}
+  - {path: "/readme.html", tags: [version_disclosure], src: "https://github.com/WordPress/WordPress/blob/6.9.4/readme.html"}
+  - {path: "/license.txt"}
+  - {path: "/wp-includes/", tags: [dir_listing], listing: true, src: "image:/etc/apache2/apache2.conf (Options Indexes) + wp-includes khong co index.php"}
+  - {path: "/wp-content/"}
+  - {path: "/wp-content/plugins/"}
+  - {path: "/wp-content/themes/"}
+  - {path: "/?feed=rss2", src: "https://developer.wordpress.org/advanced-administration/wordpress/feeds/"}
+  - {path: "/?rest_route=/", when: plain, tags: [api_docs], src: "https://developer.wordpress.org/rest-api/key-concepts/#routes-endpoints"}
+  - {path: "/?rest_route=/wp/v2/users", when: plain}
+  - {path: "/?rest_route=/wp/v2/posts", when: plain}
+  - {path: "/wp-json/", when: pretty, tags: [api_docs], src: "https://developer.wordpress.org/rest-api/key-concepts/#routes-endpoints"}
+  - {path: "/wp-json/wp/v2/posts", when: pretty, src: "https://developer.wordpress.org/rest-api/reference/posts/"}
+  - {path: "/wp-json/wp/v2/pages", when: pretty}
+  - {path: "/wp-json/wp/v2/users", when: pretty, src: "https://developer.wordpress.org/rest-api/reference/users/"}
+  - {path: "/wp-json/wp/v2/users/{id}", when: pretty, sample: {id: 1}}
+  - {path: "/wp-json/wp/v2/categories", when: pretty}
+  - {path: "/wp-json/wp/v2/tags", when: pretty}
+  - {path: "/wp-json/wp/v2/media", when: pretty}
+  - {path: "/wp-json/wp/v2/comments", when: pretty}
+  - {path: "/wp-json/wp/v2/types", when: pretty}
+  - {path: "/wp-json/wp/v2/statuses", when: pretty}
+  - {path: "/wp-json/wp/v2/taxonomies", when: pretty}
+  - {path: "/wp-json/wp/v2/search", when: pretty}
+  - {path: "/wp-json/wp/v2/settings", when: pretty}
+  - {path: "/wp-json/wp/v2/themes", when: pretty}
+  - {path: "/wp-json/wp/v2/plugins", when: pretty}
+  - {path: "/wp-json/wp/v2/block-types", when: pretty}
+  - {path: "/wp-json/oembed/1.0", when: pretty}
+  - {path: "/feed/", when: pretty}
+  - {path: "/comments/feed/", when: pretty}
+  - {path: "/wp-sitemap.xml", when: pretty, src: "https://make.wordpress.org/core/2020/07/22/new-xml-sitemaps-functionality-in-wordpress-5-5/"}
+  - {path: "/robots.txt", when: pretty, src: "https://developer.wordpress.org/reference/functions/do_robots/"}
+coverage_only:
+  - {pattern: "/?p={id}"}
+  - {pattern: "/?page_id={id}"}
+  - {pattern: "/?cat={id}"}
+  - {pattern: "/?author={id}"}
+  - {pattern: "/{year}/{month}/*/"}
+  - {pattern: "/hello-world/"}
+  - {pattern: "/post*/"}
+  - {pattern: "/sample-page/"}
+  - {pattern: "/category/*/"}
+  - {pattern: "/author/*/"}
+  - {pattern: "/wp-content/themes/**"}
+  - {pattern: "/wp-includes/js/**"}
+  - {pattern: "/wp-includes/css/**"}

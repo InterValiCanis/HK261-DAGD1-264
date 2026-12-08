@@ -1,0 +1,196 @@
+"""Lap gt.json nhieu tang tu resolved_manifest + catalog + ket qua oracle.
+
+Tang / nguon:
+  domain_dns, ip, service (+TLS la thuoc tinh) : resolved_manifest              source=construction
+  technology (san pham app + proxy/WAF/web server phia truoc, phien ban = thuoc tinh) : catalog   source=catalog
+  endpoint : manifest route theo app, CHI giu muc oracle xac nhan               source=route_manifest
+  exposure : exposure_rules.yaml tren endpoint/header DA xac nhan               source=exposure_rules
+"""
+import json
+from collections import Counter
+
+from reconf.schema.canonical import canon_service, canon_url
+
+from .routes import origins, origin_key, load_exposure_rules
+from .adjudicate import header_versions
+
+SCHEMA = "range-v2/gt/1"
+FACT_TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
+SOURCES = {"construction", "catalog", "route_manifest", "exposure_rules"}
+
+
+def _fact(ftype, value, source, **attrs):
+    return {"type": ftype, "value": value, "source": source, "attributes": attrs}
+
+
+def service_of_origin(m, o):
+    """origin -> dich vu tren IP front (proxy IP:listen hoac IP app truc tiep)."""
+    if o["via"] in ("proxy", "proxy-dashboard", "proxy-default"):
+        return canon_service(m["proxy"]["ip"], o["port"], o["scheme"])
+    h = next(h for h in m["hosts"] if h["role"] == o["role"])
+    return canon_service(h["ip"], o["port"], o["scheme"])
+
+
+def infra_facts(m):
+    facts = []
+    d = m["domain"]
+    names = {r["name"]: r["ip"] for r in m["dns"]["records"]}
+    facts.append(_fact("domain_dns", d, "construction", zone=True, wildcard=m["dns"]["wildcard"],
+                       wildcard_target=m["dns"]["wildcard_target"], ns=f"ns.{d}"))
+    for n, ip in sorted(names.items()):
+        if n != d:
+            facts.append(_fact("domain_dns", n, "construction", a=ip))
+        else:
+            facts[0]["attributes"]["a"] = ip
+    facts.append(_fact("domain_dns", f"ns.{d}", "construction", a=m["dns"]["ip"]))
+    front = {m["dns"]["ip"]: ["dns"], m["proxy"]["ip"]: ["proxy:" + m["proxy"]["app"]]}
+    for h in m["hosts"]:
+        if h["net"] == "front":
+            front.setdefault(h["ip"], []).append(h["app"])
+    for ip, roles in sorted(front.items()):
+        facts.append(_fact("ip", ip, "construction", roles=roles,
+                           names=sorted(n for n, a in names.items() if a == ip)))
+    svcs = {}
+    svcs[canon_service(m["dns"]["ip"], 53, "dns")] = {"product": "coredns", "transport": ["udp", "tcp"]}
+    tls_names = {c["fqdn"] for c in m["tls"]["certs"]}
+    for p in m["proxy"]["listen"]:
+        tls = p in m["proxy"]["tls_listen"]
+        sni = sorted(v["fqdn"] for h in m["hosts"] for v in h["vhosts"] if v["listen"] == p and v["fqdn"] in tls_names)
+        svcs[canon_service(m["proxy"]["ip"], p, "https" if tls else "http")] = (
+            {"product": m["proxy"]["app"], "tls": tls, **({"tls_sans": sni} if tls else {})})
+    if m["proxy"]["app"] == "traefik" and m["proxy"]["options"].get("dashboard"):
+        svcs[canon_service(m["proxy"]["ip"], 8080, "http")] = {"product": "traefik", "tls": False, "role": "dashboard"}
+    for h in m["hosts"]:
+        if h["net"] != "front":
+            continue
+        for pn, port in h["ports"].items():
+            svcs[canon_service(h["ip"], port, "http")] = {"product": h["app"], "tls": False, "port_name": pn}
+    for k, a in sorted(svcs.items()):
+        facts.append(_fact("service", k, "construction", **a))
+    return facts
+
+
+def technology_facts(m, cat):
+    prods = cat["products"]
+    apps = cat["apps"]
+    tech = {}
+
+    def add(name, svc, role, version=None):
+        t = tech.setdefault(name, {"services": set(), "roles": set(), "versions": set()})
+        t["services"].add(svc)
+        t["roles"].add(role)
+        if version:
+            t["versions"].add(str(version))
+
+    pv = apps[m["proxy"]["app"]]["version"]
+    for p in m["proxy"]["listen"]:      # moi cong proxy (ke ca cong chi redirect sang https)
+        add(prods[m["proxy"]["app"]]["product"],
+            canon_service(m["proxy"]["ip"], p, "https" if p in m["proxy"]["tls_listen"] else "http"), "proxy", pv)
+    for o in origins(m):
+        svc = service_of_origin(m, o)
+        if o["via"] in ("proxy", "proxy-dashboard", "proxy-default"):
+            add(prods[m["proxy"]["app"]]["product"], svc, "proxy", pv)
+        if o.get("waf"):
+            add(prods["crs"]["product"], svc, "waf", cat["defenders"]["crs"]["version"])
+            add(prods["crs"]["server"], svc, "waf-server")
+        if o["via"] == "proxy-dashboard":
+            continue
+        if o["via"] == "proxy-default":
+            continue
+        p = prods[o["app"]]
+        add(p["product"], svc, "app", apps[o["app"]]["version"])
+        if p.get("server"):
+            add(p["server"], svc, "app-server")
+    return [_fact("technology", n, "catalog", services=sorted(t["services"]), roles=sorted(t["roles"]),
+                  versions=sorted(t["versions"])) for n, t in sorted(tech.items())]
+
+
+def endpoint_url(origin, route):
+    scheme, rest = origin.split("://", 1)
+    host, port = rest.rsplit(":", 1)
+    return canon_url(f"{scheme}://{host}:{port}{route}")
+
+
+def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manifest_sha):
+    """verdicts: {cid: {"cand":..., "verdict":..., "resp":..., "via_backend":bool, "front_resp":...}}."""
+    rules = load_exposure_rules()
+    facts = infra_facts(m) + technology_facts(m, cat)
+    omap = {origin_key(o): o for o in origins(m)}
+    endpoints = {}
+    for v in list(verdicts.values()) + list(listing_added.values()):
+        if v["verdict"] != "exists":
+            continue
+        c = v["cand"]
+        url = endpoint_url(c["origin"], c["route"])
+        if url in endpoints:
+            continue
+        endpoints[url] = _fact("endpoint", url, "route_manifest", origin=c["origin"], route=c["route"],
+                               method="GET", sample_path=c["path"], status=v["resp"].get("status"),
+                               app=c["app"], tags=c["tags"], src=c["src"], manifest=c["manifest"],
+                               via_backend=v.get("via_backend", False), from_listing=c.get("from_listing"),
+                               service=service_of_origin(m, omap[c["origin"]]))
+    facts += [endpoints[k] for k in sorted(endpoints)]
+    exposures = {}
+    for v in list(verdicts.values()) + list(listing_added.values()):
+        c = v["cand"]
+        url = endpoint_url(c["origin"], c["route"])
+        if url not in endpoints:
+            continue
+        front = v.get("front_resp") or v["resp"]
+        for tag in c["tags"]:
+            rule = rules[tag]
+            ver = rule.get("verify", {})
+            if v.get("via_backend") and v.get("front_verdict") == "waf_blocked":
+                continue        # WAF chan ke tan cong -> khong "truy cap duoc"
+            if front.get("status") not in ver.get("status", [200]):
+                continue
+            body_any = ver.get("body_any")
+            if body_any and not any(b in (front.get("body_head") or "") for b in body_any):
+                continue
+            exposures[f"{tag}:{url}"] = _fact("exposure", f"{tag}:{url}", "exposure_rules", rule=tag, rule_id=rule["id"],
+                                              endpoint=url, evidence={"status": front.get("status"),
+                                                                      "body_sha256": front.get("body_sha256")})
+    hr = rules["version_disclosure"]["header_rule"]
+    for ok, hdrs in origin_headers.items():
+        found = header_versions(hdrs, hr["regex"])
+        for hk, hv in sorted(found.items()):
+            val = f"version_disclosure:{ok}#header:{hk}"
+            exposures[val] = _fact("exposure", val, "exposure_rules", rule="version_disclosure", rule_id="e",
+                                   service=service_of_origin(m, omap[ok]), evidence={hk: hv})
+    facts += [exposures[k] for k in sorted(exposures)]
+    counts = Counter(f["type"] for f in facts)
+    return {"schema": SCHEMA, "template": m["template"], "seed": m["seed"], "manifest_sha256": manifest_sha,
+            "domain": m["domain"], "counts": {t: counts.get(t, 0) for t in FACT_TYPES},
+            "oracle": oracle_meta, "facts": facts}
+
+
+def validate(gt):
+    """Kiem schema gt.json (dung trong test)."""
+    assert gt["schema"] == SCHEMA
+    for k in ("template", "seed", "manifest_sha256", "counts", "oracle", "facts"):
+        assert k in gt, k
+    seen = set()
+    for f in gt["facts"]:
+        assert set(f) == {"type", "value", "source", "attributes"}, f
+        assert f["type"] in FACT_TYPES, f["type"]
+        assert f["source"] in SOURCES, f["source"]
+        assert isinstance(f["value"], str) and f["value"], f
+        key = (f["type"], f["value"])
+        assert key not in seen, key
+        seen.add(key)
+        if f["type"] in ("domain_dns", "ip", "service"):
+            assert f["source"] == "construction"
+        if f["type"] == "technology":
+            assert f["source"] == "catalog" and f["attributes"]["services"]
+        if f["type"] == "endpoint":
+            assert f["source"] == "route_manifest" and f["attributes"]["src"]
+        if f["type"] == "exposure":
+            assert f["source"] == "exposure_rules" and f["attributes"]["rule"]
+    c = Counter(f["type"] for f in gt["facts"])
+    assert all(gt["counts"][t] == c.get(t, 0) for t in FACT_TYPES)
+    return True
+
+
+def dump(gt, path):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(gt, fh, indent=1, ensure_ascii=False, sort_keys=False)

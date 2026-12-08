@@ -1,21 +1,25 @@
-"""Pilot range v2: dung topology tu bo sinh, do RAM/khoi dong, chay adapter http_probe (CHI probe) vao moi host:port.
+"""Pilot range v2 (P3): dung topology, do RAM/khoi dong, http_probe DUNG scheme/cong tung host:cong, oracle GT,
+do phu route phia may chu, kiem khong co default route, don sach.
 
-    python scripts/pilot_v2.py t01:1 t01:2 t02:1 ...
+    python scripts/pilot_v2.py t01:1 t01:2 ... (mac dinh t01..t04 x seed 1,2)
 
-Moi cap: sinh build -> compose up -> cho healthy -> RAM tong (docker stats) + thoi gian khoi dong
--> http_probe qua Gateway (ROE cua build) cho moi endpoint trong manifest -> kiem khong co default route
--> compose down -v. Vuot 5 GB RAM -> dung topology do va ghi lai. Ket qua: exports/pilot_v2.json
+Ket qua: exports/pilot_v2.json; GT + audit: exports/gt/<tXX>-s<N>/{gt.json,gt_audit.jsonl,coverage.json}
+Vuot 5 GB RAM -> dung topology do va ghi lai. C: < 6 GB -> DUNG.
 """
 import json, os, re, shutil, subprocess, sys, time
+from datetime import datetime, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
 from v2 import generate as gen  # noqa: E402
+from v2 import coverage as COV  # noqa: E402
+from v2.gt import routes as R  # noqa: E402
 from reconf.schema import Action  # noqa: E402
 from reconf.gateway.gateway import Gateway  # noqa: E402
-from reconf.actions.http_probe import run_http_probe, HTTPX_IMAGE  # noqa: E402
+from reconf.actions.http_probe import run_http_probe  # noqa: E402
+import gt_oracle  # noqa: E402
 
-PROBER = "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+PROBER = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"  # python:3.12-alpine
 PROBER_IP = "10.10.250.5"          # ngoai target_cidr
 RAM_LIMIT_MIB = 5 * 1024
 HEALTH_TIMEOUT_S = 600
@@ -30,11 +34,13 @@ def free_c_gb():
     return round(shutil.disk_usage("C:\\").free / 2**30, 2)
 
 
-def http_status(host, port, path="/"):
-    req = f"GET {path} HTTP/1.1\\r\\nHost: {host}\\r\\nConnection: close\\r\\n\\r\\n"
-    r = sh(["docker", "exec", "v2_prober", "sh", "-c", f"(printf '{req}'; sleep 1) | nc -w 3 {host} {port} | head -1"], check=False)
-    m = re.match(r"HTTP/\d(?:\.\d)?\s+(\d{3})", r.stdout.strip())
-    return int(m.group(1)) if m else None
+def http_status(host, port, path="/", scheme="http"):
+    """1 GET tu container prober (scripts/labhttp.py): status hoac None. KHONG theo redirect."""
+    r = sh(["docker", "exec", "v2_prober", "python", "/w/labhttp.py", scheme, host, str(port), path], check=False)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1]).get("status")
+    except (ValueError, IndexError):
+        return None
 
 
 def mem_mib(s):
@@ -42,27 +48,23 @@ def mem_mib(s):
     return float(v) * {"B": 1 / 2**20, "KiB": 1 / 1024, "KB": 1 / 1024, "MiB": 1, "MB": 1, "GiB": 1024, "GB": 1024}[unit]
 
 
-def project_containers(cf):
-    ids = sh(["docker", "compose", "-f", cf, "ps", "-a", "-q"]).stdout.split()
-    return ids
-
-
-def stats(ids):
+def stats(cf):
+    ids = sh(["docker", "compose", "-f", cf, "ps", "-q"]).stdout.split()
     r = sh(["docker", "stats", "--no-stream", "--format", "{{.Name}}|{{.MemUsage}}"] + ids)
     return {ln.split("|")[0]: round(mem_mib(ln.split("|")[1].split("/")[0]), 1) for ln in r.stdout.splitlines() if ln}
 
 
-def wait_healthy(m, cf, t0):
-    """Moi endpoint tra status line HTTP (khong 502/503/504 qua proxy) + job seed WordPress exit 0."""
-    pending = {(e["fqdn"], e["port"]) for e in m["endpoints"]}
+def wait_healthy(m, t0):
+    """Moi endpoint (dung scheme) tra status line HTTP khong phai 502/503/504 + job seed WordPress exit 0."""
+    pending = {(e["fqdn"], e["port"], e["scheme"]) for e in m["endpoints"]}
     seeds = [s["container"] for s in m["sidecars"] if s["kind"] == "wp_seed"]
     last = {}
     while time.monotonic() - t0 < HEALTH_TIMEOUT_S:
-        for fq, port in sorted(pending):
-            st = http_status(fq, port)
-            last[f"{fq}:{port}"] = st
+        for fq, port, scheme in sorted(pending):
+            st = http_status(fq, port, "/", scheme)
+            last[f"{scheme}://{fq}:{port}"] = st
             if st is not None and st not in (502, 503, 504):
-                pending.discard((fq, port))
+                pending.discard((fq, port, scheme))
         done_seeds = True
         for c in seeds:
             state = sh(["docker", "inspect", "-f", "{{.State.Status}} {{.State.ExitCode}}", c], check=False).stdout.split()
@@ -76,36 +78,70 @@ def wait_healthy(m, cf, t0):
     raise RuntimeError(f"khong healthy sau {HEALTH_TIMEOUT_S}s: con {sorted(pending)} last={last}")
 
 
-def exact_check(m, e):
-    """Bo sung (khong phai adapter): httpx dung DUNG scheme+cong cua endpoint (-no-fallback-scheme), khong theo redirect.
-    Adapter http_probe hien tai de httpx thu HTTPS truoc du input la http:// (ghi nhan cho P4)."""
-    url = f"{e['scheme']}://{e['fqdn']}:{e['port']}"
-    r = sh(["docker", "run", "--rm", "--network", "range_net", "--dns", m["dns"]["ip"], HTTPX_IMAGE,
-            "-u", url, "-json", "-silent", "-duc", "-no-fallback-scheme", "-location"], check=False, timeout=60)
-    for ln in r.stdout.splitlines():
-        try:
-            rec = json.loads(ln)
-        except json.JSONDecodeError:
-            continue
-        return {"url": url, "status": rec.get("status_code"), "location": rec.get("location"),
-                "server": rec.get("webserver")}
-    return {"url": url, "status": None}
+# ---------------------------------------------------------------- access log -> ban ghi request
+def _lines(path, start=0):
+    if not os.path.exists(path):
+        return [], 0
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        lines = fh.readlines()
+    return lines[start:], len(lines)
 
 
-def https_check(m, e):
-    """Bo sung (khong phai adapter): httpx https:// toi cong 443 de xac nhan TLS bang cert lab CA. Khong theo redirect."""
-    r = sh(["docker", "run", "--rm", "--network", "range_net", "--dns", m["dns"]["ip"], HTTPX_IMAGE,
-            "-u", f"https://{e['fqdn']}", "-json", "-silent", "-duc", "-tls-grab"], check=False, timeout=60)
-    for ln in r.stdout.splitlines():
-        try:
-            rec = json.loads(ln)
-        except json.JSONDecodeError:
-            continue
-        tls = rec.get("tls") or {}
-        return {"status": rec.get("status_code"), "subject_an": tls.get("subject_an"), "issuer_cn": tls.get("issuer_cn")}
-    return {"status": None}
+def log_marks(out):
+    return {"proxy": _lines(os.path.join(out, "logs", "proxy", "access.log"))[1],
+            "zeek": len([ln for ln in _lines(os.path.join(out, "zeek", "logs", "http.log"))[0] if not ln.startswith("#")]),
+            "since": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")}
 
 
+def collect_records(m, out, start=None, until=None):
+    """Ban ghi (method, scheme, host, port, target) tu proxy log + Zeek http.log + log app truy cap truc tiep."""
+    start = start or {"proxy": 0, "zeek": 0, "since": None}
+    until = until or {}
+    recs = []
+    pl, _ = _lines(os.path.join(out, "logs", "proxy", "access.log"), start["proxy"])
+    if "proxy" in until:
+        pl = pl[:max(0, until["proxy"] - start["proxy"])]
+    p = m["proxy"]
+    if p["app"] == "nginx":
+        recs += list(COV.parse_nginx_json(pl))
+    elif p["app"] == "caddy":
+        recs += list(COV.parse_caddy_json(pl))
+    else:
+        eps = {("web" if x == 80 else "websecure" if x == 443 else f"p{x}"): ("https" if x in p["tls_listen"] else "http", x)
+               for x in p["listen"]}
+        eps["traefik"] = ("http", 8080)
+        recs += list(COV.parse_traefik_json(pl, eps))
+    zl, _ = _lines(os.path.join(out, "zeek", "logs", "http.log"), 0)
+    header = [ln for ln in zl if ln.startswith("#")]
+    body = [ln for ln in zl if not ln.startswith("#")][start["zeek"]:until.get("zeek")]
+    direct_ips = {h["ip"] for h in m["hosts"] if h["net"] == "front"}
+    recs += list(COV.parse_zeek_http(header + body, only_resp=direct_ips))
+    for h in m["hosts"]:
+        if h["net"] != "front" or len(h["dns"]) != 1:
+            continue                       # app sau proxy: da co proxy log; nhieu ten/cong (minio): dung Zeek
+        args = ["docker", "logs"]
+        if start.get("since"):
+            args += ["--since", start["since"]]
+        if until.get("since"):
+            args += ["--until", until["since"]]
+        lg = sh(args + [h["container"]], check=False)
+        g = h["dns"][0]
+        for meth, target in COV.parse_app_log((lg.stdout + lg.stderr).splitlines()):
+            for pn in g["ports"]:
+                recs.append((meth, "http", g["fqdn"], h["ports"][pn], target))
+    return recs
+
+
+def run_coverage(m, gt, out, start=None, until=None):
+    origins = [R.origin_key(o) for o in R.origins(m)]
+    touched = COV.touched_set(collect_records(m, out, start, until), origins)
+    pats = R.coverage_patterns(m, [f for f in gt["facts"] if f["type"] == "endpoint"])
+    cov = COV.coverage(touched, pats)
+    cov["touched_unique"] = len(touched)
+    return cov, sorted(touched)
+
+
+# ---------------------------------------------------------------- pilot
 def pilot(tid, seed):
     res = {"template": tid, "seed": seed, "free_c_gb_before": free_c_gb()}
     if res["free_c_gb_before"] < MIN_FREE_C_GB:
@@ -113,20 +149,20 @@ def pilot(tid, seed):
         return res
     out, m, h = gen.build(tid, seed)
     res["manifest_sha256"] = h
+    res["summary"] = gen.summary(m)
     cf = os.path.join(out, "docker-compose.yml")
     roe = json.load(open(os.path.join(out, "roe.json"), encoding="utf-8"))
     try:
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
-        sh(["docker", "run", "-d", "--name", "v2_prober", "--network", "range_net", "--ip", PROBER_IP,
-            "--dns", m["dns"]["ip"], PROBER, "sleep", "infinity"])
-        net = json.loads(sh(["docker", "network", "inspect", "range_net"]).stdout)[0]
-        res["network_internal"] = net["Internal"]
-        res["health_last"] = wait_healthy(m, cf, t0)
+        sh(["docker", "run", "-d", "--name", "v2_prober", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+            "--network", "range_net", "--ip", PROBER_IP, "--dns", m["dns"]["ip"], PROBER, "sleep", "infinity"])
+        res["network_internal"] = {n: json.loads(sh(["docker", "network", "inspect", n]).stdout)[0]["Internal"]
+                                   for n in (gen.NETWORK_NAME, gen.BACKEND_NAME)}
+        res["health_last"] = wait_healthy(m, t0)
         res["startup_s"] = round(time.monotonic() - t0, 1)
         time.sleep(30)
-        ids = project_containers(cf)
-        mem = stats(ids)
+        mem = stats(cf)
         res["ram_mib_total"] = round(sum(mem.values()), 1)
         res["ram_mib"] = mem
         if res["ram_mib_total"] > RAM_LIMIT_MIB:
@@ -135,53 +171,74 @@ def pilot(tid, seed):
         route = sh(["docker", "exec", "v2_prober", "ip", "route"]).stdout
         res["prober_routes"] = route.strip().splitlines()
         res["no_default_route"] = "default" not in route
+        # ---- http_probe dung scheme/cong cua tung host:cong (qua Gateway, ROE cua build)
+        time.sleep(2)
+        mark0 = log_marks(out)
         gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": 1000},
                      killfile=os.path.join(out, "KILL"), passive_sources=roe["passive_sources"])
         probes = []
         for e in m["endpoints"]:
             a = Action(name="http_probe", adapter="httpx", target=e["fqdn"], timeout_s=60,
-                       params={"resolver": roe["resolver"], "network": roe["network"], "port": e["port"]})
+                       params={"resolver": roe["resolver"], "network": roe["network"], "port": e["port"],
+                               "scheme": e["scheme"]})
             d, r = gw.execute(a, run_http_probe)
-            row = {"endpoint": f"{e['fqdn']}:{e['port']}", "via": e["via"], "decision": d.reason}
+            row = {"endpoint": f"{e['scheme']}://{e['fqdn']}:{e['port']}", "via": e["via"], "decision": d.reason}
             if r:
                 facts, cost, obs = r
                 gw.charge({"requests": cost.requests})
                 row.update({"responses": cost.responses, "facts": sorted(f"{f.type.value}:{f.value}" for f in facts),
                             "redirect_candidates": [c["location"] for c in obs.candidates]})
-            row["exact"] = exact_check(m, e)
-            if e["port"] == 443:
-                row["https_check"] = https_check(m, e)
             probes.append(row)
         res["probes"] = probes
-        # nguon thu dong: CT JSON truy cap duoc (bang prober, khong qua adapter chu dong)
+        res["probe_requests"] = gw.spent.get("requests")
+        time.sleep(12)                     # cho Zeek ghi http.log
+        mark1 = log_marks(out)
         ct = m["passive_sources"][0]
         res["ct_status"] = http_status(ct["fqdn"], 80, ct["path"])
         res["ct_denied_for_active"] = gw.authorize(Action(name="http_probe", adapter="httpx", target=ct["fqdn"])).reason
+        # ---- oracle GT
+        gt, audit_path = gt_oracle.run(out)
+        res["gt_counts"] = gt["counts"]
+        res["oracle"] = gt["oracle"]
+        time.sleep(12)
+        # ---- do phu route: pha probe (chi http_probe) va toan bo run (probe + oracle)
+        cov_probe, touched_probe = run_coverage(m, gt, out, mark0, mark1)
+        cov_all, _ = run_coverage(m, gt, out, mark0, None)
+        res["coverage_probe"] = {k: cov_probe[k] for k in ("covered", "total", "ratio", "touched_unique")}
+        res["coverage_with_oracle"] = {k: cov_all[k] for k in ("covered", "total", "ratio", "touched_unique")}
+        edir = os.path.join(ROOT, "exports", "gt", f"{tid}-s{seed}")
+        os.makedirs(edir, exist_ok=True)
+        shutil.copy(os.path.join(out, "gt.json"), edir)
+        shutil.copy(audit_path, edir)
+        with open(os.path.join(edir, "coverage.json"), "w", encoding="utf-8") as fh:
+            json.dump({"probe": cov_probe, "probe_touched": touched_probe, "with_oracle": cov_all}, fh, indent=1)
         res["status"] = "ok"
     except Exception as ex:
+        import traceback
         res["status"] = "error"
-        res["error"] = str(ex)[:1500] + (getattr(ex, "stderr", "") or "")[-800:]
+        res["error"] = (traceback.format_exc()[-1500:] + (getattr(ex, "stderr", "") or "")[-800:])
     finally:
-        sh(["docker", "rm", "-f", "v2_prober"], check=False)
+        sh(["docker", "rm", "-f", "v2_prober", gt_oracle.NAME], check=False)
         sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
         left = sh(["docker", "ps", "-a", "--filter", "name=v2_", "-q"]).stdout.split()
-        res["clean"] = not left and not sh(["docker", "network", "ls", "-q", "--filter", "name=^range_net$"]).stdout.strip()
+        nets = sh(["docker", "network", "ls", "--format", "{{.Name}}"]).stdout.split()
+        res["clean"] = not left and gen.NETWORK_NAME not in nets and gen.BACKEND_NAME not in nets
         res["free_c_gb_after"] = free_c_gb()
     return res
 
 
 def main():
     pairs = [(a.split(":")[0], int(a.split(":")[1])) for a in sys.argv[1:]] or \
-            [(t, s) for t in ("t01", "t02", "t03") for s in (1, 2)]
+            [(t, s) for t in ("t01", "t02", "t03", "t04") for s in (1, 2)]
     path = os.path.join(ROOT, "exports", "pilot_v2.json")
     allres = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+    allres = [x for x in allres if "summary" in x]        # bo ket qua P2 (dinh dang cu)
     for tid, seed in pairs:
         print(f"== {tid} s{seed}", flush=True)
         r = pilot(tid, seed)
         print(json.dumps({k: r.get(k) for k in ("status", "startup_s", "ram_mib_total", "no_default_route", "clean",
-                                                 "ct_status", "error")}), flush=True)
-        for p in r.get("probes", []):
-            print("   ", p, flush=True)
+                                                 "gt_counts", "oracle", "coverage_probe", "coverage_with_oracle",
+                                                 "error")}, default=str), flush=True)
         allres = [x for x in allres if (x["template"], x["seed"]) != (tid, seed)] + [r]
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(sorted(allres, key=lambda x: (x["template"], x["seed"])), fh, indent=1)

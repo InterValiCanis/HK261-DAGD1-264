@@ -1,4 +1,4 @@
-# t03 (DEV): Caddy (rate limit) + Grafana + MinIO qua proxy; Juice Shop truy cap truc tiep :3000.
+# t03 (DEV): Caddy (rate limit) + Grafana + MinIO qua proxy; Juice Shop truc tiep :3000; Prometheus truc tiep :9090.
 id: t03
 domain: example.lab
 network: 10.10.0.0/16
@@ -20,9 +20,8 @@ hosts:
       anonymous_viewer: {choice: [false, true]}
   - role: storage
     app: minio
-    names: storage
     expose: proxy
-    tls: true
+    tls: {choice: [true, false]}
     vhosts:
       - {names: storage, port: api}
       - {names: console, port: console}
@@ -34,3 +33,9 @@ hosts:
     expose: direct
     options:
       port: {choice: [3000]}
+  - role: prom
+    app: prometheus
+    names: prom
+    expose: direct
+    options:
+      listen_address: {choice: [9090]}

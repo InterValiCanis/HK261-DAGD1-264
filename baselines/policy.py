@@ -118,7 +118,9 @@ class Policy:
         return [self._act("naabu", "naabu", h, NAABU_IMAGE, 60, ports=self.intensity.ports) for h in view.hosts()]
 
     def _naabu_httpx(self, view):
-        return [self._act("http_probe", "httpx", h, HTTPX_IMAGE, 30, port=p)
+        # scheme do policy chon (khong de httpx tu thu): cong TLS quen thuoc -> https, con lai http.
+        return [self._act("http_probe", "httpx", h, HTTPX_IMAGE, 30, port=p,
+                          scheme="https" if p in TLS_PORTS else "http")
                 for h in view.hosts() for p in view.open_ports.get(h, ()) if p != 80]
 
     def _content_discovery(self, view):
@@ -152,6 +154,7 @@ class StepPolicy(Policy):
         return self._issue(*self._queue.pop(0))
 
 FULL = ("passive_dns", "http_probe", "naabu", "naabu_httpx", "content_discovery", "nuclei")
+TLS_PORTS = frozenset({443, 8443, 9443})
 
 class PassiveOnly(StepPolicy):
     name, steps = "passive_only", ("passive_dns",)

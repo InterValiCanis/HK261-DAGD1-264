@@ -1,0 +1,26 @@
+app: minio
+version: "RELEASE.2025-10-15T17-29-55Z"
+source: https://github.com/minio/minio/tree/RELEASE.2025-10-15T17-29-55Z
+# port: api (S3, :9000) / console (:9001, github.com/minio/console v1.7.7-0.20250905210349-2017f33b26e1 theo go.mod)
+src_default: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/healthcheck-router.go"
+routes:
+  - {port: api, path: "/", src: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/api-router.go"}
+  - {port: api, path: "/minio/health/live"}
+  - {port: api, path: "/minio/health/ready"}
+  - {port: api, path: "/minio/health/cluster"}
+  - {port: api, path: "/minio/health/cluster/read"}
+  - {port: api, path: "/minio/v2/metrics/cluster", src: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/metrics-router.go"}
+  - {port: api, path: "/minio/v2/metrics/node", src: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/metrics-router.go"}
+  - {port: api, path: "/minio/v3/metrics/", src: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/metrics-router.go"}
+  - {port: api, path: "/minio/admin/v3/info", src: "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/admin-router.go"}
+  - {port: console, path: "/", tags: [admin_login], src: "https://github.com/minio/console/tree/2017f33b26e1"}
+  - {port: console, path: "/login", tags: [admin_login], src: "https://github.com/minio/console/tree/2017f33b26e1/web-app"}
+  - {port: console, path: "/api/v1/login", src: "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml"}
+  - {port: console, path: "/api/v1/session", src: "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml"}
+  - {port: console, path: "/api/v1/buckets", src: "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml"}
+  - {port: console, path: "/api/v1/admin/info", src: "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml"}
+  - {port: console, path: "/api/v1/check-version", src: "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml"}
+coverage_only:
+  - {port: console, pattern: "/static/**"}
+  - {port: console, pattern: "/*.js"}
+  - {port: console, pattern: "/*.css"}

@@ -1,0 +1,41 @@
+app: grafana
+version: "13.0.2"
+source: https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go
+src_default: "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go"
+routes:
+  - {path: "/"}
+  - {path: "/login", tags: [admin_login]}
+  - {path: "/logout"}
+  - {path: "/signup"}
+  - {path: "/user/password/send-reset-email"}
+  - {path: "/robots.txt"}
+  - {path: "/api/health", tags: [version_disclosure], src: "https://grafana.com/docs/grafana/latest/developers/http_api/other/#health-api"}
+  - {path: "/healthz"}
+  - {path: "/livez"}
+  - {path: "/readyz"}
+  - {path: "/metrics", tags: [metrics_unauth], src: "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/"}
+  - {path: "/api/frontend/settings"}
+  - {path: "/api/login/ping"}
+  - {path: "/api/search"}
+  - {path: "/api/dashboards/home"}
+  - {path: "/api/user"}
+  - {path: "/api/users"}
+  - {path: "/api/org"}
+  - {path: "/api/orgs"}
+  - {path: "/api/datasources"}
+  - {path: "/api/plugins"}
+  - {path: "/api/annotations"}
+  - {path: "/api/folders"}
+  - {path: "/api/teams/search"}
+  - {path: "/api/admin/settings"}
+  - {path: "/api/snapshots"}
+  - {path: "/api/playlists"}
+  - {path: "/api/alertmanager/grafana/api/v2/status"}
+  - {path: "/apis"}
+  - {path: "/swagger", tags: [api_docs], src: "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)"}
+  - {path: "/public/openapi3.json", tags: [api_docs], src: "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json"}
+  - {path: "/public/api-merged.json", tags: [api_docs], src: "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json"}
+coverage_only:
+  - {pattern: "/public/**"}
+  - {pattern: "/avatar/*"}
+  - {pattern: "/d/*"}

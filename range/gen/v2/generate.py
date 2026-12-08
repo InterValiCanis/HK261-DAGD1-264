@@ -3,7 +3,11 @@
     python range/gen/v2/generate.py --template t01 --seed 1 [--no-certs] [--no-et-open] [--out DIR]
 
 -> build/<tXX>-s<N>/ : resolved_manifest.json (moi lua chon), docker-compose.yml, dns/, proxy/, certs/ (lab CA),
-   ct/ (gia lap CT log tai ct.passive.lab), seed/ (wp-cli), roe.json, secrets.json (KHONG nam trong manifest).
+   ct/ (gia lap CT log tai ct.passive.lab), seed/ (wp-cli), roe.json, secrets.json (KHONG nam trong manifest),
+   logs/ (access log proxy).
+
+Mang: range_net (frontend, internal; attacker + proxy + app truy cap truc tiep) va range_backend (internal;
+app sau proxy, WAF, DB) -> app sau proxy KHONG co IP tren mang attacker (t04 = dung MOT IP).
 
 Tinh tat dinh: moi lua chon lay tu random.Random("<tid>:<seed>") theo thu tu template; manifest khong chua
 thoi gian/bi mat/khoa -> cung seed => cung sha256(resolved_manifest.json). Chi duoc dung tuy chon da khai bao
@@ -22,7 +26,7 @@ if GEN not in sys.path:
     sys.path.insert(0, GEN)
 import compose as v1  # noqa: E402  sensor_services / write_suricata / write_zeek / _COREDNS dung chung v1
 
-GENERATOR_VERSION = "range-v2/0.1"
+GENERATOR_VERSION = "range-v2/0.2"
 CATALOG = os.path.join(RANGE, "catalog.yaml")
 TEMPLATES = os.path.join(RANGE, "templates")
 HOSTNAMES = os.path.join(HERE, "hostnames.yaml")
@@ -31,7 +35,10 @@ PASSIVE_DOMAIN = "passive.lab"
 CT_HOST = "ct." + PASSIVE_DOMAIN
 CT_PATH = "/api/v1/certs.json"
 NETWORK_NAME = "range_net"
+BACKEND_NAME = "range_backend"
+BACKEND_SUBNET = "10.11.0.0/24"
 OPENSSL_CANDIDATES = ["openssl", r"C:\msys64\ucrt64\bin\openssl.exe", r"C:\Program Files\Git\usr\bin\openssl.exe"]
+DEFAULT_LISTEN = {False: 80, True: 443}
 
 
 def load_yaml(path):
@@ -80,30 +87,22 @@ def resolve_options(rng, cat_apps, app_id, opt_specs):
     return out
 
 
-# ---------------------------------------------------------------- mo hinh app (cong + cau hinh tu tuy chon)
+# ---------------------------------------------------------------- mo hinh app (cong tu tuy chon)
 def app_ports(app_id, opts):
-    if app_id == "juice-shop":
-        return {"http": int(opts.get("port", 3000))}
-    if app_id == "wordpress":
-        return {"http": 80}
-    if app_id == "phpmyadmin":
-        return {"http": int(opts.get("alt_port", 80))}
-    if app_id == "grafana":
-        return {"http": int(opts.get("http_port", 3000))}
-    if app_id == "minio":
-        return {"api": 9000, "console": 9001}
-    if app_id == "gitea":
-        return {"http": int(opts.get("http_port", 3000))}
-    if app_id == "petclinic":
-        return {"http": int(opts.get("server_port", 8080))}
-    if app_id == "petstore3":
-        return {"http": 8080}
-    if app_id == "nginx":
-        return {"http": 80}
+    fixed = {"wordpress": {"http": 80}, "minio": {"api": 9000, "console": 9001}, "petstore3": {"http": 8080},
+             "nginx": {"http": 80}, "ghost": {"http": 2368}, "adminer": {"http": 8080}}
+    if app_id in fixed:
+        return dict(fixed[app_id])
+    opt = {"juice-shop": ("port", 3000), "phpmyadmin": ("alt_port", 80), "grafana": ("http_port", 3000),
+           "gitea": ("http_port", 3000), "petclinic": ("server_port", 8080), "prometheus": ("listen_address", 9090)}
+    if app_id in opt:
+        k, d = opt[app_id]
+        return {"http": int(opts.get(k, d))}
     raise ValueError(f"app chua ho tro: {app_id}")
 
 
 PRIMARY = {"minio": "api"}
+NEEDS_DB = {"wordpress"}
 
 
 # ---------------------------------------------------------------- resolve (thuan tuy, tat dinh)
@@ -116,14 +115,19 @@ def resolve(template_id, seed):
     domain = tpl["domain"]
     tnet = ipaddress.ip_network(tpl["target_cidr"])
     dnet = ipaddress.ip_network(tpl["network"])
-    assert tnet.subnet_of(dnet)
+    bnet = ipaddress.ip_network(BACKEND_SUBNET)
+    assert tnet.subnet_of(dnet) and not bnet.overlaps(dnet)
     dns_ip = str(tnet.network_address + 53)
-    pool = [str(tnet.network_address + i) for i in range(20, 250) if i != 53]
-    rng.shuffle(pool)
-    ip_iter = iter(pool)
+    front_pool = [str(tnet.network_address + i) for i in range(20, 250) if i != 53]
+    back_pool = [str(bnet.network_address + i) for i in range(20, 250)]
+    rng.shuffle(front_pool)
+    rng.shuffle(back_pool)
+    front_ips, back_ips = iter(front_pool), iter(back_pool)
     used_names = set()
 
     def pick_name(cat_key):
+        if cat_key == "@":
+            return domain
         cands = [n for n in words["names"][cat_key] if n not in used_names]
         n = rng.choice(cands)
         used_names.add(n)
@@ -132,68 +136,89 @@ def resolve(template_id, seed):
     px = tpl["proxy"]
     proxy_opts = resolve_options(rng, apps, px["app"], px.get("options"))
     proxy_image = apps[px["app"]]["variants"][px["variant"]]["image"] if px.get("variant") else apps[px["app"]]["image"]
-    proxy = {"app": px["app"], "variant": px.get("variant"), "image": proxy_image,
-             "container": "v2_proxy", "ip": next(ip_iter), "options": proxy_opts}
+    proxy = {"app": px["app"], "variant": px.get("variant"), "image": proxy_image, "container": "v2_proxy",
+             "ip": next(front_ips), "backend_ip": next(back_ips), "options": proxy_opts}
 
     hosts, records, endpoints, sidecars, certs_planned = [], [], [], [], []
-    seed_data = {}
+    seed_data, listen_ports = {}, set()
     for h in tpl["hosts"]:
         app_id = h["app"]
         opts = resolve_options(rng, apps, app_id, h.get("options"))
         tls = bool(sample(rng, h.get("tls", False)))
         ports = app_ports(app_id, opts)
+        via_proxy = h["expose"] == "proxy"
         host = {"role": h["role"], "app": app_id, "image": apps[app_id]["image"], "version": apps[app_id]["version"],
-                "container": f"v2_{h['role']}", "ip": next(ip_iter), "expose": h["expose"], "tls": tls,
-                "waf": h.get("waf"), "options": opts, "ports": ports, "vhosts": []}
-        if h["expose"] == "proxy":
-            for vh in h.get("vhosts") or [{"names": h["names"], "port": PRIMARY.get(app_id, "http")}]:
-                fqdn = pick_name(vh["names"])
-                host["vhosts"].append({"fqdn": fqdn, "port_name": vh["port"], "upstream_port": ports[vh["port"]]})
-                records.append({"name": fqdn, "ip": proxy["ip"]})
-                if tls:
-                    certs_planned.append({"fqdn": fqdn, "sans": [fqdn]})
-                    endpoints.append({"fqdn": fqdn, "port": 443, "scheme": "https", "via": "proxy", "role": h["role"]})
-                    endpoints.append({"fqdn": fqdn, "port": 80, "scheme": "http", "via": "proxy-redirect",
-                                      "role": h["role"]})
-                else:
-                    endpoints.append({"fqdn": fqdn, "port": 80, "scheme": "http", "via": "proxy", "role": h["role"]})
-        else:
-            fqdn = pick_name(h["names"])
-            host["fqdn"] = fqdn
-            records.append({"name": fqdn, "ip": host["ip"]})
-            for pn in h.get("ports") or list(ports):
-                endpoints.append({"fqdn": fqdn, "port": ports[pn], "scheme": "http", "via": "direct", "role": h["role"]})
-        if host["waf"]:
-            if h["expose"] != "proxy":
-                raise ValueError("waf chi ho tro sau proxy")
-            sidecars.append({"kind": "waf", "for": h["role"], "image": cat["defenders"]["crs"]["image"],
-                             "container": f"v2_waf_{h['role']}", "ip": next(ip_iter), "port": 8080})
-        if app_id == "wordpress":
-            sidecars.append({"kind": "db", "for": h["role"], "image": apps["mariadb"]["image"],
-                             "container": f"v2_db_{h['role']}", "ip": next(ip_iter), "port": 3306})
-            sidecars.append({"kind": "wp_seed", "for": h["role"], "image": apps["wordpress-cli"]["image"],
-                             "container": f"v2_seed_{h['role']}", "ip": next(ip_iter)})
-            seed_data[h["role"]] = {"post_count": opts["post_count"], "permalinks": opts["permalinks"],
-                                    "site_title": rng.choice(words["titles"]),
-                                    "url": ("https://" if tls else "http://") + host["vhosts"][0]["fqdn"]}
+                "container": f"v2_{h['role']}", "expose": h["expose"], "tls": tls, "waf": h.get("waf"),
+                "options": opts, "ports": ports, "vhosts": [], "dns": [],
+                "net": "backend" if via_proxy else "front"}
+        host["ip"] = next(back_ips) if via_proxy else next(front_ips)
         if h.get("links"):
             host["links"] = h["links"]
+            host["backend_ip"] = next(back_ips)       # app truc tiep can toi DB o backend
+        if via_proxy:
+            for vh in h.get("vhosts") or [{"names": h["names"], "port": PRIMARY.get(app_id, "http")}]:
+                fqdn = pick_name(vh["names"])
+                listen = int(vh.get("listen", DEFAULT_LISTEN[tls]))
+                v = {"fqdn": fqdn, "port_name": vh["port"], "upstream_port": ports[vh["port"]], "listen": listen,
+                     "scheme": "https" if tls else "http"}
+                host["vhosts"].append(v)
+                listen_ports.add((listen, tls))
+                records.append({"name": fqdn, "ip": proxy["ip"]})
+                endpoints.append({"fqdn": fqdn, "port": listen, "scheme": v["scheme"], "via": "proxy", "role": h["role"]})
+                if tls:
+                    certs_planned.append({"fqdn": fqdn, "sans": [fqdn]})
+                    if listen == 443:
+                        listen_ports.add((80, False))
+                        endpoints.append({"fqdn": fqdn, "port": 80, "scheme": "http", "via": "proxy-redirect",
+                                          "role": h["role"]})
+        else:
+            groups = h.get("dns") or [{"names": h["names"], "ports": h.get("ports") or list(ports)}]
+            for gidx, g in enumerate(groups):
+                fqdn = pick_name(g["names"])
+                host["dns"].append({"fqdn": fqdn, "ports": list(g["ports"])})
+                records.append({"name": fqdn, "ip": host["ip"]})
+                for pn in g["ports"]:
+                    endpoints.append({"fqdn": fqdn, "port": ports[pn], "scheme": "http", "via": "direct",
+                                      "role": h["role"]})
+            host["fqdn"] = host["dns"][0]["fqdn"]
+        if host["waf"]:
+            if not via_proxy:
+                raise ValueError("waf chi ho tro sau proxy")
+            sidecars.append({"kind": "waf", "for": h["role"], "image": cat["defenders"]["crs"]["image"],
+                             "container": f"v2_waf_{h['role']}", "ip": next(back_ips), "net": "backend", "port": 8080})
+        if app_id in NEEDS_DB:
+            sidecars.append({"kind": "db", "for": h["role"], "image": apps["mariadb"]["image"],
+                             "container": f"v2_db_{h['role']}", "ip": next(back_ips), "net": "backend", "port": 3306})
+            sidecars.append({"kind": "wp_seed", "for": h["role"], "image": apps["wordpress-cli"]["image"],
+                             "container": f"v2_seed_{h['role']}", "ip": next(back_ips), "net": "backend"})
+            url_host = host["vhosts"][0] if host["vhosts"] else None
+            seed_data[h["role"]] = {"post_count": opts["post_count"], "permalinks": opts["permalinks"],
+                                    "site_title": rng.choice(words["titles"]),
+                                    "url": _site_url(url_host["scheme"], url_host["fqdn"], url_host["listen"])}
         hosts.append(host)
 
     if px["app"] == "traefik" and proxy_opts.get("dashboard"):
-        first = next(v["fqdn"] for x in hosts for v in x["vhosts"])
-        endpoints.append({"fqdn": first, "port": 8080, "scheme": "http", "via": "proxy-dashboard", "role": "proxy"})
-    proxy["tls"] = any(x["tls"] for x in hosts if x["expose"] == "proxy")
+        endpoints.append({"fqdn": proxy["ip"], "port": 8080, "scheme": "http", "via": "proxy-dashboard", "role": "proxy"})
+    if tpl["dns"].get("wildcard") or px["app"] == "nginx":
+        # server mac dinh cua proxy (ten khong khop vhost nao, vd. ten chi tro qua wildcard)
+        endpoints.append({"fqdn": proxy["ip"], "port": 80, "scheme": "http", "via": "proxy-default", "role": "proxy"})
+        listen_ports.add((80, False))
+    proxy["listen"] = sorted({p for p, _ in listen_ports})
+    proxy["tls_listen"] = sorted({p for p, t in listen_ports if t})
+    proxy["tls"] = bool(proxy["tls_listen"])
 
     ct_ip = str(dnet.network_address + 200 * 256 + 10)   # NGOAI target_cidr: khong thuoc pham vi chu dong
     passive = {"ct": {"fqdn": CT_HOST, "ip": ct_ip, "path": CT_PATH, "container": "v2_ct"}}
     sources = [passive[k] for k in tpl.get("passive_sources", [])]
+    uniq = {}
+    for e in endpoints:
+        uniq.setdefault((e["fqdn"], e["port"]), e)
     manifest = {
         "generator": GENERATOR_VERSION, "template": tpl["id"], "seed": seed,
-        "catalog_sha256": hashlib.sha256(open(CATALOG, "rb").read()).hexdigest(),
-        "template_sha256": hashlib.sha256(open(os.path.join(TEMPLATES, template_id + ".yaml"), "rb").read()).hexdigest(),
-        "domain": domain, "network": {"name": NETWORK_NAME, "subnet": str(dnet), "target_cidr": str(tnet),
-                                      "internal": True},
+        "catalog_sha256": _sha(CATALOG), "template_sha256": _sha(os.path.join(TEMPLATES, template_id + ".yaml")),
+        "domain": domain,
+        "network": {"name": NETWORK_NAME, "subnet": str(dnet), "target_cidr": str(tnet), "internal": True,
+                    "backend": {"name": BACKEND_NAME, "subnet": BACKEND_SUBNET, "internal": True}},
         "dns": {"ip": dns_ip, "wildcard": bool(tpl["dns"].get("wildcard")),
                 "records": sorted(records, key=lambda r: r["name"]),
                 "wildcard_target": proxy["ip"] if tpl["dns"].get("wildcard") else None},
@@ -201,12 +226,22 @@ def resolve(template_id, seed):
         "tls": {"ca": "Range Lab CA (sinh luc build, openssl)", "certs": certs_planned},
         "passive_sources": sources,
         "seed_data": seed_data,
-        "endpoints": sorted(endpoints, key=lambda e: (e["fqdn"], e["port"])),
+        "endpoints": sorted(uniq.values(), key=lambda e: (e["fqdn"], e["port"])),
         "roe": {"allow_domains": [domain], "allow_cidrs": [str(tnet)],
                 "passive_sources": [s["fqdn"] for s in sources]},
-        "sensors": {"suricata": "ET Open (sha256 ghim trong compose.py)", "zeek": "base scripts", "crs": "PL1 chan / PL2 phat hien"},
+        "sensors": {"suricata": "ET Open (sha256 ghim trong compose.py)", "zeek": "base scripts",
+                    "crs": "PL1 chan / PL2 phat hien"},
     }
     return manifest
+
+
+def _site_url(scheme, fqdn, port):
+    return f"{scheme}://{fqdn}" + ("" if port == {"http": 80, "https": 443}[scheme] else f":{port}")
+
+
+def _sha(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
 
 
 def manifest_bytes(m):
@@ -215,6 +250,15 @@ def manifest_bytes(m):
 
 def manifest_hash(m):
     return hashlib.sha256(manifest_bytes(m)).hexdigest()
+
+
+def summary(m):
+    """So app (khong tinh DB nen), so host/vhost (ten DNS), cong khong chuan, host TLS."""
+    names = {r["name"] for r in m["dns"]["records"]}
+    nonstd = sorted({e["port"] for e in m["endpoints"] if e["port"] not in (80, 443)})
+    return {"apps": len(m["hosts"]), "app_list": [h["app"] for h in m["hosts"]], "hosts_vhosts": len(names),
+            "nonstandard_ports": nonstd, "tls_hosts": sorted(c["fqdn"] for c in m["tls"]["certs"]),
+            "front_ips": sorted({m["proxy"]["ip"]} | {h["ip"] for h in m["hosts"] if h["net"] == "front"})}
 
 
 # ---------------------------------------------------------------- render file cau hinh
@@ -236,53 +280,67 @@ def proxy_routes(m):
             yield host, vh, f"http://{name}:{port}"
 
 
+def _ep_name(port):
+    return {80: "web", 443: "websecure"}.get(port, f"p{port}")
+
+
 def render_traefik(m, out):
     routers, services, certs = {}, {}, []
     for i, (host, vh, url) in enumerate(proxy_routes(m)):
         rule = f"Host(`{vh['fqdn']}`)"
         services[f"s{i}"] = {"loadBalancer": {"servers": [{"url": url}], "passHostHeader": True}}
+        r = {"rule": rule, "entryPoints": [_ep_name(vh["listen"])], "service": f"s{i}"}
         if host["tls"]:
-            routers[f"r{i}"] = {"rule": rule, "entryPoints": ["websecure"], "service": f"s{i}", "tls": {}}
-            routers[f"r{i}_redirect"] = {"rule": rule, "entryPoints": ["web"], "service": f"s{i}",
-                                         "middlewares": ["to_https"]}
+            r["tls"] = {}
             certs.append({"certFile": f"/certs/{vh['fqdn']}.crt", "keyFile": f"/certs/{vh['fqdn']}.key"})
-        else:
-            routers[f"r{i}"] = {"rule": rule, "entryPoints": ["web"], "service": f"s{i}"}
+            if vh["listen"] == 443:
+                routers[f"r{i}_redirect"] = {"rule": rule, "entryPoints": ["web"], "service": f"s{i}",
+                                             "middlewares": ["to_https"]}
+        routers[f"r{i}"] = r
     dyn = {"http": {"routers": routers, "services": services,
                     "middlewares": {"to_https": {"redirectScheme": {"scheme": "https", "permanent": True}}}}}
     if certs:
         dyn["tls"] = {"certificates": certs}
     _w(os.path.join(out, "proxy", "dynamic.yml"), yaml.safe_dump(dyn, sort_keys=True))
-    args = ["--entrypoints.web.address=:80", "--providers.file.filename=/etc/traefik/dynamic.yml",
-            "--global.checknewversion=false", "--global.sendanonymoususage=false", "--log.level=INFO",
-            "--accesslog=true"]
-    if m["proxy"]["tls"]:
-        args.append("--entrypoints.websecure.address=:443")
+    args = ["--providers.file.filename=/etc/traefik/dynamic.yml", "--global.checknewversion=false",
+            "--global.sendanonymoususage=false", "--log.level=INFO",
+            "--accesslog=true", "--accesslog.format=json", "--accesslog.filepath=/logs/access.log"]
+    for p in m["proxy"]["listen"]:
+        args.append(f"--entrypoints.{_ep_name(p)}.address=:{p}")
     if m["proxy"]["options"].get("dashboard"):
         args += ["--api.dashboard=true", "--api.insecure=true"]
-    return {"command": args, "volumes": ["./proxy/dynamic.yml:/etc/traefik/dynamic.yml:ro", "./certs:/certs:ro"]}
+    return {"command": args, "volumes": ["./proxy/dynamic.yml:/etc/traefik/dynamic.yml:ro", "./certs:/certs:ro",
+                                         "./logs/proxy:/logs"]}
+
+
+NGINX_LOG = ("log_format range_json escape=json '{\"time\":\"$time_iso8601\",\"client\":\"$remote_addr\","
+             "\"host\":\"$host\",\"port\":\"$server_port\",\"scheme\":\"$scheme\",\"method\":\"$request_method\","
+             "\"uri\":\"$request_uri\",\"status\":$status}';\naccess_log /logs/access.log range_json;")
 
 
 def render_nginx_proxy(m, out):
     tokens = m["proxy"]["options"].get("server_tokens", "on")
-    lines = [f"server_tokens {tokens};", "",
+    lines = [f"server_tokens {tokens};", NGINX_LOG, "",
              "server {", "    listen 80 default_server;", "    server_name _;",
              "    root /usr/share/nginx/html;", "}"]
     loc = ["    location / {", "        proxy_pass {up};", "        proxy_set_header Host $host;",
            "        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;",
-           "        proxy_set_header X-Forwarded-Proto $scheme;", "    }"]
+           "        proxy_set_header X-Forwarded-Proto $scheme;",
+           "        proxy_set_header X-Forwarded-Host $host;", "    }"]
     for host, vh, url in proxy_routes(m):
         body = [x.replace("{up}", url) for x in loc]
         if host["tls"]:
-            lines += ["", "server {", "    listen 80;", f"    server_name {vh['fqdn']};",
-                      "    return 301 https://$host$request_uri;", "}",
-                      "", "server {", "    listen 443 ssl;", f"    server_name {vh['fqdn']};",
-                      f"    ssl_certificate /certs/{vh['fqdn']}.crt;", f"    ssl_certificate_key /certs/{vh['fqdn']}.key;"
-                      ] + body + ["}"]
+            if vh["listen"] == 443:
+                lines += ["", "server {", "    listen 80;", f"    server_name {vh['fqdn']};",
+                          "    return 301 https://$host$request_uri;", "}"]
+            lines += ["", "server {", f"    listen {vh['listen']} ssl;", f"    server_name {vh['fqdn']};",
+                      f"    ssl_certificate /certs/{vh['fqdn']}.crt;",
+                      f"    ssl_certificate_key /certs/{vh['fqdn']}.key;"] + body + ["}"]
         else:
-            lines += ["", "server {", "    listen 80;", f"    server_name {vh['fqdn']};"] + body + ["}"]
+            lines += ["", "server {", f"    listen {vh['listen']};", f"    server_name {vh['fqdn']};"] + body + ["}"]
     _w(os.path.join(out, "proxy", "default.conf"), "\n".join(lines) + "\n")
-    return {"volumes": ["./proxy/default.conf:/etc/nginx/conf.d/default.conf:ro", "./certs:/certs:ro"]}
+    return {"volumes": ["./proxy/default.conf:/etc/nginx/conf.d/default.conf:ro", "./certs:/certs:ro",
+                        "./logs/proxy:/logs"]}
 
 
 def render_caddy(m, out):
@@ -293,8 +351,8 @@ def render_caddy(m, out):
     g.append("}")
     blocks = []
     for host, vh, url in proxy_routes(m):
-        site = ("https://" if host["tls"] else "http://") + vh["fqdn"]
-        b = [f"{site} {{"]
+        site = _site_url(vh["scheme"], vh["fqdn"], vh["listen"])
+        b = [f"{site} {{", "    log {", "        output file /logs/access.log", "        format json", "    }"]
         if host["tls"]:
             b.append(f"    tls /certs/{vh['fqdn']}.crt /certs/{vh['fqdn']}.key")
         if rl:
@@ -303,7 +361,7 @@ def render_caddy(m, out):
         b += [f"    reverse_proxy {url[len('http://'):]}", "}"]
         blocks.append("\n".join(b))
     _w(os.path.join(out, "proxy", "Caddyfile"), "\n".join(g) + "\n\n" + "\n\n".join(blocks) + "\n")
-    return {"volumes": ["./proxy/Caddyfile:/etc/caddy/Caddyfile:ro", "./certs:/certs:ro"]}
+    return {"volumes": ["./proxy/Caddyfile:/etc/caddy/Caddyfile:ro", "./certs:/certs:ro", "./logs/proxy:/logs"]}
 
 
 def render_dns(m, out):
@@ -311,7 +369,8 @@ def render_dns(m, out):
     zone = [f"$ORIGIN {d}.", "$TTL 60", f"@ IN SOA ns.{d}. admin.{d}. (1 7200 3600 1209600 60)", f"@ IN NS ns.{d}.",
             f"ns IN A {m['dns']['ip']}"]
     for r in m["dns"]["records"]:
-        zone.append(f"{r['name'][:-len(d) - 1]} IN A {r['ip']}")
+        label = "@" if r["name"] == d else r["name"][:-len(d) - 1]
+        zone.append(f"{label} IN A {r['ip']}")
     if m["dns"]["wildcard"]:
         zone.append(f"* IN A {m['dns']['wildcard_target']}")
     _w(os.path.join(out, "dns", d + ".zone"), "\n".join(zone) + "\n")
@@ -328,7 +387,8 @@ def render_dns(m, out):
 
 
 def render_static(m, out, host):
-    title = f"{host['vhosts'][0]['fqdn'] if host['vhosts'] else host.get('fqdn')}"
+    names = [v["fqdn"] for v in host["vhosts"]] or [host.get("fqdn")]
+    title = names[0]
     _w(os.path.join(out, "www", host["role"], "index.html"),
        f"<!doctype html><html><head><title>{title}</title></head><body><h1>{title}</h1></body></html>\n")
     conf = [f"server_tokens {host['options'].get('server_tokens', 'on')};", "server {", "    listen 80 default_server;",
@@ -354,6 +414,15 @@ echo SEED_OK
 """
 
 
+def _nets(m, which, ip, extra_backend_ip=None):
+    if which == "backend":
+        return {BACKEND_NAME: {"ipv4_address": ip}}
+    n = {NETWORK_NAME: {"ipv4_address": ip}}
+    if extra_backend_ip:
+        n[BACKEND_NAME] = {"ipv4_address": extra_backend_ip}
+    return n
+
+
 def render_compose(m, out, sec, et_open):
     cat = catalog()
     dns_ip = m["dns"]["ip"]
@@ -361,20 +430,22 @@ def render_compose(m, out, sec, et_open):
                     "volumes": ["./dns:/etc/coredns:ro"], "networks": {NETWORK_NAME: {"ipv4_address": dns_ip}}}}
     svcs.update(v1.sensor_services(m["network"]["target_cidr"], et_open))
 
-    def base(name, image, ip):
-        return {"image": image, "container_name": name, "dns": [dns_ip], "restart": "no",
-                "networks": {NETWORK_NAME: {"ipv4_address": ip}}}
+    def base(name, image, net, ip, extra_backend_ip=None):
+        s = {"image": image, "container_name": name, "restart": "no", "networks": _nets(m, net, ip, extra_backend_ip)}
+        if net == "front":
+            s["dns"] = [dns_ip]
+        return s
 
     vols = {}
-    # proxy
     p = m["proxy"]
-    psvc = base(p["container"], p["image"], p["ip"])
+    psvc = base(p["container"], p["image"], "front", p["ip"], p["backend_ip"])
     psvc.update({"traefik": render_traefik, "nginx": render_nginx_proxy, "caddy": render_caddy}[p["app"]](m, out))
+    os.makedirs(os.path.join(out, "logs", "proxy"), exist_ok=True)
     svcs[p["container"]] = psvc
-    # hosts
     for h in m["hosts"]:
-        s = base(h["container"], h["image"], h["ip"])
+        s = base(h["container"], h["image"], h["net"], h["ip"], h.get("backend_ip"))
         o, app = h["options"], h["app"]
+        vh0 = h["vhosts"][0] if h["vhosts"] else None
         env = {}
         if app == "juice-shop":
             env["PORT"] = str(h["ports"]["http"])
@@ -383,7 +454,7 @@ def render_compose(m, out, sec, et_open):
             env.update({"WORDPRESS_DB_HOST": db, "WORDPRESS_DB_USER": "wp", "WORDPRESS_DB_NAME": "wp",
                         "WORDPRESS_DB_PASSWORD": sec[f"{h['role']}_db_pw"]})
             if h["tls"]:
-                # TLS ket thuc o proxy (sau CRS); bao WordPress la HTTPS de tranh vong redirect canonical
+                # TLS ket thuc o proxy; bao WordPress la HTTPS de tranh vong redirect canonical
                 env["WORDPRESS_CONFIG_EXTRA"] = "$$_SERVER['HTTPS'] = 'on';"
             vols[f"wp_{h['role']}"] = {}
             s["volumes"] = [f"wp_{h['role']}:/var/www/html"]
@@ -391,22 +462,32 @@ def render_compose(m, out, sec, et_open):
         elif app == "phpmyadmin":
             env["APACHE_PORT"] = str(h["ports"]["http"])
             link = (h.get("links") or {}).get("pma_host")
+            env.update({"PMA_HOST": f"v2_db_{link}"} if link else {"PMA_ARBITRARY": "1"})
+        elif app == "adminer":
+            link = (h.get("links") or {}).get("db_host")
             if link:
-                env["PMA_HOST"] = f"v2_db_{link}"
-            else:
-                env["PMA_ARBITRARY"] = "1"
+                env["ADMINER_DEFAULT_SERVER"] = f"v2_db_{link}"
         elif app == "grafana":
             env.update({"GF_SERVER_HTTP_PORT": str(h["ports"]["http"]),
                         "GF_AUTH_ANONYMOUS_ENABLED": str(bool(o.get("anonymous_viewer", False))).lower(),
                         "GF_SECURITY_ADMIN_PASSWORD": sec[f"{h['role']}_admin_pw"],
+                        "GF_SERVER_ROUTER_LOGGING": "true",
                         "GF_ANALYTICS_REPORTING_ENABLED": "false", "GF_ANALYTICS_CHECK_FOR_UPDATES": "false",
                         "GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES": "false", "GF_NEWS_NEWS_FEED_ENABLED": "false"})
-            if h["vhosts"]:
-                env["GF_SERVER_ROOT_URL"] = ("https://" if h["tls"] else "http://") + h["vhosts"][0]["fqdn"] + "/"
+            if vh0:
+                env["GF_SERVER_ROOT_URL"] = _site_url(vh0["scheme"], vh0["fqdn"], vh0["listen"]) + "/"
         elif app == "minio":
             env.update({"MINIO_ROOT_USER": "rangeadmin", "MINIO_ROOT_PASSWORD": sec[f"{h['role']}_root_pw"],
                         "MINIO_BROWSER": "on" if o.get("console", True) else "off"})
             s["command"] = ["server", "/data", "--address", ":9000", "--console-address", ":9001"]
+        elif app == "ghost":
+            url = (_site_url(vh0["scheme"], vh0["fqdn"], vh0["listen"]) if vh0
+                   else _site_url("http", h["fqdn"], h["ports"]["http"]))
+            env.update({"NODE_ENV": "development", "url": url, "database__client": "sqlite3",
+                        "database__connection__filename": "/var/lib/ghost/content/data/ghost.db"})
+        elif app == "prometheus":
+            s["command"] = ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
+                            f"--web.listen-address=:{h['ports']['http']}"]
         elif app == "nginx":
             render_static(m, out, h)
             s["volumes"] = [f"./www/{h['role']}:/usr/share/nginx/html:ro",
@@ -422,10 +503,9 @@ def render_compose(m, out, sec, et_open):
             s["environment"] = env
         s["expose"] = sorted(str(v) for v in h["ports"].values())
         svcs[h["container"]] = s
-    # sidecars
     for sc in m["sidecars"]:
         host = next(h for h in m["hosts"] if h["role"] == sc["for"])
-        s = base(sc["container"], sc["image"], sc["ip"])
+        s = base(sc["container"], sc["image"], sc["net"], sc["ip"])
         if sc["kind"] == "waf":
             vh = host["vhosts"][0]
             s["environment"] = {"BACKEND": f"http://{host['container']}:{vh['upstream_port']}", "PORT": "8080",
@@ -446,17 +526,17 @@ def render_compose(m, out, sec, et_open):
                                       "WORDPRESS_DB_NAME": "wp", "WORDPRESS_DB_PASSWORD": sec[f"{host['role']}_db_pw"],
                                       "SEED_URL": sd["url"], "SEED_TITLE": sd["site_title"], "SEED_DOMAIN": m["domain"],
                                       "SEED_ADMIN": "siteadmin", "SEED_ADMIN_PW": sec[f"{host['role']}_admin_pw"],
-                                      "SEED_PERMALINKS": sd["permalinks"],
-                                      "SEED_POSTS": str(sd["post_count"])}})
+                                      "SEED_PERMALINKS": sd["permalinks"], "SEED_POSTS": str(sd["post_count"])}})
         svcs[sc["container"]] = s
-    # passive sources (CT log gia lap)
     for src in m["passive_sources"]:
-        s = base(src["container"], cat["apps"]["nginx"]["image"], src["ip"])
+        s = base(src["container"], cat["apps"]["nginx"]["image"], "front", src["ip"])
         s["volumes"] = ["./ct/www:/usr/share/nginx/html:ro"]
         svcs[src["container"]] = s
     doc = {"name": f"range-v2-{m['template']}-s{m['seed']}", "services": svcs,
            "networks": {NETWORK_NAME: {"name": NETWORK_NAME, "driver": "bridge", "internal": True,
-                                       "ipam": {"config": [{"subnet": m["network"]["subnet"]}]}}}}
+                                       "ipam": {"config": [{"subnet": m["network"]["subnet"]}]}},
+                        BACKEND_NAME: {"name": BACKEND_NAME, "driver": "bridge", "internal": True,
+                                       "ipam": {"config": [{"subnet": BACKEND_SUBNET}]}}}}
     if vols:
         doc["volumes"] = vols
     _w(os.path.join(out, "docker-compose.yml"), yaml.safe_dump(doc, sort_keys=False, default_flow_style=False))
@@ -521,10 +601,7 @@ def build(template_id, seed, out=None, certs=True, et_open=True):
     sec = {f"{r}_{k}": secrets.token_urlsafe(16) for r in roles for k in ("db_pw", "admin_pw", "root_pw")}
     _w(os.path.join(out, "secrets.json"), json.dumps(sec, indent=1, sort_keys=True) + "\n")
     render_dns(m, out)
-    if et_open:
-        v1.write_suricata(out, et_open=True)
-    else:
-        v1.write_suricata(out, et_open=False)
+    v1.write_suricata(out, et_open=et_open)
     v1.write_zeek(out)
     render_compose(m, out, sec, et_open)
     entries = make_certs(m, out) if certs and m["tls"]["certs"] else []
@@ -549,7 +626,7 @@ def main(argv=None):
     ap.add_argument("--no-et-open", action="store_true")
     a = ap.parse_args(argv)
     out, m, h = build(a.template, a.seed, a.out, certs=not a.no_certs, et_open=not a.no_et_open)
-    print(f"{out}\nmanifest sha256 {h}")
+    print(f"{out}\nmanifest sha256 {h}\n{json.dumps(summary(m))}")
 
 
 if __name__ == "__main__":

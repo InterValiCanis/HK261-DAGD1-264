@@ -10,7 +10,7 @@ import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NET, SUBNET = "catalog_probe", "10.77.0.0/24"
-PROBER = "alpine@sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc"
+PROBER = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"  # python:3.12-alpine (chi stdlib)
 HEALTH_TIMEOUT_S = 300
 
 
@@ -23,15 +23,13 @@ def load_catalog():
         return yaml.safe_load(fh)["apps"]
 
 
-def http_status(host, port, path):
-    """1 request GET qua nc tu container prober; tra ve status code (int) hoac None. Khong theo redirect.
-    Giu stdin mo 1 s: Node (Juice Shop) dong socket ngay khi nhan FIN half-close tu nc."""
-    req = f"GET {path} HTTP/1.1\\r\\nHost: {host}\\r\\nConnection: close\\r\\n\\r\\n"
-    r = sh(["docker", "exec", "cat_prober", "sh", "-c",
-            f"(printf '{req}'; sleep 1) | nc -w 3 {host} {port} | head -1"], check=False)
-    m = re.match(r"HTTP/\d(?:\.\d)?\s+(\d{3})", r.stdout.strip())
-    return int(m.group(1)) if m else None
-
+def http_status(host, port, path="/", scheme="http"):
+    """1 request GET tu container prober (scripts/labhttp.py, http.client): status hoac None. KHONG theo redirect."""
+    r = sh(["docker", "exec", "cat_prober", "python", "/w/labhttp.py", scheme, host, str(port), path], check=False)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1]).get("status")
+    except (ValueError, IndexError):
+        return None
 
 def mem_mib(s):
     v, unit = re.match(r"([\d.]+)\s*([KMG]i?B|B)", s.strip()).groups()
@@ -114,7 +112,7 @@ def main():
     sh(["docker", "network", "rm", NET], check=False)
     sh(["docker", "network", "create", "--internal", "--subnet", SUBNET, NET])
     assert sh(["docker", "network", "inspect", "-f", "{{.Internal}}", NET]).stdout.strip() == "true"
-    sh(["docker", "run", "-d", "--name", "cat_prober", "--network", NET, PROBER, "sleep", "infinity"])
+    sh(["docker", "run", "-d", "--name", "cat_prober", "-v", os.path.join(ROOT, "scripts") + ":/w:ro", "--network", NET, PROBER, "sleep", "infinity"])
     # kiem tra khong co default route tu mang probe
     route = sh(["docker", "exec", "cat_prober", "ip", "route"]).stdout
     assert "default" not in route, route

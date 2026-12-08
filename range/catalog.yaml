@@ -245,6 +245,58 @@ apps:
         doc: https://nginx.org/en/docs/http/ngx_http_limit_req_module.html
     probe: {port: 80, path: /, ok: [200]}
 
+  ghost:
+    image: ghost@sha256:f95d7870fe68a6f3724f63d54358323501e0a733b408b6980d354025dfe5fff3
+    tag: 6-alpine
+    version: "6.81.2"                 # env GHOST_VERSION
+    license: MIT                      # https://github.com/TryGhost/Ghost/blob/main/LICENSE
+    ports: [2368]
+    docs: https://hub.docker.com/_/ghost
+    note: "SQLite (khong can MySQL) qua NODE_ENV=development + database__client=sqlite3 - cach chay nha phat trien ghi trong trang image; production chinh thuc can MySQL 8"
+    options:
+      database:
+        values: ["sqlite3"]
+        how: "env database__client=sqlite3, database__connection__filename=/var/lib/ghost/content/data/ghost.db (NODE_ENV=development)"
+        doc: https://ghost.org/docs/config/#running-ghost-with-config-env-variables
+      url:
+        how: "env url=<scheme>://<fqdn>[:port] (Ghost redirect ve url nay)"
+        doc: https://ghost.org/docs/config/#url
+    probe:
+      port: 2368
+      path: /
+      ok: [200, 301]
+      env: {NODE_ENV: development, url: "http://app:2368", database__client: sqlite3,
+            database__connection__filename: /var/lib/ghost/content/data/ghost.db}
+
+  adminer:
+    image: adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370
+    tag: latest
+    version: "6.3.1 (PHP 8.6.0 built-in server)"   # env ADMINER_VERSION
+    license: Apache-2.0 OR GPL-2.0-only            # https://github.com/vrana/adminer/blob/master/readme.md
+    ports: [8080]
+    docs: https://hub.docker.com/_/adminer
+    options:
+      default_server:
+        how: "env ADMINER_DEFAULT_SERVER=<db host>"
+        doc: https://hub.docker.com/_/adminer
+    probe: {port: 8080, path: /, ok: [200]}
+
+  prometheus:
+    image: prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    version: "3.16.0"                 # prometheus --version
+    license: Apache-2.0               # label "Apache License 2.0"
+    ports: [9090]
+    docs: https://prometheus.io/docs/prometheus/latest/getting_started/
+    options:
+      listen_address:
+        values: [9090]
+        how: "--web.listen-address=:<port>"
+        doc: https://prometheus.io/docs/prometheus/latest/command-line/prometheus/
+      external_url:
+        how: "--web.external-url=<url> (khi dat sau reverse proxy)"
+        doc: https://prometheus.io/docs/prometheus/latest/command-line/prometheus/
+    probe: {port: 9090, path: /-/healthy, ok: [200]}
+
 # Thanh phan phong thu (khong phai muc tieu trinh sat; giu nguyen tu range v1)
 defenders:
   crs:
@@ -259,3 +311,22 @@ defenders:
       backend:
         how: "env BACKEND=http://<app>:<port> (reverse proxy truoc app)"
         doc: https://github.com/coreruleset/modsecurity-crs-docker#environment-variables
+
+# Ten san pham cho GT tang cong nghe (source=catalog): san pham ung dung + web server nhung trong image.
+# Phien ban la THUOC TINH (khong tinh diem). Proxy/WAF phia truoc lay tu muc proxy/defenders.
+products:
+  juice-shop: {product: juice-shop}
+  wordpress: {product: wordpress, server: apache}
+  phpmyadmin: {product: phpmyadmin, server: apache}
+  grafana: {product: grafana}
+  minio: {product: minio}
+  gitea: {product: gitea}
+  petclinic: {product: spring-petclinic, server: tomcat}
+  petstore3: {product: swagger-petstore, server: jetty}
+  nginx: {product: nginx}
+  ghost: {product: ghost}
+  adminer: {product: adminer, server: php}
+  prometheus: {product: prometheus}
+  traefik: {product: traefik}
+  caddy: {product: caddy}
+  crs: {product: modsecurity-crs, server: nginx}

@@ -1,7 +1,8 @@
-# t01 (DEV): Traefik + Juice Shop (sau CRS) + MinIO (API :9000, console :9001 truc tiep) + static site.
+# t01 (DEV): Traefik + Juice Shop (sau CRS, TLS co dinh) + MinIO (API :9000, console :9001 truc tiep)
+#            + Grafana + site tinh (www + apex).
 id: t01
 domain: example.lab
-network: 10.10.0.0/16        # mang docker (internal)
+network: 10.10.0.0/16        # mang docker frontend (internal)
 target_cidr: 10.10.0.0/24    # pham vi ROE + BPF cam bien
 dns: {wildcard: false}
 proxy:
@@ -20,15 +21,25 @@ hosts:
       port: {choice: [3000, 8000]}
   - role: storage
     app: minio
-    names: storage
     expose: direct
-    ports: [api, console]
+    dns:
+      - {names: storage, ports: [api]}
+      - {names: console, ports: [console]}
     options:
       console: {choice: [true]}
-  - role: www
-    app: nginx
-    names: www
+  - role: metrics
+    app: grafana
+    names: metrics
     expose: proxy
     tls: {choice: [true, false]}
+    options:
+      anonymous_viewer: {choice: [false, true]}
+  - role: www
+    app: nginx
+    expose: proxy
+    tls: {choice: [true, false]}
+    vhosts:
+      - {names: www, port: http}
+      - {names: "@", port: http}
     options:
       server_tokens: {choice: ["on", "off"]}

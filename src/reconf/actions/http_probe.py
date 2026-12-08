@@ -13,10 +13,25 @@ def _status_class(code):
 
 HTTPX_IMAGE = "projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc"
 
-# httpx mac dinh KHONG theo redirect; cam tuong minh bang assert_no_redirect. -location chi ghi header Location.
+DEFAULT_PORT = {"http": 80, "https": 443}
+
+def target_url(host, scheme="http", port=None, path=""):
+    """URL DUNG scheme + cong cua action (bo cong mac dinh cua scheme de gia tri fact on dinh)."""
+    scheme = scheme.lower()
+    if scheme not in DEFAULT_PORT:
+        raise ValueError(f"scheme khong ho tro: {scheme}")
+    port = int(port or DEFAULT_PORT[scheme])
+    hp = host if port == DEFAULT_PORT[scheme] else f"{host}:{port}"
+    return f"{scheme}://{hp}{path}"
+
+# httpx mac dinh: (1) KHONG theo redirect - cam tuong minh bang assert_no_redirect; (2) BO QUA scheme cua input,
+# thu HTTPS roi moi HTTP -> co the gui 2 request toi cong khac voi action. -nfs (-no-fallback-scheme) bat httpx
+# dung DUNG scheme cua input -> moi URL dung 1 request toi dung scheme/cong. -location chi ghi header Location.
+NO_FALLBACK = "-nfs"
+
 def _run_httpx(url, resolver, network, timeout_s):
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
-           "-u",url,"-json","-td","-location","-silent","-duc"]
+           "-u",url,"-json","-td","-location","-silent","-duc",NO_FALLBACK,"-retries","0"]
     return run_tool(assert_no_redirect(cmd), timeout_s)
 
 def redirect_candidates(rec):
@@ -31,8 +46,9 @@ def run_http_probe(action):
     target = action.target
     resolver = action.params["resolver"]
     network = action.params["network"]
-    port = action.params.get("port", 80)
-    url = f"http://{target}" if port == 80 else f"http://{target}:{port}"
+    scheme = action.params.get("scheme", "http")
+    port = action.params.get("port", DEFAULT_PORT.get(scheme, 80))
+    url = target_url(target, scheme, port)
     stdout, wall_ms, outcome = _run_httpx(url, resolver, network, action.timeout_s)
 
     raw_hash = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
@@ -56,8 +72,8 @@ def run_http_probe(action):
         if not line: continue
         try: rec = json.loads(line)
         except json.JSONDecodeError: continue
-        scheme = rec.get("scheme") or "http"
-        port = rec.get("port") or 80
+        scheme = rec.get("scheme") or scheme
+        port = rec.get("port") or port
         a = rec.get("a") or []
         ip = a[0] if a else rec.get("host")
         server = rec.get("webserver") or ""
@@ -77,7 +93,8 @@ def run_http_probe(action):
 
 def _run_httpx_list(urls, resolver, network, timeout_s, rate_per_min, delay_ms=0):
     cmd = ["docker","run","-i","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
-           "-json","-silent","-hash","sha256","-location","-t","1","-rlm",str(rate_per_min),"-duc"]
+           "-json","-silent","-hash","sha256","-location","-t","1","-rlm",str(rate_per_min),"-duc",
+           NO_FALLBACK,"-retries","0"]
     if delay_ms:
         cmd += ["-delay", f"{delay_ms}ms"]
     return run_tool(assert_no_redirect(cmd), timeout_s, input="\n".join(urls))
@@ -94,8 +111,10 @@ def run_content_discovery(action):
     rate_per_min = action.params.get("rate_per_min", 60)
     max_rounds = action.params.get("max_rounds", 4)
 
+    scheme = action.params.get("scheme", "http")
+    port = action.params.get("port", DEFAULT_PORT.get(scheme, 80))
     sentinel = "_recon_404_probe_zzq"
-    all_urls = [f"http://{base}/{sentinel}"] + [f"http://{base}/{p}" for p in wordlist]
+    all_urls = [target_url(base, scheme, port, "/" + sentinel)] + [target_url(base, scheme, port, "/" + p) for p in wordlist]
 
     results = {}
     pending = list(all_urls)
@@ -148,7 +167,7 @@ def run_content_discovery(action):
                       status="degraded" if degraded else "ok")
     obs.candidates = [c for r in results.values() for c in redirect_candidates(r)]
 
-    sentinel_url = f"http://{base}/{sentinel}"
+    sentinel_url = all_urls[0]
     soft = results.get(sentinel_url)
     soft_hash = _body_hash(soft) if soft else ""
 

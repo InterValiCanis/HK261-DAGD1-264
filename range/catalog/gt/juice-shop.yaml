@@ -1,0 +1,84 @@
+app: juice-shop
+version: "20.5.0"
+source: https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts
+# Route trich tu /juice-shop/build/server.js trong image da ghim (app.get/app.use) + finale REST tu dong (/api/<Model>s).
+src_default: "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts"
+routes:
+  - {path: "/"}
+  - {path: "/robots.txt", src: "https://github.com/juice-shop/juice-shop/blob/v20.5.0/frontend/src/robots.txt"}
+  - {path: "/.well-known/security.txt"}
+  - {path: "/security.txt"}
+  - {path: "/.well-known/passkey-endpoints"}
+  - {path: "/ftp", tags: [dir_listing], listing: true}
+  - {path: "/ftp/quarantine", tags: [dir_listing], listing: true}
+  - {path: "/encryptionkeys", tags: [dir_listing], listing: true}
+  - {path: "/support/logs", tags: [dir_listing], listing: true}
+  - {path: "/api-docs/", tags: [api_docs], src: "https://github.com/juice-shop/juice-shop/blob/v20.5.0/swagger.yml"}
+  - {path: "/metrics", tags: [metrics_unauth], src: "https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/metrics.ts"}
+  - {path: "/rest/admin/application-version", tags: [version_disclosure]}
+  - {path: "/rest/admin/application-configuration"}
+  - {path: "/api/Users"}
+  - {path: "/api/Products"}
+  - {path: "/api/Products/{id}", sample: {id: 1}}
+  - {path: "/api/Challenges"}
+  - {path: "/api/Quantitys"}
+  - {path: "/api/Feedbacks"}
+  - {path: "/api/SecurityQuestions"}
+  - {path: "/api/BasketItems"}
+  - {path: "/api/Complaints"}
+  - {path: "/api/Recycles"}
+  - {path: "/api/Recycles/{id}", sample: {id: 1}}
+  - {path: "/api/SecurityAnswers"}
+  - {path: "/api/Cards"}
+  - {path: "/api/Cards/{id}", sample: {id: 1}}
+  - {path: "/api/PrivacyRequests"}
+  - {path: "/api/Addresss"}
+  - {path: "/api/Addresss/{id}", sample: {id: 1}}
+  - {path: "/api/Deliverys"}
+  - {path: "/api/Deliverys/{id}", sample: {id: 1}}
+  - {path: "/rest/2fa/status"}
+  - {path: "/rest/passkey/register-options"}
+  - {path: "/rest/passkey/credentials"}
+  - {path: "/rest/user/change-password"}
+  - {path: "/rest/user/security-question"}
+  - {path: "/rest/user/whoami"}
+  - {path: "/rest/user/authentication-details"}
+  - {path: "/rest/products/search"}
+  - {path: "/rest/products/{id}/reviews", sample: {id: 1}}
+  - {path: "/rest/basket/{id}", sample: {id: 1}}
+  - {path: "/rest/repeat-notification"}
+  - {path: "/rest/continue-code"}
+  - {path: "/rest/continue-code-findIt"}
+  - {path: "/rest/continue-code-fixIt"}
+  - {path: "/rest/captcha"}
+  - {path: "/rest/image-captcha"}
+  - {path: "/rest/track-order/{id}", sample: {id: 1}}
+  - {path: "/rest/country-mapping"}
+  - {path: "/rest/saveLoginIp"}
+  - {path: "/rest/languages"}
+  - {path: "/rest/tags"}
+  - {path: "/rest/order-history"}
+  - {path: "/rest/order-history/orders"}
+  - {path: "/rest/wallet/balance"}
+  - {path: "/rest/deluxe-membership"}
+  - {path: "/rest/memories"}
+  - {path: "/rest/web3/nftUnlocked"}
+  - {path: "/rest/web3/nftMintListen"}
+  - {path: "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"}
+  - {path: "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"}
+  - {path: "/we/may/also/instruct/you/to/refuse/all/reasonably/necessary/responsibility"}
+  - {path: "/dataerasure"}
+  - {path: "/redirect"}
+  - {path: "/promotion"}
+  - {path: "/video"}
+  - {path: "/profile"}
+  - {path: "/snippets/{challenge}", sample: {challenge: scoreBoardChallenge}}
+  - {path: "/snippets/fixes/{key}", sample: {key: scoreBoardChallenge}}
+coverage_only:
+  - {pattern: "/assets/**"}
+  - {pattern: "/*.js"}
+  - {pattern: "/*.css"}
+  - {pattern: "/vendor/**"}
+  - {pattern: "/socket.io/**"}
+  - {pattern: "/api/Products/{id}"}
+  - {pattern: "/rest/products/{id}/reviews"}

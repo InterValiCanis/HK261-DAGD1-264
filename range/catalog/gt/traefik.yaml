@@ -1,0 +1,17 @@
+app: traefik
+version: "v3.8.1"
+source: https://github.com/traefik/traefik/blob/v3.8.1/pkg/api/handler.go
+# Chi ap dung khi bat dashboard (--api.insecure: entrypoint 'traefik' :8080, phuc vu moi ten tro toi IP proxy).
+src_default: "https://doc.traefik.io/traefik/operations/api/"
+routes:
+  - {port: dashboard, path: "/dashboard/", tags: [admin_login], src: "https://doc.traefik.io/traefik/operations/dashboard/"}
+  - {port: dashboard, path: "/api/overview"}
+  - {port: dashboard, path: "/api/rawdata", tags: [backup_config]}
+  - {port: dashboard, path: "/api/version", tags: [version_disclosure]}
+  - {port: dashboard, path: "/api/entrypoints"}
+  - {port: dashboard, path: "/api/http/routers"}
+  - {port: dashboard, path: "/api/http/services"}
+  - {port: dashboard, path: "/api/http/middlewares"}
+  - {port: dashboard, path: "/api/tcp/routers"}
+  - {port: dashboard, path: "/api/udp/routers"}
+coverage_only: []

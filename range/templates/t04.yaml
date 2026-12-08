@@ -1,0 +1,47 @@
+# t04 (DEV): MOT IP - moi ung dung la vhost sau Nginx (app nam o range_backend, khong co IP tren mang attacker).
+#            WordPress, Grafana (TLS co dinh), Juice Shop, Prometheus (:9090), Adminer (:8080).
+id: t04
+domain: example.lab
+network: 10.10.0.0/16
+target_cidr: 10.10.0.0/24
+dns: {wildcard: false}
+proxy:
+  app: nginx
+  options:
+    server_tokens: {choice: ["on", "off"]}
+passive_sources: [ct]
+hosts:
+  - role: blog
+    app: wordpress
+    names: blog
+    expose: proxy
+    tls: {choice: [true, false]}
+    options:
+      post_count: {range: [3, 25]}
+      permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
+  - role: metrics
+    app: grafana
+    names: metrics
+    expose: proxy
+    tls: true
+    options:
+      anonymous_viewer: {choice: [false, true]}
+  - role: shop
+    app: juice-shop
+    names: shop
+    expose: proxy
+    options:
+      port: {choice: [3000, 8000]}
+  - role: prom
+    app: prometheus
+    names: prom
+    expose: proxy
+    vhosts:
+      - {names: prom, port: http, listen: 9090}
+  - role: dbtool
+    app: adminer
+    names: dbtool
+    expose: proxy
+    links: {db_host: blog}
+    vhosts:
+      - {names: dbtool, port: http, listen: 8080}

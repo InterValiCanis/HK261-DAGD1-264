@@ -1,0 +1,47 @@
+"""HTTP 1 request, KHONG theo redirect, chay TRONG container lab (python:3.12-alpine, chi stdlib).
+
+    python labhttp.py <scheme> <connect_host> <port> <path> [host_header]   -> in JSON 1 dong
+
+Dung http.client: khong half-close socket (Node dong ket noi khi client gui FIN som), khong redirect,
+TLS khong kiem cert (cert lab CA) nhung gui SNI = host_header.
+"""
+import hashlib, http.client, json, ssl, sys, time
+
+UA = "Mozilla/5.0 (range-lab-oracle)"
+MAX_BODY = 4 * 1024 * 1024
+
+
+def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method="GET", headers=None, head=4096):
+    host_header = host_header or connect_host
+    t0 = time.monotonic()
+    try:
+        if scheme == "https":
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            conn = http.client.HTTPSConnection(connect_host, port, timeout=timeout, context=ctx)
+            conn._tunnel_host = None
+            # SNI theo vhost: ket noi toi connect_host nhung server_hostname = host_header
+            conn.sock = ctx.wrap_socket(__import__("socket").create_connection((connect_host, port), timeout),
+                                        server_hostname=host_header.split(":")[0])
+        else:
+            conn = http.client.HTTPConnection(connect_host, port, timeout=timeout)
+        h = {"Host": host_header, "User-Agent": UA, "Accept": "*/*", "Connection": "close"}
+        h.update(headers or {})
+        conn.request(method, path, headers=h)
+        r = conn.getresponse()
+        body = r.read(MAX_BODY)
+        conn.close()
+        hdrs = {k.lower(): v for k, v in r.getheaders()}
+        return {"status": r.status, "headers": hdrs, "location": hdrs.get("location"),
+                "body_sha256": hashlib.sha256(body).hexdigest(), "length": len(body),
+                "body_head": body[:head].decode("utf-8", "replace"), "ms": int((time.monotonic() - t0) * 1000)}
+    except Exception as e:  # noqa: BLE001
+        return {"status": None, "error": f"{type(e).__name__}: {e}"[:300], "ms": int((time.monotonic() - t0) * 1000)}
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None)
+    r.pop("body_head", None)
+    print(json.dumps(r))

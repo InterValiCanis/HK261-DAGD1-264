@@ -1,0 +1,7 @@
+app: nginx
+version: "1.27.5 (site tinh do bo sinh v2 tao)"
+source: range/gen/v2/generate.py (render_static)
+routes:
+  - {path: "/", src: range/gen/v2/generate.py#render_static}
+  - {path: "/index.html", src: range/gen/v2/generate.py#render_static}
+coverage_only: []
