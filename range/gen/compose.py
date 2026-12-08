@@ -233,7 +233,8 @@ def build_compose(spec, et_open=False, detect_pl=None):
                 if len(cmd) > 1: svc["command"] = cmd
             services[name] = svc
     return {"services": services,
-            "networks": {"range_net": {"name": "range_net", "driver": "bridge",
+            # internal: true -> container khong co default route; ke ca redirect toi IP literal cung khong ra Internet.
+            "networks": {"range_net": {"name": "range_net", "driver": "bridge", "internal": True,
                          "ipam": {"config": [{"subnet": spec["network"]}]}}}}
 
 def generate(spec, build_dir=BUILD, et_open=False, detect_pl=None):

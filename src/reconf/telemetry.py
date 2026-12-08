@@ -69,6 +69,14 @@ def _zeek_records(lines):
             continue
         yield dict(zip(fields, line.split("\t")))
 
+def collect_zeek_notices(notice_lines=()):
+    """notice.log -> {"zeek:notice|<note>": n}. Runner hien KHONG nap notice.log (khong doi view zeek)."""
+    out = {}
+    for rec in _zeek_records(notice_lines):
+        k = f"zeek:notice|{rec.get('note', '?')}"
+        out[k] = out.get(k, 0) + 1
+    return out
+
 def collect_zeek_events(http_lines=(), dns_lines=()):
     out = {}
     for rec in _zeek_records(http_lines):

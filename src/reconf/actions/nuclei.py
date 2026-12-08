@@ -1,7 +1,7 @@
 import hashlib, json, os
 from datetime import datetime, timezone
 from reconf.schema import FactType, EvidenceState, make_fact, Observation, CostVector
-from reconf.actions._docker import run_tool, bump
+from reconf.actions._docker import run_tool, bump, assert_no_redirect, RedirectFlagError
 
 NUCLEI_IMAGE = "projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb"
 
@@ -12,11 +12,22 @@ def _template_sha256(templates_dir, tid):
     if not os.path.exists(p): return ""
     with open(p, "rb") as f: return hashlib.sha256(f.read()).hexdigest()
 
+def assert_templates_no_redirect(templates_dir):
+    """Template nuclei khai redirects/host-redirects: true -> tu choi (-dr da tat, day la chot thu hai)."""
+    import glob, yaml
+    for p in sorted(glob.glob(os.path.join(templates_dir, "*.yaml"))):
+        with open(p, encoding="utf-8") as fh:
+            doc = yaml.safe_load(fh) or {}
+        for blk in doc.get("http", []) + doc.get("requests", []):
+            if blk.get("redirects") or blk.get("host-redirects"):
+                raise RedirectFlagError(f"template theo redirect bi cam: {os.path.basename(p)}")
+
 def _run_nuclei(url, templates_dir, resolver, network, timeout_s):
+    assert_templates_no_redirect(templates_dir)
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,
            "-v", f"{templates_dir}:/templates:ro", NUCLEI_IMAGE,
-           "-u", url, "-t", "/templates/", "-jsonl", "-silent", "-duc"]
-    return run_tool(cmd, timeout_s)
+           "-u", url, "-t", "/templates/", "-dr", "-jsonl", "-silent", "-duc"]
+    return run_tool(assert_no_redirect(cmd), timeout_s)
 
 def run_nuclei(action):
     target = action.target

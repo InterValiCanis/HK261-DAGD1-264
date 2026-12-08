@@ -39,11 +39,11 @@ if __name__ == "__main__":
                  budget={"requests": 100}, killfile="KILL")
     audit = AuditLog(audit_path)
 
-    a1 = Action(name="passive_dns", adapter="fake", target="www.example.lab")
+    a1 = Action(name="passive_dns", adapter="fake", target="www.example.lab", params={"max_requests": 3})
     f1 = [(FactType.DOMAIN_DNS, "www.example.lab"),
           (FactType.IP, "10.10.0.11"),
           (FactType.TECHNOLOGY, "nginx")]
-    a2 = Action(name="passive_dns", adapter="fake", target="evil.com")
+    a2 = Action(name="passive_dns", adapter="fake", target="evil.com", params={"max_requests": 1})
     f2 = [(FactType.DOMAIN_DNS, "evil.com")]
 
     out = run_slice(truth, [(a1, f1), (a2, f2)], gw, audit)

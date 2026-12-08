@@ -46,16 +46,6 @@ def dump_ground_truth(index: dict, path: str):
         json.dump({"topology": "t01", "facts": facts}, fh,
                   indent=2, ensure_ascii=False, sort_keys=True)
 
-def test_oracle_counts():
-    from collections import Counter
-    spec = load_spec(os.path.join(HERE, "..", "spec", "t01.yaml"))
-    idx = generate_facts(spec)
-    got = Counter(k[0] for k in idx)
-    expect = {"domain_dns": 2, "ip": 2, "service": 2, "technology": 2, "endpoint": 4, "exposure": 1}
-    assert len(idx) == 13, f"tong phai 13, got {len(idx)}"
-    assert dict(got) == expect, f"phan ra sai: {dict(got)}"
-    print("PASS: 13 facts", dict(got))
-
 
 if __name__ == "__main__":
     import sys

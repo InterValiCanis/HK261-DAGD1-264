@@ -1,5 +1,20 @@
 import subprocess, time, uuid
 
+# Co lam httpx/nuclei theo redirect (ke ca cung host). Adapter HTTP KHONG duoc theo redirect:
+# Location chi duoc ghi lai thanh ung vien; truy cap no phai la action moi qua Gateway.authorize().
+REDIRECT_FLAGS = frozenset({"-fr", "-follow-redirects", "-fhr", "-follow-host-redirects",
+                            "-maxr", "-max-redirects", "-mr"})
+
+class RedirectFlagError(ValueError):
+    pass
+
+def assert_no_redirect(cmd):
+    """Raise neu lenh chua co theo-redirect (ke ca dang -flag=value). Goi trong moi builder lenh HTTP."""
+    bad = sorted({a.split("=", 1)[0] for a in cmd if a.split("=", 1)[0].lower() in REDIRECT_FLAGS})
+    if bad:
+        raise RedirectFlagError(f"co theo-redirect bi cam: {bad}")
+    return cmd
+
 def run_tool(cmd, timeout_s, input=None):
     """cmd bat dau bang ["docker","run",...]. Tra (stdout, wall_ms, outcome); outcome in ok|timeout|error.
     Timeout -> xoa container (tranh container mo coi tiep tuc gui traffic vao cua so do action sau)."""

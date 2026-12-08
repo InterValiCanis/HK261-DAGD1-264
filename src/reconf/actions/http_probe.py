@@ -1,8 +1,9 @@
 import hashlib, json, os, subprocess, time
+from urllib.parse import urljoin
 from datetime import datetime, timezone
 from reconf.schema import FactType, make_fact, Observation, CostVector
 from reconf.schema import canon_service, canon_url
-from reconf.actions._docker import run_tool, bump
+from reconf.actions._docker import run_tool, bump, assert_no_redirect
 
 def _status_class(code):
     if code in (403, 404, 429): return str(code)
@@ -12,10 +13,19 @@ def _status_class(code):
 
 HTTPX_IMAGE = "projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc"
 
+# httpx mac dinh KHONG theo redirect; cam tuong minh bang assert_no_redirect. -location chi ghi header Location.
 def _run_httpx(url, resolver, network, timeout_s):
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
-           "-u",url,"-json","-td","-silent","-duc"]
-    return run_tool(cmd, timeout_s)
+           "-u",url,"-json","-td","-location","-silent","-duc"]
+    return run_tool(assert_no_redirect(cmd), timeout_s)
+
+def redirect_candidates(rec):
+    """3xx + Location -> ung vien (URL tuyet doi). KHONG truy cap; chi action moi qua Gateway moi duoc."""
+    code, loc = rec.get("status_code"), rec.get("location")
+    if not (code and 300 <= code < 400 and loc):
+        return []
+    src = rec.get("url") or rec.get("input") or ""
+    return [{"from": src, "status": code, "location": urljoin(src, loc)}]
 
 def run_http_probe(action):
     target = action.target
@@ -35,6 +45,7 @@ def run_http_probe(action):
     obs = Observation(action_id=action.id, source="httpx",
                       raw_ref="file://"+raw_ref, raw_hash=raw_hash,
                       status="ok" if outcome == "ok" else "degraded")
+    candidates = []
 
     facts = []
     nbytes = 0
@@ -52,6 +63,7 @@ def run_http_probe(action):
         server = rec.get("webserver") or ""
         nbytes += int(rec.get("content_length") or 0)
         bump(responses, _status_class(rec.get("status_code")))
+        candidates += redirect_candidates(rec)
         if server:
             prod = server.split("/")[0].strip().lower()
             facts.append(make_fact(FactType.TECHNOLOGY, prod, attributes={"server": server}, provenance=[obs.id]))
@@ -59,15 +71,16 @@ def run_http_probe(action):
             facts.append(make_fact(FactType.SERVICE, canon_service(ip, int(port), scheme), provenance=[obs.id]))
 
     if not responses: bump(responses, "no_response")
+    obs.candidates = candidates
     cost = CostVector(requests=1, bytes_=nbytes, wall_ms=wall_ms, alerts={}, responses=responses)
     return facts, cost, obs
 
 def _run_httpx_list(urls, resolver, network, timeout_s, rate_per_min, delay_ms=0):
     cmd = ["docker","run","-i","--rm","--dns",resolver,"--network",network,HTTPX_IMAGE,
-           "-json","-silent","-hash","sha256","-t","1","-rlm",str(rate_per_min),"-duc"]
+           "-json","-silent","-hash","sha256","-location","-t","1","-rlm",str(rate_per_min),"-duc"]
     if delay_ms:
         cmd += ["-delay", f"{delay_ms}ms"]
-    return run_tool(cmd, timeout_s, input="\n".join(urls))
+    return run_tool(assert_no_redirect(cmd), timeout_s, input="\n".join(urls))
 
 def _body_hash(rec):
     h = rec.get("hash") or {}
@@ -133,6 +146,7 @@ def run_content_discovery(action):
     obs = Observation(action_id=action.id, source="httpx-cd",
                       raw_ref="file://"+raw_ref, raw_hash=raw_hash,
                       status="degraded" if degraded else "ok")
+    obs.candidates = [c for r in results.values() for c in redirect_candidates(r)]
 
     sentinel_url = f"http://{base}/{sentinel}"
     soft = results.get(sentinel_url)

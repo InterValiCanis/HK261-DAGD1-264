@@ -1,9 +1,11 @@
 import json, os, subprocess, sys, threading, time
+from collections import Counter
 from dataclasses import dataclass, asdict
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 
 from reconf.schema import CostVector, upsert
-from reconf.gateway.gateway import Gateway
+from reconf.gateway.gateway import Gateway, cost_bound
 from reconf.gateway.audit import AuditLog
 from reconf.eval.metrics import prf1_by_type
 from reconf.telemetry import collect_ids_alerts, collect_waf_alerts, collect_zeek_events
@@ -197,10 +199,14 @@ def _params(a):
     return {k: (len(v) if k == "wordlist" else v) for k, v in a.params.items()
             if k not in ("resolver", "network", "templates_dir")}
 
+ANCHORS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "anchors", "audit_anchors.jsonl")
+
+# Ngan sach CUNG (Gateway.within_budget theo c_max): action khong vua phan con lai bi tu choi va BO QUA,
+# policy di tiep toi action khac; chi kill switch moi dung run. Location 3xx chi ghi thanh ung vien.
 def run_policy(policy, budget, truth, oracle, scope, audit_path):
     gw = Gateway(scope["domains"], scope["cidrs"], budget=budget.as_gateway(), killfile=scope["killfile"])
     if os.path.exists(audit_path): os.remove(audit_path)
-    audit = AuditLog(audit_path)
+    audit = AuditLog(audit_path, anchor_path=ANCHORS)
     found, open_ports, total, trace, stop = {}, {}, CostVector(), [], None
     while stop is None:
         view = freeze(found, open_ports, {k: gw.budget[k] - gw.spent[k] for k in gw.budget})
@@ -216,10 +222,13 @@ def run_policy(policy, budget, truth, oracle, scope, audit_path):
                  "allow": decision.allow, "reason": decision.reason}
         if not decision.allow:
             audit.append(entry)
-            if decision.reason in ("budget_exceeded", "kill_switch"):
+            if decision.reason == "kill_switch":
                 stop = decision.reason
             continue
         facts, cost, obs = result
+        cmax = cost_bound(action)
+        cands = [{**c, "in_scope": gw.in_scope(urlsplit(c["location"]).hostname or "")}
+                 for c in getattr(obs, "candidates", [])]
         cost.alerts = oracle.measure(mark)
         cost.cpu_ms, cost.mem_mb, res = oracle.resources(mark)
         keys, retries, key_mismatch = request_keys(action, cost)
@@ -233,18 +242,22 @@ def run_policy(policy, budget, truth, oracle, scope, audit_path):
         total = total.merge(cost)
         total.mem_mb = peak   # merge cong don mem_mb; voi RAM chi dinh moi co nghia
         m = prf1_by_type(found, truth)
-        audit.append({**entry, "n_facts": len(facts), "footprint": cost.alerts})
+        audit.append({**entry, "n_facts": len(facts), "footprint": cost.alerts, "redirect_candidates": cands})
         trace.append({"i": len(trace), "step": kind, "obs_status": obs.status,
                       "action": {"name": action.name, "target": action.target, "params": _params(action)},
                       "cost": _cost(cost), "cum_cost": _cost(total), "resource_sampling": res,
                       "req_keys": keys, "req_retries": retries, "req_key_mismatch": key_mismatch,
+                      "c_max": cmax, "c_max_violation": cost.requests > cmax["requests"],
+                      "redirect_candidates": cands,
                       "footprint_by_view": by_view(cost.alerts), "cum_footprint_by_view": by_view(total.alerts),
                       "n_found": len(found), "n_verified": m["overall"]["tp"], "prf1": m})
     degraded = [{"i": s["i"], "name": s["action"]["name"], "target": s["action"]["target"],
                  "responses": {k: v for k, v in s["cost"]["responses"].items() if k in FAILURES}}
                 for s in trace if s["obs_status"] == "degraded"]
     return {"policy": policy.name, "budget": asdict(budget), "config": policy.describe(),
-            "stop_reason": stop or "plan_exhausted", "audit_ok": audit.verify() if trace else True,
+            "stop_reason": stop or "plan_exhausted", "audit_anchor": audit.anchor(os.path.basename(audit_path)),
+            "audit_ok": audit.verify_with_anchor(),
+            "n_rejected": {r: n for r, n in Counter(e["reason"] for e in audit._records() if not e["allow"]).items()},
             "degraded": bool(degraded), "degraded_actions": degraded, "trace": trace,
             "final": trace[-1]["prf1"] if trace else prf1_by_type({}, truth),
             "facts": [{"type": k[0], "value": k[1], "state": f.state.value, "n_prov": len(f.provenance)}

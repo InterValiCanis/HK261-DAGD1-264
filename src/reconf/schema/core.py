@@ -91,6 +91,7 @@ class Observation:
     id: str = ""
     timestamp: datetime = field(default_factory=_now)
     status: str = "ok"   # "degraded" khi tool timeout/loi -> rong KHONG co nghia la "khong co gi"
+    candidates: list = field(default_factory=list)   # Location 3xx chua truy cap; can action moi qua Gateway
 
     def __post_init__(self):
         if self.id == "":
