@@ -30,6 +30,12 @@ def cost_bound(action):
     Adapter phai bao dam chi phi thuc <= c_max (content_discovery: toi da max_rounds vong retry 429)."""
     p = action.params
     wall = int(action.timeout_s) * 1000
+    if action.adapter == "lib":                 # thu vien P4: c_max TINH LAI tu tham so (khong tin truong khai bao)
+        from reconf.lib.library import c_max
+        try:
+            return {"requests": int(c_max(p)), "wall_ms": wall}
+        except (KeyError, TypeError):
+            return None
     if "max_requests" in p:                     # can khai bao tuong minh (adapter gia lap/test)
         return {"requests": int(p["max_requests"]), "wall_ms": wall}
     name = action.name
@@ -54,6 +60,9 @@ PASSIVE_ACTIONS = frozenset({"ct_lookup"})
 
 
 def is_passive(action) -> bool:
+    if action.adapter == "lib":
+        from reconf.lib.library import PASSIVE
+        return action.name in PASSIVE
     return action.name in PASSIVE_ACTIONS
 
 

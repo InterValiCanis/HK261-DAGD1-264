@@ -1,5 +1,6 @@
-# t01 (DEV): Traefik + Juice Shop (sau CRS, TLS co dinh) + MinIO (API :9000, console :9001 truc tiep)
-#            + Grafana + site tinh (www + apex).
+# t01 (DEV): Traefik + Juice Shop (sau CRS, TLS CO DINH) + MinIO (API+console) + khe giam sat (Grafana|Prometheus)
+#            + site tinh (www + apex). Bien the vi tri (P4): MinIO va khe giam sat sau proxy HAY mo thang cong
+#            thay the; TLS bat/tat o host khong co dinh; proxy nghe cong mac dinh hay cong thay the.
 id: t01
 domain: example.lab
 network: 10.10.0.0/16        # mang docker frontend (internal)
@@ -9,37 +10,39 @@ proxy:
   app: traefik
   options:
     dashboard: {choice: [false, true]}
-passive_sources: [ct]
+passive_sources: [ct, pdns]
 hosts:
   - role: shop
     app: juice-shop
-    names: shop
     expose: proxy
-    tls: true
+    tls: true                  # host TLS co dinh
     waf: crs
     options:
       port: {choice: [3000, 8000]}
   - role: storage
     app: minio
-    expose: direct
-    dns:
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    names_by_port:
       - {names: storage, ports: [api]}
       - {names: console, ports: [console]}
     options:
       console: {choice: [true]}
   - role: metrics
-    app: grafana
-    names: metrics
-    expose: proxy
+    slot: monitoring
+    expose: {choice: [proxy, direct]}
     tls: {choice: [true, false]}
-    options:
-      anonymous_viewer: {choice: [false, true]}
+    listen: {choice: [default, alt]}
+    options_by_app:
+      grafana: {anonymous_viewer: {choice: [false, true]}}
+      prometheus: {listen_address: {choice: [9090]}}
   - role: www
     app: nginx
     expose: proxy
     tls: {choice: [true, false]}
-    vhosts:
-      - {names: www, port: http}
-      - {names: "@", port: http}
+    names_by_port:
+      - {names: www, ports: [http]}
+      - {names: "@", ports: [http]}
     options:
       server_tokens: {choice: ["on", "off"]}

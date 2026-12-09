@@ -1,0 +1,747 @@
+{
+ "nodes": [
+  {
+   "id": "ct_log_query",
+   "num": 1,
+   "group": "passive",
+   "target": "domain",
+   "precondition": "luon (domain trong ROE)",
+   "produces": [
+    "domain_dns"
+   ],
+   "passive": true,
+   "consumes": []
+  },
+  {
+   "id": "passive_dns",
+   "num": 2,
+   "group": "passive",
+   "target": "domain",
+   "precondition": "luon (domain trong ROE)",
+   "produces": [
+    "domain_dns"
+   ],
+   "passive": true,
+   "consumes": []
+  },
+  {
+   "id": "dns_brute_small",
+   "num": 3,
+   "group": "dns",
+   "target": "domain",
+   "precondition": "luon",
+   "produces": [
+    "domain_dns",
+    "ip",
+    "service:dns"
+   ],
+   "passive": false,
+   "consumes": [
+    "domain_dns (ten chua phan giai, tuy chon)"
+   ]
+  },
+  {
+   "id": "dns_brute_large",
+   "num": 4,
+   "group": "dns",
+   "target": "domain",
+   "precondition": "luon",
+   "produces": [
+    "domain_dns",
+    "ip",
+    "service:dns"
+   ],
+   "passive": false,
+   "consumes": [
+    "domain_dns (ten chua phan giai, tuy chon)"
+   ]
+  },
+  {
+   "id": "tls_san",
+   "num": 5,
+   "group": "tls",
+   "target": "name_port",
+   "precondition": "ten da phan giai + cong TLS (443/8443/9443) mo",
+   "produces": [
+    "domain_dns"
+   ],
+   "passive": false,
+   "consumes": [
+    "ip",
+    "open_port",
+    "domain_dns"
+   ]
+  },
+  {
+   "id": "ports_web",
+   "num": 6,
+   "group": "ports",
+   "target": "ip",
+   "precondition": "IP trong pham vi da biet",
+   "produces": [
+    "open_port"
+   ],
+   "passive": false,
+   "consumes": [
+    "ip"
+   ]
+  },
+  {
+   "id": "ports_web_alt",
+   "num": 7,
+   "group": "ports",
+   "target": "ip",
+   "precondition": "IP trong pham vi da biet",
+   "produces": [
+    "open_port"
+   ],
+   "passive": false,
+   "consumes": [
+    "ip"
+   ]
+  },
+  {
+   "id": "ports_admin",
+   "num": 8,
+   "group": "ports",
+   "target": "ip",
+   "precondition": "IP trong pham vi da biet",
+   "produces": [
+    "open_port"
+   ],
+   "passive": false,
+   "consumes": [
+    "ip"
+   ]
+  },
+  {
+   "id": "ports_top1000",
+   "num": 9,
+   "group": "ports",
+   "target": "ip",
+   "precondition": "IP trong pham vi da biet",
+   "produces": [
+    "open_port",
+    "service:dns"
+   ],
+   "passive": false,
+   "consumes": [
+    "ip"
+   ]
+  },
+  {
+   "id": "http_probe",
+   "num": 10,
+   "group": "http",
+   "target": "origin",
+   "precondition": "cong mo (khong thuoc 22/53/3306/5432/6379) tren IP cua ten/IP",
+   "produces": [
+    "service",
+    "live_origin",
+    "endpoint:/",
+    "technology",
+    "exposure:header"
+   ],
+   "passive": false,
+   "consumes": [
+    "open_port",
+    "ip",
+    "domain_dns"
+   ]
+  },
+  {
+   "id": "tech_fingerprint",
+   "num": 11,
+   "group": "http",
+   "target": "origin",
+   "precondition": "origin song (http_probe tra exists)",
+   "produces": [
+    "technology",
+    "soft404_fp"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "robots_sitemap",
+   "num": 12,
+   "group": "http",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "candidate_url"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "crawl_shallow",
+   "num": 13,
+   "group": "crawl",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "candidate_url",
+    "js_url",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin",
+    "candidate_url"
+   ]
+  },
+  {
+   "id": "crawl_deep",
+   "num": 14,
+   "group": "crawl",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "candidate_url",
+    "js_url",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin",
+    "candidate_url"
+   ]
+  },
+  {
+   "id": "js_link_extract",
+   "num": 15,
+   "group": "js",
+   "target": "origin",
+   "precondition": "origin co URL JS da biet (tu crawl)",
+   "produces": [
+    "candidate_url"
+   ],
+   "passive": false,
+   "consumes": [
+    "js_url"
+   ]
+  },
+  {
+   "id": "openapi_probe",
+   "num": 16,
+   "group": "http",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "exposure:api_docs",
+    "candidate_url"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "cd_generic",
+   "num": 17,
+   "group": "cd",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "cd_api",
+   "num": 18,
+   "group": "cd",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "cd_admin",
+   "num": 19,
+   "group": "cd",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "cd_backup_config",
+   "num": 20,
+   "group": "cd",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "cd_tech_specific",
+   "num": 21,
+   "group": "cd",
+   "target": "origin",
+   "precondition": "origin song + cong nghe DA nhan dien thuoc {wordpress,node,php,go}",
+   "produces": [
+    "endpoint",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin",
+    "technology"
+   ]
+  },
+  {
+   "id": "vhost_enum",
+   "num": 22,
+   "group": "http",
+   "target": "ip_port",
+   "precondition": "cong web mo tren IP (dich vu http/https da biet)",
+   "produces": [
+    "domain_dns"
+   ],
+   "passive": false,
+   "consumes": [
+    "service"
+   ]
+  },
+  {
+   "id": "nuclei_tech",
+   "num": 23,
+   "group": "nuclei",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "technology",
+    "endpoint"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  },
+  {
+   "id": "nuclei_exposure_info",
+   "num": 24,
+   "group": "nuclei",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "exposure",
+    "endpoint"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin"
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "ct_log_query",
+   "to": "tls_san",
+   "via": "domain_dns"
+  },
+  {
+   "from": "ct_log_query",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "ct_log_query",
+   "to": "dns_brute_small",
+   "via": "domain_dns"
+  },
+  {
+   "from": "ct_log_query",
+   "to": "dns_brute_large",
+   "via": "domain_dns"
+  },
+  {
+   "from": "passive_dns",
+   "to": "tls_san",
+   "via": "domain_dns"
+  },
+  {
+   "from": "passive_dns",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "passive_dns",
+   "to": "dns_brute_small",
+   "via": "domain_dns"
+  },
+  {
+   "from": "passive_dns",
+   "to": "dns_brute_large",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "tls_san",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "tls_san",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "ports_web",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "ports_web_alt",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "ports_admin",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "ports_top1000",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "http_probe",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "vhost_enum",
+   "via": "service"
+  },
+  {
+   "from": "dns_brute_small",
+   "to": "dns_brute_large",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "tls_san",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "tls_san",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "ports_web",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "ports_web_alt",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "ports_admin",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "ports_top1000",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "http_probe",
+   "via": "ip"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "vhost_enum",
+   "via": "service"
+  },
+  {
+   "from": "dns_brute_large",
+   "to": "dns_brute_small",
+   "via": "domain_dns"
+  },
+  {
+   "from": "tls_san",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "tls_san",
+   "to": "dns_brute_small",
+   "via": "domain_dns"
+  },
+  {
+   "from": "tls_san",
+   "to": "dns_brute_large",
+   "via": "domain_dns"
+  },
+  {
+   "from": "ports_web",
+   "to": "tls_san",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_web",
+   "to": "http_probe",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_web_alt",
+   "to": "tls_san",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_web_alt",
+   "to": "http_probe",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_admin",
+   "to": "tls_san",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_admin",
+   "to": "http_probe",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_top1000",
+   "to": "tls_san",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_top1000",
+   "to": "http_probe",
+   "via": "open_port"
+  },
+  {
+   "from": "ports_top1000",
+   "to": "vhost_enum",
+   "via": "service"
+  },
+  {
+   "from": "http_probe",
+   "to": "vhost_enum",
+   "via": "service"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_tech_specific",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_tech_specific",
+   "via": "technology"
+  },
+  {
+   "from": "http_probe",
+   "to": "tech_fingerprint",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "robots_sitemap",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "crawl_shallow",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "crawl_deep",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "openapi_probe",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_generic",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_api",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_admin",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "cd_backup_config",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "nuclei_tech",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "nuclei_exposure_info",
+   "via": "live_origin"
+  },
+  {
+   "from": "tech_fingerprint",
+   "to": "cd_tech_specific",
+   "via": "technology"
+  },
+  {
+   "from": "robots_sitemap",
+   "to": "crawl_shallow",
+   "via": "candidate_url"
+  },
+  {
+   "from": "robots_sitemap",
+   "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "crawl_shallow",
+   "to": "js_link_extract",
+   "via": "js_url"
+  },
+  {
+   "from": "crawl_shallow",
+   "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "crawl_deep",
+   "to": "js_link_extract",
+   "via": "js_url"
+  },
+  {
+   "from": "crawl_deep",
+   "to": "crawl_shallow",
+   "via": "candidate_url"
+  },
+  {
+   "from": "js_link_extract",
+   "to": "crawl_shallow",
+   "via": "candidate_url"
+  },
+  {
+   "from": "js_link_extract",
+   "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "openapi_probe",
+   "to": "crawl_shallow",
+   "via": "candidate_url"
+  },
+  {
+   "from": "openapi_probe",
+   "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "vhost_enum",
+   "to": "tls_san",
+   "via": "domain_dns"
+  },
+  {
+   "from": "vhost_enum",
+   "to": "http_probe",
+   "via": "domain_dns"
+  },
+  {
+   "from": "vhost_enum",
+   "to": "dns_brute_small",
+   "via": "domain_dns"
+  },
+  {
+   "from": "vhost_enum",
+   "to": "dns_brute_large",
+   "via": "domain_dns"
+  },
+  {
+   "from": "nuclei_tech",
+   "to": "cd_tech_specific",
+   "via": "technology"
+  }
+ ],
+ "order_fixed_all": [
+  "ct_log_query",
+  "passive_dns",
+  "dns_brute_small",
+  "dns_brute_large",
+  "ports_web",
+  "ports_web_alt",
+  "ports_admin",
+  "ports_top1000",
+  "http_probe",
+  "tls_san",
+  "vhost_enum",
+  "tech_fingerprint",
+  "robots_sitemap",
+  "crawl_shallow",
+  "openapi_probe",
+  "js_link_extract",
+  "crawl_deep",
+  "cd_generic",
+  "cd_api",
+  "cd_admin",
+  "cd_backup_config",
+  "cd_tech_specific",
+  "nuclei_tech",
+  "nuclei_exposure_info"
+ ]
+}

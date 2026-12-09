@@ -9,17 +9,35 @@ from v2.gt import routes as R, build as B
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def _fake_gt(tid="t04", seed=1, status_for=lambda c: 200):
+LAB = {200: ("exists", "200"), 404: ("absent", "404"), 500: ("error", "http_500"), 502: ("error", "http_502")}
+
+
+def _fake_gt(tid="t04", seed=1, status_for=lambda c: 200, backend_for=lambda c: False, relaxed=False):
     m = g.resolve(tid, seed)
     verdicts = {}
     for c in R.candidates(m):
         st = status_for(c)
         body = "# HELP x\n# TYPE x counter" if "metrics_unauth" in c["tags"] else "Index of /" if c["listing"] else "ok"
         resp = {"status": st, "body_head": body, "body_sha256": "h" + c["id"], "headers": {"server": "nginx/1.27.5"}}
-        verdicts[c["id"]] = {"cand": c, "verdict": "exists" if st == 200 else "absent", "resp": resp,
-                             "front_resp": resp, "front_verdict": "exists" if st == 200 else "absent"}
+        lab, det = LAB[st]
+        verdicts[c["id"]] = {"cand": c, "verdict": lab, "detail": det, "resp": resp, "front_resp": resp,
+                             "front_verdict": "blocked" if backend_for(c) else lab, "via_backend": backend_for(c)}
     heads = {c["origin"]: verdicts[c["id"]]["resp"]["headers"] for c in R.candidates(m) if c["path"] == "/"}
-    return m, B.assemble(m, g.catalog(), verdicts, {}, heads, {"requests": len(verdicts)}, g.manifest_hash(m))
+    gt, rel = B.assemble(m, g.catalog(), verdicts, {}, heads, {"requests": len(verdicts)}, g.manifest_hash(m))
+    return (m, gt, rel) if relaxed else (m, gt)
+
+
+def test_waf_protected_tier_not_in_main_and_relaxed_superset():
+    m, gt, rel = _fake_gt("t01", 1, status_for=lambda c: 500 if c["path"].endswith("security-question") else 200,
+                          backend_for=lambda c: "/ftp/" in c["path"], relaxed=True)
+    assert B.validate(gt) and B.validate(rel)
+    main = {f["value"] for f in gt["facts"] if f["type"] == "endpoint"}
+    wp = {f["value"] for f in gt["waf_protected"]["facts"]}
+    assert wp and not main & wp                                   # Q2: tang rieng, khong vao mau so recall
+    rel_ep = {f["value"] for f in rel["facts"] if f["type"] == "endpoint"}
+    assert main < rel_ep and rel["relaxed_added"] == len(rel_ep - main) > 0      # Q3
+    assert all(f["attributes"]["label"] == "error" for f in rel["facts"] if f["value"] in rel_ep - main)
+    assert gt["tier"] == "main" and rel["tier"] == "relaxed"
 
 
 @pytest.mark.parametrize("tid", ["t01", "t02", "t03", "t04"])
@@ -50,7 +68,9 @@ def test_t04_single_front_ip_and_technology_from_catalog():
     ips = {f["value"] for f in gt["facts"] if f["type"] == "ip"}
     assert ips == {m["proxy"]["ip"], m["dns"]["ip"]}
     tech = {f["value"]: f for f in gt["facts"] if f["type"] == "technology"}
-    assert {"nginx", "wordpress", "grafana", "juice-shop", "prometheus", "adminer", "apache"} <= set(tech)
+    prods = g.catalog()["products"]
+    want = {"nginx"} | {prods[h["app"]]["product"] for h in m["hosts"]} |         {prods[h["app"]]["server"] for h in m["hosts"] if prods[h["app"]].get("server")}
+    assert want <= set(tech)
     assert all(f["attributes"]["versions"] is not None for f in tech.values())
 
 
@@ -67,7 +87,7 @@ def test_validate_rejects_bad_fact():
         B.validate(dup)
 
 
-@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(ROOT, "exports", "gt", "*", "gt.json"))))
+@pytest.mark.parametrize("path", sorted(glob.glob(os.path.join(ROOT, "exports", "p4", "*", "gt*.json"))))
 def test_exported_gt_valid(path):
     with open(path, encoding="utf-8") as fh:
         assert B.validate(json.load(fh))

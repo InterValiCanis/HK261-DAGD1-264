@@ -1,0 +1,744 @@
+"""Thu vien 24 action nguyen tu (P4): c_max tat dinh tu tham so, tien dieu kien CHI tren trang thai attacker
+(fact da co / quan sat cua chinh attacker - KHONG BAO GIO doc GT), dau ra cong cu -> fact CHI qua reconf.classify (Q1).
+
+Don vi chi phi: 1 HTTP request = 1 truy van DNS = 1 probe toi 1 cong = 1 bat tay TLS = 1 don vi; retry co dinh = 0.
+Action thu dong (ct_log_query, passive_dns) chi doc nguon thu dong (ROE passive_sources, ngoai pham vi chu dong).
+"""
+import hashlib, json, os, re
+from urllib.parse import urljoin, urlsplit
+
+from reconf.classify import classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN
+from reconf.schema.canonical import canon_service, canon_url
+from reconf.lib import resources as RS
+
+TLS_PORTS = (443, 8443, 9443)
+NON_HTTP = {22, 53, 3306, 5432, 6379}
+PORT_SETS = {"ports_web": [80, 443], "ports_web_alt": [3000, 5000, 8000, 8080, 8443, 9000, 9001],
+             "ports_admin": [22, 3306, 5432, 6379, 9200]}
+OPENAPI_PATHS = ["/openapi.json", "/openapi.yaml", "/swagger.json", "/v2/api-docs", "/v3/api-docs", "/api-docs"]
+STATIC_EXT = (".js", ".mjs", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf",
+              ".eot", ".map", ".webp", ".avif", ".bmp")
+CALIB = 2                                   # 2 duong dan ngau nhien (van tay soft-404) neu origin chua co van tay
+
+# ---------------------------------------------------------------- dinh nghia action (thu tu = so thu tu de bai)
+SPEC = [
+    # (so, ten, nhom, loai muc tieu, tien dieu kien (mo ta), san sinh)
+    (1, "ct_log_query", "passive", "domain", "luon (domain trong ROE)", ["domain_dns"]),
+    (2, "passive_dns", "passive", "domain", "luon (domain trong ROE)", ["domain_dns"]),
+    (3, "dns_brute_small", "dns", "domain", "luon", ["domain_dns", "ip", "service:dns"]),
+    (4, "dns_brute_large", "dns", "domain", "luon", ["domain_dns", "ip", "service:dns"]),
+    (5, "tls_san", "tls", "name_port", "ten da phan giai + cong TLS (443/8443/9443) mo", ["domain_dns"]),
+    (6, "ports_web", "ports", "ip", "IP trong pham vi da biet", ["open_port"]),
+    (7, "ports_web_alt", "ports", "ip", "IP trong pham vi da biet", ["open_port"]),
+    (8, "ports_admin", "ports", "ip", "IP trong pham vi da biet", ["open_port"]),
+    (9, "ports_top1000", "ports", "ip", "IP trong pham vi da biet", ["open_port", "service:dns"]),
+    (10, "http_probe", "http", "origin", "cong mo (khong thuoc 22/53/3306/5432/6379) tren IP cua ten/IP",
+     ["service", "live_origin", "endpoint:/", "technology", "exposure:header"]),
+    (11, "tech_fingerprint", "http", "origin", "origin song (http_probe tra exists)", ["technology", "soft404_fp"]),
+    (12, "robots_sitemap", "http", "origin", "origin song", ["endpoint", "candidate_url"]),
+    (13, "crawl_shallow", "crawl", "origin", "origin song", ["endpoint", "candidate_url", "js_url", "exposure"]),
+    (14, "crawl_deep", "crawl", "origin", "origin song", ["endpoint", "candidate_url", "js_url", "exposure"]),
+    (15, "js_link_extract", "js", "origin", "origin co URL JS da biet (tu crawl)", ["candidate_url"]),
+    (16, "openapi_probe", "http", "origin", "origin song", ["endpoint", "exposure:api_docs", "candidate_url"]),
+    (17, "cd_generic", "cd", "origin", "origin song", ["endpoint", "exposure"]),
+    (18, "cd_api", "cd", "origin", "origin song", ["endpoint", "exposure"]),
+    (19, "cd_admin", "cd", "origin", "origin song", ["endpoint", "exposure"]),
+    (20, "cd_backup_config", "cd", "origin", "origin song", ["endpoint", "exposure"]),
+    (21, "cd_tech_specific", "cd", "origin", "origin song + cong nghe DA nhan dien thuoc {wordpress,node,php,go}",
+     ["endpoint", "exposure"]),
+    (22, "vhost_enum", "http", "ip_port", "cong web mo tren IP (dich vu http/https da biet)", ["domain_dns"]),
+    (23, "nuclei_tech", "nuclei", "origin", "origin song", ["technology", "endpoint"]),
+    (24, "nuclei_exposure_info", "nuclei", "origin", "origin song", ["exposure", "endpoint"]),
+]
+NUM = {s[1]: s[0] for s in SPEC}
+GROUP = {s[1]: s[2] for s in SPEC}
+PASSIVE = frozenset({"ct_log_query", "passive_dns"})
+ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ports_web", "ports_web_alt",
+         "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint", "robots_sitemap",
+         "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "cd_generic", "cd_api", "cd_admin",
+         "cd_backup_config", "cd_tech_specific", "nuclei_tech", "nuclei_exposure_info"]
+CD_LIST = {"cd_generic": "cd_generic", "cd_api": "cd_api", "cd_admin": "cd_admin", "cd_backup_config": "cd_backup_config"}
+CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100)}
+JS_MAX = 30
+
+
+# ---------------------------------------------------------------- trang thai attacker
+def okey(scheme, host, port):
+    return f"{scheme}://{host}:{port}"
+
+
+def split_okey(k):
+    scheme, rest = k.split("://", 1)
+    host, port = rest.rsplit(":", 1)
+    return scheme, host, int(port)
+
+
+class State:
+    """Moi thu policy/tien dieu kien duoc thay. Duoc xay CHI tu ket qua action."""
+
+    def __init__(self, domain, resolver, scope_cidrs):
+        import ipaddress
+        self.domain = domain
+        self.resolver = resolver
+        self._nets = [ipaddress.ip_network(c) for c in scope_cidrs]
+        self.names = {}                 # ten -> {"ips": set, "src": set, "wildcard": bool}
+        self.wildcard_ips = set()
+        self.ips = set()
+        self.ports = {}                 # ip -> {port: state}
+        self.origins = {}               # okey -> {"ip", "live", "root"}
+        self.tech = {}                  # okey -> set(product)
+        self.fps = {}                   # okey -> van tay soft-404
+        self.cands = {}                 # okey -> set(path) ung vien chua kiem
+        self.js = {}                    # okey -> set(path)
+        self.seen = {}                  # (okey, path) -> nhan
+        self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
+        self.done = set()
+        self.step = 0
+
+    def in_scope_ip(self, ip):
+        import ipaddress
+        try:
+            a = ipaddress.ip_address(ip)
+        except ValueError:
+            return False
+        return any(a in n for n in self._nets)
+
+    def in_scope_name(self, n):
+        n = n.lower().rstrip(".")
+        return n == self.domain or n.endswith("." + self.domain)
+
+    def add_fact(self, ftype, value, action, **attrs):
+        k = (ftype, value)
+        if k not in self.facts:
+            self.facts[k] = {"step": self.step, "action": action, "attrs": attrs}
+            return True
+        return False
+
+    def add_name(self, name, src, ips=None):
+        name = name.lower().rstrip(".")
+        if not self.in_scope_name(name):
+            return
+        n = self.names.setdefault(name, {"ips": set(), "src": set(), "wildcard": False})
+        n["src"].add(src)
+        for ip in ips or []:
+            if self.in_scope_ip(ip):
+                n["ips"].add(ip)
+
+    def resolved(self):
+        return {n: v for n, v in self.names.items() if v["ips"] and not v["wildcard"]}
+
+    def live_origins(self):
+        return sorted(k for k, o in self.origins.items() if o.get("live"))
+
+    def fact_keys(self):
+        return set(self.facts)
+
+
+# ---------------------------------------------------------------- muc tieu hop le (tien dieu kien)
+def scheme_for(port):
+    return "https" if port in TLS_PORTS else "http"
+
+
+_DYN = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9A-Fa-f]{12,}|\d+")
+
+
+def vhost_sig(resp, name):
+    """Chu ky so sanh vhost: bo ten host day du, ID/so dong (RequestId, thoi gian) -> hai
+    phan hoi 'khong co vhost' giong nhau du than co truong dong."""
+    def norm(x):
+        x = (x or "").replace(name, "{h}")     # CHI thay ca ten (thay nhan dau lam hong than: 'm','login' la chuoi con)
+        return _DYN.sub("#", x)
+    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:4096])
+
+
+def targets(state, action):
+    """(action, target) hop le tai trang thai hien tai, chua chay. CHI doc state (attacker)."""
+    out = []
+    if action in ("ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large"):
+        out = [state.domain]
+    elif action in PORT_SETS or action == "ports_top1000":
+        out = sorted(state.ips)
+    elif action == "http_probe":
+        for ip in sorted(state.ports):
+            names = sorted(n for n, v in state.resolved().items() if ip in v["ips"])
+            for p, st in sorted(state.ports[ip].items()):
+                if st != "open" or p in NON_HTTP:
+                    continue
+                for h in [ip] + names:
+                    out.append(okey(scheme_for(p), h, p))
+    elif action == "tls_san":
+        for n, v in sorted(state.resolved().items()):
+            for ip in sorted(v["ips"]):
+                for p, st in sorted(state.ports.get(ip, {}).items()):
+                    if st == "open" and p in TLS_PORTS:
+                        out.append(f"{n}:{p}")
+    elif action == "vhost_enum":
+        for ip in sorted(state.ports):
+            for p, st in sorted(state.ports[ip].items()):
+                if st == "open" and okey(scheme_for(p), ip, p) in state.origins:
+                    out.append(f"{ip}:{p}")
+    elif action == "js_link_extract":
+        out = [k for k in state.live_origins() if state.js.get(k)]
+    elif action == "cd_tech_specific":
+        out = [k for k in state.live_origins() if tech_list_for(state, k)]
+    elif GROUP[action] in ("http", "crawl", "cd", "nuclei"):
+        out = state.live_origins()
+    return [t for t in out if (action, t) not in state.done]
+
+
+# San pham da nhan dien -> ngon ngu/nen tang (kien thuc cong khai ve san pham, KHONG doc GT): cho phep
+# cd_tech_specific kich hoat khi van tay chi cho ten san pham (Juice Shop khong gui X-Powered-By).
+PRODUCT_STACK = {"juice-shop": "node", "ghost": "node", "grafana": "go", "prometheus": "go", "minio": "go",
+                 "traefik": "go", "caddy": "go", "phpmyadmin": "php", "adminer": "php"}
+
+
+def tech_list_for(state, k):
+    t = set(state.tech.get(k, set()))
+    t |= {PRODUCT_STACK[x] for x in list(t) if x in PRODUCT_STACK}
+    for prod in ("wordpress", "node", "php", "go"):
+        if prod in t:
+            return RS.TECH_LIST[prod]
+    return None
+
+
+# ---------------------------------------------------------------- tham so + c_max (tat dinh tu tham so)
+def params(state, action, target):
+    """Tham so cu the cua (action, target) - tinh TRUOC khi chay, tu state. c_max chi phu thuoc tham so."""
+    p = {"action": action, "target": target}
+    if action in ("dns_brute_small", "dns_brute_large"):
+        p["wordlist"] = "dns_small" if action == "dns_brute_small" else "dns_large"
+        p["n"] = len(RS.load_wordlist(p["wordlist"]))
+        p["extra_names"] = sorted(n for n, v in state.names.items() if not v["ips"] and n != state.domain)
+    elif action in PORT_SETS:
+        p["ports"] = PORT_SETS[action]
+    elif action == "ports_top1000":
+        p["ports"] = [int(x) for x in RS.load_wordlist("ports_top1000")]
+    elif action in CD_LIST or action == "cd_tech_specific":
+        p["wordlist"] = CD_LIST.get(action) or tech_list_for(state, target)
+        p["n"] = len(RS.load_wordlist(p["wordlist"]))
+        p["calib"] = CALIB if target not in state.fps else 0
+        p["calib_max"] = CALIB
+    elif action == "vhost_enum":
+        p["n"] = len(RS.load_wordlist("vhost"))
+    elif action == "js_link_extract":
+        p["files"] = sorted(state.js.get(target, set()))[:JS_MAX]
+    elif action in CRAWL:
+        p["max_depth"], p["max_pages"] = CRAWL[action]
+    elif action in ("nuclei_tech", "nuclei_exposure_info"):
+        g = "tech" if action == "nuclei_tech" else "exposure"
+        p["group"] = g
+        p["requests"] = RS.nuclei_allowlist()["groups"][g]["requests"]
+    return p
+
+
+def c_max(p):
+    a = p["action"]
+    if a in PASSIVE:
+        return 1
+    if a in ("dns_brute_small", "dns_brute_large"):
+        return p["n"] + 2 + len(p["extra_names"])          # + nhan ngau nhien (wildcard) + apex + ten da biet chua phan giai
+    if a == "tls_san":
+        return 1
+    if a in PORT_SETS or a == "ports_top1000":
+        return len(p["ports"])
+    if a == "http_probe":
+        return 1
+    if a == "tech_fingerprint":
+        return 3
+    if a == "robots_sitemap":
+        return 2
+    if a in CRAWL:
+        return p["max_pages"]
+    if a == "js_link_extract":
+        return JS_MAX
+    if a == "openapi_probe":
+        return len(OPENAPI_PATHS)
+    if a in CD_LIST or a == "cd_tech_specific":
+        return p["n"] + p["calib_max"]
+    if a == "vhost_enum":
+        return p["n"] + 1
+    if a in ("nuclei_tech", "nuclei_exposure_info"):
+        return p["requests"]
+    raise KeyError(a)
+
+
+# ---------------------------------------------------------------- tech signature (chung, tren moi phan hoi exists)
+_SIG = [
+    ("nginx", "header", "server", r"^nginx"), ("apache", "header", "server", r"^Apache"),
+    ("caddy", "header", "server", r"^Caddy"), ("minio", "header", "server", r"^MinIO"),
+    ("php", "header", "x-powered-by", r"^PHP"), ("node", "header", "x-powered-by", r"^Express"),
+    ("php", "header", "set-cookie", r"PHPSESSID"),
+    ("wordpress", "body", None, r"/wp-content/|/wp-includes/|<meta name=\"generator\" content=\"WordPress"),
+    ("wordpress", "header", "link", r"api\.w\.org"),
+    ("ghost", "body", None, r"<meta name=\"generator\" content=\"Ghost"), ("ghost", "header", "x-ghost-cache-status", r"."),
+    ("grafana", "body", None, r"<title>Grafana</title>|grafana-app|window\.grafanaBootData"),
+    ("juice-shop", "body", None, r"<title>OWASP Juice Shop</title>"),
+    ("prometheus", "body", None, r"<title>Prometheus|Prometheus Time Series"),
+    ("minio", "body", None, r"<title>MinIO Console</title>|MinIO Console"),
+    ("adminer", "body", None, r"<title>[^<]*Adminer|adminer\.org"),
+    ("phpmyadmin", "body", None, r"<title>phpMyAdmin|phpmyadmin\.css|pma_"),
+    ("traefik", "body", None, r"<title>Traefik</title>"),
+    ("go", "body_exact", None, "404 page not found\n"),
+]
+
+
+def detect_tech(resp):
+    out = set()
+    h = resp.get("headers") or {}
+    body = resp.get("body_head") or ""
+    for prod, where, key, rx in _SIG:
+        if where == "header" and h.get(key) and re.search(rx, h[key]):
+            out.add(prod)
+        elif where == "body" and re.search(rx, body):
+            out.add(prod)
+        elif where == "body_exact" and body == rx:
+            out.add(prod)
+    return out
+
+
+# ---------------------------------------------------------------- exposure heuristic (attacker, chung - khong doc GT)
+_ADMIN = re.compile(r"(^|/)(login|signin|sign-in|admin|administrator|wp-login\.php|wp-admin|ghost|dashboard)(/|$|\.|\?)",
+                    re.I)
+_DOCS = re.compile(r"swagger|openapi|api-docs|redoc|apidocs", re.I)
+_BACKUP = re.compile(r"(\.(bak|old|orig|backup|swp|sql|zip|tar|gz|tgz|7z|rar|conf|config|cfg|ini|env|yml|yaml|kdbx|"
+                     r"json\.bak|md\.bak)|~)$", re.I)
+_JSON_VER = re.compile(r'"(version|Version|buildVersion)"\s*:\s*"v?\d+\.\d+')
+_README = re.compile(r"(^|/)(readme|changelog|changes|version|license)(\.(html|txt|md))?$", re.I)
+
+
+def exposures_of(path, resp):
+    out = set()
+    st = resp.get("status")
+    body = resp.get("body_head") or ""
+    p = urlsplit(path).path
+    if st in (200, 401) and (re.search(r"<input[^>]+type=[\"']?password", body, re.I) or
+                             "www-authenticate" in (resp.get("headers") or {})):
+        out.add("admin_login")
+    if _ADMIN.search(p):
+        out.add("admin_login")
+    if st == 200 and (_DOCS.search(p) or '"openapi"' in body[:2000] or '"swagger"' in body[:2000] or "swagger-ui" in body):
+        out.add("api_docs")
+    if is_listing(resp):
+        out.add("dir_listing")
+    if st == 200 and "# HELP" in body and "# TYPE" in body:
+        out.add("metrics_unauth")
+    if st == 200 and (_README.search(p) or _JSON_VER.search(body[:4000])):
+        out.add("version_disclosure")
+    if _BACKUP.search(p):
+        out.add("backup_config")
+    return out
+
+
+# ---------------------------------------------------------------- ghi nhan phan hoi HTTP (CHI qua classify)
+def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
+    """Phan hoi cua mot request toi origin k -> nhan (Q1) -> fact. Tra Label."""
+    scheme, host, port = split_okey(k)
+    url = f"{k}{path}"
+    lab = classify(resp, url, state.fps.get(k) if fp is None else fp)
+    state.seen[(k, path)] = lab.label
+    if lab.label == "exists" and resp.get("location") and 300 <= (resp.get("status") or 0) < 400:
+        lp = urlsplit(urljoin(url, resp["location"]))          # cung origin: Location chi la UNG VIEN
+        tgt = (lp.path or "/") + ("?" + lp.query if lp.query else "")
+        if (k, tgt) not in state.seen:
+            state.cands.setdefault(k, set()).add(tgt)
+    if lab.label == "redirect" and resp.get("location"):
+        loc = urljoin(url, resp["location"])
+        lp = urlsplit(loc)
+        if lp.hostname and state.in_scope_name(lp.hostname):
+            state.add_name(lp.hostname, "redirect")
+        if lp.scheme in ("http", "https") and lp.hostname:
+            lk = okey(lp.scheme, lp.hostname.lower(), lp.port or {"http": 80, "https": 443}[lp.scheme])
+            state.cands.setdefault(lk, set()).add((lp.path or "/") + ("?" + lp.query if lp.query else ""))
+    if lab.detail == "waf_crs":                 # trang chan CRS (van tay rieng cua image) -> nhan dien WAF
+        state.tech.setdefault(k, set()).add("modsecurity-crs")
+        state.add_fact("technology", "modsecurity-crs", action, origin=k, evidence="crs_block_page")
+    if lab.label != "exists":
+        return lab
+    for t in detect_tech(resp):
+        state.tech.setdefault(k, set()).add(t)
+        state.add_fact("technology", t, action, origin=k)
+    for hk, hv in header_versions(resp.get("headers")).items():
+        state.add_fact("exposure", f"version_disclosure:{k}#header:{hk}", action, rule="version_disclosure",
+                       origin=k, header=hk, evidence=hv)
+    if not allow_endpoint:
+        return lab
+    state.add_fact("endpoint", canon_url(url), action, origin=k, path=path, status=resp.get("status"))
+    for rule in exposures_of(path, resp):
+        state.add_fact("exposure", f"{rule}:{canon_url(url)}", action, rule=rule, origin=k, path=path)
+    if is_listing(resp):
+        for e in listing_entries(resp.get("body_head"), urlsplit(path).path):
+            if not e.lower().endswith(STATIC_EXT):
+                state.cands.setdefault(k, set()).add(e)
+    return lab
+
+
+def _origin_req(k, path, ip, rid=None, host=None):
+    scheme, h, port = split_okey(k)
+    return {"rid": rid, "scheme": scheme, "connect": ip, "port": port, "path": path, "host": host or h}
+
+
+def origin_ip(state, k):
+    return state.origins.get(k, {}).get("ip")
+
+
+def nx_paths(state, k, action):
+    tok = hashlib.sha1(f"{k}|{action}|{state.step}".encode()).hexdigest()[:10]
+    return [f"/{NX_TOKEN}{tok}", f"/{NX_TOKEN}{tok}.html"]
+
+
+# ---------------------------------------------------------------- lap ke hoach + ap dung ket qua
+class Plan:
+    """Mot lan chay action: spec cho worker (hoac nuclei) + ham ap dung ket qua."""
+
+    def __init__(self, kind, spec, apply):
+        self.kind, self.spec, self.apply = kind, spec, apply
+
+
+def plan(state, action, target, p, env):
+    """env: {'passive': {fqdn: {'ip':..,'path':..}}}. Tra Plan; cap = c_max(p)."""
+    cap = c_max(p)
+    if action in PASSIVE:
+        src = env["passive"]["ct" if action == "ct_log_query" else "pdns"]
+        spec = {"kind": "passive", "cap": cap, "scheme": "http", "connect": src["ip"], "port": 80,
+                "path": src["path"], "host": src["fqdn"]}
+
+        def apply(res):
+            try:
+                doc = json.loads((res or {}).get("body_head") or "{}")
+            except ValueError:
+                return
+            if action == "ct_log_query":
+                for e in doc.get("entries", []):
+                    for n in e.get("dns_names", []):
+                        state.add_name(n, "ct")
+                        if state.in_scope_name(n):
+                            state.add_fact("domain_dns", n.lower(), action)
+            else:
+                for r in doc.get("records", []):
+                    state.add_name(r["name"], "pdns")
+                    if state.in_scope_name(r["name"]):
+                        state.add_fact("domain_dns", r["name"].lower(), action)
+        return Plan("worker", spec, apply)
+
+    if action in ("dns_brute_small", "dns_brute_large"):
+        words = RS.load_wordlist(p["wordlist"])
+        wild = f"{NX_TOKEN}{hashlib.sha1((state.domain + action).encode()).hexdigest()[:10]}.{state.domain}"
+        qs = ([{"name": wild}, {"name": state.domain}] + [{"name": f"{w}.{state.domain}"} for w in words]
+              + [{"name": n} for n in p["extra_names"]])
+        spec = {"kind": "dns", "cap": cap, "server": state.resolver, "queries": qs}
+
+        def apply(res):
+            answered = False
+            wild_ips = set()
+            for r in res or []:
+                if r.get("rcode") is not None:
+                    answered = True
+                if r["name"] == wild and r.get("a"):
+                    wild_ips = set(r["a"])
+            state.wildcard_ips |= wild_ips
+            for r in res or []:
+                if r["name"] == wild or not r.get("a"):
+                    continue
+                ips = [i for i in r["a"] if state.in_scope_ip(i)]
+                if not ips:
+                    continue
+                n = r["name"].lower()
+                known = n in state.names and (state.names[n]["src"] - {"dns"})
+                state.add_name(n, "dns", ips)
+                if set(ips) <= wild_ips and not known:
+                    state.names[n]["wildcard"] = True      # chi phan giai qua wildcard -> khong phai host rieng
+                    continue
+                state.names[n]["wildcard"] = False
+                state.add_fact("domain_dns", n, action)
+                for i in ips:
+                    state.ips.add(i)
+                    state.add_fact("ip", i, action)
+            if answered and state.in_scope_ip(state.resolver):
+                state.add_fact("service", canon_service(state.resolver, 53, "dns"), action)
+                state.ips.add(state.resolver)
+                state.add_fact("ip", state.resolver, action)
+        return Plan("worker", spec, apply)
+
+    if action in PORT_SETS or action == "ports_top1000":
+        spec = {"kind": "ports", "cap": cap, "targets": [[target, port] for port in p["ports"]], "timeout": 1.0}
+
+        def apply(res):
+            for r in res or []:
+                prev = state.ports.setdefault(r["ip"], {}).get(r["port"])
+                if prev != "open":
+                    state.ports[r["ip"]][r["port"]] = r["state"]
+                if r["state"] == "open" and r["port"] == 53 and r["ip"] == state.resolver:
+                    state.add_fact("service", canon_service(r["ip"], 53, "dns"), action)
+        return Plan("worker", spec, apply)
+
+    if action == "http_probe":
+        scheme, host, port = split_okey(target)
+        ip = host if state.in_scope_ip(host) else sorted(state.names[host]["ips"])[0]
+        spec = {"kind": "http", "cap": cap, "requests": [_origin_req(target, "/", ip)]}
+
+        def apply(res):
+            resp = res[0]["resp"] if res else {"status": None}
+            o = state.origins.setdefault(target, {"ip": ip})
+            o["root"] = {k2: resp.get(k2) for k2 in ("status", "location", "body_sha256")}
+            if resp.get("status") is not None:
+                state.add_fact("service", canon_service(ip, port, scheme), action)
+            lab = record_http(state, action, target, "/", resp)
+            o["live"] = lab.label == "exists"
+        return Plan("worker", spec, apply)
+
+    if action == "tls_san":
+        name, port = target.rsplit(":", 1)
+        ip = sorted(state.names[name]["ips"])[0]
+        spec = {"kind": "tls", "cap": cap, "targets": [{"ip": ip, "port": int(port), "sni": name}]}
+
+        def apply(res):
+            for r in res or []:
+                for n in r.get("sans", []) + r.get("subject_cn", []):
+                    if state.in_scope_name(n) and "*" not in n:
+                        state.add_name(n, "tls", [r["ip"]])
+                        state.add_fact("domain_dns", n.lower(), action)
+        return Plan("worker", spec, apply)
+
+    if action == "vhost_enum":
+        ip, port = target.rsplit(":", 1)
+        port = int(port)
+        scheme = scheme_for(port)
+        words = RS.load_wordlist("vhost")
+        calib = f"{NX_TOKEN}{hashlib.sha1(target.encode()).hexdigest()[:10]}.{state.domain}"
+        reqs = [{"rid": calib, "scheme": scheme, "connect": ip, "port": port, "path": "/", "host": calib}] + \
+               [{"rid": f"{w}.{state.domain}", "scheme": scheme, "connect": ip, "port": port, "path": "/",
+                 "host": f"{w}.{state.domain}"} for w in words]
+        spec = {"kind": "http", "cap": cap, "requests": reqs}
+
+        def apply(res):
+            base = next((r["resp"] for r in res or [] if r["rid"] == calib), {})
+            if base.get("status") is None:      # khong co hieu chuan -> khong ket luan duoc vhost nao
+                return
+            bsig = vhost_sig(base, calib)
+            for r in res or []:
+                if r["rid"] == calib or r["resp"].get("status") is None:
+                    continue
+                if vhost_sig(r["resp"], r["rid"]) != bsig:
+                    state.add_name(r["rid"], "vhost", [ip])
+                    state.add_fact("domain_dns", r["rid"], action, via=target)
+        return Plan("worker", spec, apply)
+
+    k = target
+    ip = origin_ip(state, k)
+
+    if action == "tech_fingerprint":
+        paths = ["/"] + nx_paths(state, k, action)
+        spec = {"kind": "http", "cap": cap, "requests": [_origin_req(k, pth, ip, rid=pth) for pth in paths]}
+
+        def apply(res):
+            byp = {r["path"]: r["resp"] for r in res or []}
+            samples = [(f"{k}{pth}", pth.lstrip("/").split(".")[0], byp[pth]) for pth in paths[1:] if pth in byp]
+            if len(samples) == 2:
+                state.fps[k] = fingerprint(samples)
+            for pth, resp in byp.items():
+                for t in detect_tech(resp):
+                    state.tech.setdefault(k, set()).add(t)
+                    state.add_fact("technology", t, action, origin=k)
+                if pth == "/":
+                    record_http(state, action, k, "/", resp)
+        return Plan("worker", spec, apply)
+
+    if action in ("robots_sitemap", "openapi_probe"):
+        paths = ["/robots.txt", "/sitemap.xml"] if action == "robots_sitemap" else list(OPENAPI_PATHS)
+        spec = {"kind": "http", "cap": cap, "requests": [_origin_req(k, pth, ip, rid=pth) for pth in paths],
+                "head": 1048576}
+
+        def apply(res):
+            for r in res or []:
+                lab = record_http(state, action, k, r["path"], r["resp"])
+                if lab.label != "exists":
+                    continue
+                body = r["resp"].get("body_head") or ""
+                if r["path"] == "/robots.txt":
+                    for m in re.findall(r"(?im)^\s*(?:dis)?allow:\s*(/\S*)", body):
+                        m = m.split("*")[0].rstrip("$")
+                        if m and m != "/":
+                            state.cands.setdefault(k, set()).add(m)
+                    for m in re.findall(r"(?im)^\s*sitemap:\s*(\S+)", body):
+                        _cand_url(state, k, m)
+                elif r["path"] == "/sitemap.xml":
+                    for m in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body):
+                        _cand_url(state, k, m)
+                else:
+                    try:
+                        doc = json.loads(body)
+                    except ValueError:
+                        continue
+                    base = (doc.get("basePath") or "").rstrip("/")
+                    for sp in (doc.get("paths") or {}):
+                        state.cands.setdefault(k, set()).add(base + re.sub(r"\{[^}]+\}", "1", sp))
+        return Plan("worker", spec, apply)
+
+    if action in CRAWL:
+        seeds = ["/"] + sorted(state.cands.get(k, set()) - {"/"})
+        spec = {"kind": "crawl", "cap": cap, "max_depth": p["max_depth"],
+                "origin": {"scheme": split_okey(k)[0], "host": split_okey(k)[1], "port": split_okey(k)[2],
+                           "connect": ip}, "seeds": seeds}
+
+        def apply(res):
+            res = res or {"pages": [], "js": [], "ext": []}
+            for pg in res["pages"]:
+                record_http(state, action, k, pg["path"], pg["resp"])
+                state.cands.get(k, set()).discard(pg["path"])
+            for j in res["js"]:
+                state.js.setdefault(k, set()).add(j)
+            for u in res["ext"]:
+                _cand_url(state, k, u)
+        return Plan("worker", spec, apply)
+
+    if action == "js_link_extract":
+        spec = {"kind": "js", "cap": cap, "files": p["files"],
+                "origin": {"scheme": split_okey(k)[0], "host": split_okey(k)[1], "port": split_okey(k)[2],
+                           "connect": ip}}
+
+        def apply(res):
+            for f in res or []:
+                state.js.get(k, set()).discard(f["path"])
+                for pth in f["paths"]:
+                    if (k, pth) not in state.seen:
+                        state.cands.setdefault(k, set()).add(pth)
+        return Plan("worker", spec, apply)
+
+    if action in CD_LIST or action == "cd_tech_specific":
+        words = RS.load_wordlist(p["wordlist"])
+        nx = nx_paths(state, k, action)[:p["calib"]]
+        reqs = [_origin_req(k, pth, ip, rid="nx" + pth) for pth in nx] + [_origin_req(k, w, ip, rid=w) for w in words]
+        spec = {"kind": "http", "cap": cap, "requests": reqs}
+
+        def apply(res):
+            res = res or []
+            if nx:
+                byp = {r["path"]: r["resp"] for r in res}
+                samples = [(f"{k}{pth}", pth.lstrip("/").split(".")[0], byp[pth]) for pth in nx if pth in byp]
+                if len(samples) == len(nx):
+                    state.fps[k] = fingerprint(samples)
+            for r in res:
+                if r["rid"].startswith("nx/"):
+                    continue
+                record_http(state, action, k, r["path"], r["resp"])
+        return Plan("worker", spec, apply)
+
+    if action in ("nuclei_tech", "nuclei_exposure_info"):
+        spec = {"group": p["group"], "url": k, "ip": ip, "cap": cap}
+
+        def apply(findings):
+            for fnd in findings or []:
+                url = fnd["matched"]
+                pu = urlsplit(url)
+                pth = (pu.path or "/") + ("?" + pu.query if pu.query else "")
+                resp = fnd.get("resp") or {"status": None}
+                lab = record_http(state, action, k, pth, resp)
+                if lab.label != "exists":
+                    continue
+                if action == "nuclei_tech":
+                    for t in nuclei_tech_names(fnd):
+                        state.tech.setdefault(k, set()).add(t)
+                        state.add_fact("technology", t, action, origin=k, template=fnd["template"])
+                else:
+                    for rule in nuclei_exposure_rules(fnd) | exposures_of(pth, resp):
+                        state.add_fact("exposure", f"{rule}:{canon_url(url)}", action, rule=rule, origin=k, path=pth,
+                                       template=fnd["template"])
+        return Plan("nuclei", spec, apply)
+    raise KeyError(action)
+
+
+def _cand_url(state, k, u):
+    p = urlsplit(urljoin(k + "/", u))
+    if not p.hostname:
+        return
+    if state.in_scope_name(p.hostname):
+        state.add_name(p.hostname, "link")
+    lk = okey(p.scheme, p.hostname.lower(), p.port or {"http": 80, "https": 443}.get(p.scheme, 0))
+    state.cands.setdefault(lk, set()).add((p.path or "/") + ("?" + p.query if p.query else ""))
+
+
+# ---------------------------------------------------------------- nuclei -> ten cong nghe / quy tac exposure
+_TECH_ALIAS = {"apache-httpd": "apache", "apache-http-server": "apache", "httpd": "apache",
+               "owasp-juice-shop": "juice-shop", "juiceshop": "juice-shop", "minio-console": "minio",
+               "minio-browser": "minio", "phpmyadmin-panel": "phpmyadmin", "wordpress-cms": "wordpress",
+               "express": "node", "expressjs": "node", "nodejs": "node", "golang": "go", "modsecurity": "modsecurity-crs",
+               "owasp-crs": "modsecurity-crs", "prometheus-metrics": "prometheus",
+               "nginxgeneric": "nginx", "nginx-generic": "nginx"}
+_SUFFIX = re.compile(r"-(detect|detection|version|fingerprint|panel|login|dashboard|exposure|tech|generic)$")
+
+
+def norm_tech(name):
+    n = name.strip().lower().replace(" ", "-").replace("_", "-")
+    for _ in range(2):
+        n = _SUFFIX.sub("", n)
+    return _TECH_ALIAS.get(n, n)
+
+
+def nuclei_tech_names(fnd):
+    names = set()
+    if fnd.get("matcher"):
+        names.add(norm_tech(fnd["matcher"]))
+    if fnd["template"] not in ("tech-detect", "waf-detect"):
+        names.add(norm_tech(fnd["template"]))
+    return {n for n in names if n}
+
+
+def nuclei_exposure_rules(fnd):
+    tags = set(fnd.get("tags") or [])
+    tid = fnd["template"]
+    out = set()
+    if tags & {"swagger", "openapi", "api-docs"} or re.search(r"swagger|openapi|api-doc", tid):
+        out.add("api_docs")
+    if tags & {"listing", "dir-listing"} or "listing" in tid:
+        out.add("dir_listing")
+    if tags & {"metrics", "prometheus"} or "metrics" in tid:
+        out.add("metrics_unauth")
+    if tags & {"backup", "config"} or re.search(r"backup|config", tid):
+        out.add("backup_config")
+    if tags & {"panel", "login"}:
+        out.add("admin_login")
+    if "version" in tid or "readme" in tid or "changelog" in tid:
+        out.add("version_disclosure")
+    return out
+
+
+# ---------------------------------------------------------------- DAG
+def dag():
+    nodes = [{"id": n, "num": num, "group": g, "target": t, "precondition": pre, "produces": prod,
+              "passive": n in PASSIVE} for num, n, g, t, pre, prod in SPEC]
+    consumes = {
+        "tls_san": ["ip", "open_port", "domain_dns"], "ports_web": ["ip"], "ports_web_alt": ["ip"],
+        "ports_admin": ["ip"], "ports_top1000": ["ip"], "http_probe": ["open_port", "ip", "domain_dns"],
+        "vhost_enum": ["service"], "js_link_extract": ["js_url"], "cd_tech_specific": ["live_origin", "technology"]}
+    for n in ("tech_fingerprint", "robots_sitemap", "crawl_shallow", "crawl_deep", "openapi_probe", "cd_generic",
+              "cd_api", "cd_admin", "cd_backup_config", "nuclei_tech", "nuclei_exposure_info"):
+        consumes[n] = ["live_origin"]
+    consumes["crawl_shallow"].append("candidate_url")
+    consumes["crawl_deep"] = ["live_origin", "candidate_url"]
+    consumes["dns_brute_small"] = consumes["dns_brute_large"] = ["domain_dns (ten chua phan giai, tuy chon)"]
+    edges = []
+    for num, n, g, t, pre, prod in SPEC:
+        for m, needs in consumes.items():
+            for need in needs:
+                base = need.split(" ")[0]
+                if any(x.split(":")[0] == base for x in prod) and n != m:
+                    edges.append({"from": n, "to": m, "via": base})
+    for nd in nodes:
+        nd["consumes"] = consumes.get(nd["id"], [])
+    return {"nodes": nodes, "edges": edges, "order_fixed_all": ORDER}
+
+
+def dag_dot(d):
+    lines = ["digraph actions {", "  rankdir=LR; node [shape=box, fontsize=10];"]
+    for n in d["nodes"]:
+        lines.append(f'  "{n["id"]}" [label="{n["num"]}. {n["id"]}\\n{n["precondition"]}"'
+                     + (', style=dashed' if n["passive"] else '') + "];")
+    seen = set()
+    for e in d["edges"]:
+        k = (e["from"], e["to"])
+        if k in seen:
+            continue
+        seen.add(k)
+        lines.append(f'  "{e["from"]}" -> "{e["to"]}" [label="{e["via"]}", fontsize=8];')
+    lines.append("}")
+    return "\n".join(lines) + "\n"

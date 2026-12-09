@@ -251,12 +251,13 @@ apps:
     version: "6.81.2"                 # env GHOST_VERSION
     license: MIT                      # https://github.com/TryGhost/Ghost/blob/main/LICENSE
     ports: [2368]
+    requires: [mysql]
     docs: https://hub.docker.com/_/ghost
-    note: "SQLite (khong can MySQL) qua NODE_ENV=development + database__client=sqlite3 - cach chay nha phat trien ghi trong trang image; production chinh thuc can MySQL 8"
+    note: "P4/Q5: NODE_ENV=production + MySQL 8 (cau hinh production chinh thuc theo tai lieu Ghost)"
     options:
       database:
-        values: ["sqlite3"]
-        how: "env database__client=sqlite3, database__connection__filename=/var/lib/ghost/content/data/ghost.db (NODE_ENV=development)"
+        values: ["mysql"]
+        how: "env database__client=mysql, database__connection__{host,user,password,database} (NODE_ENV=production)"
         doc: https://ghost.org/docs/config/#running-ghost-with-config-env-variables
       url:
         how: "env url=<scheme>://<fqdn>[:port] (Ghost redirect ve url nay)"
@@ -265,8 +266,20 @@ apps:
       port: 2368
       path: /
       ok: [200, 301]
-      env: {NODE_ENV: development, url: "http://app:2368", database__client: sqlite3,
-            database__connection__filename: /var/lib/ghost/content/data/ghost.db}
+      db: mysql
+      env: {NODE_ENV: production, url: "http://app:2368", database__client: mysql,
+            database__connection__host: db, database__connection__user: ghost,
+            database__connection__password: "{pw}", database__connection__database: ghost}
+
+  mysql:
+    image: mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    tag: "8.0"
+    version: "8.0.46"                 # env MYSQL_VERSION
+    license: GPL-2.0                  # https://hub.docker.com/_/mysql (license section)
+    ports: [3306]
+    role: "backend cua Ghost (Ghost production yeu cau MySQL 8)"
+    docs: https://ghost.org/docs/install/docker/
+    probe_env: {MYSQL_RANDOM_ROOT_PASSWORD: "1", MYSQL_DATABASE: ghost, MYSQL_USER: ghost, MYSQL_PASSWORD: "{pw}"}
 
   adminer:
     image: adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370
@@ -314,6 +327,13 @@ defenders:
 
 # Ten san pham cho GT tang cong nghe (source=catalog): san pham ung dung + web server nhung trong image.
 # Phien ban la THUOC TINH (khong tinh diem). Proxy/WAF phia truoc lay tu muc proxy/defenders.
+# P4: tap ung dung DEV (t01-t04) va "khe" (nhom app cung vai tro) cho bien the vi tri. Khong dung app ngoai tap nay.
+dev_set:
+  apps: [juice-shop, wordpress, ghost, phpmyadmin, adminer, grafana, prometheus, minio, nginx]
+  slots:
+    dbadmin: [phpmyadmin, adminer]
+    monitoring: [grafana, prometheus]
+
 products:
   juice-shop: {product: juice-shop}
   wordpress: {product: wordpress, server: apache}

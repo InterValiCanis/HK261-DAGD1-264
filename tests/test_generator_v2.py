@@ -46,7 +46,7 @@ def test_manifest_invariants(tid, seed):
     assert all(ipaddress.ip_address(i) in bnet for i in back)          # app sau proxy: khong co IP tren mang attacker
     assert m["network"]["internal"] is True
     # nguon thu dong nam NGOAI pham vi chu dong
-    assert m["roe"]["passive_sources"] == ["ct.passive.lab"]
+    assert m["roe"]["passive_sources"] == ["ct.passive.lab", "pdns.passive.lab"]
     for s in m["passive_sources"]:
         assert ipaddress.ip_address(s["ip"]) not in tnet
         assert not s["fqdn"].endswith("." + m["domain"])

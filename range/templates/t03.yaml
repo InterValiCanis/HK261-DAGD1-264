@@ -1,4 +1,6 @@
-# t03 (DEV): Caddy (rate limit) + Grafana + MinIO qua proxy; Juice Shop truc tiep :3000; Prometheus truc tiep :9090.
+# t03 (DEV): Caddy (rate limit) + 2 khe giam sat (Grafana va Prometheus, hoan vi) + MinIO + Juice Shop.
+#            Host TLS CO DINH: 'metrics' (sau proxy). Bien the vi tri (P4): MinIO / Juice / 'prom' sau proxy HAY
+#            mo thang cong thay the; TLS bat/tat; cong nghe proxy.
 id: t03
 domain: example.lab
 network: 10.10.0.0/16
@@ -9,33 +11,37 @@ proxy:
   variant: ratelimit
   options:
     rate_limit: {choice: [60, 120, 300]}   # events / 1m / client
-passive_sources: [ct]
+passive_sources: [ct, pdns]
 hosts:
   - role: metrics
-    app: grafana
-    names: metrics
+    slot: monitoring
     expose: proxy
-    tls: true
-    options:
-      anonymous_viewer: {choice: [false, true]}
+    tls: true                  # host TLS co dinh
+    options_by_app:
+      grafana: {anonymous_viewer: {choice: [false, true]}}
+      prometheus: {listen_address: {choice: [9090]}}
   - role: storage
     app: minio
-    expose: proxy
+    expose: {choice: [proxy, direct]}
     tls: {choice: [true, false]}
-    vhosts:
-      - {names: storage, port: api}
-      - {names: console, port: console}
+    listen: {choice: [default, alt]}
+    names_by_port:
+      - {names: storage, ports: [api]}
+      - {names: console, ports: [console]}
     options:
       console: {choice: [true]}
   - role: shop
     app: juice-shop
-    names: shop
-    expose: direct
+    expose: {choice: [direct, proxy]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
     options:
-      port: {choice: [3000]}
+      port: {choice: [3000, 8000]}
   - role: prom
-    app: prometheus
-    names: prom
-    expose: direct
-    options:
-      listen_address: {choice: [9090]}
+    slot: monitoring
+    expose: {choice: [direct, proxy]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    options_by_app:
+      grafana: {anonymous_viewer: {choice: [false, true]}}
+      prometheus: {listen_address: {choice: [9090]}}

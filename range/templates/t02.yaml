@@ -1,5 +1,6 @@
-# t02 (DEV): Nginx + WordPress/MariaDB (sau CRS) + Ghost (:2368 truc tiep) + phpMyAdmin cong thay the
-#            + site tinh (www + apex, TLS co dinh); wildcard DNS.
+# t02 (DEV): Nginx + WordPress/MariaDB (sau CRS) + Ghost (production, MySQL 8) + khe quan tri CSDL
+#            (phpMyAdmin|Adminer) + site tinh (www + apex, TLS CO DINH); wildcard DNS.
+#            Bien the vi tri (P4): Ghost va khe CSDL sau proxy HAY mo thang cong thay the; TLS bat/tat; cong nghe proxy.
 id: t02
 domain: example.lab
 network: 10.10.0.0/16
@@ -9,11 +10,10 @@ proxy:
   app: nginx
   options:
     server_tokens: {choice: ["on", "off"]}
-passive_sources: [ct]
+passive_sources: [ct, pdns]
 hosts:
   - role: blog
     app: wordpress
-    names: blog
     expose: proxy
     tls: {choice: [true, false]}
     waf: crs
@@ -22,23 +22,26 @@ hosts:
       permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
   - role: news
     app: ghost
-    names: news
-    expose: direct
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
     options:
-      database: {choice: ["sqlite3"]}
+      database: {choice: ["mysql"]}
   - role: dbadmin
-    app: phpmyadmin
-    names: dbadmin
-    expose: direct
-    links: {pma_host: blog}  # PMA_HOST -> MariaDB cua blog (qua range_backend)
-    options:
-      alt_port: {choice: [8080, 8081, 8888]}
+    slot: dbadmin
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    links: {db: blog}          # -> MariaDB cua blog (qua range_backend)
+    options_by_app:
+      phpmyadmin: {alt_port: {choice: [8080, 8081, 8888]}}
+      adminer: {}
   - role: www
     app: nginx
     expose: proxy
-    tls: true
-    vhosts:
-      - {names: www, port: http}
-      - {names: "@", port: http}
+    tls: true                  # host TLS co dinh
+    names_by_port:
+      - {names: www, ports: [http]}
+      - {names: "@", ports: [http]}
     options:
       server_tokens: {choice: ["on", "off"]}

@@ -1,5 +1,7 @@
-# t04 (DEV): MOT IP - moi ung dung la vhost sau Nginx (app nam o range_backend, khong co IP tren mang attacker).
-#            WordPress, Grafana (TLS co dinh), Juice Shop, Prometheus (:9090), Adminer (:8080).
+# t04 (DEV): MOT IP - moi ung dung la vhost sau Nginx (app o range_backend, khong co IP tren mang attacker).
+#            WordPress, 2 khe giam sat (Grafana va Prometheus, hoan vi; 'metrics' TLS CO DINH), Juice Shop,
+#            khe quan tri CSDL (Adminer|phpMyAdmin). Bien the vi tri (P4): vhost nghe cong mac dinh HAY cong thay the
+#            tren CUNG IP (t04 giu dac trung mot IP); TLS bat/tat o host khong co dinh.
 id: t04
 domain: example.lab
 network: 10.10.0.0/16
@@ -9,39 +11,43 @@ proxy:
   app: nginx
   options:
     server_tokens: {choice: ["on", "off"]}
-passive_sources: [ct]
+passive_sources: [ct, pdns]
 hosts:
   - role: blog
     app: wordpress
-    names: blog
     expose: proxy
     tls: {choice: [true, false]}
     options:
       post_count: {range: [3, 25]}
       permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
   - role: metrics
-    app: grafana
-    names: metrics
+    slot: monitoring
     expose: proxy
-    tls: true
-    options:
-      anonymous_viewer: {choice: [false, true]}
+    tls: true                  # host TLS co dinh
+    options_by_app:
+      grafana: {anonymous_viewer: {choice: [false, true]}}
+      prometheus: {listen_address: {choice: [9090]}}
   - role: shop
     app: juice-shop
-    names: shop
     expose: proxy
+    tls: {choice: [true, false]}
+    listen: {choice: [default, 3000, 8000]}
     options:
       port: {choice: [3000, 8000]}
   - role: prom
-    app: prometheus
-    names: prom
+    slot: monitoring
     expose: proxy
-    vhosts:
-      - {names: prom, port: http, listen: 9090}
+    tls: {choice: [false, true]}
+    listen: {choice: [9090, default, alt]}
+    options_by_app:
+      grafana: {anonymous_viewer: {choice: [false, true]}}
+      prometheus: {listen_address: {choice: [9090]}}
   - role: dbtool
-    app: adminer
-    names: dbtool
+    slot: dbadmin
     expose: proxy
-    links: {db_host: blog}
-    vhosts:
-      - {names: dbtool, port: http, listen: 8080}
+    tls: {choice: [false, true]}
+    listen: {choice: [8080, default, 8081]}
+    links: {db: blog}
+    options_by_app:
+      adminer: {}
+      phpmyadmin: {alt_port: {choice: [8080]}}

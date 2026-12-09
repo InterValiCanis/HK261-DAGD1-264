@@ -26,7 +26,7 @@ if GEN not in sys.path:
     sys.path.insert(0, GEN)
 import compose as v1  # noqa: E402  sensor_services / write_suricata / write_zeek / _COREDNS dung chung v1
 
-GENERATOR_VERSION = "range-v2/0.2"
+GENERATOR_VERSION = "range-v2/0.3"
 CATALOG = os.path.join(RANGE, "catalog.yaml")
 TEMPLATES = os.path.join(RANGE, "templates")
 HOSTNAMES = os.path.join(HERE, "hostnames.yaml")
@@ -34,6 +34,8 @@ BUILD = os.path.join(ROOT, "build")
 PASSIVE_DOMAIN = "passive.lab"
 CT_HOST = "ct." + PASSIVE_DOMAIN
 CT_PATH = "/api/v1/certs.json"
+PDNS_HOST = "pdns." + PASSIVE_DOMAIN
+PDNS_PATH = "/api/v1/pdns.json"
 NETWORK_NAME = "range_net"
 BACKEND_NAME = "range_backend"
 BACKEND_SUBNET = "10.11.0.0/24"
@@ -102,16 +104,35 @@ def app_ports(app_id, opts):
 
 
 PRIMARY = {"minio": "api"}
-NEEDS_DB = {"wordpress"}
+NEEDS_DB = {"wordpress": "mariadb", "ghost": "mysql"}     # app -> DB nen (sidecar o range_backend)
+NAME_CAT = {"juice-shop": "shop", "wordpress": "blog", "ghost": "news", "phpmyadmin": "dbadmin", "adminer": "dbtool",
+            "grafana": "metrics", "prometheus": "prom", "nginx": "www"}
+ALT_LISTEN = {"http": 8080, "https": 8443}               # proxy nghe o cong thay the (listen: alt)
+TLS_LISTEN = (443, 8443, 9443)
+MAX_DRAWS = 500
 
 
-# ---------------------------------------------------------------- resolve (thuan tuy, tat dinh)
-def resolve(template_id, seed):
-    tpl = load_yaml(os.path.join(TEMPLATES, template_id + ".yaml"))
+def dev_set():
+    d = catalog()["dev_set"]
+    return set(d["apps"]), {k: list(v) for k, v in d["slots"].items()}
+
+
+def _host_app(rng, h, used_apps, slots):
+    """App co dinh hoac rut tu 'khe' (nhom app DEV cung vai tro), khong trung app trong cung topology."""
+    if "app" in h:
+        return h["app"]
+    cands = [a for a in slots[h["slot"]] if a not in used_apps]
+    if not cands:
+        raise ValueError(f"khe {h['slot']} het app khong trung")
+    return rng.choice(cands)
+
+
+def _resolve_once(tpl, seed, draw):
     cat = catalog()
     apps = cat["apps"]
+    dev_apps, slots = dev_set()
     words = load_yaml(HOSTNAMES)
-    rng = random.Random(f"{tpl['id']}:{seed}")
+    rng = random.Random(f"{tpl['id']}:{seed}" if draw == 0 else f"{tpl['id']}:{seed}:d{draw}")
     domain = tpl["domain"]
     tnet = ipaddress.ip_network(tpl["target_cidr"])
     dnet = ipaddress.ip_network(tpl["network"])
@@ -140,31 +161,52 @@ def resolve(template_id, seed):
              "ip": next(front_ips), "backend_ip": next(back_ips), "options": proxy_opts}
 
     hosts, records, endpoints, sidecars, certs_planned = [], [], [], [], []
-    seed_data, listen_ports = {}, set()
+    seed_data, listen_ports, used_apps = {}, set(), set()
     for h in tpl["hosts"]:
-        app_id = h["app"]
-        opts = resolve_options(rng, apps, app_id, h.get("options"))
-        tls = bool(sample(rng, h.get("tls", False)))
+        app_id = _host_app(rng, h, used_apps, slots)
+        if app_id not in dev_apps:
+            raise ValueError(f"{app_id} khong thuoc tap DEV")
+        used_apps.add(app_id)
+        opt_spec = (h.get("options_by_app") or {}).get(app_id, h.get("options"))
+        opts = resolve_options(rng, apps, app_id, opt_spec)
+        expose = sample(rng, h.get("expose", "proxy"))
+        via_proxy = expose == "proxy"
+        tls = bool(sample(rng, h.get("tls", False))) if via_proxy else False
+        listen_choice = sample(rng, h.get("listen", "default")) if via_proxy else None
         ports = app_ports(app_id, opts)
-        via_proxy = h["expose"] == "proxy"
         host = {"role": h["role"], "app": app_id, "image": apps[app_id]["image"], "version": apps[app_id]["version"],
-                "container": f"v2_{h['role']}", "expose": h["expose"], "tls": tls, "waf": h.get("waf"),
+                "container": f"v2_{h['role']}", "expose": expose, "tls": tls, "tls_fixed": h.get("tls") is True,
+                "waf": h.get("waf") if via_proxy else None, "slot": h.get("slot"),
                 "options": opts, "ports": ports, "vhosts": [], "dns": [],
                 "net": "backend" if via_proxy else "front"}
         host["ip"] = next(back_ips) if via_proxy else next(front_ips)
-        if h.get("links"):
-            host["links"] = h["links"]
+        links = h.get("links")
+        if links:
+            host["links"] = links
+        if not via_proxy and (links or app_id in NEEDS_DB):
             host["backend_ip"] = next(back_ips)       # app truc tiep can toi DB o backend
+        name_groups = h.get("names_by_port") or [{"names": h.get("names", NAME_CAT.get(app_id)),
+                                                  "ports": [PRIMARY.get(app_id, "http")]}]
         if via_proxy:
-            for vh in h.get("vhosts") or [{"names": h["names"], "port": PRIMARY.get(app_id, "http")}]:
-                fqdn = pick_name(vh["names"])
-                listen = int(vh.get("listen", DEFAULT_LISTEN[tls]))
-                v = {"fqdn": fqdn, "port_name": vh["port"], "upstream_port": ports[vh["port"]], "listen": listen,
-                     "scheme": "https" if tls else "http"}
+            for g in name_groups:
+                fqdn = pick_name(g["names"])
+                pn = g["ports"][0]
+                scheme = "https" if tls else "http"
+                if g.get("listen"):
+                    listen = int(g["listen"])
+                elif listen_choice == "alt":
+                    listen = ALT_LISTEN[scheme]
+                elif isinstance(listen_choice, int):
+                    listen = listen_choice
+                else:
+                    listen = DEFAULT_LISTEN[tls]
+                if tls and listen not in TLS_LISTEN:
+                    listen = ALT_LISTEN["https"]       # TLS chi nghe o cong TLS quy uoc (443/8443/9443)
+                v = {"fqdn": fqdn, "port_name": pn, "upstream_port": ports[pn], "listen": listen, "scheme": scheme}
                 host["vhosts"].append(v)
                 listen_ports.add((listen, tls))
                 records.append({"name": fqdn, "ip": proxy["ip"]})
-                endpoints.append({"fqdn": fqdn, "port": listen, "scheme": v["scheme"], "via": "proxy", "role": h["role"]})
+                endpoints.append({"fqdn": fqdn, "port": listen, "scheme": scheme, "via": "proxy", "role": h["role"]})
                 if tls:
                     certs_planned.append({"fqdn": fqdn, "sans": [fqdn]})
                     if listen == 443:
@@ -172,8 +214,7 @@ def resolve(template_id, seed):
                         endpoints.append({"fqdn": fqdn, "port": 80, "scheme": "http", "via": "proxy-redirect",
                                           "role": h["role"]})
         else:
-            groups = h.get("dns") or [{"names": h["names"], "ports": h.get("ports") or list(ports)}]
-            for gidx, g in enumerate(groups):
+            for g in name_groups:
                 fqdn = pick_name(g["names"])
                 host["dns"].append({"fqdn": fqdn, "ports": list(g["ports"])})
                 records.append({"name": fqdn, "ip": host["ip"]})
@@ -182,40 +223,51 @@ def resolve(template_id, seed):
                                       "role": h["role"]})
             host["fqdn"] = host["dns"][0]["fqdn"]
         if host["waf"]:
-            if not via_proxy:
-                raise ValueError("waf chi ho tro sau proxy")
             sidecars.append({"kind": "waf", "for": h["role"], "image": cat["defenders"]["crs"]["image"],
                              "container": f"v2_waf_{h['role']}", "ip": next(back_ips), "net": "backend", "port": 8080})
         if app_id in NEEDS_DB:
-            sidecars.append({"kind": "db", "for": h["role"], "image": apps["mariadb"]["image"],
-                             "container": f"v2_db_{h['role']}", "ip": next(back_ips), "net": "backend", "port": 3306})
+            db = NEEDS_DB[app_id]
+            sidecars.append({"kind": "db", "engine": db, "for": h["role"], "image": apps[db]["image"],
+                             "container": f"v2_db_{h['role']}", "ip": next(back_ips), "net": "backend",
+                             "port": 3306})
+        if app_id == "wordpress":
             sidecars.append({"kind": "wp_seed", "for": h["role"], "image": apps["wordpress-cli"]["image"],
                              "container": f"v2_seed_{h['role']}", "ip": next(back_ips), "net": "backend"})
             url_host = host["vhosts"][0] if host["vhosts"] else None
             seed_data[h["role"]] = {"post_count": opts["post_count"], "permalinks": opts["permalinks"],
                                     "site_title": rng.choice(words["titles"]),
-                                    "url": _site_url(url_host["scheme"], url_host["fqdn"], url_host["listen"])}
+                                    "url": (_site_url(url_host["scheme"], url_host["fqdn"], url_host["listen"])
+                                            if url_host else _site_url("http", host["fqdn"], ports["http"]))}
         hosts.append(host)
 
     if px["app"] == "traefik" and proxy_opts.get("dashboard"):
         endpoints.append({"fqdn": proxy["ip"], "port": 8080, "scheme": "http", "via": "proxy-dashboard", "role": "proxy"})
     if tpl["dns"].get("wildcard") or px["app"] == "nginx":
-        # server mac dinh cua proxy (ten khong khop vhost nao, vd. ten chi tro qua wildcard)
         endpoints.append({"fqdn": proxy["ip"], "port": 80, "scheme": "http", "via": "proxy-default", "role": "proxy"})
         listen_ports.add((80, False))
-    proxy["listen"] = sorted({p for p, _ in listen_ports})
-    proxy["tls_listen"] = sorted({p for p, t in listen_ports if t})
+    if not listen_ports:
+        listen_ports.add((80, False))
+    if (8080, False) in listen_ports and px["app"] == "traefik" and proxy_opts.get("dashboard"):
+        raise _Redraw("traefik dashboard trung cong 8080")
+    lp = {}
+    for p, t in listen_ports:
+        if lp.get(p, t) != t:
+            raise _Redraw(f"cong proxy {p} vua TLS vua khong")
+        lp[p] = t
+    proxy["listen"] = sorted(lp)
+    proxy["tls_listen"] = sorted(p for p, t in lp.items() if t)
     proxy["tls"] = bool(proxy["tls_listen"])
 
     ct_ip = str(dnet.network_address + 200 * 256 + 10)   # NGOAI target_cidr: khong thuoc pham vi chu dong
-    passive = {"ct": {"fqdn": CT_HOST, "ip": ct_ip, "path": CT_PATH, "container": "v2_ct"}}
+    passive = {"ct": {"kind": "ct", "fqdn": CT_HOST, "ip": ct_ip, "path": CT_PATH, "container": "v2_ct"},
+               "pdns": {"kind": "pdns", "fqdn": PDNS_HOST, "ip": ct_ip, "path": PDNS_PATH, "container": "v2_ct"}}
     sources = [passive[k] for k in tpl.get("passive_sources", [])]
     uniq = {}
     for e in endpoints:
         uniq.setdefault((e["fqdn"], e["port"]), e)
     manifest = {
-        "generator": GENERATOR_VERSION, "template": tpl["id"], "seed": seed,
-        "catalog_sha256": _sha(CATALOG), "template_sha256": _sha(os.path.join(TEMPLATES, template_id + ".yaml")),
+        "generator": GENERATOR_VERSION, "template": tpl["id"], "seed": seed, "draw": draw,
+        "catalog_sha256": _sha(CATALOG), "template_sha256": _sha(os.path.join(TEMPLATES, tpl["id"] + ".yaml")),
         "domain": domain,
         "network": {"name": NETWORK_NAME, "subnet": str(dnet), "target_cidr": str(tnet), "internal": True,
                     "backend": {"name": BACKEND_NAME, "subnet": BACKEND_SUBNET, "internal": True}},
@@ -228,11 +280,72 @@ def resolve(template_id, seed):
         "seed_data": seed_data,
         "endpoints": sorted(uniq.values(), key=lambda e: (e["fqdn"], e["port"])),
         "roe": {"allow_domains": [domain], "allow_cidrs": [str(tnet)],
-                "passive_sources": [s["fqdn"] for s in sources]},
+                "passive_sources": sorted({s["fqdn"] for s in sources})},
         "sensors": {"suricata": "ET Open (sha256 ghim trong compose.py)", "zeek": "base scripts",
                     "crs": "PL1 chan / PL2 phat hien"},
     }
+    if any(s["kind"] == "pdns" for s in sources):
+        manifest["pdns"] = _pdns_dataset(manifest, tpl, seed, front_pool, words)
     return manifest
+
+
+class _Redraw(Exception):
+    pass
+
+
+def _pdns_dataset(m, tpl, seed, front_pool, words):
+    """Tap passive DNS gia lap (nhu du lieu lich su cua dich vu pDNS): mot phan ban ghi that (ten da tung duoc
+    phan giai cong khai) + vai ban ghi cu khong con ton tai. RNG rieng -> khong lam lech cac lua chon khac."""
+    rng = random.Random(f"{tpl['id']}:{seed}:pdns")
+    seen = [r for r in m["dns"]["records"] if rng.random() < 0.7]
+    used = {r["name"].split(".")[0] for r in m["dns"]["records"]}
+    pool = sorted({n for v in words["names"].values() for n in v} - used)
+    live_ips = {r["ip"] for r in m["dns"]["records"]} | {m["proxy"]["ip"], m["dns"]["ip"]}
+    stale_ips = [ip for ip in front_pool[-40:] if ip not in live_ips]
+    stale = [{"name": f"{n}.{m['domain']}", "ip": stale_ips[i]} for i, n in enumerate(rng.sample(pool, 2))]
+    return {"records": sorted([{"name": r["name"], "ip": r["ip"], "status": "current"} for r in seen] +
+                              [{**s, "status": "historic"} for s in stale], key=lambda r: r["name"])}
+
+
+def position_vector(m):
+    """Vector vi tri: (app, cong, scheme, sau_proxy) cua moi origin + vai tro (khong gom ten/IP ngau nhien)."""
+    roles = {h["role"]: h for h in m["hosts"]}
+    out = set()
+    for e in m["endpoints"]:
+        if e["via"] in ("proxy", "direct"):
+            out.add((e["role"], roles[e["role"]]["app"], e["port"], e["scheme"], e["via"] == "proxy"))
+    return frozenset(out)
+
+
+def jaccard_tuples(m):
+    return {t[1:] for t in position_vector(m)}
+
+
+def ev7(m):
+    s = summary(m)
+    fixed_tls = any(h["tls_fixed"] and h["tls"] for h in m["hosts"])
+    return s["apps"] >= 4 and s["hosts_vhosts"] >= 5 and len(s["nonstandard_ports"]) >= 2 and fixed_tls
+
+
+_CACHE = {}
+
+
+def resolve(template_id, seed):
+    """Lan rut dau tien (draw=0,1,..) dat EV7, hop le va co vector vi tri KHAC moi seed nho hon cua cung topology."""
+    key = (template_id, seed, _sha(CATALOG), _sha(os.path.join(TEMPLATES, template_id + ".yaml")))
+    if key in _CACHE:
+        return json.loads(json.dumps(_CACHE[key]))
+    tpl = load_yaml(os.path.join(TEMPLATES, template_id + ".yaml"))
+    prev = {position_vector(resolve(template_id, s)) for s in range(1, seed)}
+    for draw in range(MAX_DRAWS):
+        try:
+            m = _resolve_once(tpl, seed, draw)
+        except _Redraw:
+            continue
+        if ev7(m) and position_vector(m) not in prev:
+            _CACHE[key] = m
+            return json.loads(json.dumps(m))
+    raise ValueError(f"{template_id} s{seed}: khong tim duoc bien the hop le sau {MAX_DRAWS} lan rut")
 
 
 def _site_url(scheme, fqdn, port):
@@ -304,7 +417,8 @@ def render_traefik(m, out):
     _w(os.path.join(out, "proxy", "dynamic.yml"), yaml.safe_dump(dyn, sort_keys=True))
     args = ["--providers.file.filename=/etc/traefik/dynamic.yml", "--global.checknewversion=false",
             "--global.sendanonymoususage=false", "--log.level=INFO",
-            "--accesslog=true", "--accesslog.format=json", "--accesslog.filepath=/logs/access.log"]
+            "--accesslog=true", "--accesslog.format=json", "--accesslog.filepath=/logs/access.log",
+            "--accesslog.addinternals=true"]  # ghi ca request toi api@internal (dashboard :8080) - can cho do chi phi + Q6
     for p in m["proxy"]["listen"]:
         args.append(f"--entrypoints.{_ep_name(p)}.address=:{p}")
     if m["proxy"]["options"].get("dashboard"):
@@ -449,6 +563,9 @@ def render_compose(m, out, sec, et_open):
         env = {}
         if app == "juice-shop":
             env["PORT"] = str(h["ports"]["http"])
+            # Juice Shop giu ~0.6 MB/request (tai hien doc lap: 5.6k request -> heap 2 GB -> exit 139); cho tu khoi
+            # dong lai thay vi de range chet giua run. Bao cao: so lan restart theo bien the.
+            s["restart"] = "on-failure"
         elif app == "wordpress":
             db = f"v2_db_{h['role']}"
             env.update({"WORDPRESS_DB_HOST": db, "WORDPRESS_DB_USER": "wp", "WORDPRESS_DB_NAME": "wp",
@@ -461,10 +578,10 @@ def render_compose(m, out, sec, et_open):
             s["depends_on"] = [db]
         elif app == "phpmyadmin":
             env["APACHE_PORT"] = str(h["ports"]["http"])
-            link = (h.get("links") or {}).get("pma_host")
+            link = (h.get("links") or {}).get("db")
             env.update({"PMA_HOST": f"v2_db_{link}"} if link else {"PMA_ARBITRARY": "1"})
         elif app == "adminer":
-            link = (h.get("links") or {}).get("db_host")
+            link = (h.get("links") or {}).get("db")
             if link:
                 env["ADMINER_DEFAULT_SERVER"] = f"v2_db_{link}"
         elif app == "grafana":
@@ -483,8 +600,12 @@ def render_compose(m, out, sec, et_open):
         elif app == "ghost":
             url = (_site_url(vh0["scheme"], vh0["fqdn"], vh0["listen"]) if vh0
                    else _site_url("http", h["fqdn"], h["ports"]["http"]))
-            env.update({"NODE_ENV": "development", "url": url, "database__client": "sqlite3",
-                        "database__connection__filename": "/var/lib/ghost/content/data/ghost.db"})
+            env.update({"NODE_ENV": "production", "url": url, "database__client": "mysql",
+                        "database__connection__host": f"v2_db_{h['role']}", "database__connection__user": "ghost",
+                        "database__connection__password": sec[f"{h['role']}_db_pw"],
+                        "database__connection__database": "ghost"})
+            # Ghost thoat (exit 2) neu MySQL chua mo TCP -> cho healthcheck cua MySQL (Q5, lan thu 1 that bai do thu tu)
+            s["depends_on"] = {f"v2_db_{h['role']}": {"condition": "service_healthy"}}
         elif app == "prometheus":
             s["command"] = ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
                             f"--web.listen-address=:{h['ports']['http']}"]
@@ -513,6 +634,12 @@ def render_compose(m, out, sec, et_open):
                                 "SERVER_NAME": vh["fqdn"],
                                 "NGINX_X_FORWARDED_PROTO": "https" if host["tls"] else "http"}
             s["depends_on"] = [host["container"]]
+        elif sc["kind"] == "db" and sc["engine"] == "mysql":
+            s["environment"] = {"MYSQL_RANDOM_ROOT_PASSWORD": "1", "MYSQL_DATABASE": "ghost", "MYSQL_USER": "ghost",
+                                "MYSQL_PASSWORD": sec[f"{host['role']}_db_pw"]}
+            # TCP 127.0.0.1 chi mo sau khi entrypoint khoi tao xong (server tam chay skip-networking)
+            s["healthcheck"] = {"test": ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"],
+                                "interval": "3s", "timeout": "3s", "retries": 60, "start_period": "5s"}
         elif sc["kind"] == "db":
             s["environment"] = {"MARIADB_RANDOM_ROOT_PASSWORD": "1", "MARIADB_DATABASE": "wp", "MARIADB_USER": "wp",
                                 "MARIADB_PASSWORD": sec[f"{host['role']}_db_pw"]}
@@ -528,10 +655,16 @@ def render_compose(m, out, sec, et_open):
                                       "SEED_ADMIN": "siteadmin", "SEED_ADMIN_PW": sec[f"{host['role']}_admin_pw"],
                                       "SEED_PERMALINKS": sd["permalinks"], "SEED_POSTS": str(sd["post_count"])}})
         svcs[sc["container"]] = s
-    for src in m["passive_sources"]:
+    for src in {s["container"]: s for s in m["passive_sources"]}.values():
         s = base(src["container"], cat["apps"]["nginx"]["image"], "front", src["ip"])
         s["volumes"] = ["./ct/www:/usr/share/nginx/html:ro"]
         svcs[src["container"]] = s
+    # proxy (nginx phan giai upstream luc khoi dong -> thoat neu container chua co) cho moi upstream da khoi dong;
+    # Ghost lai cho MySQL healthy -> proxy cho theo bac cau
+    ups = sorted({h["container"] for h in m["hosts"] if h["expose"] == "proxy"} |
+                 {sc["container"] for sc in m["sidecars"] if sc["kind"] == "waf"})
+    if ups:
+        psvc["depends_on"] = ups
     doc = {"name": f"range-v2-{m['template']}-s{m['seed']}", "services": svcs,
            "networks": {NETWORK_NAME: {"name": NETWORK_NAME, "driver": "bridge", "internal": True,
                                        "ipam": {"config": [{"subnet": m["network"]["subnet"]}]}},
@@ -584,6 +717,12 @@ def make_certs(m, out):
     return entries
 
 
+def write_pdns(m, out):
+    if "pdns" in m:
+        _w(os.path.join(out, "ct", "www", PDNS_PATH.lstrip("/")),
+           json.dumps({"source": "range-lab-pdns", "domain": m["domain"], **m["pdns"]}, indent=1) + chr(10))
+
+
 def write_ct(m, out, entries):
     _w(os.path.join(out, "ct", "www", CT_PATH.lstrip("/")),
        json.dumps({"log": "range-lab-ct", "domain": m["domain"], "entries": entries}, indent=1) + "\n")
@@ -608,6 +747,7 @@ def build(template_id, seed, out=None, certs=True, et_open=True):
     if not certs:
         os.makedirs(os.path.join(out, "certs"), exist_ok=True)
     write_ct(m, out, entries)
+    write_pdns(m, out)
     _w(os.path.join(out, "roe.json"), json.dumps({**m["roe"], "resolver": m["dns"]["ip"], "network": NETWORK_NAME},
                                                  indent=2, sort_keys=True) + "\n")
     with open(os.path.join(out, "resolved_manifest.json"), "wb") as fh:

@@ -115,6 +115,10 @@ def collect_records(m, out, start=None, until=None):
     header = [ln for ln in zl if ln.startswith("#")]
     body = [ln for ln in zl if not ln.startswith("#")][start["zeek"]:until.get("zeek")]
     direct_ips = {h["ip"] for h in m["hosts"] if h["net"] == "front"}
+    if p["app"] == "caddy":
+        # log Caddy khong co cong listener (host = Host header, client khong gui ':cong') -> parse_caddy_json gan
+        # 80/443; Zeek thay cong that (id.resp_p) cho HTTP thuong toi proxy -> bo sung (Q6, loi quy origin t03)
+        direct_ips.add(p["ip"])
     recs += list(COV.parse_zeek_http(header + body, only_resp=direct_ips))
     for h in m["hosts"]:
         if h["net"] != "front" or len(h["dns"]) != 1:

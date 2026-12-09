@@ -12,9 +12,9 @@ from collections import Counter
 from reconf.schema.canonical import canon_service, canon_url
 
 from .routes import origins, origin_key, load_exposure_rules
-from .adjudicate import header_versions
+from .adjudicate import header_versions, is_relaxed, Label
 
-SCHEMA = "range-v2/gt/1"
+SCHEMA = "range-v2/gt/2"
 FACT_TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 SOURCES = {"construction", "catalog", "route_manifest", "exposure_rules"}
 
@@ -116,19 +116,28 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
     rules = load_exposure_rules()
     facts = infra_facts(m) + technology_facts(m, cat)
     omap = {origin_key(o): o for o in origins(m)}
-    endpoints = {}
+    endpoints, waf_protected, relaxed = {}, {}, {}
     for v in list(verdicts.values()) + list(listing_added.values()):
-        if v["verdict"] != "exists":
-            continue
         c = v["cand"]
         url = endpoint_url(c["origin"], c["route"])
-        if url in endpoints:
+        if v["verdict"] == "exists":
+            tier = waf_protected if v.get("via_backend") else endpoints
+        elif (v["verdict"] == "error" and is_relaxed(Label("error", v.get("detail") or ""))
+              and not v.get("via_backend")):
+            tier = relaxed
+        else:
             continue
-        endpoints[url] = _fact("endpoint", url, "route_manifest", origin=c["origin"], route=c["route"],
-                               method="GET", sample_path=c["path"], status=v["resp"].get("status"),
-                               app=c["app"], tags=c["tags"], src=c["src"], manifest=c["manifest"],
-                               via_backend=v.get("via_backend", False), from_listing=c.get("from_listing"),
-                               service=service_of_origin(m, omap[c["origin"]]))
+        if url in endpoints or url in tier:
+            continue
+        tier[url] = _fact("endpoint", url, "route_manifest", origin=c["origin"], route=c["route"],
+                          method="GET", sample_path=c["path"], status=v["resp"].get("status"),
+                          label=v["verdict"], detail=v.get("detail"),
+                          app=c["app"], tags=c["tags"], src=c["src"], manifest=c["manifest"],
+                          via_backend=v.get("via_backend", False), from_listing=c.get("from_listing"),
+                          service=service_of_origin(m, omap[c["origin"]]))
+        if tier is endpoints:
+            waf_protected.pop(url, None)
+            relaxed.pop(url, None)
     facts += [endpoints[k] for k in sorted(endpoints)]
     exposures = {}
     for v in list(verdicts.values()) + list(listing_added.values()):
@@ -140,7 +149,7 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
         for tag in c["tags"]:
             rule = rules[tag]
             ver = rule.get("verify", {})
-            if v.get("via_backend") and v.get("front_verdict") == "waf_blocked":
+            if v.get("via_backend") and v.get("front_verdict") == "blocked":
                 continue        # WAF chan ke tan cong -> khong "truy cap duoc"
             if front.get("status") not in ver.get("status", [200]):
                 continue
@@ -159,15 +168,26 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
                                    service=service_of_origin(m, omap[ok]), evidence={hk: hv})
     facts += [exposures[k] for k in sorted(exposures)]
     counts = Counter(f["type"] for f in facts)
-    return {"schema": SCHEMA, "template": m["template"], "seed": m["seed"], "manifest_sha256": manifest_sha,
-            "domain": m["domain"], "counts": {t: counts.get(t, 0) for t in FACT_TYPES},
-            "oracle": oracle_meta, "facts": facts}
+    wp = [waf_protected[k] for k in sorted(waf_protected)]
+    gt = {"schema": SCHEMA, "tier": "main", "template": m["template"], "seed": m["seed"],
+          "manifest_sha256": manifest_sha, "domain": m["domain"], "counts": {t: counts.get(t, 0) for t in FACT_TYPES},
+          "oracle": oracle_meta, "facts": facts,
+          # Q2: chi xac minh duoc qua duong backend (WAF/rate limit chan ke tan cong) -> KHONG vao mau so recall
+          "waf_protected": {"counts": dict(Counter(f["type"] for f in wp)), "facts": wp}}
+    rel_facts = facts + [relaxed[k] for k in sorted(relaxed)]
+    rc = Counter(f["type"] for f in rel_facts)
+    rel = {"schema": SCHEMA, "tier": "relaxed", "template": m["template"], "seed": m["seed"],
+           "manifest_sha256": manifest_sha, "domain": m["domain"], "counts": {t: rc.get(t, 0) for t in FACT_TYPES},
+           "relaxed_added": len(relaxed),
+           "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
+           "oracle": oracle_meta, "facts": rel_facts, "waf_protected": gt["waf_protected"]}
+    return gt, rel
 
 
 def validate(gt):
     """Kiem schema gt.json (dung trong test)."""
     assert gt["schema"] == SCHEMA
-    for k in ("template", "seed", "manifest_sha256", "counts", "oracle", "facts"):
+    for k in ("template", "seed", "manifest_sha256", "counts", "oracle", "facts", "tier", "waf_protected"):
         assert k in gt, k
     seen = set()
     for f in gt["facts"]:
