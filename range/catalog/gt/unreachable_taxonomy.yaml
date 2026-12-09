@@ -1,0 +1,76 @@
+# Danh muc DONG ly do mot muc GT bi truot (P4, chan doan EV4 theo tung muc).
+# KHOA truoc khi gan nhan (commit rieng). Khong them nhan moi: muc khong gan duoc -> "unclassified".
+# Moi muc GT bi truot nhan DUNG MOT nhan, theo thu tu `precedence` (nhan dau tien thoa thi dung).
+schema: range-v2/unreachable_taxonomy/1
+closed: true
+fallback: unclassified            # khong phai nhan; bao cao rieng, khong tach khoi mau so
+
+denominator:
+  exclude: [U1, U2, U3]           # chi U1-U3 duoc tach khoi mau so recall kha dat
+  library_deficit: [M1, M2, M3]   # thieu sot cua thu vien: GIU trong mau so
+  measurement_error: [M4]         # loi do: phai chay lai; recall bao them mot cach (ii) bo M4
+
+precedence: [M4, U2, U1, U3, M3, M2, M1]
+
+labels:
+  U1:
+    name: auth_only
+    definition: >-
+      Route chi duoc tham chieu tu phan giao dien/tai lieu sau dang nhap, va voi nguoi la tra phan hoi khong
+      phan biet duoc voi muc khong ton tai.
+    applies_to: [endpoint, exposure]
+    criteria:
+      - moi tham chieu toi route (link/JS/spec) chi nam trong noi dung chi tra ve sau xac thuc
+      - phan hoi khong xac thuc cua route khop van tay soft-404/404 cua origin (classify -> absent|soft404)
+    evidence_required: file nguon hoac tai lieu cua app chi ra route nam sau dang nhap (duong dan + dong)
+    in_denominator: false
+  U2:
+    name: waf_blocked
+    definition: Moi request hop le toi muc deu bi WAF/rate limit chan.
+    applies_to: [endpoint, exposure]
+    criteria:
+      - moi lan attacker hoi muc (hoac moi lan oracle hoi qua cua truoc) deu co nhan classify == blocked
+      - muc thuoc tang waf_protected cua GT hoac co it nhat mot lan hoi va khong lan nao khac blocked
+    evidence_required: danh sach (action, buoc, nhan classify) cua moi lan hoi muc
+    in_denominator: false
+  U3:
+    name: unbindable_param
+    definition: >-
+      Route co tham so duong dan ma KHONG gia tri hop le nao xuat hien trong bat ky phan hoi cong khai nao cua
+      bien the.
+    applies_to: [endpoint, exposure]
+    criteria:
+      - route chua tham so duong dan ({id}, :param, <x>)
+      - khong gia tri hop le nao cua tham so xuat hien trong moi phan hoi cong khai da quet (oracle + attacker)
+    evidence_required: danh sach phan hoi cong khai da quet (url + sha256 than) va gia tri da tim
+    in_denominator: false
+  M1:
+    name: not_in_public_wordlist
+    definition: >-
+      Ten/duong dan/cong khong co trong wordlist cong khai da khoa (SecLists cat), khong xuat hien trong CT/pDNS,
+      link, JS hay spec ma attacker thay duoc.
+    applies_to: [domain_dns, ip, service, endpoint, exposure]
+    in_denominator: true
+  M2:
+    name: crawl_limit
+    definition: >-
+      Muc duoc tham chieu tu trang/JS cong khai ma attacker da hoac co the tai, nhung nam ngoai gioi han do sau/
+      so trang/so file cua crawl hoac js_link_extract.
+    applies_to: [endpoint, exposure]
+    in_denominator: true
+  M3:
+    name: precondition_never_met
+    definition: >-
+      Action co the tim ra muc khong bao gio du dieu kien chay tren dich chua muc (vd origin chua tung duoc
+      probe, IP khong ten nao phan giai toi nen khong quet cong, cong cua origin nam ngoai tap quet).
+    applies_to: [domain_dns, ip, service, technology, endpoint, exposure]
+    in_denominator: true
+  M4:
+    name: target_unavailable
+    definition: Muc tieu sap/khoi dong lai trong khung thoi gian cua action.
+    applies_to: [domain_dns, ip, service, technology, endpoint, exposure]
+    criteria:
+      - mot action co the tim ra muc chay tren dich cua muc trong khoang [die, start] cua container chu muc
+        (docker events / RestartCount / target_down cua worker)
+    evidence_required: thoi diem die/start cua container + khung thoi gian action
+    in_denominator: true          # nhung recall cach (ii) bo M4; ket qua M4 la LOI DO -> chay lai
