@@ -1,6 +1,7 @@
 """Hieu chuan nhieu may: calibrate (GT x2 + do tran, goi calib) va compare_runs --calib (GT/fact/chi phi/toc do/goi
 rot theo may, trang bi cat bao rieng); attacker ghi trang liet ke bi cat."""
 import copy, json, os, sys
+import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
@@ -128,3 +129,52 @@ def test_attacker_records_truncated_listing():
                                                   "action": "dirlist_expand"}}
     import p4_run as P
     assert P.listing_truncated_report(st)["n"] == 1
+
+
+class FailP(FakeP):
+    """Run GT loi (nhu tren VM: {"error": "gt run1: error"}) -> co traceback, KHONG co gt.json."""
+
+    def one(self, tid, seed, lib=False, mode="full"):
+        self.calls.append((tid, seed, lib, mode))
+        tb = "Traceback (most recent call last):\n" + "  x\n" * 2000 + "RuntimeError: khong healthy sau 900s"
+        return {"status": "error", "export_dir": os.path.join(self.EXP, "khong_co"), "error": tb[-2500:],
+                "traceback": tb}
+
+
+def test_failed_gt_run_keeps_traceback_prints_and_packages(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(CA, "WORK", str(tmp_path / "w"))
+    ok, cmp, runs = CA.gt_twice(FailP(tmp_path, [GT, GT]), 0, sleep=lambda s: None)
+    assert not ok and cmp["error"] == "gt run1: error"
+    assert cmp["detail"].endswith("RuntimeError: khong healthy sau 900s") and len(cmp["detail"]) == CA.DETAIL_MAX
+    line = json.loads(CA.status_line(ok, cmp))
+    assert line["detail"].endswith("khong healthy sau 900s")
+    d, s = CA.package("azure", runs, None, cmp, 1, 180, "a" * 40, dest=str(tmp_path / "pkg"))  # thieu file -> van goi
+    assert s["gt_compare"]["detail"].endswith("khong healthy sau 900s")
+    assert s["missing_files"] == ["gt_run1.json", "gt_audit_run1.jsonl"] and s["runs"][0]["status"] == "error"
+    assert json.load(open(os.path.join(d, "calib.json")))["gt_compare"]["detail"] == cmp["detail"]
+
+
+def test_commit_branch_git_error_shows_stderr(tmp_path):
+    import export_results as ER
+    with pytest.raises(ER.GitError) as ei:
+        ER.git(["rev-parse", "HEAD"], str(tmp_path))                       # khong phai repo git
+    assert "rc=128" in str(ei.value) and "not a git repository" in str(ei.value).lower()
+
+
+def test_commit_branch_without_identity_reports_git_stderr(tmp_path, monkeypatch):
+    import subprocess
+    import export_results as ER
+    repo = tmp_path / "r"
+    repo.mkdir()
+    run = lambda *a: subprocess.run(["git", "-C", str(repo), *a], capture_output=True, check=True)  # noqa: E731
+    run("init", "-q")
+    run("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "x")
+    for k in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "empty.gitconfig"))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("EMAIL", "")
+    run("config", "user.useConfigOnly", "true")
+    with pytest.raises(ER.GitError) as ei:
+        ER.commit_branch(str(repo), "results/x-calib", lambda wt: open(os.path.join(wt, "a.txt"), "w").write("1"), "m")
+    assert "commit" in str(ei.value) and ("user.email" in str(ei.value) or "identity" in str(ei.value).lower())

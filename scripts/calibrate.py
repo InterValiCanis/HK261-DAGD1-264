@@ -33,6 +33,20 @@ def _audit_kinds(path, kind):
     return [json.loads(ln) for ln in open(path, encoding="utf-8") if f'"{kind}"' in ln]
 
 
+DETAIL_MAX = 4000
+
+
+def run_detail(r):
+    """Chi tiet loi cua mot run p4_run.one (traceback day du neu co), <= DETAIL_MAX ky tu (giu PHAN CUOI)."""
+    return (r.get("traceback") or r.get("error") or "")[-DETAIL_MAX:]
+
+
+def status_line(ok, cmp):
+    """Dong in ra stdout sau buoc GT (kem 'detail' = traceback khi loi)."""
+    return json.dumps({"gt_stable": ok, **{k: cmp.get(k) for k in ("identical", "dated_log", "counts", "error",
+                                                                    "detail") if k in cmp}}, ensure_ascii=False)
+
+
 def gt_twice(P, gap, sleep=time.sleep):
     """-> (ok, so sanh, [res run1, res run2]). Dung CHINH p4_run.one (GT-only) + p4_gt_stability.compare."""
     import p4_gt_stability as GS
@@ -44,7 +58,7 @@ def gt_twice(P, gap, sleep=time.sleep):
         r = P.one(TID, SEED, lib=False, mode="ceiling")
         runs.append(r)
         if r.get("status") != "ok":
-            return False, {"error": f"gt run{i}: {r.get('status')}", "detail": (r.get("error") or "")[-1500:]}, runs
+            return False, {"error": f"gt run{i}: {r.get('status')}", "detail": run_detail(r)}, runs
         if i == 1:
             sleep(gap)
     g = [json.load(open(os.path.join(ROOT, r["export_dir"], "gt.json"), encoding="utf-8")) for r in runs]
@@ -63,10 +77,14 @@ def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
     d = os.path.join(dest, mid)
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
-    for i, r in enumerate(runs, 1):
-        e = os.path.join(ROOT, r["export_dir"])
-        shutil.copy(os.path.join(e, "gt.json"), os.path.join(d, f"gt_run{i}.json"))
-        shutil.copy(os.path.join(e, "gt_audit.jsonl"), os.path.join(d, f"gt_audit_run{i}.jsonl"))
+    missing = []
+    for i, r in enumerate(runs, 1):                   # run loi co the thieu file -> bo qua, ghi lai, van dong goi
+        e = os.path.join(ROOT, r["export_dir"]) if r.get("export_dir") else None
+        for src, dst in (("gt.json", f"gt_run{i}.json"), ("gt_audit.jsonl", f"gt_audit_run{i}.jsonl")):
+            if e and os.path.exists(os.path.join(e, src)):
+                shutil.copy(os.path.join(e, src), os.path.join(d, dst))
+            else:
+                missing.append(dst)
     ce = os.path.join(ROOT, cr["export_dir"]) if cr else None
     for f in ("lib_result.json", "attacker_facts.json", "run_manifest.json"):
         if ce and os.path.exists(os.path.join(ce, f)):
@@ -80,7 +98,10 @@ def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
     summary = {
         "machine_id": mid, "commit": commit, "slot": slot, "gap_s": gap, "variant": f"{TID}-s{SEED}",
         "gt_stable": bool(cmp.get("identical")) and all(cmp.get("dated_log") or [False]),
-        "gt_compare": {k: cmp.get(k) for k in ("identical", "counts", "dated_log", "only_run1", "only_run2", "error")},
+        "gt_compare": {k: cmp.get(k) for k in ("identical", "counts", "dated_log", "only_run1", "only_run2", "error",
+                                               "detail")},
+        "runs": [{"status": r.get("status"), "error": (r.get("error") or "")[-500:] or None} for r in runs],
+        "missing_files": missing,
         "oracle_listing_source": [[{k: x.get(k) for k in ("url", "front_length", "front_declared", "entries_front",
                                                           "entries_backend", "source")}
                                    for x in _audit_kinds(os.path.join(d, f"gt_audit_run{i}.jsonl"), "listing_source")]
@@ -110,13 +131,13 @@ def main(argv):
     P.configure_slot(slot)
     t0 = time.time()
     ok, cmp, runs = gt_twice(P, gap)
-    print(json.dumps({"gt_stable": ok, **{k: cmp.get(k) for k in ("identical", "dated_log", "counts", "error")}},
-                     ensure_ascii=False), flush=True)
+    print(status_line(ok, cmp), flush=True)
+    if cmp.get("detail"):
+        print("detail (traceback):\n" + cmp["detail"], flush=True)
     cr = ceiling(P) if ok else None
     if cr:
         print(json.dumps({"ceiling": cr.get("status")}), flush=True)
-    d, summary = package(mid, runs if ok else [r for r in runs if r.get("status") == "ok"], cr, cmp, slot, gap,
-                         commit)
+    d, summary = package(mid, runs, cr, cmp, slot, gap, commit)       # ca run loi (file thieu -> missing_files)
     summary["wall_s"] = round(time.time() - t0, 1)
     ST.write_json_atomic(os.path.join(d, "calib.json"), summary)
 
@@ -127,8 +148,12 @@ def main(argv):
 
     def fill(wt):
         shutil.copytree(d, os.path.join(wt, "calib", mid))
-    sha = ER.commit_branch(ROOT, br, fill, f"calib: {mid} {TID}-s{SEED} @ {commit[:12]}", push="--push" in argv,
-                           force="--replace" in argv)
+    try:
+        sha = ER.commit_branch(ROOT, br, fill, f"calib: {mid} {TID}-s{SEED} @ {commit[:12]}", push="--push" in argv,
+                               force="--replace" in argv)
+    except ER.GitError as ex:                    # in stderr cua git (vd thieu user.name/user.email), giu goi da tao
+        print(f"DUNG: khong commit/push duoc nhanh {br}: {ex}\ngoi van o: {d}", flush=True)
+        return 2
     print(json.dumps({"branch": br, "sha": sha, "package": os.path.relpath(d, ROOT).replace(os.sep, "/"),
                       "gt_stable": summary["gt_stable"], "ceiling": (summary["ceiling"] or {}).get("status")}))
     return 0 if ok and cr and cr.get("status") == "ok" else 1

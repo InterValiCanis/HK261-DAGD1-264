@@ -67,8 +67,16 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
     return meta
 
 
+class GitError(RuntimeError):
+    pass
+
+
 def git(args, cwd):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+    """git ...; loi -> GitError kem stderr cua git (vd thieu user.name/user.email) thay vi chi ma thoat."""
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise GitError(f"git {' '.join(args)} (rc={r.returncode}): {(r.stderr or r.stdout).strip()[-2000:]}")
+    return r.stdout.strip()
 
 
 def commit_branch(repo, branch, fill, message, push=False, force=False):
