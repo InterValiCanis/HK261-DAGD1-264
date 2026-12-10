@@ -223,6 +223,7 @@ def canary_reqs(name):
 def run(tid="t01", seed=1, slot=1):
     import pilot_v2 as PV
     import p4_run as P4
+    from reconf.lib import hostenv as HE
     from v2 import generate as gen
     from reconf.actions import nuclei_guard as NG
     from reconf.lib import resources as RS, runner as RN
@@ -244,7 +245,7 @@ def run(tid="t01", seed=1, slot=1):
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
         # suc khoe do qua container prober CUA KHE (wait_healthy cua p4_run exec vao SLOT.c("prober"))
-        sh(["docker", "run", "-d", "--name", prober, "--cap-drop", "NET_RAW", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+        sh(["docker", "run", "-d", "--name", prober, "--cap-drop", "NET_RAW", *HE.user_args(), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         res["health_first_s"] = P4.wait_healthy(m, t0)
         sh(["docker", "rm", "-f", prober], check=False)

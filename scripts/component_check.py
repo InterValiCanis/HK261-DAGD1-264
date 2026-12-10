@@ -25,6 +25,7 @@ from reconf import classify as Q1  # noqa: E402
 from reconf.lib import storage as ST  # noqa: E402
 from reconf.lib.runner import PYIMG  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
 import attack_worker as AW  # noqa: E402
 
@@ -72,7 +73,7 @@ class Env:
         for n in nets:                                       # chi mang --internal (khong default route)
             if sh(["docker", "network", "inspect", "-f", "{{.Internal}}", n]).stdout.strip() != "true":
                 raise RuntimeError(f"mang {n} khong internal")
-        sh(["docker", "run", "-d", "--name", self.prober, "--cap-drop", "NET_RAW", "-v",
+        sh(["docker", "run", "-d", "--name", self.prober, "--cap-drop", "NET_RAW", *HE.user_args(), "-v",
             os.path.join(ROOT, "scripts") + ":/w:ro", "--network", nets[0], PYIMG, "sleep", "infinity"])
         for n in nets[1:]:
             sh(["docker", "network", "connect", n, self.prober])

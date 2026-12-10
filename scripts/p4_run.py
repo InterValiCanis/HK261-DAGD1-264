@@ -20,6 +20,7 @@ from v2.gt import routes as R  # noqa: E402
 from v2.gt.routes import pattern_regex, normalize_route  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
 import gt_oracle  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.lib import inventory as INV, library as L, resources as RS, runner as RN, score as SC, storage as ST  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
 from reconf.gateway.audit import AuditLog  # noqa: E402
@@ -431,7 +432,7 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
     try:
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
-        sh(["docker", "run", "-d", "--name", sl.c("prober"), "--cap-drop", "NET_RAW", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+        sh(["docker", "run", "-d", "--name", sl.c("prober"), "--cap-drop", "NET_RAW", *HE.user_args(), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         res["health_first_s"] = wait_healthy(m, t0)
         res["startup_s"] = round(time.monotonic() - t0, 1)
@@ -487,6 +488,10 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
         sh(["docker", "rm", "-f", sl.c("prober"), gt_oracle.NAME, RN.ATTACKER, RN.SNIFFER], check=False)
         td0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
+        try:                                     # log cam bien/proxy do container root ghi (Linux) -> ve user may chu
+            res["reclaimed"] = HE.reclaim(out)
+        except PermissionError as ex:
+            res["reclaim_error"] = str(ex)[-400:]
         res["teardown_s"] = round(time.monotonic() - td0, 1)
         left = slot_containers(sl)
         nets = sh(["docker", "network", "ls", "--format", "{{.Name}}"]).stdout.split()

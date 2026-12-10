@@ -13,7 +13,7 @@ import hashlib, json, os, subprocess, time
 from reconf.schema import Action
 from reconf.gateway.gateway import Gateway
 from reconf.actions import nuclei_guard as NG
-from reconf.lib import library as L, ratecheck as RC, resources as RS
+from reconf.lib import hostenv as HE, library as L, ratecheck as RC, resources as RS
 from reconf.lib.slot import Slot, slot_of
 from reconf import classify as C
 
@@ -124,13 +124,17 @@ class Lab:
         sh(["docker", "rm", "-f", ATTACKER, SNIFFER, SINK, HEALTH], check=False)
         open(self.events, "w").close()
         self._marks = 0
-        sh(["docker", "run", "-d", "--name", SINK, "--network", NETWORK, "--ip", SINK_IP, "--cap-drop", "NET_RAW", PYIMG,
+        sh(["docker", "run", "-d", "--name", SINK, "--network", NETWORK, "--ip", SINK_IP, "--cap-drop", "NET_RAW",
+            *HE.user_args(), PYIMG,
             "sleep", "infinity"])
         sh(["docker", "run", "-d", "--name", HEALTH, "--network", NETWORK, "--ip", HEALTH_IP, "--cap-drop", "NET_RAW",
+            *HE.user_args(),
             "--dns", self.m["dns"]["ip"], "--ulimit", "core=1", "-v", os.path.join(self.root, "scripts") + ":/w:ro",
             PYIMG, "sleep", "infinity"])
         hosts = [f"{s['ip']} {s['fqdn']}" for s in self.m["passive_sources"]]   # nguon thu dong: dia chi cong khai
-        sh(["docker", "run", "-d", "--name", ATTACKER, "--network", NETWORK, "--ip", ATTACKER_IP,
+        # attacker khong dung socket raw -> chay bang user may chu (Linux): file /o/*.res.json thuoc may chu
+        # sniffer BAT BUOC root (NET_RAW); file su kien do MAY CHU tao truoc (open(self.events, "w")) nen thuoc may chu
+        sh(["docker", "run", "-d", "--name", ATTACKER, "--network", NETWORK, "--ip", ATTACKER_IP, *HE.user_args(),
             "--dns", self.m["dns"]["ip"]] + sum((["--add-host", h.split()[1] + ":" + h.split()[0]] for h in hosts), [])
            + ["-v", os.path.join(self.root, "scripts") + ":/w:ro", "-v", self.work + ":/o", PYIMG, "sleep", "infinity"])
         sh(["docker", "run", "-d", "--name", SNIFFER, "--network", "host", "--cap-add", "NET_RAW", "--cap-add",

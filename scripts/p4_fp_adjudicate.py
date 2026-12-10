@@ -33,6 +33,7 @@ sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), o
 from reconf import classify as Q1  # noqa: E402
 from reconf.lib import score as SC  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 from v2.gt import build as B, routes as R  # noqa: E402
 import p4_fp_decompose as D  # noqa: E402
 import p4_recompute_offline as RO  # noqa: E402
@@ -131,7 +132,7 @@ def observe(v):
     try:
         P.sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
         P.sh(["docker", "run", "-d", "--name", prober, "--cap-drop", "NET_RAW",
-              "-v", os.path.join(ROOT, "scripts") + ":/w:ro", "-v", os.path.join(ROOT, "src") + ":/src:ro",
+              *HE.user_args(), "-v", os.path.join(ROOT, "scripts") + ":/w:ro", "-v", os.path.join(ROOT, "src") + ":/src:ro",
               "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         if "default" in P.sh(["docker", "exec", prober, "ip", "route"]).stdout:
             raise RuntimeError("prober co default route")

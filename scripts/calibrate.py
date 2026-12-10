@@ -53,7 +53,7 @@ def gt_twice(P, gap, sleep=time.sleep):
     runs = []
     for i in (1, 2):
         P.EXP = os.path.join(WORK, f"gt_run{i}")
-        shutil.rmtree(P.EXP, ignore_errors=True)
+        HE.safe_rmtree(P.EXP)
         os.makedirs(P.EXP)
         r = P.one(TID, SEED, lib=False, mode="ceiling")
         runs.append(r)
@@ -68,14 +68,14 @@ def gt_twice(P, gap, sleep=time.sleep):
 
 def ceiling(P):
     P.EXP = os.path.join(WORK, "ceiling")
-    shutil.rmtree(P.EXP, ignore_errors=True)
+    HE.safe_rmtree(P.EXP)
     os.makedirs(P.EXP)
     return P.one(TID, SEED, lib=True, mode="ceiling")
 
 
 def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
     d = os.path.join(dest, mid)
-    shutil.rmtree(d, ignore_errors=True)
+    HE.safe_rmtree(d)
     os.makedirs(d)
     missing = []
     for i, r in enumerate(runs, 1):                   # run loi co the thieu file -> bo qua, ghi lai, van dong goi

@@ -12,6 +12,7 @@ import json, os, re, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src")]
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.lib import resources as RS, runner as RN, storage as ST  # noqa: E402
 
 NET, JS, PROBE = "p4fx_net", "p4fx_juice", "p4fx_probe"
@@ -44,7 +45,7 @@ def up(heap=None, work=None, mem=None):
     sh(["docker", "network", "create", "--internal", "--subnet", SUBNET, NET], check=True)
     sh(["docker", "run", "-d", "--name", JS, "--network", NET, "--ip", JS_IP, "--memory", mem or s.get("mem_limit", "2g"),
         "--ulimit", "core=1"] + sum((["-e", f"{k}={v}"] for k, v in env.items()), []) + [s["image"]], check=True)
-    sh(["docker", "run", "-d", "--name", PROBE, "--network", NET, "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+    sh(["docker", "run", "-d", "--name", PROBE, "--network", NET, *HE.user_args(), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
         "-v", work + ":/o", RN.PYIMG, "sleep", "infinity"], check=True)
     port = int(env.get("PORT", 3000))
     t0 = time.monotonic()

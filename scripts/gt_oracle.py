@@ -17,6 +17,7 @@ from v2 import generate as gen  # noqa: E402
 from v2.gt import routes as R, adjudicate as A, build as B  # noqa: E402
 
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.lib.slot import Slot, slot_of  # noqa: E402
 
 LOG_HEAD = 4096                    # = scripts/labhttp.LOG_HEAD: than trong res_*.json luu lai (chi log)
@@ -47,6 +48,7 @@ class Oracle:
     def __enter__(self):
         sh(["docker", "rm", "-f", NAME], check=False)
         sh(["docker", "run", "-d", "--name", NAME, "--network", self.slot.net, "--ip", ORACLE_IP, "--cap-drop", "NET_RAW",
+            *HE.user_args(),                                  # Linux: file res_N.json thuoc user may chu, khong root
             "--dns", self.m["dns"]["ip"], "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "-v", self.odir + ":/o", IMAGE, "sleep", "infinity"])
         sh(["docker", "network", "connect", self.slot.backend, NAME])
@@ -68,8 +70,9 @@ class Oracle:
             res = json.load(fh)
         log = {rid: dict(r, body_head=(r.get("body_head") or "")[:LOG_HEAD]) if "body_head" in r else r
                for rid, r in res["results"].items()}        # CHI ban luu log bi cat; quyet dinh dung res day du
-        with open(os.path.join(self.odir, f"res_{self.phase}.json"), "w", encoding="utf-8") as fh:
-            json.dump(dict(res, results=log, log_body_head=LOG_HEAD), fh)
+        # ban log rut gon: ghi tam + os.replace (khong mo lai file do container tao de ghi de)
+        HE.replace_file(os.path.join(self.odir, f"res_{self.phase}.json"),
+                        json.dumps(dict(res, results=log, log_body_head=LOG_HEAD)))
         self.requests += res["requests"]
         return res["results"]
 

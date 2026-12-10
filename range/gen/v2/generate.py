@@ -27,6 +27,7 @@ if GEN not in sys.path:
 import compose as v1  # noqa: E402  sensor_services / write_suricata / write_zeek / _COREDNS dung chung v1
 if os.path.join(ROOT, "src") not in sys.path:
     sys.path.insert(0, os.path.join(ROOT, "src"))
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.lib.slot import Slot, slot_of, translate_manifest  # noqa: E402
 
 GENERATOR_VERSION = "range-v2/0.3"
@@ -785,7 +786,7 @@ def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="f
         m = m0                               # khe 0 + full: resolved_manifest.json giu nguyen byte nhu truoc
     out = out or sl.build_dir(BUILD, f"{template_id}-s{seed}")
     if os.path.isdir(out):
-        shutil.rmtree(out)
+        HE.safe_rmtree(out)                     # Linux: log cu do container root ghi -> reclaim roi xoa
     os.makedirs(out)
     roles = [h["role"] for h in m["hosts"]]
     sec = {f"{r}_{k}": secrets.token_urlsafe(16) for r in roles for k in ("db_pw", "admin_pw", "root_pw")}

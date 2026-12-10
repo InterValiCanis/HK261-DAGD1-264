@@ -11,6 +11,7 @@ import json, os, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
 from v2 import generate as gen  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
 from reconf.lib import runner as RN, storage as ST  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
@@ -47,7 +48,7 @@ def main():
             builds[k] = (sl, out, m, cf)
             t0 = time.monotonic()
             sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"], check=True)
-            sh(["docker", "run", "-d", "--name", sl.c("prober"), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+            sh(["docker", "run", "-d", "--name", sl.c("prober"), *HE.user_args(), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
                 "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep",
                 "infinity"], check=True)
             res["per_slot"][k] = {"manifest_logic_sha256": h, "up_s": round(time.monotonic() - t0, 1)}

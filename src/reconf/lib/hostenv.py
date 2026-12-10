@@ -114,3 +114,59 @@ def profile():
             "python": platform.python_version(), "cpus": os.cpu_count(), "ram_total_gb": total,
             "ram_avail_gb": free_ram_gb(), "data_dir": data_dir(), "lab_cache": lab_cache(),
             "free_guard_gb": {k: free_gb(p) for k, p in guard_paths().items()}}
+
+
+# ---------------------------------------------------------------- quyen so huu file cua container tren bind mount
+# Linux: container chay root ghi vao bind mount -> file/thu muc thuoc root tren may chu; script may chu (user thuong) mo
+# lai de GHI DE hoac XOA cay thu muc -> PermissionError (Docker Desktop tren Windows bo qua uid nen khong lo). Mot cach
+# cho moi cho: container KHONG can dac quyen chay --user <uid>:<gid> cua may chu (user_args); container bat buoc root
+# (sniffer, cam bien trong compose) -> truoc khi may chu xoa/ghi de: reclaim() (chown -R qua mot container root).
+def host_ids():
+    """(uid, gid) cua may chu tren POSIX khi KHONG phai root; None tren Windows hoac khi chay bang root."""
+    if os.name != "posix" or not hasattr(os, "getuid") or os.getuid() == 0:
+        return None
+    return os.getuid(), os.getgid()
+
+
+def user_args():
+    """['--user', 'uid:gid'] cho docker run cua container khong can dac quyen (POSIX); [] neu khong can."""
+    ids = host_ids()
+    return ["--user", f"{ids[0]}:{ids[1]}"] if ids else []
+
+
+def reclaim(path, image=None, run=None):
+    """chown -R <uid>:<gid> `path` bang mot container root (file do container root tao tren bind mount). No-op neu khong
+    can (Windows / root / khong ton tai). Tra True neu da chay."""
+    ids = host_ids()
+    if not ids or not os.path.exists(path):
+        return False
+    if image is None:
+        from reconf.lib.runner import PYIMG as image
+    import subprocess
+    run = run or (lambda a: subprocess.run(a, capture_output=True, text=True))
+    r = run(["docker", "run", "--rm", "--network", "none", "-v", os.path.abspath(path) + ":/d", image,
+             "chown", "-R", f"{ids[0]}:{ids[1]}", "/d"])
+    if getattr(r, "returncode", 0) != 0:
+        raise PermissionError(f"reclaim {path}: {getattr(r, 'stderr', '')}")
+    return True
+
+
+def safe_rmtree(path, reclaim_fn=None):
+    """Xoa cay thu muc; gap PermissionError (file/thu muc con thuoc root do container tao) -> reclaim roi xoa lai."""
+    import shutil
+    if not os.path.exists(path):
+        return
+    try:
+        shutil.rmtree(path)
+    except PermissionError:
+        (reclaim_fn or reclaim)(path)
+        shutil.rmtree(path)
+
+
+def replace_file(path, data, mode="w"):
+    """Ghi de `path` qua file tam cung thu muc + os.replace: chi can quyen ghi THU MUC, khong can quyen tren file cu
+    (vd file do container root tao) - khong bao gio mo lai file cua container de ghi."""
+    tmp = f"{path}.tmp-{os.getpid()}"
+    with open(tmp, mode, **({"encoding": "utf-8"} if "b" not in mode else {})) as fh:
+        fh.write(data)
+    os.replace(tmp, path)
