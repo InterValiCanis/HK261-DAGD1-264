@@ -33,16 +33,16 @@
 ## EV5 + uoc tinh P7 (R = 40 don vi/s)
 
 - min C_lib = 52984; B_max <= C_lib/5 -> luoi B = [1000, 2500, 5000, 10000]
-- t01-s1: boot+on dinh+don 44.2 s; run theo B: {1000: 48.1, 2500: 48.1, 5000: 153.6, 10000: 217.9}
-- t01-s2: boot+on dinh+don 40.9 s; run theo B: {1000: 44.8, 2500: 44.8, 5000: 150.4, 10000: 236.9}
-- t02-s1: boot+on dinh+don 85.7 s; run theo B: {1000: 92.4, 2500: 92.4, 5000: 196.3, 10000: 944.0}
-- t02-s2: boot+on dinh+don 81.7 s; run theo B: {1000: 88.3, 2500: 88.3, 5000: 193.5, 10000: 974.7}
-- t03-s1: boot+on dinh+don 42.7 s; run theo B: {1000: 46.6, 2500: 46.6, 5000: 152.1, 10000: 244.7}
-- t03-s2: boot+on dinh+don 42.5 s; run theo B: {1000: 46.4, 2500: 46.4, 5000: 153.0, 10000: 245.9}
-- t04-s1: boot+on dinh+don 76.6 s; run theo B: {1000: 81.3, 2500: 81.3, 5000: 250.9, 10000: 302.5}
-- t04-s2: boot+on dinh+don 47.3 s; run theo B: {1000: 51.2, 2500: 51.2, 5000: 212.6, 10000: 256.6}
-- 1 run trung binh theo B (s): {1000: 62.4, 2500: 62.4, 5000: 182.8, 10000: 427.9}; can duoi chinh sach B/R: {1000: 25.0, 2500: 62.5, 5000: 125.0, 10000: 250.0}
-- chien dich: 20 bien the x 2 lan lap x (1 fixed o B_max + 4 muc B) = 200 run, ~12.9 gio may (khoang 7.5-26.5 gio theo canary nho/lon)
+- t01-s1: boot+on dinh+don 74.2 s (Suricata +30 s); run theo B: {1000: 78.1, 2500: 78.1, 5000: 183.6, 10000: 247.9}
+- t01-s2: boot+on dinh+don 70.9 s (Suricata +30 s); run theo B: {1000: 74.8, 2500: 74.8, 5000: 180.4, 10000: 266.9}
+- t02-s1: boot+on dinh+don 115.7 s (Suricata +30 s); run theo B: {1000: 122.4, 2500: 122.4, 5000: 226.3, 10000: 974.0}
+- t02-s2: boot+on dinh+don 111.7 s (Suricata +30 s); run theo B: {1000: 118.3, 2500: 118.3, 5000: 223.5, 10000: 1004.7}
+- t03-s1: boot+on dinh+don 72.7 s (Suricata +30 s); run theo B: {1000: 76.6, 2500: 76.6, 5000: 182.1, 10000: 274.7}
+- t03-s2: boot+on dinh+don 72.5 s (Suricata +30 s); run theo B: {1000: 76.4, 2500: 76.4, 5000: 183.0, 10000: 275.9}
+- t04-s1: boot+on dinh+don 76.6 s (Suricata +0 s); run theo B: {1000: 81.3, 2500: 81.3, 5000: 250.9, 10000: 302.5}
+- t04-s2: boot+on dinh+don 77.3 s (Suricata +30 s); run theo B: {1000: 81.2, 2500: 81.2, 5000: 242.6, 10000: 286.6}
+- 1 run trung binh theo B (s): {1000: 88.6, 2500: 88.6, 5000: 209.0, 10000: 454.1}; can duoi chinh sach B/R: {1000: 25.0, 2500: 62.5, 5000: 125.0, 10000: 250.0}
+- chien dich: 20 bien the x 2 lan lap x (4 chinh sach co dinh x 1 o B_max + 8 chinh sach doc ngan sach x 4 muc B) = 1440 run (moi run da gom ~30 s khoi dong Suricata neu run do khong co); TONG ~94.9 gio may (khoang 62.4-178.0 gio theo bien the nho/lon)
 
 ## Tran thu vien 8 bien the (R = 40) va nhan muc truot
 

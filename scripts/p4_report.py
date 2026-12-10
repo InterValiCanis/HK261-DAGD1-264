@@ -69,16 +69,21 @@ def budget_time(log, B):
     return wall
 
 
-def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, budget_levels=4):
-    """Uoc tinh P7 o R = RATE_LIMIT tu canary chay rieng (mode day du co cam bien):
-    1 run = boot (compose up -> healthy) + 30 s on dinh + thoi gian chinh sach o B + don (compose down).
-    Chien dich = variants x reps x [chinh sach co dinh 1 lan o B_max + chinh sach doc ngan sach o budget_levels muc B].
-    Gia dinh: chinh sach doc ngan sach o cung B co cung bac thoi gian voi tien to fixed (tran toc do R lam thoi gian
-    ~ ty le chi phi); doi chieu can duoi B/R."""
-    out = {"rate_limit": L.RATE_LIMIT, "grid": grid, "per_canary": {}, "assumption": p7_estimate.__doc__}
+def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, fixed_policies=4, budget_policies=8,
+                suricata_boot_s=30):
+    """Uoc tinh gio may P7 o R = RATE_LIMIT tu so do that cua cac run thu vien:
+    1 run = boot (compose up -> healthy) + 30 s on dinh + thoi gian chinh sach o B + don (compose down)
+            + suricata_boot_s neu run do khong bat Suricata (mode ceiling; P7 chay day du cam bien).
+    Chien dich = variants x reps x (fixed_policies chinh sach co dinh x 1 run o B_max
+                                    + budget_policies chinh sach doc ngan sach x 1 run rieng o MOI muc B cua luoi).
+    Mac dinh 20 x 2 x (4 x 1 + 8 x 4) = 1 440 run.
+    Gia dinh: chinh sach o muc B co cung bac thoi gian voi tien to fixed tieu het B (tran toc do R -> thoi gian ~ chi phi);
+    doi chieu can duoi B/R."""
+    out = {"rate_limit": L.RATE_LIMIT, "grid": grid, "per_canary": {}, "assumption": p7_estimate.__doc__,
+           "variants": variants, "reps": reps, "fixed_policies": fixed_policies, "budget_policies": budget_policies,
+           "suricata_boot_s": suricata_boot_s}
     by_pair = {f"{r['template']}-s{r['seed']}": r for r in rows}
     per_b = defaultdict(list)
-    overheads = []
     for c in canaries:
         r = by_pair.get(c)
         if not r or not r.get("library") or r["library"].get("rate_limit") != L.RATE_LIMIT:
@@ -86,10 +91,10 @@ def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, 
             continue
         log = [json.loads(x) for x in open(os.path.join(ROOT, r.get("export_dir") or f"exports/p4/{c}", "lib_log.jsonl"),
                                            encoding="utf-8")]
-        ov = r["startup_s"] + 30 + (r.get("teardown_s") or 10)
-        overheads.append(ov)
-        pc = {"mode": r.get("mode", "full"), "boot_settle_teardown_s": round(ov, 1), "lib_wall_s": r["library"]["wall_s"],
-              "C_lib": r["library"]["C_lib_actual"], "run_s_by_B": {}}
+        sur = 0 if (r.get("sensors") or {}).get("suricata", r.get("mode", "full") == "full") else suricata_boot_s
+        ov = r["startup_s"] + 30 + (r.get("teardown_s") or 10) + sur
+        pc = {"mode": r.get("mode", "full"), "boot_settle_teardown_s": round(ov, 1), "suricata_added_s": sur,
+              "lib_wall_s": r["library"]["wall_s"], "C_lib": r["library"]["C_lib_actual"], "run_s_by_B": {}}
         for b in grid:
             t = budget_time(log, b)
             pc["run_s_by_B"][b] = round(ov + t, 1)
@@ -97,16 +102,17 @@ def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, 
         out["per_canary"][c] = pc
     if not per_b:
         return out
-    run_mean = {b: statistics.mean(v) for b, v in per_b.items()}
     bmax = max(grid)
-    per_rep = run_mean[bmax] + sum(run_mean[b] for b in grid)            # fixed o B_max + doc ngan sach o 4 muc
-    runs = variants * reps * (1 + budget_levels)
-    total = variants * reps * per_rep
-    lo = variants * reps * (min(per_b[bmax]) + sum(min(per_b[b]) for b in grid))
-    hi = variants * reps * (max(per_b[bmax]) + sum(max(per_b[b]) for b in grid))
-    out.update({"run_s_mean_by_B": {b: round(v, 1) for b, v in run_mean.items()},
+
+    def campaign(f):
+        per_rep = fixed_policies * f(per_b[bmax]) + budget_policies * sum(f(per_b[b]) for b in grid)
+        return variants * reps * per_rep
+    runs = variants * reps * (fixed_policies + budget_policies * len(grid))
+    total = campaign(statistics.mean)
+    out.update({"run_s_mean_by_B": {b: round(statistics.mean(v), 1) for b, v in per_b.items()},
                 "lower_bound_policy_s_by_B": {b: round(b / L.RATE_LIMIT, 1) for b in grid},
-                "runs": runs, "total_h": round(total / 3600, 1), "range_h": [round(lo / 3600, 1), round(hi / 3600, 1)]})
+                "runs": runs, "total_s": round(total), "total_h": round(total / 3600, 1),
+                "range_h": [round(campaign(min) / 3600, 1), round(campaign(max) / 3600, 1)]})
     return out
 
 
@@ -214,12 +220,16 @@ def main():
                f"- min C_lib = {cmin}; B_max <= C_lib/5 -> luoi B = {grid}"]
         for c, pc in p7["per_canary"].items():
             md.append(f"- {c}: " + (pc if isinstance(pc, str) else
-                      f"boot+on dinh+don {pc['boot_settle_teardown_s']} s; run theo B: {pc['run_s_by_B']}"))
+                      f"boot+on dinh+don {pc['boot_settle_teardown_s']} s (Suricata +{pc['suricata_added_s']} s); "
+                      f"run theo B: {pc['run_s_by_B']}"))
         if "total_h" in p7:
             md.append(f"- 1 run trung binh theo B (s): {p7['run_s_mean_by_B']}; can duoi chinh sach B/R: "
                       f"{p7['lower_bound_policy_s_by_B']}")
-            md.append(f"- chien dich: 20 bien the x 2 lan lap x (1 fixed o B_max + 4 muc B) = {p7['runs']} run, "
-                      f"~{p7['total_h']} gio may (khoang {p7['range_h'][0]}-{p7['range_h'][1]} gio theo canary nho/lon)")
+            md.append(f"- chien dich: {p7['variants']} bien the x {p7['reps']} lan lap x ({p7['fixed_policies']} chinh sach "
+                      f"co dinh x 1 o B_max + {p7['budget_policies']} chinh sach doc ngan sach x {len(grid)} muc B) = "
+                      f"{p7['runs']} run (moi run da gom ~{p7['suricata_boot_s']} s khoi dong Suricata neu run do khong co); "
+                      f"TONG ~{p7['total_h']} gio may (khoang {p7['range_h'][0]}-{p7['range_h'][1]} gio theo bien the "
+                      f"nho/lon)")
     # ---------------------------------------------------------------- 8 bien the do tran (P4 R = 40) + nhan truot
     dpath = os.path.join(EXP, "diag", "diag_ceiling.json")
     if os.path.exists(dpath):
