@@ -227,3 +227,38 @@ def test_round1_jobs_use_ceiling_mode():
     argv = ["p4_run.py", "lib", "--mode", "ceiling", "t02:1"]
     vals = {P._opt(argv, "--slot", None), P._opt(argv, "--mode", None)}
     assert [a for a in argv[2:] if not a.startswith("--") and a not in vals] == ["t02:1"]
+
+
+def test_shard_commit_ref_resolved_to_full_sha(tmp_path):
+    import subprocess
+    import shard_jobs as SJ
+    head = subprocess.run(["git", "-C", SJ.ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    assert SJ.resolve_commit("HEAD") == head and len(head) == 40
+    assert SJ.resolve_commit(head[:10]) == head
+    out = tmp_path / "q"
+    assert SJ.main(["shard_jobs.py", "round1", "--commit", "HEAD", "--out", str(out)]) == 0
+    import yaml
+    q = yaml.safe_load(open(out / "oracle.yaml", encoding="utf-8"))
+    assert q["commit"] == head                                  # khong bao gio ghi chuoi "HEAD"
+    with pytest.raises(SystemExit):
+        SJ.resolve_commit("khong-ton-tai-ref")
+
+
+def test_machine_profile_script_writes_profile(tmp_path, monkeypatch):
+    import machine_profile as MP
+    import vm_prereq as VP
+    monkeypatch.setenv("RECON_MACHINE_ID", "may-nha")
+    monkeypatch.setattr(VP, "pinned_images", lambda paths=None: [])
+    monkeypatch.setattr(VP, "docker_info", lambda run=None: {"ServerVersion": "x"})
+    out = tmp_path / "machine_profile.json"
+    rc = MP.main(["machine_profile.py", "--pytest", "0", "--out", str(out)])
+    p = json.load(open(out, encoding="utf-8"))
+    assert rc == 0 and p["machine_id"] == "may-nha" and p["pytest_rc"] == 0 and p["ready"] is True
+    assert p["library_config_sha256"] and "free_guard_gb" in p
+    src = open(os.path.join(ROOT, "scripts", "bootstrap_vm.sh"), encoding="utf-8").read()
+    assert "python scripts/machine_profile.py" in src                # bootstrap dung CUNG script
+
+
+def test_export_packages_machine_profile(tmp_path):
+    src = open(os.path.join(ROOT, "scripts", "export_results.py"), encoding="utf-8").read()
+    assert 'profile=os.path.join(ROOT, "exports", "machine_profile.json")' in src

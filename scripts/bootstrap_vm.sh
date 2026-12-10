@@ -100,5 +100,5 @@ ARGS=(--pytest "$PYTEST_RC")
 if [ -n "$CANARY_RC" ]; then ARGS+=(--canary "$CANARY_RC"); fi
 
 # ---- 7. ho so may
-python scripts/vm_prereq.py profile "${ARGS[@]}" || die "may chua san sang (xem exports/machine_profile.json)"
+python scripts/machine_profile.py "${ARGS[@]}" || die "may chua san sang (xem exports/machine_profile.json)"
 echo "== san sang: exports/machine_profile.json"
