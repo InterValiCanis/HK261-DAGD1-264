@@ -18,6 +18,8 @@ from v2.gt import routes as R, adjudicate as A, build as B  # noqa: E402
 
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
 from reconf.lib.slot import Slot, slot_of  # noqa: E402
+
+LOG_HEAD = 4096                    # = scripts/labhttp.LOG_HEAD: than trong res_*.json luu lai (chi log)
 ORACLE_IP = Slot(0).role_ip("oracle")      # khe 0; Oracle(m) dung khe cua manifest
 NAME = Slot(0).c("oracle")
 
@@ -64,8 +66,37 @@ class Oracle:
             f"/o/res_{self.phase}.json"])
         with open(os.path.join(self.odir, f"res_{self.phase}.json"), encoding="utf-8") as fh:
             res = json.load(fh)
+        log = {rid: dict(r, body_head=(r.get("body_head") or "")[:LOG_HEAD]) if "body_head" in r else r
+               for rid, r in res["results"].items()}        # CHI ban luu log bi cat; quyet dinh dung res day du
+        with open(os.path.join(self.odir, f"res_{self.phase}.json"), "w", encoding="utf-8") as fh:
+            json.dump(dict(res, results=log, log_body_head=LOG_HEAD), fh)
         self.requests += res["requests"]
         return res["results"]
+
+
+def listing_source(v, origin_cfg, run, audit=None):
+    """Than dung de trich muc liet ke. Trang qua front bi CAT (short: than < Content-Length da khai - Juice Shop ban
+    ghim: serve-index khai dai hon than, proxy huy som, so byte toi noi tuy thoi diem flush -> danh sach tep mat
+    ngau nhien) va origin co backend -> lay lai TRUC TIEP tu backend (dac quyen oracle) va dung than do neu la trang
+    liet ke co >= so muc. Tat dinh: GT khong phu thuoc so byte proxy kip chuyen. Ket qua nho vao v['listing_resp']."""
+    if "listing_resp" in v:
+        return v["listing_resp"]
+    front, c = v["resp"], v["cand"]
+    use = front
+    if front.get("short") and origin_cfg.get("backend"):
+        rid = "LB|" + c["id"]
+        rb = run([_req(rid, c["origin"], c["path"], backend=origin_cfg["backend"])]).get(rid) or {}
+        n_front = len(A.listing_entries(front.get("body_head"), c["path"]))
+        n_back = len(A.listing_entries(rb.get("body_head"), c["path"])) if A.is_listing(rb) else -1
+        if n_back >= n_front:
+            use = rb
+        if audit:
+            audit(kind="listing_source", url=_url(c["origin"], c["path"]), front_length=front.get("length"),
+                  front_declared=front.get("declared_length"), backend_status=rb.get("status"),
+                  backend_length=rb.get("length"), entries_front=n_front, entries_backend=n_back,
+                  source="backend" if use is rb else "front")
+    v["listing_resp"] = use
+    return use
 
 
 def _req(rid, origin, path, want_body=False, backend=None):  # noqa: D401
@@ -157,7 +188,8 @@ def run(build_dir):
             for cid in pending_listing:
                 v = verdicts.get(cid) or listing_added[cid]
                 c = v["cand"]
-                for path in A.listing_entries(v["resp"].get("body_head"), c["path"]):
+                lsrc = listing_source(v, orgs[c["origin"]], orc.run, lambda **kw: _audit(af, **kw))
+                for path in A.listing_entries(lsrc.get("body_head"), c["path"]):
                     if (c["origin"], path) in seen_paths:
                         continue
                     seen_paths.add((c["origin"], path))

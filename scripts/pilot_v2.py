@@ -45,10 +45,10 @@ def http_status(host, port, path="/", scheme="http", prober=None):
         return None
 
 
-def http_fetch(host, port, path="/", scheme="http", prober=None):
-    """Nhu http_status nhung tra ca dict (status, location, body_head<=4 KiB). Loi -> {"status": None}."""
-    r = sh(["docker", "exec", prober or gen.Slot(0).c("prober"), "python", "/w/labhttp.py", scheme, host, str(port), path,
-            "--head"], check=False)
+def http_fetch(host, port, path="/", scheme="http", prober=None, host_header=None):
+    """Nhu http_status nhung tra ca dict (status, location, body_head toi BODY_CAP 256 KiB). Loi -> {"status": None}."""
+    r = sh(["docker", "exec", prober or gen.Slot(0).c("prober"), "python", "/w/labhttp.py", scheme, host, str(port), path]
+           + ([host_header] if host_header else []) + ["--head"], check=False)
     try:
         return json.loads(r.stdout.strip().splitlines()[-1])
     except (ValueError, IndexError):

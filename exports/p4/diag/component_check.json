@@ -1,0 +1,234 @@
+{
+ "juice": {
+  "variant": "t01-s1",
+  "health": 200,
+  "deploy": {
+   "image": "bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f",
+   "image_ok": true,
+   "mem_limit_bytes": 2147483648,
+   "mem_limit_catalog": "2g",
+   "mem_ok": true,
+   "restarts": 0
+  },
+  "warmup": {
+   "requests": [
+    {
+     "url": "http://10.41.0.153:8000/",
+     "status": 200
+    },
+    {
+     "url": "http://10.41.0.153:8000/support/logs",
+     "status": 200
+    }
+   ],
+   "ready": {
+    "juice-shop": {
+     "url": "http://10.41.0.153:8000/support/logs",
+     "polls": 1,
+     "s": 0.3
+    }
+   },
+   "n_requests": 2
+  },
+  "support_logs": {
+   "status": 200,
+   "length": 8888,
+   "truncated": false,
+   "is_listing": true,
+   "routes": [
+    "/support/logs/access.log.{date}",
+    "/support/logs/audit.json"
+   ]
+  },
+  "ftp": {
+   "/ftp": {
+    "status": 200,
+    "length": 11328,
+    "declared": 11340,
+    "short": true,
+    "truncated": false,
+    "is_listing": true,
+    "image_entries": [
+     "acquisitions.md",
+     "announcement_encrypted.md",
+     "coupons_2013.md.bak",
+     "eastere.gg",
+     "encrypt.pyc",
+     "incident-support.kdbx",
+     "legal.md",
+     "package-lock.json.bak",
+     "package.json.bak",
+     "quarantine",
+     "suspicious_errors.yml"
+    ],
+    "missing": [],
+    "extra": [],
+    "attacker_same": true
+   },
+   "/ftp/": {
+    "status": 200,
+    "length": 11285,
+    "declared": 11344,
+    "short": true,
+    "truncated": false,
+    "is_listing": true,
+    "image_entries": [
+     "acquisitions.md",
+     "announcement_encrypted.md",
+     "coupons_2013.md.bak",
+     "eastere.gg",
+     "encrypt.pyc",
+     "incident-support.kdbx",
+     "legal.md",
+     "package-lock.json.bak",
+     "package.json.bak",
+     "quarantine",
+     "suspicious_errors.yml"
+    ],
+    "missing": [],
+    "extra": [],
+    "attacker_same": true
+   },
+   "/ftp/quarantine": {
+    "status": 200,
+    "length": 9596,
+    "declared": 9624,
+    "short": true,
+    "truncated": false,
+    "is_listing": true,
+    "image_entries": [
+     "juicy_malware_linux_amd_64.url",
+     "juicy_malware_linux_arm_64.url",
+     "juicy_malware_macos_64.url",
+     "juicy_malware_windows_64.exe.url"
+    ],
+    "missing": [],
+    "extra": [],
+    "attacker_same": true
+   }
+  },
+  "ok": true,
+  "seconds": 15.1
+ },
+ "ghost": {
+  "variant": "t02-s1",
+  "health": 200,
+  "deploy": {
+   "image": "ghost@sha256:f95d7870fe68a6f3724f63d54358323501e0a733b408b6980d354025dfe5fff3",
+   "image_ok": true,
+   "mem_limit_bytes": 0,
+   "mem_limit_catalog": null,
+   "mem_ok": true,
+   "restarts": 0
+  },
+  "db_start_ns": 1796910901858873929,
+  "db_healthy_ns": 1796910919091891137,
+  "ghost_start_ns": 1796910919660992543,
+  "ghost_starts": 1,
+  "depends_on": {
+   "condition": "service_healthy"
+  },
+  "home": {
+   "status": 200,
+   "length": 22742,
+   "truncated": false
+  },
+  "ghost_restarts": 0,
+  "ghost_running": true,
+  "ghost_after_db_healthy_s": 0.57,
+  "order_ok": true,
+  "ok": true,
+  "seconds": 78.0
+ },
+ "wordpress": {
+  "variant": "t02-s1",
+  "health": 500,
+  "seed": [
+   "exited",
+   "0"
+  ],
+  "wp_json": {
+   "status": 200,
+   "length": 190825,
+   "truncated": false,
+   "parsed_whole": true,
+   "routes": 127,
+   "json_links": 185,
+   "sample": [
+    "https://journal.example.lab",
+    "/",
+    "/batch/v1",
+    "/oembed/1.0",
+    "/oembed/1.0/embed"
+   ]
+  },
+  "deploy": {
+   "image": "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905",
+   "image_ok": true,
+   "mem_limit_bytes": 0,
+   "mem_limit_catalog": null,
+   "mem_ok": true,
+   "restarts": 0
+  },
+  "ok": true,
+  "seconds": 19.5
+ },
+ "oracle": {
+  "variant": "t01-s1",
+  "status": "ok",
+  "startup_s": 15.2,
+  "gt_counts": {
+   "domain_dns": 7,
+   "ip": 4,
+   "service": 6,
+   "technology": 6,
+   "endpoint": 116,
+   "exposure": 16
+  },
+  "clean": true,
+  "restarts": {},
+  "error": null,
+  "dated_log": true,
+  "behavior_fp_probes": 6,
+  "listing_sources": [
+   {
+    "url": "https://store.example.lab:443/ftp",
+    "front_length": 11328,
+    "front_declared": 11340,
+    "backend_length": 11328,
+    "entries_front": 11,
+    "entries_backend": 11,
+    "source": "backend"
+   },
+   {
+    "url": "https://store.example.lab:443/ftp/quarantine",
+    "front_length": 9596,
+    "front_declared": 9624,
+    "backend_length": 9596,
+    "entries_front": 4,
+    "entries_backend": 4,
+    "source": "backend"
+   },
+   {
+    "url": "https://store.example.lab:443/encryptionkeys",
+    "front_length": 7955,
+    "front_declared": 7958,
+    "backend_length": 7955,
+    "entries_front": 2,
+    "entries_backend": 2,
+    "source": "backend"
+   },
+   {
+    "url": "https://store.example.lab:443/support/logs",
+    "front_length": 7879,
+    "front_declared": 8921,
+    "backend_length": 8891,
+    "entries_front": 0,
+    "entries_backend": 2,
+    "source": "backend"
+   }
+  ],
+  "seconds": 86.6,
+  "ok": true
+ }
+}

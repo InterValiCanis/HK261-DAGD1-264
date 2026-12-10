@@ -10,7 +10,7 @@ import json, os, random, re, socket, ssl, struct, sys, tempfile, time
 from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from labhttp import fetch  # noqa: E402
+from labhttp import BODY_CAP, DOC_CAP, fetch  # noqa: E402
 
 UA = "Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0"
 STATIC_EXT = (".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf", ".eot", ".map",
@@ -139,7 +139,7 @@ _DYN = re.compile(r"(?=[A-Za-z0-9+/]*(?:\d|[a-z][A-Za-z0-9+/]*[A-Z]|[A-Z][A-Za-z
 def vsig(resp, name):
     def norm(x):
         return _DYN.sub("#", (x or "").replace(name, "{h}"))
-    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:4096])
+    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:BODY_CAP])
 
 
 def wildcard_http(spec, meter, out):
@@ -236,7 +236,7 @@ def do_tls(spec, meter):
 
 
 # ---------------------------------------------------------------- HTTP
-def _get(meter, r, head=65536):
+def _get(meter, r, head=BODY_CAP):
     meter.take()
     res = fetch(r["scheme"], r["connect"], int(r["port"]), r["path"], r.get("host"), headers={"User-Agent": UA},
                 head=head)
@@ -249,7 +249,7 @@ def do_http(spec, meter):
     try:
         for r in spec["requests"]:
             out.append({"rid": r.get("rid"), "path": r["path"], "host": r.get("host"),
-                        "resp": _get(meter, r, spec.get("head", 65536))})
+                        "resp": _get(meter, r, spec.get("head", BODY_CAP))})
     except Cap:
         pass
     return out
@@ -322,7 +322,7 @@ def do_crawl(spec, meter):
                 continue
             seen.add(path)
             resp = _get(meter, {"scheme": o["scheme"], "connect": o["connect"], "port": o["port"], "path": path,
-                                "host": o["host"]}, head=262144)
+                                "host": o["host"]}, head=BODY_CAP)
             pages.append({"path": path, "depth": d, "resp": resp})
             if d >= spec["max_depth"] or resp.get("status") != 200:
                 continue
@@ -357,7 +357,7 @@ def do_js(spec, meter):
     try:
         for path in spec["files"]:
             resp = _get(meter, {"scheme": o["scheme"], "connect": o["connect"], "port": o["port"], "path": path,
-                                "host": o["host"]}, head=8 * 1024 * 1024)
+                                "host": o["host"]}, head=DOC_CAP)
             paths = sorted({m for m in _JS_PATH.findall(resp.get("body_head") or "")
                             if not m.startswith("//") and not m.lower().endswith(STATIC_EXT + (".js", ".mjs"))})
             resp.pop("body_head", None)
@@ -406,7 +406,7 @@ def do_dirlist(spec, meter):
                 continue
             seen.add(path)
             resp = _get(meter, {"scheme": o["scheme"], "connect": o["connect"], "port": o["port"], "path": path,
-                                "host": o["host"]}, head=262144)
+                                "host": o["host"]}, head=BODY_CAP)
             pages.append({"path": path, "level": lvl, "resp": resp})
             if lvl < spec["max_depth"] and is_listing(resp) and len(subdirs) < spec["max_subdirs"]:
                 subdirs.append(path)
@@ -419,7 +419,7 @@ def do_dirlist(spec, meter):
 def do_passive(spec, meter):
     meter.take()
     r = fetch(spec["scheme"], spec["connect"], int(spec["port"]), spec["path"], spec["host"],
-              headers={"User-Agent": UA}, head=8 * 1024 * 1024)
+              headers={"User-Agent": UA}, head=DOC_CAP)
     return r
 
 

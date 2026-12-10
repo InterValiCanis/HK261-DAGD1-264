@@ -73,31 +73,75 @@
  "export_dir": "exports/p4/diag/gt_stability_t01-s1/run1/slots/s1/t01-s1",
  "build_dir": "build/t01-s1@s1",
  "health_first_s": {
-  "http://example.lab:80": 6.5,
-  "http://home.example.lab:80": 6.8,
-  "http://objects.example.lab:9000": 7.6,
-  "http://s3-console.example.lab:9001": 8.0,
-  "http://store.example.lab:80": 8.4,
-  "https://store.example.lab:443": 12.2,
-  "http://metrics.example.lab:3000": 16.4
+  "http://example.lab:80": 4.4,
+  "http://home.example.lab:80": 4.7,
+  "http://objects.example.lab:9000": 5.4,
+  "http://s3-console.example.lab:9001": 5.8,
+  "http://store.example.lab:80": 6.1,
+  "https://store.example.lab:443": 8.1,
+  "http://metrics.example.lab:3000": 13.6
  },
- "startup_s": 16.4,
- "ram_mib_total": 567.0,
+ "startup_s": 13.6,
+ "ram_mib_total": 546.2,
  "ram_mib": {
-  "range_zeek_s1": 92.2,
-  "v2s1_ct": 6.8,
-  "v2s1_dns": 10.4,
-  "v2s1_metrics": 152.2,
-  "v2s1_proxy": 19.0,
-  "v2s1_shop": 157.1,
-  "v2s1_storage": 68.6,
-  "v2s1_waf_shop": 54.9,
-  "v2s1_www": 5.8
+  "range_zeek_s1": 92.0,
+  "v2s1_ct": 5.6,
+  "v2s1_dns": 10.5,
+  "v2s1_metrics": 145.4,
+  "v2s1_proxy": 17.9,
+  "v2s1_shop": 145.8,
+  "v2s1_storage": 68.4,
+  "v2s1_waf_shop": 55.0,
+  "v2s1_www": 5.6
  },
  "no_default_route": true,
+ "warmup": {
+  "requests": [
+   {
+    "url": "http://example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://home.example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://metrics.example.lab:3000/",
+    "status": 302
+   },
+   {
+    "url": "http://objects.example.lab:9000/",
+    "status": 307
+   },
+   {
+    "url": "http://s3-console.example.lab:9001/",
+    "status": 200
+   },
+   {
+    "url": "http://store.example.lab:80/",
+    "status": 301
+   },
+   {
+    "url": "https://store.example.lab:443/",
+    "status": 200
+   },
+   {
+    "url": "https://store.example.lab:443/support/logs",
+    "status": 200
+   }
+  ],
+  "ready": {
+   "juice-shop": {
+    "url": "https://store.example.lab:443/support/logs",
+    "polls": 1,
+    "s": 0.4
+   }
+  },
+  "n_requests": 8
+ },
  "status": "error",
- "error": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 436, in one\n    res[\"warmup\"] = PV.warm_up(m, sl.c(\"prober\"))   # truoc mark0: ngoai do phu/chi phi; app da ghi log ngay\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\pilot_v2.py\", line 92, in warm_up\n    raise RuntimeError(f\"warm_up: {app} {sc}://{fq}:{port}{path} chua co '{needle}' sau {WARM_TIMEOUT_S}s\"\nRuntimeError: warm_up: juice-shop https://store.example.lab:443/support/logs chua co 'access.log' sau 90s (status cuoi 200)\n",
- "traceback": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 436, in one\n    res[\"warmup\"] = PV.warm_up(m, sl.c(\"prober\"))   # truoc mark0: ngoai do phu/chi phi; app da ghi log ngay\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\pilot_v2.py\", line 92, in warm_up\n    raise RuntimeError(f\"warm_up: {app} {sc}://{fq}:{port}{path} chua co '{needle}' sau {WARM_TIMEOUT_S}s\"\nRuntimeError: warm_up: juice-shop https://store.example.lab:443/support/logs chua co 'access.log' sau 90s (status cuoi 200)\n",
+ "error": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 439, in one\n    gt, audit_path = gt_oracle.run(out)\n                     ^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\gt_oracle.py\", line 110, in run\n    for i, suffix in enumerate(A.nx_suffixes(A.NX_TOKEN + secrets.token_hex(6))):\n                               ^^^^^^^^^^^^^\nAttributeError: module 'v2.gt.adjudicate' has no attribute 'nx_suffixes'\n",
+ "traceback": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 439, in one\n    gt, audit_path = gt_oracle.run(out)\n                     ^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\gt_oracle.py\", line 110, in run\n    for i, suffix in enumerate(A.nx_suffixes(A.NX_TOKEN + secrets.token_hex(6))):\n                               ^^^^^^^^^^^^^\nAttributeError: module 'v2.gt.adjudicate' has no attribute 'nx_suffixes'\n",
  "containers": {
   "range_zeek_s1": {
    "restarts": 0,
@@ -118,12 +162,6 @@
    "status": "running"
   },
   "v2s1_metrics": {
-   "restarts": 0,
-   "oom_killed": false,
-   "exit_code": 0,
-   "status": "running"
-  },
-  "v2s1_prober": {
    "restarts": 0,
    "oom_killed": false,
    "exit_code": 0,
@@ -162,16 +200,16 @@
  },
  "restarts": {},
  "oom_killed": [],
- "teardown_s": 2.3,
+ "teardown_s": 2.4,
  "clean": true,
  "left": [],
  "sensor_alerts_by_source": {},
  "sensor_alerts_policy": 0,
  "sensor_alerts_unknown": [],
  "storage": {
-  "bytes_before": 103105,
-  "bytes_after": 33613,
-  "n_files": 27,
+  "bytes_before": 54733,
+  "bytes_after": 27747,
+  "n_files": 28,
   "sniffer_deleted": false,
   "compressed": 8
  },

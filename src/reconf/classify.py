@@ -42,7 +42,8 @@ CRS_HEADERS = {"access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS"
 LISTING_MARKERS = ("Index of /", "<title>listing directory", 'id="files"')
 NX_TOKEN = "nx-"
 BEHAVIOR_MIN = 3                # so duong dan ngau nhien toi thieu de lap van tay hanh vi
-HEAD_CMP = 4096                 # oracle doc than dau 4 KiB, worker 64 KiB -> so tren CUNG do dai
+BODY_CAP = 256 * 1024           # tran chung moi quyet dinh dua tren than (= scripts/labhttp.BODY_CAP)
+HEAD_CMP = BODY_CAP             # dang than so tren TOAN than toi tran (truoc: 4 KiB dau)
 _HEXRUN = re.compile(r"[0-9a-fA-F]{8,}")
 _DIGITS = re.compile(r"\d+")
 _WS = re.compile(r"\s+")

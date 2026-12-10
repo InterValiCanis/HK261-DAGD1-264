@@ -15,6 +15,7 @@ from reconf.gateway.gateway import Gateway
 from reconf.actions import nuclei_guard as NG
 from reconf.lib import library as L, ratecheck as RC, resources as RS
 from reconf.lib.slot import Slot, slot_of
+from reconf import classify as C
 
 # Ten/IP cua cong cu lab SUY RA tu khe (reconf.lib.slot); configure(slot) doi toan bo khi chay o khe k.
 # SINK_IP: NGOAI target_cidr, chi nhan goi danh dau cua bo dem (cam bien BPF /24 khong thay).
@@ -368,7 +369,8 @@ def parse_raw_response(raw):
             hdrs[k.strip().lower()] = v.strip()
     b = body.encode("utf-8", "surrogateescape")
     return {"status": status, "headers": hdrs, "location": hdrs.get("location"),
-            "body_sha256": hashlib.sha256(b).hexdigest(), "length": len(b), "body_head": body[:65536]}
+            "body_sha256": hashlib.sha256(b).hexdigest(), "length": len(b), "body_head": body[:C.BODY_CAP],
+            "truncated": len(b) > C.BODY_CAP}
 
 
 # ---------------------------------------------------------------- vong chinh sach

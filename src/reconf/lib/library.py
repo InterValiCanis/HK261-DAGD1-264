@@ -7,10 +7,13 @@ Action thu dong (ct_log_query, passive_dns) chi doc nguon thu dong (ROE passive_
 import hashlib, json, os, re
 from urllib.parse import urljoin, urlsplit
 
+from reconf.classify import BODY_CAP  # noqa: F401  (tran chung)
 from reconf.classify import (classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label,
                              nx_suffixes)
 from reconf.schema.canonical import canon_service, canon_url
 from reconf.lib import resources as RS
+
+DOC_CAP = 4 * 1024 * 1024     # = scripts/labhttp.DOC_CAP: tai lieu phan tich nguyen khoi (OpenAPI/sitemap/robots/JS)
 
 TLS_PORTS = (443, 8443, 9443)
 NON_HTTP = {22, 53, 3306, 5432, 6379}
@@ -216,7 +219,7 @@ def vhost_sig(resp, name):
     def norm(x):
         x = (x or "").replace(name, "{h}")     # CHI thay ca ten (thay nhan dau lam hong than: 'm','login' la chuoi con)
         return _DYN.sub("#", x)
-    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:4096])
+    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:BODY_CAP])
 
 
 def targets(state, action):
@@ -405,13 +408,13 @@ def exposures_of(path, resp):
         out.add("admin_login")
     if _ADMIN.search(p):
         out.add("admin_login")
-    if st == 200 and (_DOCS.search(p) or '"openapi"' in body[:2000] or '"swagger"' in body[:2000] or "swagger-ui" in body):
+    if st == 200 and (_DOCS.search(p) or '"openapi"' in body or '"swagger"' in body or "swagger-ui" in body):
         out.add("api_docs")
     if is_listing(resp):
         out.add("dir_listing")
     if st == 200 and "# HELP" in body and "# TYPE" in body:
         out.add("metrics_unauth")
-    if st == 200 and (_README.search(p) or _JSON_VER.search(body[:4000])):
+    if st == 200 and (_README.search(p) or _JSON_VER.search(body)):
         out.add("version_disclosure")
     if _BACKUP.search(p):
         out.add("backup_config")
@@ -661,7 +664,7 @@ def plan(state, action, target, p, env):
     if action in ("robots_sitemap", "openapi_probe"):
         paths = ["/robots.txt", "/sitemap.xml"] if action == "robots_sitemap" else list(OPENAPI_PATHS)
         spec = {"kind": "http", "cap": cap, "requests": [_origin_req(k, pth, ip, rid=pth) for pth in paths],
-                "head": 1048576}
+                "head": DOC_CAP}                     # tai lieu phan tich nguyen khoi (ngoai le khai bao)
 
         def apply(res):
             for r in res or []:

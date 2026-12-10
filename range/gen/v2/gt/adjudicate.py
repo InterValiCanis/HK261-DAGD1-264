@@ -6,7 +6,7 @@ waf_protected trong gt.json (KHONG vao mau so recall, Q2).
 """
 from reconf.classify import (  # noqa: F401  (tai xuat: oracle + test dung qua module nay)
     LABELS, Label, classify, fingerprint, matches_fp, same_origin, origin_of, is_crs_block, is_relaxed,
-    is_listing, listing_entries, header_versions, NX_TOKEN, RELAXED_STATUS)
+    is_listing, listing_entries, header_versions, NX_TOKEN, RELAXED_STATUS, BEHAVIOR_MIN, behavior_sig, nx_suffixes)
 
 
 def wildcard_is_host(name, explicit_records, vhosts, resp_default, resp_name):

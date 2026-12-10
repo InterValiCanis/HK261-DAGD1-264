@@ -1,0 +1,347 @@
+"""Kiem thanh phan voi CONTAINER THAT (moi muc <= 2 phut, mang --internal rieng cua khe COMPONENT_SLOT).
+
+    python scripts/component_check.py [juice] [ghost] [wordpress]
+    -> exports/p4/diag/component_check.{md,json}; ma thoat 0 = moi muc dat
+
+Dung CHINH compose do generator sinh cho bien the (digest, mem_limit, env, depends_on/healthcheck nhu harness), chi bat
+TAP CON dich vu can kiem; goi CHINH ham cua harness: pilot_v2.http_status / http_fetch / warm_up (lam nong),
+reconf.classify.is_listing / listing_entries (bo phan loai dung chung oracle + bo cham), attack_worker.listing_entries
+/ json_links (attacker), v2.gt.routes.normalize_route. Khong viet lai logic rieng cho kiem.
+  juice     (t01-s1): khoe -> lam nong -> /support/logs co access.log.{date}; /ftp liet ke DU tep trong image.
+  ghost     (t02-s1): MySQL healthy TRUOC khi Ghost khoi dong (depends_on service_healthy), Ghost khong restart,
+                      trang chu 200.
+  wordpress (t02-s1): seed wp-cli exit 0 -> /wp-json/ tra JSON co "routes" (than <= tran chung hoac co truncated).
+  oracle    (t01-s1): p4_run.one (GT-only, ceiling) dau-cuoi: GT lap duoc, co access.log.{date}, go sach.
+Quy tac: moi loi lo ra tren lab phai co mot kiem thanh phan (hoac test offline) tai hien TRUOC khi chay lai lab.
+"""
+import io, json, os, sys, tarfile, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+from v2 import generate as gen  # noqa: E402
+from v2.gt import routes as R  # noqa: E402
+from reconf import classify as Q1  # noqa: E402
+from reconf.lib import storage as ST  # noqa: E402
+from reconf.lib.runner import PYIMG  # noqa: E402
+from reconf.lib.slot import Slot  # noqa: E402
+import pilot_v2 as PV  # noqa: E402
+import attack_worker as AW  # noqa: E402
+
+COMPONENT_SLOT = 3
+BUDGET_S = 120
+OUT = os.path.join(ROOT, "exports", "p4", "diag", "component_check")
+DATED = "/support/logs/access.log.{date}"
+
+
+def sh(args, check=True, **kw):
+    return PV.sh(args, check=check, **kw)
+
+
+class Budget:
+    def __init__(self, s=BUDGET_S):
+        self.t0, self.s = time.monotonic(), s
+
+    def left(self):
+        return self.s - (time.monotonic() - self.t0)
+
+    def used(self):
+        return round(time.monotonic() - self.t0, 1)
+
+    def check(self, what):
+        if self.left() <= 0:
+            raise TimeoutError(f"vuot {self.s}s o buoc: {what}")
+
+
+class Env:
+    """Bien the dung o khe rieng; chi bat cac dich vu `services` (+ phu thuoc depends_on) va 1 prober."""
+
+    def __init__(self, tid, seed, services):
+        self.sl = Slot(COMPONENT_SLOT)
+        self.out, self.m, _ = gen.build(tid, seed, slot=self.sl, mode="ceiling")
+        self.cf = os.path.join(self.out, "docker-compose.yml")
+        self.services = services
+        self.prober = self.sl.c("prober")
+
+    def __enter__(self):
+        self.down()
+        self.t_up = int(time.time()) - 1
+        sh(["docker", "compose", "-f", self.cf, "up", "-d", "--quiet-pull", *self.services])
+        nets = [n for n in (self.sl.backend, self.sl.net)
+                if sh(["docker", "network", "inspect", n], check=False).returncode == 0]
+        for n in nets:                                       # chi mang --internal (khong default route)
+            if sh(["docker", "network", "inspect", "-f", "{{.Internal}}", n]).stdout.strip() != "true":
+                raise RuntimeError(f"mang {n} khong internal")
+        sh(["docker", "run", "-d", "--name", self.prober, "--cap-drop", "NET_RAW", "-v",
+            os.path.join(ROOT, "scripts") + ":/w:ro", "--network", nets[0], PYIMG, "sleep", "infinity"])
+        for n in nets[1:]:
+            sh(["docker", "network", "connect", n, self.prober])
+        if "default" in sh(["docker", "exec", self.prober, "ip", "route"]).stdout:
+            raise RuntimeError("prober co default route")
+        return self
+
+    def down(self):
+        sh(["docker", "rm", "-f", self.prober], check=False)
+        sh(["docker", "compose", "-f", self.cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
+
+    def __exit__(self, *a):
+        self.down()
+
+    def host(self, app):
+        return next(h for h in self.m["hosts"] if h["app"] == app)
+
+    def inspect(self, name):
+        return json.loads(sh(["docker", "inspect", name]).stdout)[0]
+
+
+def wait_up(env, ip, port, budget, ok=lambda st: st is not None and st not in (502, 503, 504), path="/"):
+    """Cung tieu chi khoe cua harness (p4_run.wait_healthy): status line khong phai 502/503/504."""
+    last = None
+    while budget.left() > 0:
+        last = PV.http_status(ip, port, path, "http", prober=env.prober)
+        if ok(last):
+            return last
+        time.sleep(1)
+    raise TimeoutError(f"{ip}:{port}{path} chua khoe sau {budget.s}s (status cuoi {last})")
+
+
+def deploy_facts(env, h, app):
+    ins = env.inspect(h["container"])
+    cat = gen.catalog()["apps"][app]
+    want_mem = (cat.get("deploy") or {}).get("mem_limit")
+    mem = ins["HostConfig"]["Memory"]
+    return {"image": ins["Config"]["Image"], "image_ok": ins["Config"]["Image"] == cat["image"],
+            "mem_limit_bytes": mem, "mem_limit_catalog": want_mem,
+            "mem_ok": (not want_mem) or mem == int(want_mem.rstrip("g")) * 2 ** 30,
+            "restarts": ins["RestartCount"]}
+
+
+def image_dir_listing(container, path):
+    """Ten muc truc tiep trong thu muc cua container (docker cp ra tar, khong exec) -> {'a.md', 'quarantine/'}."""
+    import subprocess
+    data = subprocess.run(["docker", "cp", f"{container}:{path}", "-"], capture_output=True, check=True).stdout
+    out = set()
+    with tarfile.open(fileobj=io.BytesIO(data)) as tf:
+        for mem in tf.getmembers():
+            parts = mem.name.split("/")
+            if len(parts) == 2 and parts[1]:
+                out.add(parts[1] + ("/" if mem.isdir() else ""))
+    return out
+
+
+# ---------------------------------------------------------------- muc kiem
+def check_juice():
+    b, res = Budget(), {"variant": "t01-s1"}
+    env = Env("t01", 1, None)
+    h = env.host("juice-shop")
+    env.services = [h["container"]]
+    with env:
+        ip, port = h["ip"], h["ports"]["http"]
+        res["health"] = wait_up(env, ip, port, b)
+        res["deploy"] = deploy_facts(env, h, "juice-shop")
+        m_sub = {"endpoints": [{"fqdn": ip, "port": port, "role": h["role"], "scheme": "http", "via": "direct"}],
+                 "hosts": [{"app": "juice-shop", "role": h["role"]}]}
+        res["warmup"] = PV.warm_up(m_sub, env.prober)                       # CHINH ham lam nong cua harness
+        b.check("warm_up")
+        r = PV.http_fetch(ip, port, "/support/logs", "http", env.prober)
+        ents = Q1.listing_entries(r.get("body_head"), "/support/logs")
+        res["support_logs"] = {"status": r.get("status"), "length": r.get("length"), "truncated": r.get("truncated"),
+                               "is_listing": Q1.is_listing(r), "routes": sorted({R.normalize_route(e) for e in ents})}
+        res["ftp"] = {}
+        want_root = image_dir_listing(h["container"], "/juice-shop/ftp")
+        # /ftp, /ftp/ va MOI thu muc con trong image (Juice viet href thu muc con KHONG co '/' cuoi -> so ten bo '/')
+        dirs = [("/ftp", want_root), ("/ftp/", want_root)] + [
+            ("/ftp/" + d.rstrip("/"), image_dir_listing(h["container"], "/juice-shop/ftp/" + d.rstrip("/")))
+            for d in sorted(want_root) if d.endswith("/")]
+        for p, want in dirs:
+            want = {w.rstrip("/") for w in want}
+            r = PV.http_fetch(ip, port, p, "http", env.prober)
+            got_q1 = {e.rstrip("/").rsplit("/", 1)[-1] for e in Q1.listing_entries(r.get("body_head"), p)}
+            got_aw = {e.rstrip("/").rsplit("/", 1)[-1] for e in AW.listing_entries(r.get("body_head"), p)}
+            res["ftp"][p] = {"status": r.get("status"), "length": r.get("length"), "declared": r.get("declared_length"),
+                             "short": r.get("short"), "truncated": r.get("truncated"), "is_listing": Q1.is_listing(r),
+                             "image_entries": sorted(want), "missing": sorted(want - got_q1),
+                             "extra": sorted(got_q1 - want), "attacker_same": got_aw == got_q1}
+        res["deploy"]["restarts"] = env.inspect(h["container"])["RestartCount"]
+    ftp_ok = all(x["is_listing"] and not x["missing"] and x["attacker_same"] for x in res["ftp"].values())
+    res["ok"] = (res["deploy"]["image_ok"] and res["deploy"]["mem_ok"] and not res["deploy"]["restarts"]
+                 and bool(res["warmup"]["ready"].get("juice-shop")) and res["support_logs"]["is_listing"]
+                 and DATED in res["support_logs"]["routes"] and ftp_ok)
+    res["seconds"] = b.used()
+    return res
+
+
+def events(env, names):
+    """Su kien Docker (start, health_status) cua cac container tu luc compose up -> [(time_nano, ten, action)]."""
+    r = sh(["docker", "events", "--since", str(env.t_up), "--until", str(int(time.time()) + 1), "--filter",
+            "type=container", "--format", "{{json .}}"])
+    out = []
+    for ln in r.stdout.splitlines():
+        e = json.loads(ln)
+        n = (e.get("Actor") or {}).get("Attributes", {}).get("name")
+        if n in names:
+            out.append((int(e.get("timeNano") or 0), n, e.get("Action") or e.get("status")))
+    return sorted(out)
+
+
+def check_ghost():
+    b, res = Budget(), {"variant": "t02-s1"}
+    env = Env("t02", 1, None)
+    h = env.host("ghost")
+    db = env.sl.c(f"db_{h['role']}")
+    env.services = [h["container"]]                                        # db keo theo depends_on
+    with env:
+        ip, port = h["ip"], h["ports"]["http"]
+        vh = (h.get("vhosts") or [{}])[0].get("fqdn") or h.get("fqdn")
+        res["health"] = wait_up(env, ip, port, b, ok=lambda st: st == 200)
+        g = env.inspect(h["container"])
+        res["deploy"] = deploy_facts(env, h, "ghost")
+        ev = events(env, {db, h["container"]})
+        first = lambda n, a: next((t for t, nm, act in ev if nm == n and act.startswith(a)), None)  # noqa: E731
+        res["db_start_ns"], res["db_healthy_ns"] = first(db, "start"), first(db, "health_status: healthy")
+        res["ghost_start_ns"] = first(h["container"], "start")
+        res["ghost_starts"] = sum(1 for _, nm, act in ev if nm == h["container"] and act == "start")
+        res["depends_on"] = env_cfg_depends(env, h["container"])
+        r = PV.http_fetch(ip, port, "/", "http", env.prober, host_header=vh)
+        res["home"] = {"status": r.get("status"), "length": r.get("length"), "truncated": r.get("truncated")}
+        res["ghost_restarts"] = g["RestartCount"]
+        res["ghost_running"] = g["State"]["Status"] == "running"
+    order_ok = (res["depends_on"] == {"condition": "service_healthy"} and None not in
+                (res["db_start_ns"], res["db_healthy_ns"], res["ghost_start_ns"])
+                and res["db_start_ns"] < res["db_healthy_ns"] <= res["ghost_start_ns"] and res["ghost_starts"] == 1)
+    if res.get("db_healthy_ns") and res.get("ghost_start_ns"):
+        res["ghost_after_db_healthy_s"] = round((res["ghost_start_ns"] - res["db_healthy_ns"]) / 1e9, 2)
+    res["order_ok"] = order_ok
+    res["ok"] = (order_ok and res["home"]["status"] == 200 and not res["ghost_restarts"] and res["ghost_running"]
+                 and res["deploy"]["image_ok"])
+    res["seconds"] = b.used()
+    return res
+
+
+def env_cfg_depends(env, svc):
+    import yaml
+    d = yaml.safe_load(open(env.cf, encoding="utf-8"))["services"][svc].get("depends_on") or {}
+    return next(iter(d.values())) if isinstance(d, dict) and d else d
+
+
+def check_wordpress():
+    b, res = Budget(), {"variant": "t02-s1"}
+    env = Env("t02", 1, None)
+    h = env.host("wordpress")
+    seed = next(s["container"] for s in env.m["sidecars"] if s["kind"] == "wp_seed" and s["for"] == h["role"])
+    env.services = [h["container"], seed]
+    with env:
+        ip, port = h["ip"], h["ports"]["http"]
+        res["health"] = wait_up(env, ip, port, b)
+        while b.left() > 0:                                               # = p4_run.wait_healthy: seed exit 0
+            st = sh(["docker", "inspect", "-f", "{{.State.Status}} {{.State.ExitCode}}", seed]).stdout.split()
+            if st[:1] == ["exited"]:
+                break
+            time.sleep(1)
+        res["seed"] = st
+        b.check("wp_seed")
+        vh = (h.get("vhosts") or [{}])[0].get("fqdn") or h.get("fqdn")
+        r = PV.http_fetch(ip, port, "/wp-json/", "http", env.prober, host_header=vh)
+        body = r.get("body_head") or ""
+        try:
+            doc = json.loads(body)
+            parsed = True
+        except ValueError:
+            doc, parsed = {}, False
+        links = AW.json_links(body)                                      # CHINH ham trich duong dan cua attacker
+        res["wp_json"] = {"status": r.get("status"), "length": r.get("length"), "truncated": r.get("truncated"),
+                          "parsed_whole": parsed, "routes": len((doc or {}).get("routes") or {}),
+                          "json_links": len(links), "sample": links[:5]}
+        res["deploy"] = deploy_facts(env, h, "wordpress")
+    w = res["wp_json"]
+    res["ok"] = (res["seed"] == ["exited", "0"] and w["status"] == 200 and w["parsed_whole"] and w["routes"] > 0
+                 and w["json_links"] > 0 and not w["truncated"] and res["deploy"]["image_ok"])
+    res["seconds"] = b.used()
+    return res
+
+
+def check_oracle():
+    """Oracle GT dau-cuoi tren t01-s1 (khe COMPONENT_SLOT, ceiling): CHINH p4_run.one (compose up, wait_healthy,
+    warm_up, gt_oracle.run, go sach) - xuat vao diag/component_oracle, KHONG dung du lieu vong 0.
+    Tai hien loi lan xac nhan 3 (gt_oracle goi A.nx_suffixes/behavior_sig/BEHAVIOR_MIN khong co trong adjudicate)."""
+    import p4_run as P
+    b, res = Budget(), {"variant": "t01-s1"}
+    P.configure_slot(COMPONENT_SLOT)
+    old = P.EXP
+    P.EXP = os.path.join(ROOT, "exports", "p4", "diag", "component_oracle")
+    try:
+        r = P.one("t01", 1, lib=False, mode="ceiling")
+    finally:
+        P.EXP = old
+    res.update({k: r.get(k) for k in ("status", "startup_s", "gt_counts", "clean", "restarts")})
+    res["error"] = (r.get("error") or "")[-1200:] or None
+    gt = {}
+    if r.get("status") == "ok":
+        gt = json.load(open(os.path.join(ROOT, r["export_dir"], "gt.json"), encoding="utf-8"))
+    routes = {f["attributes"].get("route") for f in gt.get("facts", []) if f["type"] == "endpoint"}
+    res["dated_log"] = DATED in routes
+    res["behavior_fp_probes"] = sum(1 for ln in open(os.path.join(ROOT, r["export_dir"], "gt_audit.jsonl"),
+                                                     encoding="utf-8") if '"sig"' in ln) if gt else 0
+    ls = [json.loads(ln) for ln in open(os.path.join(ROOT, r["export_dir"], "gt_audit.jsonl"), encoding="utf-8")
+          if '"listing_source"' in ln] if gt else []
+    res["listing_sources"] = [{k: x.get(k) for k in ("url", "front_length", "front_declared", "backend_length",
+                                                    "entries_front", "entries_backend", "source")} for x in ls]
+    res["seconds"] = b.used()
+    res["ok"] = (r.get("status") == "ok" and res["dated_log"] and bool(r.get("clean")) and res["seconds"] <= BUDGET_S
+                 and res["behavior_fp_probes"] > 0 and all(x["source"] == "backend" for x in res["listing_sources"]))
+    return res
+
+
+CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle}
+
+
+def render(out):
+    md = ["# Kiem thanh phan voi container that", "",
+          f"Khe {COMPONENT_SLOT} (mang --internal rieng), compose do generator sinh, tap con dich vu; ham harness "
+          "(pilot_v2.warm_up/http_fetch, reconf.classify, attack_worker). Ngan sach moi muc "
+          f"{BUDGET_S} s.", "", "| muc | dat | giay | chi tiet |", "|---|---|---|---|"]
+    for k, r in out.items():
+        if k == "juice":
+            d = (f"warm-up {r.get('warmup', {}).get('ready')}; /support/logs routes {r.get('support_logs', {}).get('routes')}"
+                 "; " + "; ".join(f"{p}: {len(x['image_entries'])} tep image, thieu {x['missing']}, than {x['length']}/"
+                                  f"khai {x['declared']}" for p, x in (r.get('ftp') or {}).items())
+                 + f"; image ok {r.get('deploy', {}).get('image_ok')}, mem {r.get('deploy', {}).get('mem_limit_bytes')}"
+                   f", restart {r.get('deploy', {}).get('restarts')}")
+        elif k == "ghost":
+            d = (f"MySQL start->healthy {((r.get('db_healthy_ns') or 0) - (r.get('db_start_ns') or 0)) / 1e9:.1f}s, "
+                 f"Ghost start sau healthy {r.get('ghost_after_db_healthy_s')}s (so lan start {r.get('ghost_starts')})"
+                 f" [docker events]; depends_on "
+                 f"{r.get('depends_on')}; home {r.get('home')}; restart {r.get('ghost_restarts')}")
+        elif k == "wordpress":
+            d = f"seed {r.get('seed')}; /wp-json/ {r.get('wp_json')}"
+        else:
+            d = (f"status {r.get('status')}; GT {r.get('gt_counts')}; access.log.{{date}} {r.get('dated_log')}; "
+                 f"mau van tay hanh vi trong audit {r.get('behavior_fp_probes')}; sach {r.get('clean')}; liet ke bi proxy "
+                 "cat -> backend: " + "; ".join(f"{x['url']} front {x['front_length']}/{x['front_declared']} B, "
+                                               f"{x['entries_front']}->{x['entries_backend']} muc ({x['source']})"
+                                               for x in r.get("listing_sources") or []))
+        md.append(f"| {k} | {r.get('ok')} | {r.get('seconds')} | {d if r.get('ok') is not None else r.get('error')} |")
+    for k, r in out.items():
+        if r.get("error"):
+            md += ["", f"## {k}: loi", "", "```", str(r["error"])[-1500:], "```"]
+    return "\n".join(md) + "\n"
+
+
+def main(argv):
+    only = [a for a in argv[1:] if a in CHECKS] or list(CHECKS)
+    out = {}
+    for k in only:
+        t0 = time.monotonic()
+        try:
+            out[k] = CHECKS[k]()
+        except Exception as ex:  # noqa: BLE001
+            import traceback
+            out[k] = {"ok": False, "error": traceback.format_exc()[-2500:] + (getattr(ex, "stderr", "") or "")[-500:],
+                      "seconds": round(time.monotonic() - t0, 1)}
+        print(k, out[k].get("ok"), out[k].get("seconds"), flush=True)
+    ST.write_json_atomic(OUT + ".json", out)
+    ST.write_text_atomic(OUT + ".md", render(out))
+    return 0 if all(r.get("ok") for r in out.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

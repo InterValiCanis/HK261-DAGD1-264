@@ -9,12 +9,18 @@ import hashlib, http.client, json, ssl, sys, time
 
 UA = "Mozilla/5.0 (range-lab-oracle)"
 MAX_BODY = 4 * 1024 * 1024
+# TRAN CHUNG cho moi QUYET DINH dua tren than (phan loai, soft-404, liet ke thu muc, trich link, cong nghe, exposure,
+# lam nong) - oracle, bo cham va attacker dung CUNG tran (Q1). = reconf.classify.BODY_CAP (test kiem trung).
+BODY_CAP = 256 * 1024
+# Ngoai le khai bao: tai lieu PHAN TICH NGUYEN KHOI (JS bundle, OpenAPI, sitemap/robots, nguon thu dong JSON) - attacker,
+# oracle khong co doi ung; cat giua chung lam hong JSON / mat duong dan. Bang MAX_BODY (gioi han doc thuc te truoc day).
+DOC_CAP = MAX_BODY
+LOG_HEAD = 4096                       # CHI phan luu log (res_*.json cua oracle) bi cat ngan
 
 
 DEFAULT_PORT = {"http": 80, "https": 443}
-# --head (lam nong): danh sach /support/logs cua Juice Shop (serve-index) nhung style.css 4610 B + icon base64 vao
-# <style> TRUOC danh sach tep -> ten tep nam sau byte ~6800, ngoai 4 KiB mac dinh.
-WARM_HEAD = 256 * 1024
+# Vi du goc loi: /support/logs cua Juice Shop (serve-index) nhung style.css 4610 B + icon base64 vao <style> TRUOC
+# danh sach tep -> ten tep nam sau byte ~6800 (ngoai 4 KiB cu).
 
 
 def host_value(host, scheme, port):
@@ -26,7 +32,7 @@ def host_value(host, scheme, port):
     return host if int(port) == DEFAULT_PORT.get(scheme) else f"{host}:{port}"
 
 
-def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method="GET", headers=None, head=4096):
+def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method="GET", headers=None, head=BODY_CAP):
     host_header = host_value(host_header or connect_host, scheme, port)
     t0 = time.monotonic()
     try:
@@ -54,6 +60,8 @@ def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method
                 "body_sha256": hashlib.sha256(body).hexdigest(), "length": len(body),
                 # than ngan hon Content-Length da khai: muc tieu/proxy cat phan hoi (chi ghi nhan, khong doi hanh vi)
                 "declared_length": declared, "short": declared is not None and len(body) < declared,
+                # truncated: than (da doc, toi MAX_BODY) dai hon phan dung de quyet dinh -> quyet dinh tren tien to
+                "truncated": len(body) > head, "read_capped": len(body) >= MAX_BODY,
                 "body_head": body[:head].decode("utf-8", "replace"), "ms": int((time.monotonic() - t0) * 1000)}
     except Exception as e:  # noqa: BLE001
         return {"status": None, "error": f"{type(e).__name__}: {e}"[:300], "ms": int((time.monotonic() - t0) * 1000)}
@@ -63,7 +71,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     keep_head = "--head" in a                 # lam nong: can than (danh sach /support/logs) de biet app da ghi log
     a = [x for x in a if x != "--head"]
-    r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None, head=WARM_HEAD if keep_head else 4096)
+    r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None, head=BODY_CAP)
     if not keep_head:
         r.pop("body_head", None)
     print(json.dumps(r))
