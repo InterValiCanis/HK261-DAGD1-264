@@ -244,6 +244,7 @@ def run_library(out, m, edir, prefix=False):
         res["recall_relaxed"], _, _ = SC.recall(rel, st.facts, relaxed_facts=st.relaxed_facts, mode="relaxed")
         res["relaxed_found"] = SC.relaxed_found(rel, gt, st.facts, st.relaxed_facts)
         res["unreachable_main"] = SC.unreachable(gt, st.facts, st)
+        res["listing_truncated"] = listing_truncated_report(st)
         res["attacker_facts"] = dict(Counter(t for t, _ in st.facts))
         ST.write_json_atomic(os.path.join(edir, "attacker_facts.json"),
                              [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
@@ -327,6 +328,12 @@ def prefix_verdict(full_ex, small_ex, pref_facts, small_facts):
                     only_prefix=sorted(map(list, pref_facts - small_facts))[:20],
                     only_small=sorted(map(list, small_facts - pref_facts))[:20])
     return {"ok": True, "mode": "exact"}
+
+
+def listing_truncated_report(st):
+    """Trang liet ke attacker nhan bi cat (moi run): so lan + chi tiet. Bao rieng, KHONG tinh la lech."""
+    pages = [{"origin": k, "path": p, **v} for (k, p), v in sorted(st.listing_truncated.items())]
+    return {"n": len(pages), "pages": pages}
 
 
 def prefix_test(lab, m, full_log, edir):
@@ -527,6 +534,7 @@ def run_batch(pairs, mode, prefix=False, fail_fast=True, runner=None, path=None,
             brief["lib"] = {k: lb.get(k) for k in ("C_lib_actual", "C_lib_cmax", "n_invocations", "wall_s", "not_run")}
             brief["lib"]["macro_main"] = lb["recall_main"]["macro"]
             brief["lib"]["macro_relaxed"] = lb["recall_relaxed"]["macro"]
+            brief["lib"]["listing_truncated"] = (lb.get("listing_truncated") or {}).get("n")
             brief["lib"]["violations"] = {a: p["violations"] for a, p in lb["per_action"].items() if p["violations"]}
         print(json.dumps(brief, default=str), flush=True)
         done.append((tid, seed, r.get("status")))

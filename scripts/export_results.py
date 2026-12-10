@@ -71,7 +71,7 @@ def git(args, cwd):
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
 
 
-def commit_branch(repo, branch, fill, message, push=False):
+def commit_branch(repo, branch, fill, message, push=False, force=False):
     """Tao nhanh mo coi `branch` trong worktree tam, fill(thu_muc) chep noi dung, commit 1 dong; -> sha."""
     tmp = tempfile.mkdtemp(prefix="results_wt_")
     wt = os.path.join(tmp, "wt")
@@ -88,7 +88,7 @@ def commit_branch(repo, branch, fill, message, push=False):
         git(["commit", "-q", "-m", message], wt)
         sha = git(["rev-parse", "HEAD"], wt)
         if push:
-            git(["push", "-q", "origin", f"{branch}:{branch}"], wt)
+            git(["push", "-q", "origin", ("+" if force else "") + f"{branch}:{branch}"], wt)
         return sha
     finally:
         git(["worktree", "remove", "--force", wt], repo)

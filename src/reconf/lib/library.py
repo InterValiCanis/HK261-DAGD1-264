@@ -158,6 +158,9 @@ class State:
         # CHI bo cham doc (policy/tien dieu kien KHONG doc): endpoint nhan relaxed_exists (400/422/500/501 khac
         # soft-404) -> doi xung voi tang GT relaxed. Khong vao facts/seen/cands -> hanh vi chinh sach khong doi.
         self.relaxed_facts = {}         # ("endpoint", value) -> {"step", "action", "attrs"}
+        # trang liet ke attacker nhan BI CAT (than < Content-Length da khai, hoac > BODY_CAP): attacker khong co duong
+        # backend -> listing_source = "front_truncated" (oracle: lay lai tu backend). Chi ghi nhan, khong doi hanh vi.
+        self.listing_truncated = {}     # (okey, duong dan) -> {length, declared, short, truncated, entries, source}
         self.done = set()
         self.step = 0
 
@@ -463,6 +466,11 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     if is_listing(resp):
         ents = listing_entries(resp.get("body_head"), urlsplit(path).path)
         state.listings.setdefault(k, {})[urlsplit(path).path] = ents
+        if resp.get("short") or resp.get("truncated"):
+            state.listing_truncated[(k, urlsplit(path).path)] = {
+                "length": resp.get("length"), "declared": resp.get("declared_length"), "short": bool(resp.get("short")),
+                "truncated": bool(resp.get("truncated")), "entries": len(ents), "listing_source": "front_truncated",
+                "action": action}
         for e in ents:
             if not e.lower().endswith(STATIC_EXT):
                 state.cands.setdefault(k, set()).add(e)

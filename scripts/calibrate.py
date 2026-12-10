@@ -1,0 +1,138 @@
+"""Hieu chuan MOT may (chay tren moi may, cung commit): kiem GT on dinh + mot run do tran, xuat goi calib.
+
+    python scripts/calibrate.py [--slot 1] [--gap 180] [--push] [--replace]
+
+Buoc (fail-fast; khong tu chay lai):
+  1. GT t01-s1 HAI lan (moi lan dung/ha lab rieng, cach --gap giay, khe --slot, ceiling) -> hai gt.json phai GIONG HET
+     (facts + counts + waf_protected; route da chuan hoa {date}; bo khoi 'oracle' co thoi diem).
+  2. Do tran t01-s1 --mode ceiling MOT lan (thu vien day du, cung khe) - chi khi buoc 1 dat.
+  3. Goi exports/calib/<machine_id>/: gt_run1.json, gt_run2.json, gt_audit_run{1,2}.jsonl, lib_result.json,
+     attacker_facts.json, run_manifest.json, machine_profile.json, calib.json (tom tat) -> nhanh mo coi
+     results/<machine_id>-calib (commit 1 dong; --push de day; --replace ghi de nhanh cu cua chinh may nay).
+Du lieu vong 0 (exports/p4/<v>, build/<v>) KHONG bi dung: moi output o exports/p4/calib_work/ va build/<v>@s<k>.
+So 3 may: python scripts/compare_runs.py --calib results/may-nha-calib results/azure-calib results/oracle-calib
+"""
+import json, os, shutil, subprocess, sys, time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+from reconf.lib import hostenv as HE, storage as ST  # noqa: E402
+
+TID, SEED = "t01", 1
+WORK = os.path.join(ROOT, "exports", "p4", "calib_work")
+PKG = os.path.join(ROOT, "exports", "calib")
+
+
+def branch(mid):
+    return f"results/{mid}-calib"
+
+
+def _audit_kinds(path, kind):
+    if not os.path.exists(path):
+        return []
+    return [json.loads(ln) for ln in open(path, encoding="utf-8") if f'"{kind}"' in ln]
+
+
+def gt_twice(P, gap, sleep=time.sleep):
+    """-> (ok, so sanh, [res run1, res run2]). Dung CHINH p4_run.one (GT-only) + p4_gt_stability.compare."""
+    import p4_gt_stability as GS
+    runs = []
+    for i in (1, 2):
+        P.EXP = os.path.join(WORK, f"gt_run{i}")
+        shutil.rmtree(P.EXP, ignore_errors=True)
+        os.makedirs(P.EXP)
+        r = P.one(TID, SEED, lib=False, mode="ceiling")
+        runs.append(r)
+        if r.get("status") != "ok":
+            return False, {"error": f"gt run{i}: {r.get('status')}", "detail": (r.get("error") or "")[-1500:]}, runs
+        if i == 1:
+            sleep(gap)
+    g = [json.load(open(os.path.join(ROOT, r["export_dir"], "gt.json"), encoding="utf-8")) for r in runs]
+    cmp = GS.compare(*g)
+    return cmp["identical"] and all(cmp["dated_log"]), cmp, runs
+
+
+def ceiling(P):
+    P.EXP = os.path.join(WORK, "ceiling")
+    shutil.rmtree(P.EXP, ignore_errors=True)
+    os.makedirs(P.EXP)
+    return P.one(TID, SEED, lib=True, mode="ceiling")
+
+
+def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
+    d = os.path.join(dest, mid)
+    shutil.rmtree(d, ignore_errors=True)
+    os.makedirs(d)
+    for i, r in enumerate(runs, 1):
+        e = os.path.join(ROOT, r["export_dir"])
+        shutil.copy(os.path.join(e, "gt.json"), os.path.join(d, f"gt_run{i}.json"))
+        shutil.copy(os.path.join(e, "gt_audit.jsonl"), os.path.join(d, f"gt_audit_run{i}.jsonl"))
+    ce = os.path.join(ROOT, cr["export_dir"]) if cr else None
+    for f in ("lib_result.json", "attacker_facts.json", "run_manifest.json"):
+        if ce and os.path.exists(os.path.join(ce, f)):
+            shutil.copy(os.path.join(ce, f), os.path.join(d, f))
+    prof = os.path.join(ROOT, "exports", "machine_profile.json")
+    if os.path.exists(prof):
+        shutil.copy(prof, os.path.join(d, "machine_profile.json"))
+    lib = (cr or {}).get("library") or {}
+    man = json.load(open(os.path.join(d, "run_manifest.json"), encoding="utf-8")) \
+        if os.path.exists(os.path.join(d, "run_manifest.json")) else {}
+    summary = {
+        "machine_id": mid, "commit": commit, "slot": slot, "gap_s": gap, "variant": f"{TID}-s{SEED}",
+        "gt_stable": bool(cmp.get("identical")) and all(cmp.get("dated_log") or [False]),
+        "gt_compare": {k: cmp.get(k) for k in ("identical", "counts", "dated_log", "only_run1", "only_run2", "error")},
+        "oracle_listing_source": [[{k: x.get(k) for k in ("url", "front_length", "front_declared", "entries_front",
+                                                          "entries_backend", "source")}
+                                   for x in _audit_kinds(os.path.join(d, f"gt_audit_run{i}.jsonl"), "listing_source")]
+                                  for i in (1, 2)],
+        "warmup": [r.get("warmup", {}).get("ready") for r in runs],
+        "ceiling": None if not cr else {
+            "status": cr.get("status"), "C_lib_actual": lib.get("C_lib_actual"), "wall_s": lib.get("wall_s"),
+            "library_config_sha256": lib.get("library_config_sha256"), "rate_check": man.get("rate_check"),
+            "kernel_drops": (man.get("sniffer") or {}).get("kernel_drops"),
+            "listing_truncated": (lib.get("listing_truncated") or {}).get("n")},
+    }
+    ST.write_json_atomic(os.path.join(d, "calib.json"), summary)
+    return d, summary
+
+
+def main(argv):
+    opt = lambda n, dflt: argv[argv.index(n) + 1] if n in argv else dflt  # noqa: E731
+    slot, gap = int(opt("--slot", "1")), int(opt("--gap", "180"))
+    mid = HE.machine_id()
+    commit = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=no"], capture_output=True,
+                      text=True).stdout.strip():
+        raise SystemExit("DUNG: cay git co thay doi chua commit (calib phai dung dung commit)")
+    if HE.free_guard_gb() < 6:
+        raise SystemExit(f"DUNG: dia trong {HE.free_guard_gb()} GB < 6")
+    import p4_run as P
+    P.configure_slot(slot)
+    t0 = time.time()
+    ok, cmp, runs = gt_twice(P, gap)
+    print(json.dumps({"gt_stable": ok, **{k: cmp.get(k) for k in ("identical", "dated_log", "counts", "error")}},
+                     ensure_ascii=False), flush=True)
+    cr = ceiling(P) if ok else None
+    if cr:
+        print(json.dumps({"ceiling": cr.get("status")}), flush=True)
+    d, summary = package(mid, runs if ok else [r for r in runs if r.get("status") == "ok"], cr, cmp, slot, gap,
+                         commit)
+    summary["wall_s"] = round(time.time() - t0, 1)
+    ST.write_json_atomic(os.path.join(d, "calib.json"), summary)
+
+    import export_results as ER
+    br = branch(mid)
+    if "--replace" in argv:
+        subprocess.run(["git", "-C", ROOT, "branch", "-D", br], capture_output=True)
+
+    def fill(wt):
+        shutil.copytree(d, os.path.join(wt, "calib", mid))
+    sha = ER.commit_branch(ROOT, br, fill, f"calib: {mid} {TID}-s{SEED} @ {commit[:12]}", push="--push" in argv,
+                           force="--replace" in argv)
+    print(json.dumps({"branch": br, "sha": sha, "package": os.path.relpath(d, ROOT).replace(os.sep, "/"),
+                      "gt_stable": summary["gt_stable"], "ceiling": (summary["ceiling"] or {}).get("status")}))
+    return 0 if ok and cr and cr.get("status") == "ok" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

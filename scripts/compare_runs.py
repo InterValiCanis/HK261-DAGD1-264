@@ -13,7 +13,7 @@ Dat = fact giong het VA chi phi lech <= COST_TOL VA khong may nao rot goi (>0).
 import json, os, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "src")]
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "scripts")]
 from reconf.lib import storage as ST  # noqa: E402
 
 COST_TOL = 0.02          # lech chi phi thuc tuong doi toi da so voi may tham chieu
@@ -80,7 +80,129 @@ def render(rep):
     return "\n".join(md) + "\n"
 
 
+# ---------------------------------------------------------------- --calib: goi calib/<may>/ cua scripts/calibrate.py
+RATE_WORKER_MAX = 41
+
+
+def _unmap(slot, obj):
+    """Doi IP khe -> khe 0 trong moi chuoi (fact GT / fact attacker) de so giua may dung khe khac nhau."""
+    from reconf.lib.slot import Slot
+    sl = Slot(slot or 0)
+    return json.loads(sl.unmap_ip(json.dumps(obj, sort_keys=True)))
+
+
+def gt_key(gt, slot):
+    g = _unmap(slot, {"facts": gt["facts"], "counts": gt["counts"], "waf_protected": gt.get("waf_protected")})
+    return {"counts": g["counts"], "facts": sorted(json.dumps(f, sort_keys=True) for f in g["facts"]),
+            "waf_protected": g["waf_protected"]}
+
+
+def load_calib(d):
+    c = _j(d, "calib.json") or {}
+    slot = c.get("slot")
+    gt = _j(d, "gt_run1.json")
+    facts = _j(d, "attacker_facts.json") or []
+    return {"calib": c, "slot": slot, "gt": gt_key(gt, slot) if gt else None,
+            "facts": {(f["type"], f["value"]) for f in _unmap(slot, [{"type": f["type"], "value": f["value"]}
+                                                                    for f in facts])},
+            "lib": _j(d, "lib_result.json") or {}, "man": _j(d, "run_manifest.json") or {}}
+
+
+def compare_calib(items):
+    """items: [(may, load_calib())]; may dau = tham chieu. -> bao cao {ok, rows}."""
+    ref_name, ref = items[0]
+    rows = []
+    for name, x in items:
+        c, ce = x["calib"], x["calib"].get("ceiling") or {}
+        rc = x["man"].get("rate_check") or ce.get("rate_check") or {}
+        drops = (x["man"].get("sniffer") or {}).get("kernel_drops")
+        gt_diff = None
+        if x["gt"] and ref["gt"]:
+            a, b = set(ref["gt"]["facts"]), set(x["gt"]["facts"])
+            gt_diff = {"only_ref": sorted(a - b)[:20], "only_this": sorted(b - a)[:20],
+                       "counts_equal": ref["gt"]["counts"] == x["gt"]["counts"]}
+        checks = {
+            "commit": c.get("commit") == ref["calib"].get("commit"),
+            "config": ce.get("library_config_sha256") == (ref["calib"].get("ceiling") or {}).get("library_config_sha256"),
+            "gt_stable_on_machine": bool(c.get("gt_stable")),
+            "gt_equal": x["gt"] is not None and x["gt"] == ref["gt"],
+            "ceiling_ok": ce.get("status") == "ok",
+            "facts_equal": bool(x["facts"]) and x["facts"] == ref["facts"],
+            "cost_equal": x["lib"].get("C_lib_actual") is not None
+                          and x["lib"].get("C_lib_actual") == ref["lib"].get("C_lib_actual"),
+            "worker_rate": (rc.get("worker_net_max_1s") is not None
+                            and rc["worker_net_max_1s"] <= min(RATE_WORKER_MAX, rc.get("threshold_worker") or 99)),
+            "drops_zero": drops == 0,
+        }
+        rows.append({"machine": name, "ok": all(checks.values()), "checks": checks,
+                     "cost": x["lib"].get("C_lib_actual"), "wall_s": x["lib"].get("wall_s"),
+                     "facts": len(x["facts"]), "worker_max_1s": rc.get("worker_net_max_1s"), "kernel_drops": drops,
+                     "facts_extra": sorted(x["facts"] - ref["facts"])[:30],
+                     "facts_missing": sorted(ref["facts"] - x["facts"])[:30], "gt_diff": gt_diff,
+                     # bao RIENG, khong tinh la lech: trang liet ke bi cat (oracle -> backend; attacker -> front)
+                     "truncated_oracle": [len(r) for r in c.get("oracle_listing_source") or []],
+                     "truncated_attacker": ce.get("listing_truncated")})
+    return {"reference": ref_name, "ok": all(r["ok"] for r in rows), "rows": rows}
+
+
+def render_calib(rep):
+    cols = ["commit", "config", "gt_stable_on_machine", "gt_equal", "ceiling_ok", "facts_equal", "cost_equal",
+            "worker_rate", "drops_zero"]
+    md = [f"# Hieu chuan nhieu may - goi calib (tham chieu: {rep['reference']})", "",
+          f"KET QUA: {'DAT' if rep['ok'] else 'LECH'}", "",
+          "| may | ket qua | " + " | ".join(cols) + " | chi phi thuc | fact | max worker 1 s | goi rot | "
+          "trang bi cat oracle (run1, run2) | trang bi cat attacker |",
+          "|---" * (len(cols) + 8) + "|"]
+    for r in rep["rows"]:
+        md.append(f"| {r['machine']} | {'DAT' if r['ok'] else 'LECH'} | "
+                  + " | ".join("ok" if r["checks"][c] else "**LECH**" for c in cols)
+                  + f" | {r['cost']} | {r['facts']} | {r['worker_max_1s']} | {r['kernel_drops']} | "
+                    f"{r['truncated_oracle']} | {r['truncated_attacker']} |")
+    for r in rep["rows"]:
+        if not r["ok"]:
+            md += ["", f"## {r['machine']}: chi tiet lech", "", "```",
+                   json.dumps({k: r[k] for k in ("checks", "facts_extra", "facts_missing", "gt_diff")},
+                              ensure_ascii=False, indent=1, default=list)[:6000], "```"]
+    md += ["", "Trang liet ke bi cat (Content-Length lech cua Juice Shop): bao rieng, KHONG tinh la lech. Oracle lay lai "
+           "tu backend (audit listing_source); attacker chi co front (lib_result.listing_truncated)."]
+    return "\n".join(md) + "\n"
+
+
+def calib_sources(refs, from_dirs=False):
+    """refs: thu muc calib/<may> (hoac goc chua calib/) hoac ten nhanh results/<may>-calib -> [(may, thu muc)]."""
+    import tempfile
+    out = []
+    for ref in refs:
+        root = ref
+        if not from_dirs and not os.path.isdir(ref):
+            import merge_results as MR
+            root = MR.load_branch(ref, tempfile.mkdtemp(prefix="calib_"))
+        if os.path.exists(os.path.join(root, "calib.json")):
+            out.append((os.path.basename(os.path.normpath(root)), root))
+        else:
+            base = os.path.join(root, "calib")
+            out += [(m, os.path.join(base, m)) for m in sorted(os.listdir(base))]
+    return out
+
+
+def main_calib(argv):
+    opt = lambda n, d=None: argv[argv.index(n) + 1] if n in argv else d  # noqa: E731
+    refs = [a for a in argv[1:] if not a.startswith("--") and a != opt("--out")]
+    items = [(m, load_calib(d)) for m, d in calib_sources(refs, "--from-dirs" in argv)]
+    if len(items) < 2:
+        raise SystemExit("--calib can >= 2 goi may")
+    rep = compare_calib(items)
+    out = opt("--out", os.path.join(ROOT, "exports", "p4", "diag", "calib_compare"))
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    ST.write_json_atomic(out + ".json", rep)
+    ST.write_text_atomic(out + ".md", render_calib(rep))
+    print(render_calib(rep))
+    return 0 if rep["ok"] else 1
+
+
 def main(argv):
+    if "--calib" in argv:
+        return main_calib([a for a in argv if a != "--calib"])
     opt = lambda n, d=None: argv[argv.index(n) + 1] if n in argv else d  # noqa: E731
     pairs = [a.split("=", 1) for a in argv[1:] if "=" in a and not a.startswith("--")]
     if len(pairs) < 2:
