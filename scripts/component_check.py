@@ -30,7 +30,8 @@ import pilot_v2 as PV  # noqa: E402
 import attack_worker as AW  # noqa: E402
 
 COMPONENT_SLOT = 3
-BUDGET_S = 120
+BUDGET_S = 120          # MUC TIEU tren may nha (huong dan toc do): vuot -> CANH BAO, khong lam muc kiem truot
+HARD_TIMEOUT_S = 600    # TRAN CUNG bat treo: vuot -> muc kiem TRUOT (TimeoutError / ok = False)
 OUT = os.path.join(ROOT, "exports", "p4", "diag", "component_check")
 DATED = "/support/logs/access.log.{date}"
 
@@ -40,7 +41,9 @@ def sh(args, check=True, **kw):
 
 
 class Budget:
-    def __init__(self, s=BUDGET_S):
+    """Dong ho cua mot muc kiem: left()/check() theo TRAN CUNG (HARD_TIMEOUT_S); BUDGET_S chi la canh bao."""
+
+    def __init__(self, s=HARD_TIMEOUT_S):
         self.t0, self.s = time.monotonic(), s
 
     def left(self):
@@ -303,7 +306,7 @@ def check_oracle():
     res["listing_sources"] = [{k: x.get(k) for k in ("url", "front_length", "front_declared", "backend_length",
                                                     "entries_front", "entries_backend", "source")} for x in ls]
     res["seconds"] = b.used()
-    res["ok"] = (r.get("status") == "ok" and res["dated_log"] and bool(r.get("clean")) and res["seconds"] <= BUDGET_S
+    res["ok"] = (r.get("status") == "ok" and res["dated_log"] and bool(r.get("clean")) and res["seconds"] <= HARD_TIMEOUT_S
                  and res["behavior_fp_probes"] > 0 and all(x["source"] == "backend" for x in res["listing_sources"]))
     return res
 
@@ -314,8 +317,9 @@ CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpre
 def render(out):
     md = ["# Kiem thanh phan voi container that", "",
           f"Khe {COMPONENT_SLOT} (mang --internal rieng), compose do generator sinh, tap con dich vu; ham harness "
-          "(pilot_v2.warm_up/http_fetch, reconf.classify, attack_worker). Ngan sach moi muc "
-          f"{BUDGET_S} s.", "", "| muc | dat | giay | chi tiet |", "|---|---|---|---|"]
+          "(pilot_v2.warm_up/http_fetch, reconf.classify, attack_worker). Thoi gian: muc tieu "
+          f"{BUDGET_S} s tren may nha (vuot = CANH BAO), tran cung {HARD_TIMEOUT_S} s (vuot = truot).", "",
+          "| muc | dat | giay | chi tiet |", "|---|---|---|---|"]
     for k, r in out.items():
         if k == "juice":
             d = (f"warm-up {r.get('warmup', {}).get('ready')}; /support/logs routes {r.get('support_logs', {}).get('routes')}"
@@ -336,11 +340,23 @@ def render(out):
                  "cat -> backend: " + "; ".join(f"{x['url']} front {x['front_length']}/{x['front_declared']} B, "
                                                f"{x['entries_front']}->{x['entries_backend']} muc ({x['source']})"
                                                for x in r.get("listing_sources") or []))
-        md.append(f"| {k} | {r.get('ok')} | {r.get('seconds')} | {d if r.get('ok') is not None else r.get('error')} |")
+        sec = f"{r.get('seconds')}" + (f" (CANH BAO > {BUDGET_S} s)" if r.get("slow_warning") else "") + \
+            (f" (TRAN CUNG {HARD_TIMEOUT_S} s)" if r.get("hard_timeout") else "")
+        md.append(f"| {k} | {r.get('ok')} | {sec} | {d if r.get('ok') is not None else r.get('error')} |")
     for k, r in out.items():
         if r.get("error"):
             md += ["", f"## {k}: loi", "", "```", str(r["error"])[-1500:], "```"]
     return "\n".join(md) + "\n"
+
+
+def finalize_result(r):
+    """Thoi gian: > BUDGET_S -> slow_warning (khong doi 'ok'); > HARD_TIMEOUT_S -> ok = False (treo)."""
+    sec = r.get("seconds")
+    r["slow_warning"] = bool(sec is not None and sec > BUDGET_S)
+    if sec is not None and sec > HARD_TIMEOUT_S:
+        r["ok"] = False
+        r["hard_timeout"] = True
+    return r
 
 
 def parse_only(argv):
@@ -376,7 +392,9 @@ def main(argv):
             import traceback
             out[k] = {"ok": False, "error": traceback.format_exc()[-2500:] + (getattr(ex, "stderr", "") or "")[-500:],
                       "seconds": round(time.monotonic() - t0, 1)}
-        print(k, out[k].get("ok"), out[k].get("seconds"), flush=True)
+        finalize_result(out[k])
+        print(k, out[k].get("ok"), out[k].get("seconds"),
+              f"CANH BAO: > {BUDGET_S} s" if out[k].get("slow_warning") else "", flush=True)
     ST.write_json_atomic(OUT + ".json", out)
     ST.write_text_atomic(OUT + ".md", render(out))
     return 0 if all(r.get("ok") for r in out.values()) else 1

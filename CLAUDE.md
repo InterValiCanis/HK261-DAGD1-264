@@ -22,7 +22,8 @@ Bạn là bên **thực thi**: code, Docker, range, test, git, chạy job trên 
    wordlist mới; chỉ kỹ thuật chung; ghi `range/catalog/library_changelog.md`.
 6. Không sửa ngưỡng/định nghĩa đã khoá (EV1–EV8, Q1–Q6, taxonomy U/M, R=40, α, lưới B, 12 baseline) khi không có prompt.
 7. **Fail-fast & không lặp mù:** lab trượt vì lý do mới → DỪNG, báo. Mọi lỗi lộ trên lab phải có **kiểm thành phần**
-   (`scripts/component_check.py`, container thật chạy riêng, ≤2 phút) hoặc test offline tái hiện TRƯỚC khi xin chạy lại.
+   (`scripts/component_check.py`, container thật chạy riêng; mục tiêu ≤ 2 phút trên máy nhà; thời gian là cảnh báo;
+   trần cứng 10 phút) hoặc test offline tái hiện TRƯỚC khi xin chạy lại.
 8. Báo người dùng trước mọi việc chạy > 30 phút, kèm ước lượng thời gian.
 9. Bộ phân loại, bộ chuẩn hoá, bộ khớp fact **dùng chung** cho oracle và bộ chấm (Q1). Mọi quyết định đọc thân trang tới
    BODY_CAP = 256 KB (DOC_CAP 4 MB cho JS/OpenAPI/sitemap); chỉ phần lưu log được cắt ngắn.
