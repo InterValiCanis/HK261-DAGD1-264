@@ -170,3 +170,23 @@ def replace_file(path, data, mode="w"):
     with open(tmp, mode, **({"encoding": "utf-8"} if "b" not in mode else {})) as fh:
         fh.write(data)
     os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- du lieu RIENG cua may (khong vao file git theo doi)
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+LEGACY_ANCHORS = os.path.join(REPO_ROOT, "anchors", "audit_anchors.jsonl")     # git theo doi: chi DOC (dong cu)
+
+
+def anchor_path(mid=None, root=REPO_ROOT):
+    """File neo AuditLog cua may: anchors/<machine_id>.jsonl (gitignore; append-only, khong bao gio xoa/ghi de)."""
+    return os.path.join(root, "anchors", f"{mid or machine_id()}.jsonl")
+
+
+def anchor_read_paths(root=REPO_ROOT):
+    """Neo cu duoc git theo doi (doc them khi kiem verify_with_anchor)."""
+    return [os.path.join(root, "anchors", "audit_anchors.jsonl")]
+
+
+def machine_dir(mid=None, root=REPO_ROOT):
+    """exports/machine/<machine_id>/ (gitignore): ket qua rieng cua may (canary_check, ...), dong goi vao results/*."""
+    return os.path.join(root, "exports", "machine", mid or machine_id())

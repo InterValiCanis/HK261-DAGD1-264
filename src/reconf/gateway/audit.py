@@ -18,9 +18,12 @@ class AuditLog:
     - KHONG chong ke co toan quyen may (sua duoc ca audit lan file neo); muon vay can neo ra ngoai may
       (vd commit git da push, dich vu timestamp)."""
 
-    def __init__(self, path, anchor_path=None):
+    def __init__(self, path, anchor_path=None, read_anchor_paths=()):
+        """anchor_path: file neo GHI (append-only; vd anchors/<machine_id>.jsonl). read_anchor_paths: file neo CHI DOC
+        them (vd anchors/audit_anchors.jsonl cu, duoc git theo doi) - neo moi nhat tim o moi noi (cu truoc, moi sau)."""
         self.path = path
         self.anchor_path = anchor_path
+        self.read_anchor_paths = [p for p in read_anchor_paths if p and p != anchor_path]
 
     def _records(self):
         if not os.path.exists(self.path):
@@ -72,16 +75,17 @@ class AuditLog:
         return rec
 
     def latest_anchor(self):
-        if not self.anchor_path or not os.path.exists(self.anchor_path):
-            return None
         name, last = os.path.basename(self.path), None
-        with open(self.anchor_path, encoding="utf-8") as fh:
-            for line in fh:
-                line = line.strip()
-                if line:
-                    r = json.loads(line)
-                    if r.get("audit") == name:
-                        last = r
+        for p in [*self.read_anchor_paths, self.anchor_path]:
+            if not p or not os.path.exists(p):
+                continue
+            with open(p, encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if line:
+                        r = json.loads(line)
+                        if r.get("audit") == name:
+                            last = r
         return last
 
     def verify_with_anchor(self) -> bool:

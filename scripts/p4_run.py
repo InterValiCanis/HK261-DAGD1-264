@@ -25,7 +25,7 @@ from reconf.lib import inventory as INV, library as L, resources as RS, runner a
 from reconf.lib.slot import Slot  # noqa: E402
 from reconf.gateway.audit import AuditLog  # noqa: E402
 
-ANCHORS = os.path.join(ROOT, "anchors", "audit_anchors.jsonl")
+ANCHORS = HE.anchor_path()            # neo cua MAY nay (gitignore); neo cu duoc theo doi: chi doc
 
 EXP = os.path.join(ROOT, "exports", "p4")
 SLOT = Slot(0)                    # configure_slot(k): moi ten/IP/thu muc cua run theo khe
@@ -196,7 +196,7 @@ def run_library(out, m, edir, prefix=False):
         ap = os.path.join(edir, "lib_audit.jsonl")             # chuoi bam quyet dinh; neo ghi sau run (P8)
         if os.path.exists(ap):
             os.remove(ap)
-        audit = AuditLog(ap, anchor_path=ANCHORS)
+        audit = AuditLog(ap, anchor_path=ANCHORS, read_anchor_paths=HE.anchor_read_paths())
         t0 = time.monotonic()
         log, spent, stop = RN.run_policy(lab, st, m, B_INF, "fixed", log_path=logp, guard=disk_guard, audit=audit)
         res["audit_anchor"] = audit.anchor(f"p4:{os.path.basename(edir)}:{os.path.basename(ap)}")

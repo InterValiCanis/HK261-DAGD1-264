@@ -73,6 +73,17 @@ def ceiling(P):
     return P.one(TID, SEED, lib=True, mode="ceiling")
 
 
+def copy_machine_private(mid, d, root=ROOT):
+    """Du lieu rieng cua may vao goi ket qua: neo AuditLog (anchors/<mid>.jsonl -> anchors.jsonl) + canary_check."""
+    a = HE.anchor_path(mid, root)
+    if os.path.exists(a):
+        shutil.copy(a, os.path.join(d, "anchors.jsonl"))
+    for ext in (".json", ".md"):
+        c = os.path.join(HE.machine_dir(mid, root), "canary_check" + ext)
+        if os.path.exists(c):
+            shutil.copy(c, os.path.join(d, "canary_check" + ext))
+
+
 def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
     d = os.path.join(dest, mid)
     HE.safe_rmtree(d)
@@ -92,6 +103,7 @@ def package(mid, runs, cr, cmp, slot, gap, commit, dest=PKG):
     prof = os.path.join(ROOT, "exports", "machine_profile.json")
     if os.path.exists(prof):
         shutil.copy(prof, os.path.join(d, "machine_profile.json"))
+    copy_machine_private(mid, d)
     lib = (cr or {}).get("library") or {}
     man = json.load(open(os.path.join(d, "run_manifest.json"), encoding="utf-8")) \
         if os.path.exists(os.path.join(d, "run_manifest.json")) else {}

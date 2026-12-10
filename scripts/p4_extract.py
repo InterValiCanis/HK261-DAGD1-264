@@ -10,6 +10,7 @@ Neo AuditLog: run co lib_audit.jsonl -> kiem verify_with_anchor() voi anchors/au
 co AuditLog -> cot audit_anchor_head rong, audit_verified = "khong_co" (khong gia mao la da kiem).
 """
 import csv
+import glob
 import hashlib
 import json
 import os
@@ -88,7 +89,8 @@ def row_for(edir, anchors=ANCHORS, mp=None):
     ap = os.path.join(edir, "lib_audit.jsonl")
     if os.path.exists(ap):
         inputs[ap] = sha256_file(ap)
-        ver = "ok" if AuditLog(ap, anchor_path=anchors).verify_with_anchor() else "SAI"
+        extra = sorted(glob.glob(os.path.join(os.path.dirname(anchors), "*.jsonl")))   # neo moi may + neo cu
+        ver = "ok" if AuditLog(ap, anchor_path=anchors, read_anchor_paths=extra).verify_with_anchor() else "SAI"
     tm = man.get("timing") or lr.get("timing") or {}
     rc = man.get("rate_check") or {}
     row = {"variant": man.get("variant") or os.path.basename(os.path.normpath(edir)), "mode": man.get("mode") or "",

@@ -395,13 +395,26 @@ if __name__ == "__main__" and "--static-caps" in sys.argv:
     print("\n".join(md))
     sys.exit(0)
 
+def output_bases(env=None):
+    """Ket qua canary la du lieu RIENG cua may -> exports/machine/<machine_id>/canary_check (gitignore, dong goi vao
+    results/*). File git theo doi exports/p4/diag/canary_check.* CHI ghi khi WRITE_REPORTS=1."""
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from reconf.lib import hostenv as HE
+    env = os.environ if env is None else env
+    out = [os.path.join(HE.machine_dir(), "canary_check")]
+    if env.get("WRITE_REPORTS") == "1":
+        out.append(os.path.join(ROOT, "exports", "p4", "diag", "canary_check"))
+    return out
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     r = run(a[0] if a else "t01", int(a[1]) if len(a) > 1 else 1, int(a[2]) if len(a) > 2 else 1)
-    base = os.path.join(ROOT, "exports", "p4", "diag", "canary_check")
-    with open(base + ".json", "w", encoding="utf-8") as fh:
-        json.dump(r, fh, indent=1, ensure_ascii=False)
-    with open(base + ".md", "w", encoding="utf-8") as fh:
-        fh.write(render(r))
+    for base in output_bases():
+        os.makedirs(os.path.dirname(base), exist_ok=True)
+        with open(base + ".json", "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(r, fh, indent=1, ensure_ascii=False)
+        with open(base + ".md", "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(render(r))
     print(json.dumps({"ok": r.get("ok"), "clean": r.get("clean"), "checks": r.get("checks")}, ensure_ascii=False))
     sys.exit(0 if r.get("ok") and r.get("clean") else 1)

@@ -59,6 +59,8 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
         shutil.copytree(qdir, os.path.join(base, "queue"), dirs_exist_ok=True)
     if profile and os.path.exists(profile):
         shutil.copy(profile, os.path.join(base, "machine_profile.json"))
+    import calibrate as CA                          # neo AuditLog + canary_check cua may (khong nam trong file git)
+    CA.copy_machine_private(m, base)
     meta = {"machine": m, "round": q["round"], "commit": q["commit"], "variants": variants, "runs": runs,
             "jobs": {j["id"]: state["jobs"].get(j["id"], {}).get("status", "pending") for j in q["jobs"]},
             "partial": bool(pending), "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
