@@ -82,8 +82,8 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `minio` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
-| `traefik` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `minio` | M3 | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": [{"rule": "M3_tech", "services": ["10.10.0.68:9000/http", "10.10.0.68:9001/http" |
+| `traefik` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 

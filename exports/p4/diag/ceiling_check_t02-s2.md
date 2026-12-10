@@ -81,7 +81,7 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -128,6 +128,6 @@ ok = True
 | truot (GT) | nhan | bang chung |
 |---|---|---|
 | `version_disclosure:https://digest.example.lab:8443/ghost/api/admin/site` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://digest.example.lab:8443/ghost/api/admin/site"} |
-| `version_disclosure:https://digest.example.lab:8443#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
-| `api_docs:http://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `version_disclosure:https://digest.example.lab:8443#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "https://digest.example.lab:8443", "why": "khong  |
+| `api_docs:http://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | `admin_login:https://digest.example.lab:8443/ghost` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://digest.example.lab:8443/ghost"} |

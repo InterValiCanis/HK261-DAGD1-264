@@ -50,10 +50,10 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 
 | bien the | mode | macro chinh | macro relaxed | domain_dns | ip | service | technology | endpoint | exposure | nhan truot (M1/M2/M3/khac) | C_lib | wall thu vien s | worker max/s | Nuclei max/s | rate_verified | restart |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| t01-s1 | ceiling | 0.6716 | 0.6659 | 5/7 | 3/4 | 4/6 | 4/6 | 71/117 | 10/16 | 2/43/12/2 | 52984 | 1799.2 | 40 | 80 | True | 0 |
+| t01-s1 | ceiling | 0.6716 | 0.6659 | 5/7 | 3/4 | 4/6 | 4/6 | 71/117 | 10/16 | 2/43/13/1 | 52984 | 1799.2 | 40 | 80 | True | 0 |
 | t01-s2 | ceiling | 0.7582 | 0.7532 | 6/7 | 3/3 | 7/7 | 5/6 | 62/132 | 7/18 | 26/33/22/2 | 60927 | 2789.4 | 40 | 80 | True | 0 |
-| t02-s1 | ceiling | 0.6189 | 0.6181 | 5/6 | 2/3 | 4/5 | 4/6 | 31/82 | 7/19 | 1/16/45/6 | 91780 | 4998.2 | 41 | 80 | True | 0 |
-| t02-s2 | ceiling | 0.8429 | 0.8416 | 6/6 | 3/3 | 5/5 | 6/7 | 32/63 | 9/13 | 0/16/17/3 | 120356 | 5468.8 | 41 | 80 | True | 0 |
+| t02-s1 | ceiling | 0.6189 | 0.6181 | 5/6 | 2/3 | 4/5 | 4/6 | 31/82 | 7/19 | 1/16/49/2 | 91780 | 4998.2 | 41 | 80 | True | 0 |
+| t02-s2 | ceiling | 0.8429 | 0.8416 | 6/6 | 3/3 | 5/5 | 6/7 | 32/63 | 9/13 | 0/16/18/2 | 120356 | 5468.8 | 41 | 80 | True | 0 |
 | t03-s1 | ceiling | 0.7914 | 0.7861 | 6/7 | 3/3 | 6/6 | 5/5 | 80/153 | 7/19 | 28/44/4/10 | 61137 | 3015.9 | 40 | 80 | True | 0 |
 | t03-s2 | ceiling | 0.7336 | 0.7292 | 6/7 | 4/4 | 5/5 | 4/5 | 66/154 | 6/19 | 28/46/4/25 | 62022 | 2030.2 | 40 | 80 | True | 0 |
 | t04-s1 | full | 0.8378 | 0.832 | 6/7 | 2/2 | 5/5 | 7/8 | 108/172 | 20/30 | 30/44/0/2 | 223800 | 6299.0 | 44 | 80 | False | 0 |
@@ -81,7 +81,7 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 | t01-s1 | domain_dns | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | t01-s1 | ip | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | t01-s1 | service | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
-| t01-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| t01-s1 | technology | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | t01-s1 | endpoint | 0 | 38 | 8 | 0 | 0 | 0 | 0 | 0 |
 | t01-s1 | exposure | 0 | 5 | 1 | 0 | 0 | 0 | 0 | 0 |
 | t01-s2 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -91,12 +91,12 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 | t02-s1 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | t02-s1 | ip | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
 | t02-s1 | service | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
-| t02-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| t02-s1 | technology | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
 | t02-s1 | endpoint | 0 | 16 | 35 | 0 | 0 | 0 | 0 | 0 |
-| t02-s1 | exposure | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 4 |
+| t02-s1 | exposure | 0 | 0 | 11 | 0 | 0 | 0 | 0 | 1 |
 | t02-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | t02-s2 | endpoint | 0 | 16 | 15 | 0 | 0 | 0 | 0 | 0 |
-| t02-s2 | exposure | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| t02-s2 | exposure | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 1 |
 | t03-s1 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | t03-s1 | endpoint | 24 | 39 | 4 | 0 | 0 | 6 | 0 | 0 |
 | t03-s1 | exposure | 3 | 5 | 0 | 0 | 0 | 2 | 0 | 2 |
@@ -120,10 +120,10 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 | domain_dns | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
 | ip | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
 | service | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
-| technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 9 |
+| technology | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 7 | 9 |
 | endpoint | 117 | 276 | 84 | 0 | 0 | 25 | 0 | 4 | 506 |
-| exposure | 16 | 28 | 15 | 0 | 0 | 5 | 0 | 15 | 79 |
-| **tong** | 141 | 304 | 104 | 0 | 0 | 30 | 0 | 28 | 607 |
+| exposure | 16 | 28 | 19 | 0 | 0 | 5 | 0 | 11 | 79 |
+| **tong** | 141 | 304 | 110 | 0 | 0 | 30 | 0 | 22 | 607 |
 
 ## Ban luu tru va ban chay lai (canh nhau)
 

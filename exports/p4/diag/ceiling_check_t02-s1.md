@@ -79,8 +79,8 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `phpmyadmin` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
-| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `phpmyadmin` | M3 | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": [{"rule": "M3_tech", "services": ["10.10.0.68:8081/http"], "origins_on_services" |
+| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -125,12 +125,12 @@ ok = True
 | truot (GT) | nhan | bang chung |
 |---|---|---|
 | `admin_login:http://db-admin.example.lab:8081/index.php` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/index.php"} |
-| `version_disclosure:http://db-admin.example.lab:8081#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| `version_disclosure:http://db-admin.example.lab:8081#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://db-admin.example.lab:8081", "why": "khong |
 | `admin_login:http://digest.example.lab:8080/ghost` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://digest.example.lab:8080/ghost"} |
 | `version_disclosure:http://db-admin.example.lab:8081/README` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/README"} |
 | `admin_login:http://db-admin.example.lab:8081/` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/"} |
 | `version_disclosure:http://db-admin.example.lab:8081/ChangeLog` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/ChangeLog"} |
-| `api_docs:https://journal.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| `version_disclosure:http://digest.example.lab:8080#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| `api_docs:https://journal.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| `version_disclosure:http://digest.example.lab:8080#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://digest.example.lab:8080", "why": "khong a |
 | `version_disclosure:http://digest.example.lab:8080/ghost/api/admin/site` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://digest.example.lab:8080/ghost/api/admin/site"} |
-| `version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| `version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://db-admin.example.lab:8081", "why": "khong |

@@ -81,7 +81,7 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `caddy` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `caddy` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -129,7 +129,7 @@ ok = True
 | `api_docs:https://grafana.example.lab/public/openapi3.json` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://grafana.example.lab/public/openapi3.json"} |
 | `backup_config:http://tsdb.example.lab:9090/api/v1/status/config` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://tsdb.example.lab:9090/api/v1/status/config"} |
 | `api_docs:https://grafana.example.lab/swagger` | U2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://grafana.example.lab/swagger"} |
-| `admin_login:http://tsdb.example.lab:9090/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `admin_login:http://tsdb.example.lab:9090/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | `api_docs:http://tsdb.example.lab:9090/api/v1/openapi.yaml` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://tsdb.example.lab:9090/api/v1/openapi.yaml"} |
 | `dir_listing:http://shop.example.lab:3000/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://shop.example.lab:3000/support/logs"} |
 | `dir_listing:http://shop.example.lab:3000/encryptionkeys` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://shop.example.lab:3000/encryptionkeys"} |

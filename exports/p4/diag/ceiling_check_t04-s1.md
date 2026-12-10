@@ -82,7 +82,7 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -131,7 +131,7 @@ ok = True
 |---|---|---|
 | `api_docs:https://prometheus.example.lab:8443/api/v1/openapi.yaml` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://prometheus.example.lab:8443/api/v1/openapi.yaml"} |
 | `api_docs:http://press.example.lab/?rest_route=/` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://press.example.lab/?rest_route=/"} |
-| `admin_login:https://prometheus.example.lab:8443/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `admin_login:https://prometheus.example.lab:8443/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | `dir_listing:http://orders.example.lab:8000/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:8000/support/logs"} |
 | `version_disclosure:https://prometheus.example.lab:8443/api/v1/status/buildinfo` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://prometheus.example.lab:8443/api/v1/status/buildinfo"} |
 | `backup_config:https://prometheus.example.lab:8443/api/v1/status/config` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://prometheus.example.lab:8443/api/v1/status/config"} |

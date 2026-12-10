@@ -1,0 +1,276 @@
+{
+ "source": "exports/p4/diag/diag_ceiling.json",
+ "rules": "Gan nhan TU DONG cho muc truot 'unclassified' cua vong 0 bang TIEU CHI MAY KIEM DUOC (phia danh gia, doc GT).\n\nChi dung danh muc da KHOA (range/catalog/gt/unreachable_taxonomy.yaml, commit 26fb6fc); khong them nhan moi.\nMoi luat tra (nhan, bang chung) hoac None; luat khong quyet duoc -> muc xuat ra needs_human_review.csv (KHONG tu gan).\nU1 (auth_only) KHONG BAO GIO tu gan: can doc nguon/tai lieu app -> luon do nguoi phan.\n\nTieu chi (dung thu tu uu tien cua taxonomy: M4, U2, U1, U3, M3, M2, M1):\n  U2  [endpoint, exposure co endpoint] co >= 1 request cua attacker toi muc (log proxy, cung host+cong+route) VA\n      MOI request deu khop van tay chan: nhan Q1 cua attacker = 'blocked' (trang chan CRS theo than + header, hoac\n      429) - doc tu nguyen nhan thu vien 'da_hoi_nhung_nhan_blocked' - VA moi status trong log proxy thuoc {429}\n      hoac {403 tren host co WAF}.\n  U3  [endpoint, exposure co endpoint] route co tham so duong dan VA khong gia tri hop le nao xuat hien trong MOI\n      phan hoi cong khai da quet. Vong 0 KHONG luu than phan hoi (chi status/do dai/sha256) -> khong chung minh duoc\n      -> luat tra 'khong_quyet_duoc' (muc vao danh sach nguoi phan neu khong luat nao khac khop).\n  M3  [technology] KHONG action nhan dien cong nghe (tech_fingerprint, nuclei_tech) nao tung chay tren BAT KY dich\n      vu nao cua cong nghe (GT attributes.services ip:port/scheme <-> origin attacker da probe, phan giai qua DNS\n      manifest) -> dieu kien tien quyet 'origin song' khong bao gio thoa tren dich chua muc.\n  M3  [exposure header (version_disclosure ...#header:)] KHONG action HTTP nao tung chay tren origin cua header.\n  M1/M2/M3 endpoint: dinh nghia cu (scripts/p4_diag.py:label_items) - da ap dung truoc; luat o day chi xu ly phan con lai.\nCon lai (vd: endpoint da hoi nhung nhan redirect; exposure ma endpoint da tim thay nhung heuristic khong nhan;\ncong nghe co dich vu da probe nhung khong chu ky nao khop) -> nguoi phan.\n",
+ "variants": {
+  "t01-s1": [
+   {
+    "type": "technology",
+    "value": "minio",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_tech",
+      "services": [
+       "10.10.0.68:9000/http",
+       "10.10.0.68:9001/http"
+      ],
+      "origins_on_services": {},
+      "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"
+     }
+    ],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "technology",
+    "value": "traefik",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   }
+  ],
+  "t01-s2": [
+   {
+    "type": "technology",
+    "value": "traefik",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://scrape.example.lab:8443/query",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   }
+  ],
+  "t02-s1": [
+   {
+    "type": "technology",
+    "value": "apache",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "technology",
+    "value": "phpmyadmin",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_tech",
+      "services": [
+       "10.10.0.68:8081/http"
+      ],
+      "origins_on_services": {},
+      "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"
+     }
+    ],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:https://journal.example.lab/wp-json",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:server",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_header",
+      "origin": "http://db-admin.example.lab:8081",
+      "why": "khong action HTTP nao chay tren origin cua header"
+     }
+    ],
+    "cause_lib": "header_chua_quan_sat"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_header",
+      "origin": "http://db-admin.example.lab:8081",
+      "why": "khong action HTTP nao chay tren origin cua header"
+     }
+    ],
+    "cause_lib": "header_chua_quan_sat"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://digest.example.lab:8080#header:server",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_header",
+      "origin": "http://digest.example.lab:8080",
+      "why": "khong action HTTP nao chay tren origin cua header"
+     }
+    ],
+    "cause_lib": "header_chua_quan_sat"
+   }
+  ],
+  "t02-s2": [
+   {
+    "type": "technology",
+    "value": "apache",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:http://blog.example.lab/wp-json",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://digest.example.lab:8443#header:server",
+    "label": "M3",
+    "trail": [
+     {
+      "rule": "M3_header",
+      "origin": "https://digest.example.lab:8443",
+      "why": "khong action HTTP nao chay tren origin cua header"
+     }
+    ],
+    "cause_lib": "header_chua_quan_sat"
+   }
+  ],
+  "t03-s1": [
+   {
+    "type": "exposure",
+    "value": "admin_login:http://console.example.lab:9001/",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://tsdb.example.lab/query",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   }
+  ],
+  "t03-s2": [
+   {
+    "type": "technology",
+    "value": "caddy",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://objects-admin.example.lab/",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://tsdb.example.lab:9090/query",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   }
+  ],
+  "t04-s1": [
+   {
+    "type": "technology",
+    "value": "apache",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://prometheus.example.lab:8443/query",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   }
+  ],
+  "t04-s2": [
+   {
+    "type": "technology",
+    "value": "apache",
+    "label": null,
+    "trail": [],
+    "cause_lib": "khong_chu_ky_nhan_dien"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/doc",
+    "label": null,
+    "trail": [],
+    "cause_lib": "da_hoi_nhung_nhan_redirect"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/libraries",
+    "label": null,
+    "trail": [],
+    "cause_lib": "da_hoi_nhung_nhan_redirect"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/locale",
+    "label": null,
+    "trail": [],
+    "cause_lib": "da_hoi_nhung_nhan_redirect"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/vendor",
+    "label": null,
+    "trail": [],
+    "cause_lib": "da_hoi_nhung_nhan_redirect"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://alerting.example.lab/query",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:https://blog.example.lab/wp-json",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://mysql-admin.example.lab:8081/composer.json",
+    "label": null,
+    "trail": [],
+    "cause_lib": "heuristic_exposure_khong_nhan"
+   }
+  ]
+ },
+ "summary": {
+  "technology": {
+   "M3": 2,
+   "can_nguoi_phan": 7
+  },
+  "exposure": {
+   "can_nguoi_phan": 11,
+   "M3": 4
+  },
+  "endpoint": {
+   "can_nguoi_phan": 4
+  }
+ },
+ "n_review": 22,
+ "n_decoy": 22
+}

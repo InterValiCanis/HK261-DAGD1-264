@@ -133,5 +133,5 @@ ok = True
 | `dir_listing:https://store.example.lab/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://store.example.lab/support/logs"} |
 | `version_disclosure:https://tsdb.example.lab/api/v1/status/buildinfo` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://tsdb.example.lab/api/v1/status/buildinfo"} |
 | `dir_listing:https://store.example.lab/encryptionkeys` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://store.example.lab/encryptionkeys"} |
-| `admin_login:https://tsdb.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| `admin_login:http://console.example.lab:9001/` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `admin_login:https://tsdb.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| `admin_login:http://console.example.lab:9001/` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |

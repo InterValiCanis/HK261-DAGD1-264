@@ -83,7 +83,7 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `traefik` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `traefik` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -130,7 +130,7 @@ ok = True
 | `dir_listing:https://orders.example.lab/encryptionkeys` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://orders.example.lab/encryptionkeys"} |
 | `dir_listing:https://orders.example.lab/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://orders.example.lab/support/logs"} |
 | `backup_config:https://scrape.example.lab:8443/api/v1/status/config` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://scrape.example.lab:8443/api/v1/status/config"} |
-| `admin_login:https://scrape.example.lab:8443/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `admin_login:https://scrape.example.lab:8443/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | `api_docs:https://scrape.example.lab:8443/api/v1/openapi.yaml` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://scrape.example.lab:8443/api/v1/openapi.yaml"} |
 | `version_disclosure:https://orders.example.lab/rest/admin/application-version` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://orders.example.lab/rest/admin/application-version"} |
 | `backup_config:http://10.10.0.165:8080/api/rawdata` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://10.10.0.165:8080/api/rawdata"} |

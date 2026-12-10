@@ -63,8 +63,8 @@
    "lib_found": 9,
    "lib_total": 13,
    "labels": {
-    "M3": 2,
-    "unclassified": 2
+    "M3": 3,
+    "unclassified": 1
    },
    "U": 0,
    "M4": 0
@@ -325,7 +325,9 @@
      "gt": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     }
    ]
@@ -696,16 +698,26 @@
     },
     {
      "gt": "version_disclosure:https://digest.example.lab:8443#header:server",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "https://digest.example.lab:8443",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {
      "gt": "api_docs:http://blog.example.lab/wp-json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {

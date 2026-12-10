@@ -265,7 +265,8 @@
      "M3": 2
     },
     "technology": {
-     "unclassified": 2
+     "M3": 1,
+     "unclassified": 1
     },
     "endpoint": {
      "M2": 38,
@@ -278,8 +279,8 @@
    },
    "labels_total": {
     "M1": 2,
-    "M3": 12,
-    "unclassified": 2,
+    "M3": 13,
+    "unclassified": 1,
     "M2": 43
    },
    "recall_i_drop_U": {
@@ -403,9 +404,21 @@
     {
      "type": "technology",
      "value": "minio",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_tech",
+        "services": [
+         "10.10.0.68:9000/http",
+         "10.10.0.68:9001/http"
+        ],
+        "origins_on_services": {},
+        "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"
+       }
+      ]
      }
     },
     {
@@ -413,7 +426,9 @@
      "value": "traefik",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -2114,7 +2129,9 @@
      "value": "traefik",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -3956,7 +3973,9 @@
      "value": "admin_login:https://scrape.example.lab:8443/query",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -4296,21 +4315,22 @@
      "M3": 1
     },
     "technology": {
-     "unclassified": 2
+     "unclassified": 1,
+     "M3": 1
     },
     "endpoint": {
      "M3": 35,
      "M2": 16
     },
     "exposure": {
-     "M3": 8,
-     "unclassified": 4
+     "M3": 11,
+     "unclassified": 1
     }
    },
    "labels_total": {
     "M1": 1,
-    "M3": 45,
-    "unclassified": 6,
+    "M3": 49,
+    "unclassified": 2,
     "M2": 16
    },
    "recall_i_drop_U": {
@@ -4420,15 +4440,28 @@
      "value": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
      "type": "technology",
      "value": "phpmyadmin",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_tech",
+        "services": [
+         "10.10.0.68:8081/http"
+        ],
+        "origins_on_services": {},
+        "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"
+       }
+      ]
      }
     },
     {
@@ -5692,23 +5725,41 @@
      "value": "api_docs:https://journal.example.lab/wp-json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
      "type": "exposure",
      "value": "version_disclosure:http://db-admin.example.lab:8081#header:server",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "http://db-admin.example.lab:8081",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {
      "type": "exposure",
      "value": "version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "http://db-admin.example.lab:8081",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {
@@ -5750,9 +5801,17 @@
     {
      "type": "exposure",
      "value": "version_disclosure:http://digest.example.lab:8080#header:server",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "http://digest.example.lab:8080",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {
@@ -6027,14 +6086,14 @@
      "M3": 15
     },
     "exposure": {
-     "M3": 2,
-     "unclassified": 2
+     "M3": 3,
+     "unclassified": 1
     }
    },
    "labels_total": {
-    "unclassified": 3,
+    "unclassified": 2,
     "M2": 16,
-    "M3": 17
+    "M3": 18
    },
    "recall_i_drop_U": {
     "per_type": {
@@ -6119,7 +6178,9 @@
      "value": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -6925,15 +6986,25 @@
      "value": "api_docs:http://blog.example.lab/wp-json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
      "type": "exposure",
      "value": "version_disclosure:https://digest.example.lab:8443#header:server",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "https://digest.example.lab:8443",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {
@@ -9345,7 +9416,9 @@
      "value": "admin_login:http://console.example.lab:9001/",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -9353,7 +9426,9 @@
      "value": "admin_login:https://tsdb.example.lab/query",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -9818,7 +9893,9 @@
      "value": "caddy",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -12289,7 +12366,9 @@
      "value": "admin_login:http://objects-admin.example.lab/",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -12297,7 +12376,9 @@
      "value": "admin_login:http://tsdb.example.lab:9090/query",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -12766,7 +12847,9 @@
      "value": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -14565,7 +14648,9 @@
      "value": "admin_login:https://prometheus.example.lab:8443/query",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -15017,7 +15102,9 @@
      "value": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -15081,7 +15168,9 @@
        "cd_backup_config",
        "cd_generic",
        "tech_php"
-      ]
+      ],
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -15113,7 +15202,9 @@
        "cd_backup_config",
        "cd_generic",
        "tech_php"
-      ]
+      ],
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -15145,7 +15236,9 @@
        "cd_backup_config",
        "cd_generic",
        "tech_php"
-      ]
+      ],
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -15206,7 +15299,9 @@
        "cd_backup_config",
        "cd_generic",
        "tech_php"
-      ]
+      ],
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -17394,7 +17489,9 @@
      "value": "admin_login:https://alerting.example.lab/query",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -17411,7 +17508,9 @@
      "value": "api_docs:https://blog.example.lab/wp-json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -17464,7 +17563,9 @@
      "value": "version_disclosure:http://mysql-admin.example.lab:8081/composer.json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {

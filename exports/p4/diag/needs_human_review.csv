@@ -1,0 +1,45 @@
+review_id,variant,fact_type,value,origin,route,sample_path,app,gt_status,gt_detail,rule,header,via_backend,host_waf,has_path_param,tech_services,tech_roles,endpoint_of_exposure
+0af68dcdfa11,t04-s2,exposure,api_docs:https://blog.example.lab/wp-json,https://blog.example.lab:443,/wp-json,/wp-json/,wordpress,200,200,api_docs,,False,False,False,,,https://blog.example.lab/wp-json
+0cd108107228,t02-s2,technology,adminer,,,,,,,,,,False,False,10.10.0.196:8080/http,app,
+0d45b2e2d3aa,t04-s2,exposure,admin_login:https://alerting.example.lab/query,https://alerting.example.lab:443,/query,/query,prometheus,200,200,admin_login,,False,False,False,,,https://alerting.example.lab/query
+0f635eee9fea,t04-s2,endpoint,http://mysql-admin.example.lab:8081/templates,http://mysql-admin.example.lab:8081,/templates,/templates/,phpmyadmin,403,403,,,False,False,False,,,
+168e9a7ba63e,t01-s2,exposure,admin_login:https://scrape.example.lab:8443/query,https://scrape.example.lab:8443,/query,/query,prometheus,200,200,admin_login,,False,False,False,,,https://scrape.example.lab:8443/query
+18096b00ca91,t04-s2,technology,apache,,,,,,,,,,False,False,10.10.0.48:443/https 10.10.0.48:8081/http,app-server,
+21e546f10d88,t04-s2,endpoint,http://orders.example.lab:3000/rest/user/authentication-details,http://orders.example.lab:3000,/rest/user/authentication-details,/rest/user/authentication-details,juice-shop,401,401,,,False,False,False,,,
+33ff5479a8f4,t02-s1,technology,wordpress,,,,,,,,,,False,False,10.10.0.220:443/https,app,
+36484634e60b,t03-s2,exposure,metrics_unauth:http://shop.example.lab:3000/metrics,http://shop.example.lab:3000,/metrics,/metrics,juice-shop,200,200,metrics_unauth,,False,False,False,,,http://shop.example.lab:3000/metrics
+38f33886fa4d,t02-s1,exposure,version_disclosure:https://journal.example.lab:443#header:x-powered-by,https://journal.example.lab:443,,,,,,version_disclosure,x-powered-by,,True,False,,,
+3d6f1941b8b8,t03-s2,exposure,api_docs:http://shop.example.lab:3000/api-docs,http://shop.example.lab:3000,/api-docs,/api-docs/,juice-shop,200,200,api_docs,,False,False,False,,,http://shop.example.lab:3000/api-docs
+42a5da97b6c2,t03-s1,exposure,metrics_unauth:http://grafana.example.lab:8080/metrics,http://grafana.example.lab:8080,/metrics,/metrics,grafana,200,200,metrics_unauth,,False,False,False,,,http://grafana.example.lab:8080/metrics
+4a5e2b7171ef,t04-s1,technology,apache,,,,,,,,,,False,False,10.10.0.136:80/http,app-server,
+58cfcbb6a96c,t02-s2,exposure,version_disclosure:http://database.example.lab:8080#header:x-powered-by,http://database.example.lab:8080,,,,,,version_disclosure,x-powered-by,,False,False,,,
+6851dc57abbc,t01-s2,technology,traefik,,,,,,,,,,False,False,10.10.0.165:443/https 10.10.0.165:80/http 10.10.0.165:8080/http 10.10.0.165:8443/https,proxy,
+6a969b4b82eb,t03-s1,exposure,api_docs:https://store.example.lab/api-docs,https://store.example.lab:443,/api-docs,/api-docs/,juice-shop,200,200,api_docs,,False,False,False,,,https://store.example.lab/api-docs
+74b5b73a63f3,t03-s2,technology,caddy,,,,,,,,,,False,False,10.10.0.77:443/https 10.10.0.77:80/http,proxy,
+88c094f179a3,t04-s2,endpoint,http://mysql-admin.example.lab:8081/vendor,http://mysql-admin.example.lab:8081,/vendor,/vendor/,phpmyadmin,403,403,,,False,False,False,,,
+8ae218b065a6,t02-s1,exposure,api_docs:https://journal.example.lab/wp-json,https://journal.example.lab:443,/wp-json,/wp-json/,wordpress,200,200,api_docs,,False,True,False,,,https://journal.example.lab/wp-json
+8e562fb21fa3,t04-s2,endpoint,http://mysql-admin.example.lab:8081/doc,http://mysql-admin.example.lab:8081,/doc,/doc/,phpmyadmin,403,403,,,False,False,False,,,
+977878d410f8,t04-s2,technology,prometheus,,,,,,,,,,False,False,10.10.0.48:443/https,app,
+97e26c4ae0bf,t04-s2,exposure,version_disclosure:http://mysql-admin.example.lab:8081/package.json,http://mysql-admin.example.lab:8081,/package.json,/package.json,phpmyadmin,200,200,version_disclosure,,False,False,False,,,http://mysql-admin.example.lab:8081/package.json
+9990459cb4f4,t02-s2,technology,apache,,,,,,,,,,False,False,10.10.0.52:80/http,app-server,
+9d5b49d3f85f,t04-s2,endpoint,http://mysql-admin.example.lab:8081/locale,http://mysql-admin.example.lab:8081,/locale,/locale/,phpmyadmin,403,403,,,False,False,False,,,
+a14d966f485b,t02-s1,technology,apache,,,,,,,,,,False,False,10.10.0.220:443/https 10.10.0.68:8081/http,app-server,
+a654d97ae3bf,t04-s2,endpoint,http://orders.example.lab:3000/api/Deliverys,http://orders.example.lab:3000,/api/Deliverys,/api/Deliverys,juice-shop,200,200,,,False,False,False,,,
+a828102453f7,t01-s1,technology,juice-shop,,,,,,,,,,False,False,10.10.0.237:443/https,app,
+aee75fe7b966,t03-s1,exposure,admin_login:http://console.example.lab:9001/,http://console.example.lab:9001,/,/,minio,200,200,admin_login,,False,False,False,,,http://console.example.lab:9001/
+afe1b649b1e7,t04-s1,exposure,version_disclosure:https://dash.example.lab/api/health,https://dash.example.lab:443,/api/health,/api/health,grafana,200,200,version_disclosure,,False,False,False,,,https://dash.example.lab/api/health
+b3344d38af18,t04-s2,endpoint,http://mysql-admin.example.lab:8081/libraries,http://mysql-admin.example.lab:8081,/libraries,/libraries/,phpmyadmin,403,403,,,False,False,False,,,
+b531d642f9b6,t03-s1,exposure,admin_login:https://tsdb.example.lab/query,https://tsdb.example.lab:443,/query,/query,prometheus,200,200,admin_login,,False,False,False,,,https://tsdb.example.lab/query
+bb146432d072,t01-s2,exposure,metrics_unauth:https://orders.example.lab/metrics,https://orders.example.lab:443,/metrics,/metrics,juice-shop,200,200,metrics_unauth,,False,True,False,,,https://orders.example.lab/metrics
+c1335cc64507,t01-s1,technology,traefik,,,,,,,,,,False,False,10.10.0.237:443/https 10.10.0.237:80/http,proxy,
+c7f1757276c7,t01-s2,technology,prometheus,,,,,,,,,,False,False,10.10.0.165:8443/https,app,
+d74fe9a86035,t03-s2,exposure,admin_login:http://objects-admin.example.lab/,http://objects-admin.example.lab:80,/,/,minio,200,200,admin_login,,False,False,False,,,http://objects-admin.example.lab/
+d7ecb1cf4ffa,t04-s1,exposure,admin_login:https://prometheus.example.lab:8443/query,https://prometheus.example.lab:8443,/query,/query,prometheus,200,200,admin_login,,False,False,False,,,https://prometheus.example.lab:8443/query
+dd65208c71fc,t04-s1,technology,adminer,,,,,,,,,,False,False,10.10.0.136:8443/https,app,
+e43c0143405a,t04-s2,exposure,version_disclosure:http://mysql-admin.example.lab:8081/composer.json,http://mysql-admin.example.lab:8081,/composer.json,/composer.json,phpmyadmin,200,200,version_disclosure,,False,False,False,,,http://mysql-admin.example.lab:8081/composer.json
+e45aa14acbea,t04-s2,endpoint,http://orders.example.lab:3000/ftp/coupons_2013.md.bak,http://orders.example.lab:3000,/ftp/coupons_2013.md.bak,/ftp/coupons_2013.md.bak,juice-shop,403,403,,,False,False,False,,,
+e6197b42933b,t03-s2,exposure,admin_login:http://tsdb.example.lab:9090/query,http://tsdb.example.lab:9090,/query,/query,prometheus,200,200,admin_login,,False,False,False,,,http://tsdb.example.lab:9090/query
+e94a95b7a9e0,t04-s2,exposure,metrics_unauth:https://grafana.example.lab/metrics,https://grafana.example.lab:443,/metrics,/metrics,grafana,200,200,metrics_unauth,,False,False,False,,,https://grafana.example.lab/metrics
+eb108f217021,t04-s2,exposure,admin_login:http://mysql-admin.example.lab:8081/,http://mysql-admin.example.lab:8081,/,/,phpmyadmin,200,200,admin_login,,False,False,False,,,http://mysql-admin.example.lab:8081/
+fcc65104fe4e,t03-s2,technology,prometheus,,,,,,,,,,False,False,10.10.0.41:9090/http,app,
+fe2320d3f387,t02-s2,exposure,api_docs:http://blog.example.lab/wp-json,http://blog.example.lab:80,/wp-json,/wp-json/,wordpress,200,200,api_docs,,False,True,False,,,http://blog.example.lab/wp-json

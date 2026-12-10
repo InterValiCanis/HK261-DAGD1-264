@@ -81,7 +81,7 @@ ok = True
 
 | truot (GT) | nhan | bang chung |
 |---|---|---|
-| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 
 ## endpoint
 
@@ -133,8 +133,8 @@ ok = True
 | `api_docs:https://grafana.example.lab/public/openapi3.json` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://grafana.example.lab/public/openapi3.json"} |
 | `version_disclosure:http://orders.example.lab:3000/rest/admin/application-version` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/rest/admin/application-version"} |
 | `backup_config:https://alerting.example.lab/api/v1/status/config` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://alerting.example.lab/api/v1/status/config"} |
-| `version_disclosure:http://mysql-admin.example.lab:8081/composer.json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| `admin_login:https://alerting.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| `api_docs:https://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| `version_disclosure:http://mysql-admin.example.lab:8081/composer.json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| `admin_login:https://alerting.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| `api_docs:https://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | `dir_listing:http://orders.example.lab:3000/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/support/logs"} |
 | `dir_listing:http://orders.example.lab:3000/encryptionkeys` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/encryptionkeys"} |

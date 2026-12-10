@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
 from reconf.lib import library as L, resources as RS, score as SC, storage as ST  # noqa: E402
 from reconf.lib.slot import slot_of  # noqa: E402
 from v2.gt.routes import normalize_route, pattern_regex  # noqa: E402
@@ -343,6 +343,22 @@ def label_items(d, hits):
     return out
 
 
+def apply_rules(d, labels):
+    """Muc 'unclassified' -> luat may kiem duoc (scripts/p4_label_rules.py); khong quyet duoc -> giu unclassified
+    (xuat needs_human_review.csv). Danh dau was_unclassified de truy vet."""
+    import p4_label_rules as LR
+    ctx = None
+    for x in labels:
+        if x["label"] != "unclassified":
+            continue
+        ctx = ctx or LR.Ctx(d)
+        lab, trail = LR.label(x, ctx)
+        x["evidence"]["was_unclassified"] = True
+        x["evidence"]["rule_trail"] = trail
+        if lab:
+            x["label"] = lab
+
+
 def recall_adj(gt, hits, labels, drop):
     per = {}
     dropped = {(x["type"], x["value"]) for x in labels if x["label"] in drop}
@@ -369,6 +385,7 @@ def main(tag, only=None):
         summ, hits, _ = SC.recall(d["gt"], d["fdict"])
         assert summ["macro"] == d["lr"]["recall_main"]["macro"], (v, summ["macro"], d["lr"]["recall_main"]["macro"])
         labels = label_items(d, hits)
+        apply_rules(d, labels)
         tab = defaultdict(Counter)
         for x in labels:
             tab[x["type"]][x["label"]] += 1

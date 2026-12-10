@@ -44,7 +44,8 @@
    "lib_found": 4,
    "lib_total": 6,
    "labels": {
-    "unclassified": 2
+    "M3": 1,
+    "unclassified": 1
    },
    "U": 0,
    "M4": 0
@@ -343,16 +344,30 @@
    "missed": [
     {
      "gt": "minio",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_tech",
+        "services": [
+         "10.10.0.68:9000/http",
+         "10.10.0.68:9001/http"
+        ],
+        "origins_on_services": {},
+        "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"
+       }
+      ]
      }
     },
     {
      "gt": "traefik",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     }
    ]
