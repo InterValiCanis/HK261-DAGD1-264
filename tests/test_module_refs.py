@@ -10,7 +10,8 @@ sys.path[:0] = [os.path.join(ROOT, "scripts"), os.path.join(ROOT, "src"), os.pat
 FILES = ["scripts/gt_oracle.py", "scripts/p4_run.py", "scripts/pilot_v2.py", "scripts/component_check.py",
          "scripts/p4_gt_stability.py", "scripts/p4_recompute_offline.py", "scripts/p4_fp_decompose.py",
          "src/reconf/lib/library.py", "src/reconf/lib/runner.py", "scripts/run_queue.py", "scripts/export_results.py",
-         "scripts/calibrate.py", "scripts/compare_runs.py", "scripts/merge_results.py"]
+         "scripts/calibrate.py", "scripts/compare_runs.py", "scripts/merge_results.py",
+         "scripts/vm_prereq.py", "scripts/export_canon_images.py"]
 
 
 def aliases(tree):

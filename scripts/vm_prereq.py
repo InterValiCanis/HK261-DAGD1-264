@@ -2,8 +2,11 @@
 
     python scripts/vm_prereq.py images              -> in danh sach image ghim digest (1 dong/ image)
     python scripts/vm_prereq.py pull                -> docker pull theo digest (image cong khai)
-    python scripts/vm_prereq.py local [--load DIR]  -> image tu build (range/*): co san / nap DIR/<ten>.tar / build;
-                                                       ID phai BANG digest ghim trong catalog, lech -> DUNG
+    python scripts/vm_prereq.py store               -> kho image phai giong may tham chieu (containerd); khac -> DUNG
+                                                       + in DUNG lenh can chay (khong tu sua cau hinh he thong)
+    python scripts/vm_prereq.py local [--load DIR]  -> image tu build (range/*): --load: kiem canon-manifest, docker
+                                                       load MOI *.tar truoc; co dung ID ghim -> bo qua build; chua co
+                                                       -> build; lech ghim -> DUNG
     python scripts/vm_prereq.py resources           -> SecLists + nuclei-templates dung commit, sinh lai wordlist /
                                                        allowlist, so hash voi ban trong git, lech -> DUNG
     python scripts/vm_prereq.py profile [--pytest RC] [--canary RC]  -> exports/machine_profile.json
@@ -87,25 +90,119 @@ def cmd_pull(run=sh):
     return 1 if bad else 0
 
 
-def cmd_local(load_dir=None, run=sh, build=None):
-    """Thu tu: da co & khop -> xong; --load DIR/<app>.tar -> docker load; nguoc lai build_apps. Sau do PHAI khop."""
-    rc = 0
-    for ref in [r for r in pinned_images() if is_local(r)]:
-        repo = repo_of(ref)
-        ok, why = local_status(ref, run)
-        if not ok and load_dir:
-            tar = os.path.join(load_dir, LOCAL_BUILD.get(repo, repo.split("/")[-1]) + ".tar")
-            if os.path.exists(tar):
-                run(["docker", "load", "-i", tar])
-                ok, why = local_status(ref, run)
-        if not ok and why == "thieu":
-            (build or (lambda n: sh([sys.executable, os.path.join(ROOT, "scripts", "build_apps.py"), n],
-                                    capture_output=False)))(LOCAL_BUILD.get(repo, repo.split("/")[-1]))
-            ok, why = local_status(ref, run)
-        print(f"{ref}: {why}")
+CANON_MANIFEST = "canon-manifest.json"
+# Kho image cua MAY THAM CHIEU (Docker Desktop 27.5.1, do 2026-12-10: `docker info -f '{{json .DriverStatus}}'` ->
+# [["driver-type","io.containerd.snapshotter.v1"]]). ID ghim cua image tu build = digest OCI index/manifest (kho
+# containerd). Kho overlay2 co dien lay ID = digest CONFIG -> cung mot tar ra ID khac -> moi may PHAI cung kho.
+REFERENCE_STORE = "containerd"
+STORE_FIX = """Kho image cua may nay: {kind}; may tham chieu: containerd (io.containerd.snapshotter.v1).
+Chay DUNG cac lenh sau (gop vao daemon.json neu da co), roi chay lai bootstrap:
+
+  sudo mkdir -p /etc/docker
+  sudo python3 -c 'import json,os;p="/etc/docker/daemon.json";d=json.load(open(p)) if os.path.exists(p) else {{}};d.setdefault("features",{{}})["containerd-snapshotter"]=True;json.dump(d,open(p,"w"),indent=2)'
+  sudo systemctl restart docker
+  docker info -f '{{{{json .DriverStatus}}}}'     # phai co "io.containerd.snapshotter.v1"
+
+(Image da co trong kho cu khong hien o kho moi; bootstrap se pull/nap lai.)"""
+
+
+def store_kind(run=sh):
+    """'containerd' | 'classic:<driver>' | None (khong goi duoc docker)."""
+    r = run(["docker", "info", "-f", "{{.Driver}}|{{json .DriverStatus}}"])
+    if r.returncode != 0:
+        return None
+    drv, _, st = r.stdout.strip().partition("|")
+    return "containerd" if "io.containerd.snapshotter" in st else f"classic:{drv}"
+
+
+def cmd_store(run=sh, out=sys.stdout):
+    k = store_kind(run)
+    if k == REFERENCE_STORE:
+        print(f"kho image: {k} (= may tham chieu)", file=out)
+        return 0
+    print("DUNG: " + STORE_FIX.format(kind=k or "khong doc duoc (docker info loi)"), file=out)
+    return 1
+
+
+def sha256_file(p, buf=1 << 20):
+    import hashlib
+    h = hashlib.sha256()
+    with open(p, "rb") as fh:
+        for b in iter(lambda: fh.read(buf), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def local_images():
+    """Image tu build ghim trong catalog/ma nguon: [(ten, ref ghim)] - range/minio, range/petclinic, ... (MOI range/*)."""
+    return [(LOCAL_BUILD.get(repo_of(r), repo_of(r).split("/")[-1]), r) for r in pinned_images() if is_local(r)]
+
+
+def tar_index_digest(tar):
+    """Digest image ma kho containerd se gan khi `docker load` tar nay (index.json -> manifests[0].digest)."""
+    import tarfile
+    with tarfile.open(tar) as tf:
+        idx = json.load(tf.extractfile("index.json"))
+    return (idx.get("manifests") or [{}])[0].get("digest")
+
+
+def verify_canon(load_dir):
+    """canon-manifest.json + sha256 tung file. -> (ok, [loi])."""
+    mp = os.path.join(load_dir, CANON_MANIFEST)
+    if not os.path.exists(mp):
+        return False, [f"thieu {mp} (tao bang scripts/export_canon_images.py tren may tham chieu)"]
+    man = json.load(open(mp, encoding="utf-8"))
+    errs = []
+    for name, e in sorted(man["images"].items()):
+        f = os.path.join(load_dir, e["file"])
+        if not os.path.exists(f):
+            errs.append(f"{name}: thieu {e['file']}")
+        elif sha256_file(f) != e["sha256"]:
+            errs.append(f"{name}: sha256 {e['file']} lech canon-manifest (file hong/khac)")
+    tars = {f for f in os.listdir(load_dir) if f.endswith(".tar")}
+    extra = tars - {e["file"] for e in man["images"].values()}
+    errs += [f"{t}: khong co trong canon-manifest" for t in sorted(extra)]
+    return not errs, errs
+
+
+def cmd_local(load_dir=None, run=sh, build=None, images=None, log=print):
+    """Image tu build. (1) --load DIR: kiem canon-manifest (sha256) roi docker load MOI *.tar TRUOC TIEN.
+    (2) Tung image: da co DUNG ID ghim -> BO QUA build; chua co -> build; co nhung LECH ghim / build ra lech -> DUNG
+    (khong build de len image chuan). In tung image: loaded / skipped build / built."""
+    images = images if images is not None else local_images()
+    loaded = set()
+    if load_dir:
+        ok, errs = verify_canon(load_dir)
         if not ok:
-            print(f"DUNG: {repo} lech digest ghim. Build Docker khong tai lap bit-cho-bit: nap ban chuan bang "
-                  f"`docker save` tu may tham chieu roi `--load DIR`.", file=sys.stderr)
+            for e in errs:
+                log(f"DUNG: {e}")
+            return 1
+        for t in sorted(f for f in os.listdir(load_dir) if f.endswith(".tar")):
+            r = run(["docker", "load", "-i", os.path.join(load_dir, t)])
+            if r.returncode != 0:
+                log(f"DUNG: docker load {t}: {(r.stderr or '').strip()[-300:]}")
+                return 1
+            loaded.add(t[:-4])
+            log(f"loaded {t}")
+    build = build or (lambda n: sh([sys.executable, os.path.join(ROOT, "scripts", "build_apps.py"), n],
+                                   capture_output=False))
+    rc = 0
+    for name, ref in images:
+        ok, why = local_status(ref, run)
+        if ok:
+            log(f"{name}: skipped build (ID khop ghim{', tu tar' if name in loaded else ''}) {ref.split('@')[1][:19]}")
+            continue
+        if why != "thieu":
+            log(f"DUNG: {name}: {why} - khong build de; nap ban chuan: export_canon_images.py -> --load-images DIR")
+            rc = 1
+            continue
+        build(name)
+        ok, why = local_status(ref, run)
+        if ok:
+            log(f"{name}: built (ID khop ghim)")
+        else:
+            log(f"DUNG: {name}: build xong nhung {why}. Build Docker khong tai lap bit-cho-bit: nap ban chuan bang "
+                "scripts/export_canon_images.py (may tham chieu) -> --load-images DIR")
             rc = 1
     return rc
 
@@ -195,6 +292,11 @@ def main(argv):
     if cmd == "images":
         print("\n".join(pinned_images()))
         return 0
+    if cmd in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0
+    if cmd == "store":
+        return cmd_store()
     if cmd == "pull":
         return cmd_pull()
     if cmd == "local":
