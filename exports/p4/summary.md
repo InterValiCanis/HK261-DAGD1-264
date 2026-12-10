@@ -57,7 +57,7 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 | t03-s1 | ceiling | 0.7914 | 0.7861 | 6/7 | 3/3 | 6/6 | 5/5 | 80/153 | 7/19 | 28/44/4/10 | 61137 | 3015.9 | 40 | 80 | True | 0 |
 | t03-s2 | ceiling | 0.7336 | 0.7292 | 6/7 | 4/4 | 5/5 | 4/5 | 66/154 | 6/19 | 28/46/4/25 | 62022 | 2030.2 | 40 | 80 | True | 0 |
 | t04-s1 | full | 0.8378 | 0.832 | 6/7 | 2/2 | 5/5 | 7/8 | 108/172 | 20/30 | 30/44/0/2 | 223800 | 6299.0 | 44 | 80 | False | 0 |
-| t04-s2 | ceiling | 0.8226 | 0.818 | 6/7 | 2/2 | 5/5 | 6/7 | 125/208 | 18/29 | 26/62/0/8 | 209561 | 6422.4 | 41 | 80 | True | 0 |
+| t04-s2 | ceiling | 0.8227 | 0.818 | 6/7 | 2/2 | 5/5 | 6/7 | 125/208 | 18/29 | 26/62/0/8 | 209561 | 6422.4 | 41 | 80 | True | 0 |
 
 - **t04-s1**: đo trần hợp lệ, chờ đo lại tốc độ (rate_verified = false) - chạy trước khi có biểu đồ tốc độ theo giây (sniffer dấu thời gian cũ); action worker đo 42–44/s, nghi do sai số đo, không kiểm lại được. Ban luu tru: `exports/p4/archive/t04-s1_R40_pre-kernel-ts`.
 
@@ -264,3 +264,18 @@ macro recall (K_eff = 6) = 0.8227; micro recall = 0.6279; U_a=1: -11.5266; U_a=2
 | t04-s3 | 1 | dir_listing:https://blog.example.lab/wp-includes (verify_condition_failed, 403) |
 | t04-s4 | 1 | dir_listing:https://stories.example.lab/wp-includes (verify_condition_failed, 403) |
 | t04-s5 | 1 | dir_listing:https://journal.example.lab/wp-includes (verify_condition_failed, 403) |
+
+## Hach toan run (run_inventory.jsonl)
+
+Moi run da khoi dong, ke ca loi/OOM/invalid/bo do. Run truoc P8 nap nguoc tu variants*.json/reruns.json; run cu bi ghi de trong variants.json truoc P8 khong khoi phuc duoc.
+
+| chinh sach | topology | khoi dong | ok | loai | ti le loai | theo trang thai | canh bao |
+|---|---|---|---|---|---|---|---|
+| gt_oracle | t01 | 3 | 3 | 0 | 0.0% | {"ok": 3} |  |
+| gt_oracle | t02 | 3 | 3 | 0 | 0.0% | {"ok": 3} |  |
+| gt_oracle | t03 | 3 | 3 | 0 | 0.0% | {"ok": 3} |  |
+| gt_oracle | t04 | 3 | 3 | 0 | 0.0% | {"ok": 3} |  |
+| library_fixed | t01 | 2 | 2 | 0 | 0.0% | {"ok": 2} |  |
+| library_fixed | t02 | 2 | 2 | 0 | 0.0% | {"ok": 2} |  |
+| library_fixed | t03 | 2 | 2 | 0 | 0.0% | {"ok": 2} |  |
+| library_fixed | t04 | 3 | 2 | 1 | 33.3% | {"invalid_m4": 1, "ok": 2} | CANH BAO > 5 % |

@@ -127,6 +127,25 @@ def type_metrics(v):
     return SC.recall(gt, {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts})[0]
 
 
+def inventory_md():
+    """Hach toan MOI run da khoi dong (P8): ti le loai theo (chinh sach, topology), > 5 % -> CANH BAO."""
+    from reconf.lib import inventory as INV
+    p = os.path.join(EXP, "run_inventory.jsonl")
+    if not os.path.exists(p):
+        return []
+    rows = INV.summarize(p)
+    INV.write_csv(rows, os.path.join(EXP, "run_inventory_summary.csv"))
+    md = ["", "## Hach toan run (run_inventory.jsonl)", "",
+          "Moi run da khoi dong, ke ca loi/OOM/invalid/bo do. Run truoc P8 nap nguoc tu variants*.json/reruns.json; "
+          "run cu bi ghi de trong variants.json truoc P8 khong khoi phuc duoc.", "",
+          "| chinh sach | topology | khoi dong | ok | loai | ti le loai | theo trang thai | canh bao |",
+          "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        md.append(f"| {r['policy']} | {r['topology']} | {r['started']} | {r['ok']} | {r['discarded']} | "
+                  f"{r['discard_rate']:.1%} | {json.dumps(r['by_status'])} | {'CANH BAO > 5 %' if r['warn'] else ''} |")
+    return md
+
+
 def main():
     rows = load(os.path.join(EXP, "variants.json"))
     out = {"variants": [], "jaccard": {}, "q": {}, "actions": {}, "lib": [], "ev": {}}
@@ -370,6 +389,7 @@ def main():
     ST.write_json_atomic(os.path.join(EXP, "action_dag.json"), L.dag())
     ST.write_text_atomic(os.path.join(EXP, "action_dag.dot"), L.dag_dot(L.dag()))
     ST.write_json_atomic(os.path.join(EXP, "summary.json"), out)
+    md += inventory_md()
     ST.write_text_atomic(os.path.join(EXP, "summary.md"), "\n".join(md) + "\n")
     print(json.dumps({"jaccard": out["jaccard"], "ev": {k: out["ev"].get(k) for k in ("EV5", "EV4_all", "campaign")},
                       "ghost": gh}, indent=1, default=list))

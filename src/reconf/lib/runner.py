@@ -284,6 +284,7 @@ class Lab:
         http_direct = sum(1 for x in elines if x.startswith("H ") and x.split()[1] in self.direct_ips)
         dns_pkts = sum(1 for x in elines if x.startswith("D "))
         rate = rate_max_1s(elines)
+        gaps = RC.gap_stats(elines)                             # P8: khoang cach giua request phia mang
         dns_log = None
         if group == "dns":
             cur = len(self._dns_log())
@@ -293,7 +294,7 @@ class Lab:
             units += len(syn)
         units += dns_log if dns_log is not None else dns_pkts
         return {"units": units, "http_proxy": http_proxy, "http_direct": http_direct, "syn": len(syn),
-                "dns_pkts": dns_pkts, "dns_log": dns_log, "rate_max_1s": rate}
+                "dns_pkts": dns_pkts, "dns_log": dns_log, "rate_max_1s": rate, "gaps": gaps}
 
     # ---- thuc thi
     def worker(self, spec, tag):
@@ -381,11 +382,14 @@ def scope_target(action, target, m):
     return target
 
 
-def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=4, only=None, guard=None, rate=None):
+def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=4, only=None, guard=None, rate=None,
+               audit=None):
     """fixed: dung o lan Gateway tu choi DAU TIEN. fixed_fill: bo qua action khong vua roi di tiep.
     Thu tu chuan: L.ORDER, lap toi diem bat dong (<= max_passes vong).
     guard(): kiem moi truong TRUOC moi action (vd. o C: < 6 GB) -> chuoi ly do thi DUNG ngay (stop = ly do).
-    rate: toc do chinh sach chon (don vi/giay), mac dinh tran ROE L.RATE_LIMIT; Gateway tu choi rate > ROE."""
+    rate: toc do chinh sach chon (don vi/giay), mac dinh tran ROE L.RATE_LIMIT; Gateway tu choi rate > ROE.
+    audit: AuditLog (chuoi bam) -> moi quyet dinh (ok/tu choi/dung) ghi 1 dong; neo do NGUOI GOI ghi sau run.
+    Thoi gian: decide_s = thoi gian chinh sach + Gateway giua hai lan phat (tach khoi issue_s = thoi gian phat request)."""
     rate = L.RATE_LIMIT if rate is None else rate
     roe = m["roe"]
     gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": budget},
@@ -393,6 +397,12 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                  rate_limit=L.RATE_LIMIT)
     log = []
     stop = None
+    t_dec = time.monotonic()
+
+    def _audit(e):
+        if audit is not None:
+            audit.append(json.loads(json.dumps({k: v for k, v in e.items() if k not in (
+                "obs", "measure", "gaps", "state_digest", "pages_digest", "env", "rate")}, default=list)))
     for _ in range(max_passes):
         progressed = False
         for a in L.ORDER:
@@ -404,6 +414,7 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                     stop = g
                     log.append({"i": len(log), "action": a, "num": L.NUM[a], "target": t, "decision": g,
                                 "spent_before": gw.spent["requests"]})
+                    _audit(log[-1])
                     break
                 p = dict(L.params(state, a, t), rate=rate)
                 act = Action(name=a, adapter="lib", target=scope_target(a, t, m), params=p)
@@ -412,12 +423,17 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                     state.done.add((a, t))
                     log.append({"i": len(log), "action": a, "num": L.NUM[a], "target": t, "decision": d.reason,
                                 "c_max": L.c_max(p), "spent_before": gw.spent["requests"]})
+                    _audit(log[-1])
                     if policy == "fixed":
                         stop = d.reason
                         break
                     continue
+                decide_s = round(time.monotonic() - t_dec, 4)
                 entry = execute(lab, state, a, t, p, gw, len(log))
+                entry.setdefault("timing", {})["decide_s"] = decide_s
+                t_dec = time.monotonic()
                 log.append(entry)
+                _audit(entry)
                 progressed = True
                 if log_path:                        # obs (theo request) chi giu trong bo nho; dia: digest
                     row = {k: v for k, v in entry.items() if k != "obs"}
@@ -430,6 +446,31 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
         if stop or not progressed:
             break
     return log, gw.spent["requests"], stop
+
+
+def timing_summary(log, wall_s=None):
+    """Hach toan thoi gian + toc do hieu dung cua MOT run (P8).
+    issue_s: thoi gian phat request (worker/Nuclei); decide_s: chinh sach + Gateway; measure_s: do dem; apply_s: cap nhat
+    trang thai. toc do hieu dung = tong don vi / tong issue_s (va / wall-clock). Khoang cach: gop bieu do moi action."""
+    ex = [e for e in log if e.get("decision") == "ok"]
+    tot = {k: round(sum((e.get("timing") or {}).get(k) or 0 for e in ex), 3)
+           for k in ("issue_s", "decide_s", "measure_s", "apply_s", "env_retry_s")}
+    units = sum(e.get("target_units") or 0 for e in ex)
+    hist = [0] * (len(RC.GAP_EDGES) + 1)
+    n_ts, mins = 0, []
+    for e in ex:
+        g = e.get("gaps") or {}
+        for i, c in enumerate(g.get("hist") or []):
+            hist[i] += c
+        n_ts += g.get("n") or 0
+        if g.get("min_gap_s") is not None:
+            mins.append(g["min_gap_s"])
+    return {"wall_s": wall_s, **tot, "units": units, "n_actions": len(ex),
+            "effective_rate_issue": round(units / tot["issue_s"], 3) if tot["issue_s"] else None,
+            "effective_rate_wall": round(units / wall_s, 3) if wall_s else None,
+            "gaps": {"edges_s": list(RC.GAP_EDGES), "hist": hist, "n_requests_net": n_ts,
+                     "min_s": min(mins) if mins else None, "p50_le_s": RC.hist_quantile(hist, 0.5),
+                     "p90_le_s": RC.hist_quantile(hist, 0.9), "p99_le_s": RC.hist_quantile(hist, 0.99)}}
 
 
 def state_digest(state):
@@ -496,7 +537,9 @@ def _attempt(lab, state, a, t, p, i, k):
     else:
         out = lab.nuclei(pl.spec, state, f"a{i}" + (f"r{k}" if k else ""))
     wall = round(time.monotonic() - t0, 3)
+    t1 = time.monotonic()
     meas = lab.measure(L.GROUP[a] if a not in L.PASSIVE else "passive")
+    meas.setdefault("measure_s", round(time.monotonic() - t1, 3))       # do dem (barrier sniffer), KHONG phat request
     return pl, out, wall, meas
 
 
@@ -525,7 +568,9 @@ def execute(lab, state, a, t, p, gw, i):
             env["unrecovered"] = True                     # giu ket qua lan cuoi, danh dau loi moi truong
             break
         env["attempts"][-1]["recover_s"] = lab.wait_recovered(names) if names else None
+    t_ap = time.monotonic()
     pl.apply(out["result"])
+    apply_s = round(time.monotonic() - t_ap, 4)
     state.done.add((a, t))
     actual = 1 if a in L.PASSIVE else meas["units"]       # thu dong: 1 request toi nguon thu dong (0 phia muc tieu)
     gw.charge({"requests": actual})
@@ -533,6 +578,9 @@ def execute(lab, state, a, t, p, gw, i):
     return {"i": i, "action": a, "num": L.NUM[a], "target": t, "decision": "ok", "c_max": L.c_max(p),
             "client_sent": out.get("sent"), "actual": actual, "target_units": meas["units"], "measure": meas,
             "cap_hit": out.get("cap_hit"), "target_down": out.get("target_down"), "wall_s": wall,
+            "timing": {"issue_s": wall, "measure_s": meas.get("measure_s"), "apply_s": apply_s,
+                       "env_retry_s": round(sum(x["wall_s"] for x in env["attempts"]), 3)},
+            "gaps": meas.get("gaps"),
             "rate": {"limit": pl.spec.get("rate"), "client_max_1s": (out.get("rate") or {}).get("max_1s"),
                      "net_max_1s": meas.get("rate_max_1s"), "client_hist": (out.get("rate") or {}).get("hist"),
                      "threshold": L.rate_threshold(a, pl.spec.get("rate"))},

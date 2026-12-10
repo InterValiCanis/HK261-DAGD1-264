@@ -62,3 +62,49 @@ def per_second(lines):
     secs = set().union(*[set(c) for c in b.values()])
     t0, t1 = min(secs), max(secs)
     return {"t0": t0, "units": [max(b["S"][s], b["H"][s]) + b["D"][s] for s in range(t0, t1 + 1)]}
+
+
+# ---------------------------------------------------------------- khoang cach giua request (P8)
+GAP_EDGES = (0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 5.0, 10.0)   # giay; nhom cuoi >= 10 s
+
+
+def request_times(lines):
+    """Dau thoi gian tung DON VI request (cung quy uoc don vi: luong SYN hoac HTTP lon hon, cong DNS), tang dan."""
+    ev = parse(lines)
+    base = ev["S"] if len(ev["S"]) >= len(ev["H"]) else ev["H"]
+    return sorted(base + ev["D"])
+
+
+def gap_hist(gaps):
+    """Dem khoang cach theo nhom [0, e0), [e0, e1), ..., [e_last, +inf) -> list dai len(GAP_EDGES) + 1."""
+    h = [0] * (len(GAP_EDGES) + 1)
+    for g in gaps:
+        i = 0
+        while i < len(GAP_EDGES) and g >= GAP_EDGES[i]:
+            i += 1
+        h[i] += 1
+    return h
+
+
+def gap_stats(lines):
+    """Mot action: so don vi, khoang thoi gian, toc do trung binh phia mang, khoang cach nho nhat, bieu do khoang cach."""
+    ts = request_times(lines)
+    if not ts:
+        return {"n": 0, "span_s": 0.0, "mean_rate": None, "min_gap_s": None, "hist": gap_hist([])}
+    gaps = [b - a for a, b in zip(ts, ts[1:])]
+    span = ts[-1] - ts[0]
+    return {"n": len(ts), "span_s": round(span, 6), "mean_rate": round((len(ts) - 1) / span, 3) if span > 0 else None,
+            "min_gap_s": round(min(gaps), 6) if gaps else None, "hist": gap_hist(gaps)}
+
+
+def hist_quantile(hist, q):
+    """Phan vi q tu bieu do nhom: tra CAN TREN cua nhom chua phan vi (None neu rong; inf neu nhom cuoi)."""
+    n = sum(hist)
+    if not n:
+        return None
+    need, acc = q * n, 0
+    for i, c in enumerate(hist):
+        acc += c
+        if acc >= need:
+            return GAP_EDGES[i] if i < len(GAP_EDGES) else float("inf")
+    return float("inf")

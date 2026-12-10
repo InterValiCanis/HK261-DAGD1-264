@@ -20,8 +20,11 @@ from v2.gt import routes as R  # noqa: E402
 from v2.gt.routes import pattern_regex, normalize_route  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
 import gt_oracle  # noqa: E402
-from reconf.lib import library as L, resources as RS, runner as RN, score as SC, storage as ST  # noqa: E402
+from reconf.lib import inventory as INV, library as L, resources as RS, runner as RN, score as SC, storage as ST  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
+from reconf.gateway.audit import AuditLog  # noqa: E402
+
+ANCHORS = os.path.join(ROOT, "anchors", "audit_anchors.jsonl")
 
 EXP = os.path.join(ROOT, "exports", "p4")
 SLOT = Slot(0)                    # configure_slot(k): moi ten/IP/thu muc cua run theo khe
@@ -189,11 +192,18 @@ def run_library(out, m, edir, prefix=False):
         logp = os.path.join(edir, "lib_log.jsonl")
         if os.path.exists(logp):
             os.remove(logp)
+        ap = os.path.join(edir, "lib_audit.jsonl")             # chuoi bam quyet dinh; neo ghi sau run (P8)
+        if os.path.exists(ap):
+            os.remove(ap)
+        audit = AuditLog(ap, anchor_path=ANCHORS)
         t0 = time.monotonic()
-        log, spent, stop = RN.run_policy(lab, st, m, B_INF, "fixed", log_path=logp, guard=disk_guard)
+        log, spent, stop = RN.run_policy(lab, st, m, B_INF, "fixed", log_path=logp, guard=disk_guard, audit=audit)
+        res["audit_anchor"] = audit.anchor(f"p4:{os.path.basename(edir)}:{os.path.basename(ap)}")
+        res["audit_anchor"]["path"] = os.path.relpath(ap, ROOT).replace(os.sep, "/")
         if stop and stop.startswith("DUNG"):
             raise RuntimeError(stop)
         res["wall_s"] = round(time.monotonic() - t0, 1)
+        res["timing"] = RN.timing_summary(log, res["wall_s"])
         res["stop"] = stop
         res["rate_limit"] = L.RATE_LIMIT
         res["library_config_sha256"] = L.library_config_sha256()
@@ -377,6 +387,7 @@ def manifest_extra(res):
                                                                          check=False).stdout.strip(),
             "library_config_sha256": lb.get("library_config_sha256"),
             "nuclei_allowlist_sha256": lb.get("nuclei_allowlist_sha256"),
+            "audit_anchor": lb.get("audit_anchor"), "timing": lb.get("timing"),
             "rate_check": {k: ro.get(k) for k in ("limit", "threshold_worker", "threshold_nuclei", "nuclei_actions",
                                                   "worker_net_max_1s", "nuclei_net_max_1s", "client_max_1s",
                                                   "violations")},
@@ -494,7 +505,15 @@ def run_batch(pairs, mode, prefix=False, fail_fast=True, runner=None, path=None,
     for tid, seed in pairs:
         print(f"== {tid} s{seed} ({mode})", flush=True)
         kw = {"mode": run_mode} if run_mode != "full" else {}
-        r = runner(tid, seed, lib=(mode == "lib"), prefix=prefix and (tid, seed) == ("t01", 1), **kw)
+        inv = os.path.join(os.path.dirname(path), "run_inventory.jsonl")      # P8: hach toan MOI run da khoi dong
+        rid = INV.new_run_id(f"{tid}-s{seed}")
+        INV.start(inv, rid, "library_fixed" if mode == "lib" else "gt_oracle", tid, f"{tid}-s{seed}", mode=run_mode)
+        try:
+            r = runner(tid, seed, lib=(mode == "lib"), prefix=prefix and (tid, seed) == ("t01", 1), **kw)
+        except BaseException as ex:            # loi ngoai one() (Ctrl-C, bug) van duoc hach toan
+            INV.end(inv, rid, "error", error=repr(ex)[:300])
+            raise
+        INV.end(inv, rid, r.get("status"), oom_killed=r.get("oom_killed"), restarts=r.get("restarts"))
         brief = {k: r.get(k) for k in ("status", "startup_s", "ram_mib_total", "no_default_route", "clean", "gt_counts",
                                        "relaxed_added", "waf_protected", "coverage_oracle", "restarts", "error")}
         if r.get("library"):
