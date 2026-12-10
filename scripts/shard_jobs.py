@@ -62,12 +62,22 @@ def shard(plan, policies, commit, round_name):
     return queues
 
 
+def resolve_commit(ref, root=ROOT):
+    """Ref bat ky (HEAD, ten nhanh, sha ngan) -> sha DAY DU (git rev-parse --verify <ref>^{commit}); run_queue so sanh
+    sha day du, nen hang doi KHONG BAO GIO chua ten ref. Sha 40 ky tu hex: giu nguyen."""
+    if len(ref) == 40 and all(c in "0123456789abcdef" for c in ref.lower()):
+        return ref.lower()                         # sha day du (co the chua fetch tren may nay)
+    r = subprocess.run(["git", "-C", root, "rev-parse", "--verify", f"{ref}^{{commit}}"], capture_output=True, text=True)
+    if r.returncode != 0:
+        raise SystemExit(f"--commit {ref}: khong phai commit ({r.stderr.strip()})")
+    return r.stdout.strip()
+
+
 def main(argv):
     name = argv[1] if len(argv) > 1 and not argv[1].startswith("--") else "round1"
     opt = lambda n, d: argv[argv.index(n) + 1] if n in argv else d  # noqa: E731
     policies = opt("--policies", "lib").split(",")
-    commit = opt("--commit", None) or subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True,
-                                                    text=True, check=True).stdout.strip()
+    commit = resolve_commit(opt("--commit", "HEAD"))
     out = opt("--out", os.path.join(ROOT, "queues", name))
     qs = shard(PLANS[name], policies, commit, name)
     os.makedirs(out, exist_ok=True)
