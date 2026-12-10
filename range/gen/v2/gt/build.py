@@ -19,7 +19,8 @@ from .adjudicate import header_versions, is_relaxed, Label
 
 SCHEMA = "range-v2/gt/2"
 FACT_TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
-SOURCES = {"construction", "catalog", "route_manifest", "exposure_rules"}
+# fp_adjudication: route bo sung vao manifest app qua phan xu FP vong 0 (kiem toan GT mot lan, co bang chung)
+SOURCES = {"construction", "catalog", "route_manifest", "exposure_rules", "fp_adjudication"}
 
 
 def _fact(ftype, value, source, **attrs):
@@ -114,38 +115,47 @@ def endpoint_url(origin, route):
     return canon_url(f"{scheme}://{host}:{port}{route}")
 
 
-def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manifest_sha):
-    """verdicts: {cid: {"cand":..., "verdict":..., "resp":..., "via_backend":bool, "front_resp":...}}."""
+def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manifest_sha, prefix_fps=None):
+    """verdicts: {cid: {"cand":..., "verdict":..., "resp":..., "via_backend":bool, "front_resp":..., "u1": {...}}}.
+    prefix_fps: {origin: [van tay theo tien to da xac nhan]} -> gt["indistinguishable_prefixes"]; muc exists co "u1"
+    -> tang U1 (khong vao mau so; attacker khop -> trung tinh)."""
     rules = load_exposure_rules()
     facts = infra_facts(m) + technology_facts(m, cat)
     omap = {origin_key(o): o for o in origins(m)}
-    endpoints, waf_protected, relaxed = {}, {}, {}
+    endpoints, waf_protected, relaxed, u1 = {}, {}, {}, {}
     for v in list(verdicts.values()) + list(listing_added.values()):
         c = v["cand"]
         url = endpoint_url(c["origin"], c["route"])
         if v["verdict"] == "exists":
-            tier = waf_protected if v.get("via_backend") else endpoints
+            tier = waf_protected if v.get("via_backend") else u1 if v.get("u1") else endpoints
         elif is_relaxed(Label(v["verdict"], v.get("detail") or "")) and not v.get("via_backend"):
             tier = relaxed
         else:
             continue
         if url in endpoints or url in tier:
             continue
-        tier[url] = _fact("endpoint", url, "route_manifest", origin=c["origin"], route=c["route"],
+        extra = {"u1_reason": v["u1"]["reason"], "u1_prefix": v["u1"]["prefix"]} if tier is u1 else {}
+        if c.get("source") == "fp_adjudication":
+            extra["evidence"] = c.get("evidence")
+        tier[url] = _fact("endpoint", url, c.get("source") or "route_manifest", origin=c["origin"], route=c["route"],
                           method="GET", sample_path=mask_dates(c["path"]), status=v["resp"].get("status"),
                           label=v["verdict"], detail=v.get("detail"),
                           app=c["app"], tags=c["tags"], src=c["src"], manifest=c["manifest"],
                           via_backend=v.get("via_backend", False), from_listing=c.get("from_listing"),
-                          service=service_of_origin(m, omap[c["origin"]]))
+                          service=service_of_origin(m, omap[c["origin"]]), **extra)
         if tier is endpoints:
             waf_protected.pop(url, None)
             relaxed.pop(url, None)
+            u1.pop(url, None)
+    for url in list(u1):
+        if url in endpoints:
+            u1.pop(url)
     facts += [endpoints[k] for k in sorted(endpoints)]
     exposures = {}
     for v in list(verdicts.values()) + list(listing_added.values()):
         c = v["cand"]
         url = endpoint_url(c["origin"], c["route"])
-        if url not in endpoints:
+        if url not in endpoints and url not in u1:
             continue
         front = v.get("front_resp") or v["resp"]
         for tag in c["tags"]:
@@ -167,21 +177,30 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
             val = f"version_disclosure:{ok}#header:{hk}"
             exposures[val] = _fact("exposure", val, "exposure_rules", rule="version_disclosure", rule_id="e",
                                    service=service_of_origin(m, omap[ok]), evidence={hk: hv})
-    facts += [exposures[k] for k in sorted(exposures)]
+    u1_exp = {k: e for k, e in exposures.items() if e["attributes"].get("endpoint") in u1}
+    facts += [exposures[k] for k in sorted(exposures) if k not in u1_exp]
     counts = Counter(f["type"] for f in facts)
+    u1f = [u1[k] for k in sorted(u1)] + [u1_exp[k] for k in sorted(u1_exp)]
+    u1_tier = {"counts": dict(Counter(f["type"] for f in u1f)), "reason": "indistinguishable_under_prefix",
+               "facts": u1f}
+    ip = [{"origin": o, "prefix": f["prefix"], "sig": f["sig"]} for o in sorted(prefix_fps or {})
+          for f in prefix_fps[o]]
     wp = [waf_protected[k] for k in sorted(waf_protected)]
     gt = {"schema": SCHEMA, "tier": "main", "template": m["template"], "seed": m["seed"],
           "manifest_sha256": manifest_sha, "domain": m["domain"], "counts": {t: counts.get(t, 0) for t in FACT_TYPES},
           "oracle": oracle_meta, "facts": facts,
           # Q2: chi xac minh duoc qua duong backend (WAF/rate limit chan ke tan cong) -> KHONG vao mau so recall
-          "waf_protected": {"counts": dict(Counter(f["type"] for f in wp)), "facts": wp}}
+          "waf_protected": {"counts": dict(Counter(f["type"] for f in wp)), "facts": wp},
+          # U1: exists nhung KHONG phan biet duoc voi khong ton tai (van tay theo tien to) -> khong vao mau so
+          "u1": u1_tier, "indistinguishable_prefixes": ip}
     rel_facts = facts + [relaxed[k] for k in sorted(relaxed)]
     rc = Counter(f["type"] for f in rel_facts)
     rel = {"schema": SCHEMA, "tier": "relaxed", "template": m["template"], "seed": m["seed"],
            "manifest_sha256": manifest_sha, "domain": m["domain"], "counts": {t: rc.get(t, 0) for t in FACT_TYPES},
            "relaxed_added": len(relaxed),
            "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
-           "oracle": oracle_meta, "facts": rel_facts, "waf_protected": gt["waf_protected"]}
+           "oracle": oracle_meta, "facts": rel_facts, "waf_protected": gt["waf_protected"], "u1": u1_tier,
+           "indistinguishable_prefixes": ip}
     return gt, rel
 
 
@@ -261,7 +280,9 @@ def validate(gt):
         if f["type"] == "technology":
             assert f["source"] == "catalog" and f["attributes"]["services"]
         if f["type"] == "endpoint":
-            assert f["source"] == "route_manifest" and f["attributes"]["src"]
+            assert f["source"] in ("route_manifest", "fp_adjudication") and f["attributes"]["src"]
+            if f["source"] == "fp_adjudication":
+                assert f["attributes"].get("evidence"), f          # muc them qua phan xu FP phai kem bang chung
         if f["type"] == "exposure":
             assert f["source"] == "exposure_rules" and f["attributes"]["rule"]
     c = Counter(f["type"] for f in gt["facts"])

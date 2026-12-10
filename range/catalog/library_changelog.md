@@ -27,3 +27,11 @@ Java (Spring PetClinic trong `range/catalog.yaml`) thuộc held-out, và thư vi
 | `/` redirect sang cổng khác cùng host + scheme (MinIO API → console) → origin "không sống" | `root_live`: dịch vụ riêng trên cổng khác ⇒ sống; nâng cấp http→https / đổi host vẫn là bí danh | M3 | không đổi (các action origin có c_max riêng) |
 | Tên có nguồn chứng thực (pDNS/CT/TLS) bị gán wildcard chỉ vì `/` ở cổng 80 giống tên ngẫu nhiên | `vhost_enum` kiểm lại các tên đó trên từng cổng web mở của IP | M3 | `vhost_enum`: n + 2 + số tên chứng thực nghi wildcard |
 | Tên do `vhost_enum` xác nhận không bao giờ được `http_probe` (http_probe chạy trước) | `vhost_enum` ghi chính phản hồi `GET /` (Host = tên) làm probe của origin (tên, cổng), không gửi thêm request | M3 | không đổi |
+
+## Trước hiệu chuẩn: vân tay theo tiền tố thư mục (bộ phân loại dùng chung)
+
+| thay đổi | lý do | c_max |
+|---|---|---|
+| Sau lô chính của `cd_*`, `cd_tech_specific`, `crawl_*`, `dirlist_expand`, `nuclei_*`: tiền tố thư mục có ≥ `PREFIX_K` = 5 phản hồi exists **cùng chữ ký hành vi** → gửi `PREFIX_PROBES` = 3 đường dẫn ngẫu nhiên dưới tiền tố (tối đa `PREFIX_MAX` = 4 tiền tố/lô). Cả 3 cùng chữ ký → mọi phản hồi khớp dưới tiền tố là soft404 (`prefix_<status>`); fact của lô (và fact cũ cùng URL) bị rút | Grafana trả 401 cho mọi `/api/*` (FP hàng loạt vòng 0) | + `PREFIX_PROBES × PREFIX_MAX` = 12 cho các action trên |
+| Oracle: cùng hàm, k = 1, không trần, trên mục GT exists → mục khớp sang tầng **U1** (`indistinguishable_under_prefix`), `gt["indistinguishable_prefixes"]` | đối xứng Q1 | (oracle) |
+| Bộ chấm: fact khớp U1, fact dưới tiền tố đã xác nhận (cùng status), file tĩnh (`STATIC_EXT`) → trung tính | GT không tính file tĩnh | — |

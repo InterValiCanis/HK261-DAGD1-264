@@ -96,7 +96,24 @@ def load_app_manifest(app):
     with open(path, encoding="utf-8") as fh:
         doc = yaml.safe_load(fh)
     doc["_file"] = os.path.relpath(path, os.path.dirname(RANGE)).replace("\\", "/")
+    apps = load_fp_adjudication().get("apps") or {}
+    extra = apps.get(app) or apps.get(name) or []
+    dp = PRIMARY_PORT.get(app, "http")
+    have = {(normalize_route(r["path"]), r.get("port", dp)) for r in doc.get("routes") or []}
+    for r in extra:              # kiem toan GT (phan xu FP vong 0): route co that nhung manifest thieu
+        if (normalize_route(r["path"]), r.get("port", dp)) not in have:
+            doc.setdefault("routes", []).append(dict(r))
     return doc
+
+
+FP_ADJ_FILE = os.path.join(GT_DIR, "fp_adjudication.yaml")
+
+
+def load_fp_adjudication():
+    if not os.path.exists(FP_ADJ_FILE):
+        return {}
+    with open(FP_ADJ_FILE, encoding="utf-8") as fh:
+        return yaml.safe_load(fh) or {}
 
 
 def load_exposure_rules():
@@ -172,7 +189,9 @@ def candidates(m):
             out.append({"id": cid, "origin": origin_key(o), "path": path, "route": normalize_route(r["path"]),
                         "app": o["app"], "role": o["role"], "tags": list(r.get("tags", [])),
                         "listing": bool(r.get("listing")), "src": r.get("src", man.get("src_default", man["source"])),
-                        "manifest": man["_file"]})
+                        "manifest": man["_file"],
+                        **({"source": "fp_adjudication", "evidence": r.get("evidence")}
+                           if r.get("source") == "fp_adjudication" else {})})
     return out
 
 

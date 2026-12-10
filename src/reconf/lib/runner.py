@@ -545,6 +545,26 @@ def _attempt(lab, state, a, t, p, i, k):
     return pl, out, wall, meas
 
 
+def run_prefix_step(lab, pl, out, a, i, meas):
+    """Buoc van tay theo tien to (L.PREFIX_ACTIONS) sau lo chinh: gui duong dan ngau nhien duoi tien to ung vien, cong
+    don vi do duoc vao `meas` (chi phi cua chinh action, <= L.PREFIX_COST, da nam trong c_max)."""
+    if not pl.followup:
+        return None
+    spec, finish = pl.followup(out["result"])
+    if not spec:
+        return None
+    spec["rate"] = pl.spec.get("rate", L.RATE_LIMIT)
+    lab.mark()
+    out2 = lab.worker(spec, f"a{i}p")
+    m2 = lab.measure(L.GROUP[a])
+    for key in ("units", "http_proxy", "http_direct"):
+        meas[key] = (meas.get(key) or 0) + (m2.get(key) or 0)
+    meas["rate_max_1s"] = max(meas.get("rate_max_1s") or 0, m2.get("rate_max_1s") or 0)
+    res = finish(out2["result"])
+    return {"requests": len(spec["requests"]), "units": m2.get("units"), "prefixes": res,
+            "obs": observations("http", out2)}
+
+
 def execute(lab, state, a, t, p, gw, i):
     """Cong suc khoe: muc tieu sap/khoi dong lai TRONG action -> env_fault: bo ket qua lan do, cho hoi phuc, chay
     lai (<= MAX_ENV_RETRY). Chi phi cac lan loi ghi RIENG (env_retry_cost), khong tinh vao chi phi chinh sach."""
@@ -573,6 +593,7 @@ def execute(lab, state, a, t, p, gw, i):
     t_ap = time.monotonic()
     pl.apply(out["result"])
     apply_s = round(time.monotonic() - t_ap, 4)
+    prefix = run_prefix_step(lab, pl, out, a, i, meas)
     state.done.add((a, t))
     actual = 1 if a in L.PASSIVE else meas["units"]       # thu dong: 1 request toi nguon thu dong (0 phia muc tieu)
     gw.charge({"requests": actual})
@@ -591,4 +612,5 @@ def execute(lab, state, a, t, p, gw, i):
             "state_digest": state_digest(state), "pages_digest": pages_digest(out),
             "obs": observations(pl.spec.get("kind") if pl.kind == "worker" else "nuclei", out),
             "env": env if (env["attempts"] or env["pre_wait_s"] is not None) else None,
+            "prefix": prefix,
             "spent_after": gw.spent["requests"]}

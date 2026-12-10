@@ -16,6 +16,11 @@ Fact TRUNG TINH (khong TP, khong FP, khong vao n_facts/precision; dem rieng "neu
   - fact attacker khop muc GT thuoc tang BI LOAI: waf_protected (gt["waf_protected"]) va muc truyen qua `neutral`
     (vd muc nhan U1-U3 khi bo khoi mau so) - va KHONG khop muc GT duoc tinh nao;
   - che do strict: moi fact relaxed_exists cua attacker (relaxed_facts) - bo qua hoan toan.
+  - tang U1 (gt["u1"]: exists nhung khong phan biet duoc voi khong ton tai duoi tien to) nhu tang bi loai;
+  - fact endpoint (va exposure cung origin + duong dan) KHONG khop muc GT duoc tinh nao va:
+      static_asset : duong dan la file tinh theo phan mo rong (v2.gt.routes.STATIC_EXT; GT khong tinh file tinh);
+      prefix       : nam DUOI tien to trong gt["indistinguishable_prefixes"] cua cung origin, cung status chu ky
+                     (fact attacker khong luu than -> so status; than da duoc oracle so khi xac nhan tien to).
 Hai che do (Q3, doi xung):
   strict  : GT = gt.json (chinh); fact = fact 'exists' cua attacker; relaxed_exists TRUNG TINH.
   relaxed : GT = gt_relaxed.json (chinh + tang relaxed); fact = fact 'exists' + relaxed_exists (deu duoc tinh).
@@ -23,7 +28,7 @@ Hai che do (Q3, doi xung):
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
 
-from v2.gt.routes import normalize_route, pattern_regex
+from v2.gt.routes import normalize_route, pattern_regex, is_static
 
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 ALPHAS = (1, 2)
@@ -103,8 +108,25 @@ def summarize(counts, alphas=ALPHAS):
 
 
 def neutral_items(gt, extra=None):
-    """Muc GT thuoc tang bi loai (khong vao mau so): waf_protected + `extra` (danh sach fact GT, vd muc U1-U3)."""
-    return list(((gt.get("waf_protected") or {}).get("facts") or [])) + list(extra or [])
+    """Muc GT thuoc tang bi loai (khong vao mau so): waf_protected + U1 (gt["u1"]) + `extra` (danh sach fact GT)."""
+    return (list(((gt.get("waf_protected") or {}).get("facts") or [])) + list(((gt.get("u1") or {}).get("facts") or []))
+            + list(extra or []))
+
+
+def neutral_rule(gt, t, info):
+    """Quy tac trung tinh theo fact attacker (khong can muc GT): 'static_asset' / 'prefix' / None."""
+    if t not in ("endpoint", "exposure"):
+        return None
+    a = info.get("attrs") or {}
+    path = (a.get("path") or "/").split("?")[0]
+    if path != "/" and is_static(path):
+        return "static_asset"
+    if t == "endpoint":
+        for e in gt.get("indistinguishable_prefixes") or []:
+            if (e["origin"] == a.get("origin") and path.startswith(e["prefix"]) and path != e["prefix"]
+                    and a.get("status") == e["sig"][1]):
+                return "prefix"
+    return None
 
 
 def scored_facts(facts, relaxed_facts=None, mode="strict"):
@@ -117,23 +139,41 @@ def scored_facts(facts, relaxed_facts=None, mode="strict"):
     return out
 
 
-def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=None):
+def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=None, rules=True):
     """gt: gt.json (strict) / gt_relaxed.json (relaxed). facts / relaxed_facts: {(type, value): {"attrs"}}.
-    neutral: muc GT bi loai them (ngoai waf_protected). Tra (tom tat, hits, by_type)."""
+    neutral: muc GT bi loai them (ngoai waf_protected). rules=False: tat quy tac trung tinh theo fact (file tinh /
+    tien to) - chi de tai hien so lieu cham truoc khi co quy tac. Tra (tom tat, hits, by_type)."""
     fs = scored_facts(facts, relaxed_facts, mode)
     hits, by_type = match(gt, fs)
     nitems = neutral_items(gt, neutral)
     nhits = match({"facts": nitems}, fs)[0] if nitems else {t: {} for t in TYPES}
+    by_rule = Counter()
+    ep_rule = {}
+    for (t, v), info in fs.items():
+        if t == "endpoint" and rules:
+            rr = neutral_rule(gt, t, info)
+            if rr:
+                a = info.get("attrs") or {}
+                ep_rule[(a.get("origin"), a.get("path"))] = rr
     counts = {}
     for t in TYPES:
         matched = {a for vs in hits[t].values() for a in vs}
         neu = {a for vs in nhits[t].values() for a in vs} - matched
+        for (ft, v), info in fs.items():
+            if not rules or ft != t or v in matched or v in neu:
+                continue
+            a = info.get("attrs") or {}
+            rr = neutral_rule(gt, t, info) or (ep_rule.get((a.get("origin"), a.get("path"))) if t == "exposure" else None)
+            if rr:
+                neu.add(v)
+                by_rule[f"{t}:{rr}"] += 1
         n = sum(1 for (ft, _) in fs if ft == t)
         counts[t] = (len(by_type[t]), sum(1 for v in by_type[t] if hits[t].get(v)), n - len(matched) - len(neu),
                      len(matched), len(neu))
     r = summarize(counts, alphas)
     r["mode"] = mode
     r["n_relaxed_facts"] = len(relaxed_facts or {})
+    r["neutral_by_rule"] = dict(by_rule)
     return r, hits, by_type
 
 

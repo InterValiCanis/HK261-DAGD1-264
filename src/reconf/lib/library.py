@@ -9,7 +9,8 @@ from urllib.parse import urljoin, urlsplit
 
 from reconf.classify import BODY_CAP  # noqa: F401  (tran chung)
 from reconf.classify import (classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label,
-                             nx_suffixes)
+                             nx_suffixes, PREFIX_K, PREFIX_MAX, PREFIX_PROBES, prefix_candidates, prefix_probe_paths,
+                             prefix_fingerprint)
 from reconf.schema.canonical import canon_service, canon_url
 from reconf.lib import resources as RS
 
@@ -86,6 +87,10 @@ WORKER_BURST = 1                        # dung luong bucket worker (token) -> ng
 # NGOAI LE DA KHAI BAO: bo gioi han -rl cua Nuclei la cua so CO DINH (nap du R token moi giay) -> dinh tuc thoi
 # toi 2R trong cua so truot 1 s (t04-s1: 79-80/s o -rl 40). Giu -rl R (quyet dinh P4); nguong kiem Nuclei = 2R + 1.
 NUCLEI_RATE_ACTIONS = ("nuclei_tech", "nuclei_exposure_info")
+# action tra LO phan hoi tren mot origin -> buoc van tay theo tien to (reconf.classify.prefix_candidates): <= PREFIX_MAX
+# tien to x PREFIX_PROBES duong dan ngau nhien, gui SAU lo chinh, chi phi cong vao c_max cua chinh action.
+PREFIX_ACTIONS = frozenset(set(CD_LIST) | {"cd_tech_specific", "dirlist_expand"} | set(CRAWL) | set(NUCLEI_RATE_ACTIONS))
+PREFIX_COST = PREFIX_PROBES * PREFIX_MAX
 
 
 def rate_threshold(action, rate=None):
@@ -100,7 +105,8 @@ def library_config():
     wl = RS.wordlists_manifest()["lists"]
     na = RS.nuclei_allowlist()
     return {"order": ORDER, "num": NUM, "group": GROUP, "crawl": CRAWL, "js_max": JS_MAX, "calib": CALIB,
-            "dirlist": DIRLIST,
+            "dirlist": DIRLIST, "prefix": {"k": PREFIX_K, "max": PREFIX_MAX, "probes": PREFIX_PROBES,
+                                          "actions": sorted(PREFIX_ACTIONS)},
             "rate_limit": RATE_LIMIT, "wordlists": {k: v["sha256"] for k, v in sorted(wl.items())},
             "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())}}
 
@@ -150,6 +156,8 @@ class State:
         self.origins = {}               # okey -> {"ip", "live", "root"}
         self.tech = {}                  # okey -> set(product)
         self.fps = {}                   # okey -> van tay soft-404
+        self.prefix_fps = {}            # okey -> [muc van tay theo tien to {'kind': 'prefix', ...}] (da xac nhan)
+        self.prefix_done = {}           # okey -> set(tien to da hieu chuan, xac nhan hay khong)
         self.cands = {}                 # okey -> set(path) ung vien chua kiem
         self.js = {}                    # okey -> set(path)
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
@@ -321,6 +329,10 @@ def params(state, action, target):
 
 
 def c_max(p):
+    return _c_max(p) + (PREFIX_COST if p["action"] in PREFIX_ACTIONS else 0)
+
+
+def _c_max(p):
     a = p["action"]
     if a in PASSIVE:
         return 1
@@ -429,7 +441,7 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     """Phan hoi cua mot request toi origin k -> nhan (Q1) -> fact. Tra Label."""
     scheme, host, port = split_okey(k)
     url = f"{k}{path}"
-    lab = classify(resp, url, state.fps.get(k) if fp is None else fp)
+    lab = classify(resp, url, origin_fp(state, k) if fp is None else fp)
     state.seen[(k, path)] = policy_label(lab)
     if lab.label == "exists" and resp.get("location") and 300 <= (resp.get("status") or 0) < 400:
         lp = urlsplit(urljoin(url, resp["location"]))          # cung origin: Location chi la UNG VIEN
@@ -477,6 +489,71 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     return lab
 
 
+def origin_fp(state, k):
+    """Van tay dung khi phan loai tai origin k: van tay soft-404 cua origin + van tay theo tien to da xac nhan."""
+    return list(state.fps.get(k) or []) + list(state.prefix_fps.get(k) or [])
+
+
+def batch_responses(kind, res):
+    """Ket qua mot lo -> [(duong dan, phan hoi)] (http/crawl/dirlist/nuclei)."""
+    if kind == "http":
+        return [(r["path"], r["resp"]) for r in res or [] if not str(r.get("rid") or "").startswith("nx/")]
+    if kind in ("crawl", "dirlist"):
+        return [(pg["path"], pg["resp"]) for pg in (res or {}).get("pages", [])]
+    if kind == "nuclei":
+        out = []
+        for f in res or []:
+            pu = urlsplit(f.get("matched") or "")
+            out.append(((pu.path or "/") + ("?" + pu.query if pu.query else ""), f.get("resp") or {"status": None}))
+        return out
+    return []
+
+
+def prefix_step(state, action, k, kind, res):
+    """Buoc van tay theo tien to sau lo chinh. Tra (spec, finish) hoac (None, None) neu khong tien to nao du dieu kien.
+    finish(res2): lap van tay tien to; muc van tay xac nhan -> rut lai fact endpoint/exposure cua cac phan hoi khop
+    (ke ca fact cu cung URL) va danh dau seen = soft404 -> phan hoi sau do tai origin cung bi loai qua record_http."""
+    ip = origin_ip(state, k)
+    if not ip:
+        return None, None
+    resps = batch_responses(kind, res)
+    fp = origin_fp(state, k)
+    obs = [(f"{k}{pth}", r, classify(r, f"{k}{pth}", fp).label) for pth, r in resps if r.get("status") is not None]
+    cands = prefix_candidates(obs, done=state.prefix_done.get(k, set()))
+    if not cands:
+        return None, None
+    probes = {}
+    for pre, _ in cands:
+        tok = NX_TOKEN + hashlib.sha1(f"{k}|{action}|{state.step}|{pre}".encode()).hexdigest()[:10]
+        probes[pre] = (tok, prefix_probe_paths(pre, tok))
+    reqs = [_origin_req(k, pth, ip, rid=f"px|{pre}|{i}") for pre, (_, ps) in probes.items() for i, pth in enumerate(ps)]
+    spec = {"kind": "http", "cap": len(reqs), "requests": reqs}
+
+    def finish(res2):
+        byrid = {r["rid"]: r["resp"] for r in res2 or []}
+        out = []
+        for pre, (tok, ps) in probes.items():
+            state.prefix_done.setdefault(k, set()).add(pre)
+            samples = [(f"{k}{pth}", tok, byrid[f"px|{pre}|{i}"]) for i, pth in enumerate(ps) if f"px|{pre}|{i}" in byrid]
+            f = prefix_fingerprint(pre, samples)
+            out.append({"prefix": pre, "confirmed": bool(f), "sig": f["sig"] if f else None})
+            if not f:
+                continue
+            state.prefix_fps.setdefault(k, []).append(f)
+            for pth, r in resps:
+                url = f"{k}{pth}"
+                if classify(r, url, [f]).label != "soft404":
+                    continue
+                state.seen[(k, pth)] = "soft404"
+                cu = canon_url(url)
+                state.facts.pop(("endpoint", cu), None)
+                for key in [x for x, v in state.facts.items() if x[0] == "exposure" and
+                            (v.get("attrs") or {}).get("origin") == k and (v.get("attrs") or {}).get("path") == pth]:
+                    state.facts.pop(key)
+        return out
+    return spec, finish
+
+
 def _origin_req(k, path, ip, rid=None, host=None):
     scheme, h, port = split_okey(k)
     return {"rid": rid, "scheme": scheme, "connect": ip, "port": port, "path": path, "host": host or h}
@@ -502,11 +579,20 @@ class Plan:
 
     def __init__(self, kind, spec, apply):
         self.kind, self.spec, self.apply = kind, spec, apply
+        self.followup = None        # (res) -> (spec, finish) | (None, None): buoc van tay theo tien to (PREFIX_ACTIONS)
 
 
 def plan(state, action, target, p, env):
-    """env: {'passive': {fqdn: {'ip':..,'path':..}}}. Tra Plan; cap = c_max(p)."""
-    cap = c_max(p)
+    """env: {'passive': {fqdn: {'ip':..,'path':..}}}. Tra Plan; cap = c_max(p) (lo chinh: c_max - PREFIX_COST)."""
+    pl = _plan(state, action, target, p, env)
+    if action in PREFIX_ACTIONS:
+        kind = "nuclei" if pl.kind == "nuclei" else pl.spec.get("kind")
+        pl.followup = lambda res: prefix_step(state, action, target, kind, res)
+    return pl
+
+
+def _plan(state, action, target, p, env):
+    cap = _c_max(p)
     if action in PASSIVE:
         src = env["passive"]["ct" if action == "ct_log_query" else "pdns"]
         spec = {"kind": "passive", "cap": cap, "scheme": "http", "connect": src["ip"], "port": 80,

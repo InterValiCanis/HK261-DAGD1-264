@@ -44,6 +44,12 @@ NX_TOKEN = "nx-"
 BEHAVIOR_MIN = 3                # so duong dan ngau nhien toi thieu de lap van tay hanh vi
 BODY_CAP = 256 * 1024           # tran chung moi quyet dinh dua tren than (= scripts/labhttp.BODY_CAP)
 HEAD_CMP = BODY_CAP             # dang than so tren TOAN than toi tran (truoc: 4 KiB dau)
+# van tay THEO TIEN TO thu muc (vd Grafana 401 cho moi /api/*): tien to co >= PREFIX_K phan hoi exists CUNG chu ky hanh vi
+# -> gui PREFIX_PROBES duong dan ngau nhien duoi tien to; ca PREFIX_PROBES cung chu ky do -> moi phan hoi khop chu ky
+# duoi tien to "khong phan biet duoc voi khong ton tai". Toi da PREFIX_MAX tien to / lo (chi phi cong vao c_max).
+PREFIX_K = 5
+PREFIX_MAX = 4
+PREFIX_PROBES = BEHAVIOR_MIN
 _HEXRUN = re.compile(r"[0-9a-fA-F]{8,}")
 _DIGITS = re.compile(r"\d+")
 _WS = re.compile(r"\s+")
@@ -64,6 +70,10 @@ def is_crs_block(resp):
         return False
     h = resp.get("headers") or {}
     return all(h.get(k) == v for k, v in CRS_HEADERS.items())
+
+
+def _blocked(resp):
+    return resp.get("status") == 429 or is_crs_block(resp)
 
 
 def _loc_norm(resp, request_url, token=None):
@@ -141,12 +151,76 @@ def behavior_sig(resp, request_url, token=None, subst=True):
 
 def behavior_fingerprint(samples):
     """samples [(request_url, token, resp)] (>= BEHAVIOR_MIN) -> muc van tay hanh vi neu MOI mau cung chu ky."""
-    if len(samples) < BEHAVIOR_MIN:
-        return None
+    if len(samples) < BEHAVIOR_MIN or any(_blocked(r) for _, _, r in samples):
+        return None                     # mau bi chan (429 / trang CRS) -> khong ket luan van tay
     sigs = [behavior_sig(r, url, tok) for url, tok, r in samples]
     if sigs[0] is None or any(s != sigs[0] for s in sigs[1:]):
         return None
     return {"kind": "behavior", "sig": sigs[0], "n": len(samples)}
+
+
+def dir_prefixes(path):
+    """Tien to thu muc (khong gom '/') cua mot duong dan: /api/a/b -> ['/api/', '/api/a/']."""
+    segs = (urlsplit(path).path or "/").split("/")[1:-1]
+    return ["/" + "/".join(segs[:i]) + "/" for i in range(1, len(segs) + 1) if segs[i - 1]]
+
+
+def prefix_candidates(observed, k=PREFIX_K, limit=PREFIX_MAX, done=()):
+    """observed: [(request_url, resp, label)] cua MOT origin -> [(tien to, chu ky)] co >= k phan hoi exists cung chu ky
+    (duong dan nam DUOI tien to, khac chinh tien to). Thu tu tat dinh: nhieu phan hoi truoc, tien to ngan truoc; bo tien
+    to trong `done` (da hieu chuan)."""
+    cnt = {}
+    for url, resp, lab in observed:
+        if lab != "exists":
+            continue
+        sig = behavior_sig(resp, url)
+        if sig is None:
+            continue
+        path = urlsplit(url).path or "/"
+        for pre in dir_prefixes(path):
+            if path != pre:
+                key = (pre, repr(sig))
+                cnt.setdefault(key, [0, sig])[0] += 1
+    order = sorted(((n, pre, sig) for (pre, _), (n, sig) in cnt.items() if n >= k),
+                   key=lambda x: (-x[0], len(x[1]), x[1], repr(x[2])))
+    out = []
+    for n, pre, sig in order:
+        if pre in done or any(p == pre for p, _ in out):     # moi tien to mot lan (chu ky nhieu nhat); tien to con
+            continue                                        # van duoc xet: tien to cha co the KHONG xac nhan
+        out.append((pre, sig))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def prefix_probe_paths(prefix, token):
+    """PREFIX_PROBES duong dan ngau nhien duoi tien to (cung dang nx_suffixes: goc, .html, nhieu doan)."""
+    t2 = token[::-1]
+    return [f"{prefix}{token}{s}" for s in nx_suffixes(t2)][:PREFIX_PROBES]
+
+
+def prefix_fingerprint(prefix, samples):
+    """samples [(request_url, token, resp)] duoi tien to -> muc van tay {'kind': 'prefix'} neu MOI mau (>= PREFIX_PROBES)
+    cung chu ky hanh vi (khong 404 that), nguoc lai None."""
+    if len(samples) < PREFIX_PROBES or any(_blocked(r) for _, _, r in samples):
+        return None                     # mau bi chan (429 / trang CRS) -> khong ket luan
+    sigs = [behavior_sig(r, url, tok) for url, tok, r in samples]
+    if sigs[0] is None or any(s != sigs[0] for s in sigs[1:]):
+        return None
+    return {"kind": "prefix", "prefix": prefix, "sig": sigs[0], "n": len(samples)}
+
+
+def matches_prefix(resp, request_url, f):
+    """Phan hoi nam DUOI tien to cua muc van tay va cung chu ky hanh vi."""
+    path = urlsplit(request_url).path or "/"
+    if not path.startswith(f["prefix"]) or path == f["prefix"]:
+        return False
+    if f["sig"][0] == "body" and "body_head" not in resp:
+        return False
+    if resp.get("status") != f["sig"][1]:
+        return False
+    return behavior_sig(resp, request_url) == f["sig"] or (
+        f["sig"][0] == "redirect" and behavior_sig(resp, request_url, subst=False) == f["sig"])
 
 
 def matches_fp(resp, request_url, fp, path):
@@ -154,6 +228,10 @@ def matches_fp(resp, request_url, fp, path):
         return False
     st = resp.get("status")
     for f in fp:
+        if f.get("kind") == "prefix":
+            if matches_prefix(resp, request_url, f):
+                return True
+            continue
         if f.get("kind") == "behavior":
             if f["sig"][0] == "body" and "body_head" not in resp:
                 continue                  # khong co than (vd ket qua Nuclei) -> khong so dang than
@@ -187,7 +265,8 @@ def classify(resp, request_url, fp=None):
     if p.query:
         path += "?" + p.query
     if path != "/" and matches_fp(resp, request_url, fp, path):
-        return Label("soft404", f"fp_{st}")
+        pre = next((f for f in fp if f.get("kind") == "prefix" and matches_prefix(resp, request_url, f)), None)
+        return Label("soft404", f"prefix_{st}" if pre else f"fp_{st}")
     if st == 404:
         return Label("absent", "404")
     if 200 <= st < 300 or st in EXISTS_STATUS:

@@ -56,9 +56,13 @@ def test_relaxed_tier_accepts_legacy_error_verdict():
 def test_schema_valid_and_sources(tid):
     m, gt = _fake_gt(tid)
     assert B.validate(gt)
-    src = {f["type"]: f["source"] for f in gt["facts"]}
-    assert src == {"domain_dns": "construction", "ip": "construction", "service": "construction",
-                   "technology": "catalog", "endpoint": "route_manifest", "exposure": "exposure_rules"}
+    src = {}
+    for f in gt["facts"]:
+        src.setdefault(f["type"], set()).add(f["source"])
+    assert src == {"domain_dns": {"construction"}, "ip": {"construction"}, "service": {"construction"},
+                   "technology": {"catalog"}, "exposure": {"exposure_rules"},
+                   "endpoint": src["endpoint"] & {"route_manifest", "fp_adjudication"}}
+    assert "route_manifest" in src["endpoint"]                 # fp_adjudication: kiem toan GT (kem bang chung)
     for f in gt["facts"]:
         if f["type"] == "endpoint":
             assert f["attributes"]["src"] and f["attributes"]["manifest"].startswith("range/catalog/gt/")

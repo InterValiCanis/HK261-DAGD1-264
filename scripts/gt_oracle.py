@@ -109,6 +109,48 @@ def _req(rid, origin, path, want_body=False, backend=None):  # noqa: D401
             "want_body": want_body}
 
 
+# Oracle (khong bi gioi han chi phi): hieu chuan MOI tien to thu muc co >= 1 muc GT exists (k = 1, khong tran) ->
+# moi tien to attacker co the ket luan "khong phan biet duoc" deu da duoc oracle kiem (doi xung Q1).
+ORACLE_PREFIX_K = 1
+U1_REASON = "indistinguishable_under_prefix"
+
+
+def prefix_phase(items, run, audit=None, k=ORACLE_PREFIX_K):
+    """items: verdict oracle (dict co cand/verdict/resp/front_resp/via_backend). Muc exists qua front nam duoi tien to
+    co van tay theo tien to (reconf.classify) -> v["u1"] = {reason, prefix}. Tra {origin: [muc van tay da xac nhan]}."""
+    by_origin = {}
+    for v in items:
+        if v.get("verdict") == "exists" and not v.get("via_backend"):
+            by_origin.setdefault(v["cand"]["origin"], []).append(v)
+    reqs, plan = [], {}
+    for ok, vs in sorted(by_origin.items()):
+        obs = [(_url(ok, v["cand"]["path"]), v.get("front_resp") or v["resp"], "exists") for v in vs]
+        for pre, _ in A.prefix_candidates(obs, k=k, limit=10 ** 6):
+            tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
+            paths = A.prefix_probe_paths(pre, tok)
+            plan[(ok, pre)] = (tok, paths)
+            reqs += [_req(f"px{i}|{ok}|{pre}", ok, pth) for i, pth in enumerate(paths)]
+    res = run(reqs) if reqs else {}
+    out = {}
+    for (ok, pre), (tok, paths) in plan.items():
+        samples = [(_url(ok, pth), tok, res[f"px{i}|{ok}|{pre}"]) for i, pth in enumerate(paths)
+                   if f"px{i}|{ok}|{pre}" in res]
+        f = A.prefix_fingerprint(pre, samples)
+        hit = []
+        if f:
+            out.setdefault(ok, []).append(f)
+            for v in by_origin[ok]:
+                url = _url(ok, v["cand"]["path"])
+                if A.matches_prefix(v.get("front_resp") or v["resp"], url, f):
+                    v["u1"] = {"reason": U1_REASON, "prefix": pre}
+                    hit.append(url)
+        if audit:
+            audit(kind="prefix_fingerprint", origin=ok, prefix=pre, confirmed=bool(f), sig=f["sig"] if f else None,
+                  probes=[{"url": s[0], "status": s[2].get("status"), "sig": A.behavior_sig(s[2], s[0], s[1])}
+                          for s in samples], u1=sorted(hit))
+    return out
+
+
 def _url(origin, path):
     return origin.rsplit(":", 1)[0] + ":" + origin.rsplit(":", 1)[1] + path
 
@@ -263,6 +305,9 @@ def run(build_dir):
                 if nid in res and lv["verdict"] == "exists" and lv["cand"]["listing"] and A.is_listing(lv["resp"]):
                     new_listing.append(nid)
             pending_bypass, pending_listing = new_bypass, new_listing
+        # ---- van tay theo tien to: muc GT exists duoi tien to "khong phan biet duoc voi khong ton tai" -> tang U1
+        prefix_fps = prefix_phase(list(verdicts.values()) + list(listing_added.values()), orc.run,
+                                  lambda **kw: _audit(af, **kw))
         # ---- header lo phien ban: phan hoi '/' cua moi origin
         origin_headers = {}
         for c in cands:
@@ -272,7 +317,7 @@ def run(build_dir):
         for v in list(verdicts.values()) + list(listing_added.values()):
             c, r = v["cand"], v["resp"] or {}
             keep = v["verdict"] == "exists"
-            tier = ("waf_protected" if v.get("via_backend") else "main") if keep else \
+            tier = ("waf_protected" if v.get("via_backend") else "u1" if v.get("u1") else "main") if keep else \
                 ("relaxed" if A.is_relaxed(A.Label(v["verdict"], v.get("detail") or ""))
                  and not v.get("via_backend") else None)
             _audit(af, kind="endpoint", action=("add" if c.get("from_listing") else "keep") if keep else "drop",
@@ -280,11 +325,12 @@ def run(build_dir):
                    tier=tier, front_verdict=v.get("front_verdict"), front_detail=v.get("front_detail"),
                    via_backend=v.get("via_backend", False),
                    status=r.get("status"), location=r.get("location"), body_sha256=r.get("body_sha256"),
-                   src=c["src"])
+                   src=c["src"], **({"u1_reason": v["u1"]["reason"], "u1_prefix": v["u1"]["prefix"]}
+                                    if keep and v.get("u1") else {}))
         meta = {"requests": orc.requests, "phases": orc.phase, "candidates": len(cands),
                 "listing_added": len(listing_added), "bypass": stats, "oracle_ip": ORACLE_IP,
                 "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"}
-        gt, relaxed = B.assemble(m, cat, verdicts, listing_added, origin_headers, meta, msha)
+        gt, relaxed = B.assemble(m, cat, verdicts, listing_added, origin_headers, meta, msha, prefix_fps)
         # exposure bi loai (tag co nhung khong dat dieu kien) -> audit
         kept_exp = {f["value"] for f in gt["facts"] if f["type"] == "exposure"}
         for v in list(verdicts.values()):
