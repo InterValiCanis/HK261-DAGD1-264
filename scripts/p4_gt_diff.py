@@ -1,6 +1,6 @@
 """OE-01: diff GT P3 (exports/gt/<v>/gt.json) vs P4 (exports/p4/<v>/gt.json), offline.
 
-    python scripts/p4_gt_diff.py t04-s1 t04-s2      -> exports/p4/diag/gt_diff_t04_p3_p4.md (+ .json)
+    python scripts/p4_gt_diff.py t04-s1 t04-s2      -> exports/p4/diag/gt_diff_t04_p3_p4.md (+ diff_t04_p3_p4_gt.json)
 
 P3 va P4 cua CUNG (template, seed) la HAI manifest khac nhau (bo sinh doi sang bien the theo vi tri o b42dc32: ten
 vhost, cong, scheme, app quan tri DB, tuy chon proxy deu doi) -> so theo URL vo nghia. Can theo vai tro:
@@ -168,10 +168,11 @@ def render(rs):
 if __name__ == "__main__":
     vs = sys.argv[1:] or ["t04-s1", "t04-s2"]
     rs = [diff(v) for v in vs]
-    base = os.path.join(ROOT, "exports", "p4", "diag", "gt_diff_t04_p3_p4")
-    with open(base + ".json", "w", encoding="utf-8") as fh:
+    d = os.path.join(ROOT, "exports", "p4", "diag")
+    # JSON KHONG dat ten gt*.json (tests/test_gt_schema kiem moi gt*.json trong exports theo schema GT)
+    with open(os.path.join(d, "diff_t04_p3_p4_gt.json"), "w", encoding="utf-8") as fh:
         json.dump(rs, fh, indent=1, ensure_ascii=False)
-    with open(base + ".md", "w", encoding="utf-8") as fh:
+    with open(os.path.join(d, "gt_diff_t04_p3_p4.md"), "w", encoding="utf-8") as fh:
         fh.write(render(rs))
     for r in rs:
         print(r["variant"], {t: (c["P3"], c["P4"]) for t, c in r["counts"].items()})
