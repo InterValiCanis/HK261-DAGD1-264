@@ -3,7 +3,7 @@
 (a) Ban ghi bat goi cua sniffer (attack/bridge_events.log - thay cho pcap): dem xong thi XOA, chi giu so dem theo
     loai su kien + sha256 trong run_manifest.json.
 (b) Nen access log proxy, log Zeek, eve.json/fast.log/stats.log cua Suricata bang zstd ngay khi run ket thuc.
-(c) Output run phai nam tren D: (khong trong ext4 cua WSL, khong tren C:).
+(c) Windows: output run phai nam tren D: (khong trong ext4 cua WSL, khong tren C:). Linux: khong ap (hostenv).
 (d) run_manifest.json: sha256, kich thuoc, mtime tung file + kich thuoc truoc/sau.
 """
 import fnmatch
@@ -15,12 +15,14 @@ import subprocess
 import time
 from collections import Counter
 
+from reconf.lib import hostenv as HE
+
 MANIFEST = "run_manifest.json"
 SNIFFER_EVENTS = os.path.join("attack", "bridge_events.log")
 COMPRESS_GLOBS = ["logs/*/*.log", "logs/*.log", "zeek/logs/*.log", "suricata/logs/eve.json",
                   "suricata/logs/fast.log", "suricata/logs/stats.log"]
 ZSTD_LEVEL = 6
-REQUIRED_DRIVE = "D:"
+REQUIRED_DRIVE = HE.required_drive()          # "D:" tren Windows, None tren Linux
 
 
 # ---------------------------------------------------------------- ghi nguyen tu
@@ -47,8 +49,7 @@ def write_text_atomic(path, text):
 
 # ---------------------------------------------------------------- zstd
 def zstd_bin():
-    z = shutil.which("zstd") or next((p for p in (r"C:\msys64\ucrt64\bin\zstd.exe", r"C:\msys64\usr\bin\zstd.exe")
-                                       if os.path.exists(p)), None)
+    z = HE.find_tool("zstd")
     if not z:
         raise RuntimeError("khong tim thay zstd")
     return z
@@ -91,6 +92,8 @@ def _matches(rel):
 
 
 def check_drive(path, drive=REQUIRED_DRIVE):
+    if not drive:                                # Linux: khong co o dia -> khong ap chinh sach (c)
+        return None
     d = os.path.splitdrive(os.path.abspath(path))[0].upper()
     if d != drive.upper():
         raise RuntimeError(f"output run phai o {drive} (chinh sach c), dang o {d or path}")
@@ -107,6 +110,16 @@ def sniffer_summary(path):
             if t:
                 c[t] += 1
     return dict(sorted(c.items()))
+
+
+def sniffer_drops(path):
+    """So goi kernel rot cua socket sniffer (dong '# drops N' cong don sau moi moc). Sniffer cu khong ghi -> None."""
+    last = None
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for ln in fh:
+            if ln.startswith("# drops "):
+                last = int(ln.split()[2])
+    return last
 
 
 def sniffer_rate(path):
@@ -138,7 +151,8 @@ def finalize_run(out, extra=None, drive=REQUIRED_DRIVE, level=ZSTD_LEVEL):
     sp = os.path.join(out, SNIFFER_EVENTS)
     if os.path.exists(sp):
         man["sniffer"] = {"file": SNIFFER_EVENTS.replace("\\", "/"), "sha256": sha256_file(sp),
-                          "bytes": os.path.getsize(sp), "counts": sniffer_summary(sp), "deleted": True}
+                          "bytes": os.path.getsize(sp), "counts": sniffer_summary(sp), "kernel_drops": sniffer_drops(sp),
+                          "deleted": True}
         man["rate_net"] = sniffer_rate(sp)       # bieu do theo giay giu lai thay cho file su kien (khong giu pcap)
         os.remove(sp)
     # (b)

@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src")]
 from reconf.lib.slot import Slot  # noqa: E402
 from reconf.lib import storage as ST  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")
 OUT = os.path.join(EXP, "parallel")
@@ -54,6 +55,8 @@ def vm_avail_gb():
 
 
 def pagefile_mb():
+    if not HE.IS_WIN:
+        return None
     r = sh(["powershell", "-NoProfile", "-Command",
             "Get-CimInstance Win32_PageFileUsage | % { '' + $_.CurrentUsage + '|' + $_.PeakUsage }"])
     try:
@@ -63,16 +66,23 @@ def pagefile_mb():
         return None
 
 
+def default_probe():
+    """Windows: RAM Windows + VM docker-desktop, o C:/D:. Linux: RAM may chu (Docker native), o cua hostenv."""
+    if HE.IS_WIN:
+        return {"win": win_free_gb, "vm": vm_avail_gb, "C": lambda: free_disk_gb("C"), "D": lambda: free_disk_gb("D")}
+    return {"host": HE.free_ram_gb, "disk": HE.free_guard_gb}
+
+
 def gates(n_slots, probe=None):
     """-> (ok, ly_do, so_lieu). probe: ham thay the do dac (test)."""
-    p = probe or {"win": win_free_gb, "vm": vm_avail_gb, "C": lambda: free_disk_gb("C"), "D": lambda: free_disk_gb("D")}
+    p = probe or default_probe()
     v = {k: f() for k, f in p.items()}
     need = MIN_FREE_GB + n_slots * PER_RUN_GB
-    for d in ("C", "D"):
-        if v[d] is not None and v[d] < need:
+    for d in ("C", "D", "disk"):
+        if v.get(d) is not None and v[d] < need:
             return False, f"DUNG: {d}: con {v[d]} GB < {round(need, 2)}", v
-    for k in ("win", "vm"):
-        if v[k] is not None and v[k] < RAM_GATE_GB:
+    for k in ("win", "vm", "host"):
+        if v.get(k) is not None and v[k] < RAM_GATE_GB:
             return False, f"CHO: RAM trong {k}={v[k]} GB < {RAM_GATE_GB}", v
     return True, "", v
 

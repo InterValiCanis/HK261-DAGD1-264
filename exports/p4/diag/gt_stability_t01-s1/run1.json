@@ -1,0 +1,179 @@
+{
+ "template": "t01",
+ "seed": 1,
+ "free_c_gb_before": 37.03,
+ "slot": 1,
+ "mode": "ceiling",
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "variant": {
+  "apps": 4,
+  "app_list": [
+   "juice-shop",
+   "minio",
+   "grafana",
+   "nginx"
+  ],
+  "hosts_vhosts": 6,
+  "nonstandard_ports": [
+   3000,
+   9000,
+   9001
+  ],
+  "tls_hosts": [
+   "store.example.lab"
+  ],
+  "front_ips": [
+   "10.20.0.208",
+   "10.20.0.237",
+   "10.20.0.68"
+  ],
+  "position": [
+   [
+    "metrics",
+    "grafana",
+    3000,
+    "http",
+    false
+   ],
+   [
+    "shop",
+    "juice-shop",
+    443,
+    "https",
+    true
+   ],
+   [
+    "storage",
+    "minio",
+    9000,
+    "http",
+    false
+   ],
+   [
+    "storage",
+    "minio",
+    9001,
+    "http",
+    false
+   ],
+   [
+    "www",
+    "nginx",
+    80,
+    "http",
+    true
+   ]
+  ],
+  "draw": 0
+ },
+ "sensors": {
+  "suricata": false,
+  "zeek": true
+ },
+ "export_dir": "exports/p4/diag/gt_stability_t01-s1/run1/slots/s1/t01-s1",
+ "build_dir": "build/t01-s1@s1",
+ "health_first_s": {
+  "http://example.lab:80": 7.7,
+  "http://home.example.lab:80": 8.0,
+  "http://objects.example.lab:9000": 8.8,
+  "http://s3-console.example.lab:9001": 9.1,
+  "http://store.example.lab:80": 9.5,
+  "https://store.example.lab:443": 13.2,
+  "http://metrics.example.lab:3000": 17.5
+ },
+ "startup_s": 17.5,
+ "ram_mib_total": 575.4,
+ "ram_mib": {
+  "range_zeek_s1": 92.0,
+  "v2s1_ct": 6.1,
+  "v2s1_dns": 10.2,
+  "v2s1_metrics": 161.0,
+  "v2s1_proxy": 19.6,
+  "v2s1_shop": 156.2,
+  "v2s1_storage": 68.7,
+  "v2s1_waf_shop": 55.1,
+  "v2s1_www": 6.5
+ },
+ "no_default_route": true,
+ "status": "error",
+ "error": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 436, in one\n    res[\"warmup\"] = PV.warm_up(m, sl.c(\"prober\"))   # truoc mark0: ngoai do phu/chi phi; app da ghi log ngay\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\pilot_v2.py\", line 88, in warm_up\n    break\nRuntimeError: warm_up: juice-shop http://store.example.lab:80/support/logs chua co 'access.log' sau 90s\n",
+ "traceback": "Traceback (most recent call last):\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\p4_run.py\", line 436, in one\n    res[\"warmup\"] = PV.warm_up(m, sl.c(\"prober\"))   # truoc mark0: ngoai do phu/chi phi; app da ghi log ngay\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\G\u01101-\u0110ACN\\scripts\\pilot_v2.py\", line 88, in warm_up\n    break\nRuntimeError: warm_up: juice-shop http://store.example.lab:80/support/logs chua co 'access.log' sau 90s\n",
+ "containers": {
+  "range_zeek_s1": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_ct": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_dns": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_metrics": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_prober": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_proxy": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_storage": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_waf_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2s1_www": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  }
+ },
+ "restarts": {},
+ "oom_killed": [],
+ "teardown_s": 2.3,
+ "clean": true,
+ "left": [],
+ "sensor_alerts_by_source": {},
+ "sensor_alerts_policy": 0,
+ "sensor_alerts_unknown": [],
+ "storage": {
+  "bytes_before": 104868,
+  "bytes_after": 34948,
+  "n_files": 27,
+  "sniffer_deleted": false,
+  "compressed": 8
+ },
+ "free_c_gb_after": 35.61
+}

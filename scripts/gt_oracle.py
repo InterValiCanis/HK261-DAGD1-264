@@ -100,9 +100,10 @@ def run(build_dir):
         # ---- pha 1: van tay soft-404 (truoc, de khong bi rate limit) + moi ung vien + wildcard
         reqs, tokens = [], {}
         for ok in orgs:
-            for i, suffix in enumerate(("", ".html")):
+            # >= BEHAVIOR_MIN duong dan ngau nhien (goc, .html, nhieu doan) -> van tay chinh xac + hanh vi
+            for i, suffix in enumerate(A.nx_suffixes(A.NX_TOKEN + secrets.token_hex(6))):
                 tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
-                tokens[f"fp{i}|{ok}"] = tok
+                tokens[f"fp{i}|{ok}"] = (tok, suffix)
                 reqs.append(_req(f"fp{i}|{ok}", ok, "/" + tok + suffix))
         for c in cands:
             reqs.append(_req(c["id"], c["origin"], c["path"], want_body=c["listing"] or bool(set(c["tags"]) & need_body)))
@@ -116,11 +117,13 @@ def run(build_dir):
         r1 = orc.run(reqs)
         fps = {}
         for ok in orgs:
-            samples = [(_url(ok, "/" + tokens[f"fp{i}|{ok}"] + s), tokens[f"fp{i}|{ok}"], r1[f"fp{i}|{ok}"])
-                       for i, s in enumerate(("", ".html"))]
+            samples = [(_url(ok, "/" + tokens[k][0] + tokens[k][1]), tokens[k][0], r1[k])
+                       for k in (f"fp{i}|{ok}" for i in range(A.BEHAVIOR_MIN))]
             fps[ok] = A.fingerprint(samples)
             _audit(af, kind="soft404_fingerprint", origin=ok, fingerprint=fps[ok],
-                   probes=[{"status": s[2].get("status"), "body_sha256": s[2].get("body_sha256")} for s in samples])
+                   probes=[{"url": s[0], "status": s[2].get("status"), "body_sha256": s[2].get("body_sha256"),
+                            "location": s[2].get("location"), "length": s[2].get("length"),
+                            "sig": A.behavior_sig(s[2], s[0], s[1])} for s in samples])
         verdicts = {}
         for c in cands:
             o = orgs[c["origin"]]
@@ -178,10 +181,10 @@ def run(build_dir):
                     continue
                 if v["cand"]["origin"] not in backend_fp:
                     backend_fp[v["cand"]["origin"]] = None
-                    for i in range(2):
+                    for i, suffix in enumerate(A.nx_suffixes(A.NX_TOKEN + secrets.token_hex(6))):
                         tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
-                        tokens[f"bfp{i}|{v['cand']['origin']}"] = tok
-                        reqs.append(_req(f"bfp{i}|{v['cand']['origin']}", v["cand"]["origin"], "/" + tok,
+                        tokens[f"bfp{i}|{v['cand']['origin']}"] = (tok, suffix)
+                        reqs.append(_req(f"bfp{i}|{v['cand']['origin']}", v["cand"]["origin"], "/" + tok + suffix,
                                          backend=o["backend"]))
                 reqs.append(_req("B|" + cid, v["cand"]["origin"], v["cand"]["path"], backend=o["backend"],
                                  want_body=v["cand"]["listing"]))
@@ -190,8 +193,8 @@ def run(build_dir):
                 if f is None and f"bfp0|{ok}" in res:
                     b = orgs[ok]["backend"]
                     burl = lambda p: f"http://{b['host']}:{b['port']}{p}"  # noqa: E731
-                    backend_fp[ok] = A.fingerprint([(burl("/" + tokens[f"bfp{i}|{ok}"]), tokens[f"bfp{i}|{ok}"],
-                                                     res[f"bfp{i}|{ok}"]) for i in range(2)])
+                    backend_fp[ok] = A.fingerprint([(burl("/" + tokens[k][0] + tokens[k][1]), tokens[k][0], res[k])
+                                                    for k in (f"bfp{i}|{ok}" for i in range(A.BEHAVIOR_MIN))])
             new_listing, new_bypass = [], []
             for nid, lv in listing_added.items():
                 if lv["verdict"] is None and nid in res:

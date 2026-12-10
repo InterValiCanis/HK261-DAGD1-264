@@ -31,7 +31,7 @@ from reconf.classify import Label, RELAXED_STATUS, NX_TOKEN, classify  # noqa: E
 from reconf.lib import library as L, score as SC, storage as ST  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
 from reconf.schema.canonical import canon_url  # noqa: E402
-from v2.gt import build as B  # noqa: E402
+from v2.gt import build as B, routes as R  # noqa: E402
 import attack_worker  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")

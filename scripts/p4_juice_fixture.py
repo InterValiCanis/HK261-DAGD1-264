@@ -97,7 +97,7 @@ def send(paths, port, work, tag, rate=None):
 def replay(wl, heap=None, reps=1, paths=None, mem=None, rate=None):
     """Gui danh sach theo lo CHUNK; do heap sau moi lo; dung khi Juice chet."""
     paths = paths or RS.load_wordlist(wl)
-    work = tempfile.mkdtemp(prefix="p4fx_juice_", dir="D:/lab-cache")
+    work = tempfile.mkdtemp(prefix="p4fx_juice_", dir=RS.LAB_CACHE)
     port, boot = up(heap, work, mem)
     steps = [{"after": 0, **metrics(port), **alive()}]
     died = None

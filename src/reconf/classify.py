@@ -15,10 +15,21 @@ Nhan (KHONG theo redirect):
 Van tay trang chan CRS (owasp/modsecurity-crs nginx): 403 + than la trang 403 MAC DINH cua nginx KHONG kem phien ban
 (SERVER_TOKENS=off) + header CORS ma image gan cho moi 403 (more_set_headers -s 403, cors.conf.template).
 403 cua chinh ung dung (than khac) di qua CRS -> van la exists.
+
+Van tay soft-404 (moi origin, >= 2 duong dan ngau nhien):
+  (1) chinh xac (cu): cung status + cung body_sha256 (khong 3xx) / cung Location sau khi thay token -> {nx};
+  (2) HANH VI (>= BEHAVIOR_MIN = 3 duong dan ngau nhien, gom 1 duong dan nhieu doan): moi mau co CUNG chu ky ->
+      moi phan hoi co chu ky do la soft404. Chu ky:
+        3xx : (status, origin cua Location, duong dan Location voi duong dan da hoi -> {nx}, BO query) - bat "them /"
+              ({nx}/), "ve /login" (/login?redirectTo=...), "ve /" (/);
+        khac: (status, sha256 cua 'dang than' = than dau (HEAD_CMP ky tu) bo duong dan da hoi (tho / ma hoa URL /
+              HTML), token, chuoi hex >= 8 / so -> 200/403 than "giong nhau" du trang lap lai duong dan hay nonce.
 """
+import hashlib
+import html
 import re
 from collections import namedtuple
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import quote, quote_plus, unquote, urljoin, urlsplit
 
 LABELS = ("exists", "absent", "soft404", "redirect", "blocked", "relaxed_exists", "error")
 Label = namedtuple("Label", "label detail")
@@ -30,6 +41,11 @@ CRS_BODY = re.compile(r"<title>403 Forbidden</title>.*<center>nginx</center>", r
 CRS_HEADERS = {"access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS"}
 LISTING_MARKERS = ("Index of /", "<title>listing directory", 'id="files"')
 NX_TOKEN = "nx-"
+BEHAVIOR_MIN = 3                # so duong dan ngau nhien toi thieu de lap van tay hanh vi
+HEAD_CMP = 4096                 # oracle doc than dau 4 KiB, worker 64 KiB -> so tren CUNG do dai
+_HEXRUN = re.compile(r"[0-9a-fA-F]{8,}")
+_DIGITS = re.compile(r"\d+")
+_WS = re.compile(r"\s+")
 
 
 def origin_of(url):
@@ -60,7 +76,8 @@ def _loc_norm(resp, request_url, token=None):
 
 
 def fingerprint(samples):
-    """samples: [(request_url, token, resp)] cho duong dan ngau nhien -> van tay soft-404 (rong neu tra 404 that)."""
+    """samples: [(request_url, token, resp)] cho duong dan ngau nhien -> van tay soft-404 (rong neu tra 404 that):
+    muc chinh xac moi mau + muc hanh vi neu >= BEHAVIOR_MIN mau cung chu ky."""
     fp = []
     for url, token, r in samples:
         st = r.get("status")
@@ -68,7 +85,67 @@ def fingerprint(samples):
             continue
         fp.append({"status": st, "body_sha256": r.get("body_sha256"), "length": r.get("length"),
                    "location": _loc_norm(r, url, token)})
+    b = behavior_fingerprint(samples)
+    if b:
+        fp.append(b)
     return fp
+
+
+def _path_variants(rpath):
+    v = {rpath, quote(rpath, safe=""), quote(rpath), quote_plus(rpath), html.escape(rpath), unquote(rpath)}
+    v |= {x.lstrip("/") for x in list(v)} | {quote(rpath.lstrip("/"), safe="")}
+    return sorted((x for x in v if x and x != "/"), key=len, reverse=True)
+
+
+def nx_suffixes(token2):
+    """Hau to cua cac duong dan ngau nhien hieu chuan (dung chung oracle + attacker): goc, .html, nhieu doan."""
+    return ("", ".html", "/" + token2)
+
+
+def body_shape(resp, request_url, token=None):
+    """sha256 cua 'dang than': than dau HEAD_CMP ky tu, bo duong dan da hoi (moi dang ma hoa) + token, hex dai / so."""
+    body = (resp.get("body_head") or "")[:HEAD_CMP]
+    p = urlsplit(request_url).path or "/"
+    if p != "/":
+        for x in _path_variants(p):
+            body = body.replace(x, "{nx}")
+    if token:
+        body = body.replace(token, "{nx}")
+    body = _WS.sub(" ", _DIGITS.sub("0", _HEXRUN.sub("H", body))).strip()
+    return hashlib.sha256(body.encode("utf-8", "replace")).hexdigest()
+
+
+def behavior_sig(resp, request_url, token=None, subst=True):
+    """Chu ky hanh vi cua mot phan hoi (None: 404 that / khong phan hoi). subst=False: Location giu nguyen (khong thay
+    duong dan da hoi -> {nx}); dung khi so khop de bat ca truong hop duong dan da hoi trung dich (vd /login -> /login)."""
+    st = resp.get("status")
+    if st is None or st == 404:
+        return None
+    if 300 <= st < 400:
+        loc = urljoin(request_url, resp.get("location") or "")
+        lp = urlsplit(loc)
+        rpath = urlsplit(request_url).path or "/"
+        lpath = lp.path or "/"
+        if rpath != "/" and subst:
+            for x in _path_variants(rpath):
+                if x.startswith("/") and x in lpath:
+                    lpath = lpath.replace(x, "{nx}", 1)
+                    break
+        if token:
+            lpath = lpath.replace(token, "{nx}")
+        s, h, pt = origin_of(loc)
+        return ["redirect", st, f"{s}://{h}:{pt}", lpath]
+    return ["body", st, body_shape(resp, request_url, token)]
+
+
+def behavior_fingerprint(samples):
+    """samples [(request_url, token, resp)] (>= BEHAVIOR_MIN) -> muc van tay hanh vi neu MOI mau cung chu ky."""
+    if len(samples) < BEHAVIOR_MIN:
+        return None
+    sigs = [behavior_sig(r, url, tok) for url, tok, r in samples]
+    if sigs[0] is None or any(s != sigs[0] for s in sigs[1:]):
+        return None
+    return {"kind": "behavior", "sig": sigs[0], "n": len(samples)}
 
 
 def matches_fp(resp, request_url, fp, path):
@@ -76,6 +153,13 @@ def matches_fp(resp, request_url, fp, path):
         return False
     st = resp.get("status")
     for f in fp:
+        if f.get("kind") == "behavior":
+            if f["sig"][0] == "body" and "body_head" not in resp:
+                continue                  # khong co than (vd ket qua Nuclei) -> khong so dang than
+            if st == f["sig"][1] and (behavior_sig(resp, request_url) == f["sig"] or
+                                      (f["sig"][0] == "redirect" and behavior_sig(resp, request_url, subst=False) == f["sig"])):
+                return True
+            continue
         if st != f["status"]:
             continue
         if 300 <= st < 400:

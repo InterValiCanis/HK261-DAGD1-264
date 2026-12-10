@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "src")]
 import compose as v1  # noqa: E402
 from reconf.lib.runner import PYIMG  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 
 NET, SUBNET, SRV_IP = "p9_suri", "10.253.0.0/24", "10.253.0.10"
 SRV, CLI, IDS = "p9_suri_srv", "p9_suri_cli", "p9_suri_ids"
@@ -70,7 +71,7 @@ def cleanup():
 
 
 def main(control=False):
-    if shutil.disk_usage("C:/").free / 1e9 < 6:
+    if HE.free_guard_gb() < 6:
         raise SystemExit("DUNG: o C: < 6 GB")
     svc = v1.sensor_services(SUBNET)["ids"]
     caps = svc["cap_add"] + (["SYS_NICE"] if control else [])

@@ -45,7 +45,8 @@ NETWORK_NAME = Slot(0).net               # ten khe 0; khe k: reconf.lib.slot (re
 BACKEND_NAME = Slot(0).backend
 BACKEND_SUBNET = Slot(0).backend_subnet
 MODES = ("full", "ceiling")               # ceiling: tat Suricata; Zeek chi khi can (proxy Caddy / app truc tiep nhieu ten)
-OPENSSL_CANDIDATES = ["openssl", r"C:\msys64\ucrt64\bin\openssl.exe", r"C:\Program Files\Git\usr\bin\openssl.exe"]
+OPENSSL_CANDIDATES = ["openssl"] + ([r"C:\msys64\ucrt64\bin\openssl.exe", r"C:\Program Files\Git\usr\bin\openssl.exe"]
+                                    if os.name == "nt" else [])
 DEFAULT_LISTEN = {False: 80, True: 443}
 
 

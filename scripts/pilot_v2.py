@@ -15,6 +15,7 @@ from v2 import generate as gen  # noqa: E402
 from v2 import coverage as COV  # noqa: E402
 from v2.gt import routes as R  # noqa: E402
 from reconf.schema import Action  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
 from reconf.gateway.gateway import Gateway  # noqa: E402
 from reconf.actions.http_probe import run_http_probe  # noqa: E402
 import gt_oracle  # noqa: E402
@@ -31,7 +32,8 @@ def sh(args, check=True, **kw):
 
 
 def free_c_gb():
-    return round(shutil.disk_usage("C:\\").free / 2**30, 2)
+    """Chot dung luong (ten cu): Windows min(C:, du lieu, repo); Linux min(docker data-root, du lieu, repo)."""
+    return HE.free_guard_gb()
 
 
 def http_status(host, port, path="/", scheme="http", prober=None):
@@ -41,6 +43,58 @@ def http_status(host, port, path="/", scheme="http", prober=None):
         return json.loads(r.stdout.strip().splitlines()[-1]).get("status")
     except (ValueError, IndexError):
         return None
+
+
+def http_fetch(host, port, path="/", scheme="http", prober=None):
+    """Nhu http_status nhung tra ca dict (status, location, body_head<=4 KiB). Loi -> {"status": None}."""
+    r = sh(["docker", "exec", prober or gen.Slot(0).c("prober"), "python", "/w/labhttp.py", scheme, host, str(port), path,
+            "--head"], check=False)
+    try:
+        return json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return {"status": None}
+
+
+# Lam nong truoc oracle: app ghi log theo ngay (Juice Shop morgan -> logs/access.log.<ngay>) chi tao tep khi co request
+# dau tien VA sau khi flush; oracle chay ngay sau khoe co the thay /support/logs rong -> GT lech giua 2 lan lap.
+WARM_READY = {"juice-shop": ("/support/logs", "access.log")}   # app -> (duong dan, chuoi phai co trong than)
+WARM_TIMEOUT_S = 90
+WARM_POLL_S = 3
+WARM_SETTLE_S = 5
+
+
+def warm_up(m, prober=None, fetch=None, sleep=time.sleep, clock=time.monotonic):
+    """1 GET "/" toi moi ung dung (moi (fqdn, port, scheme) trong endpoints), roi cho den khi app co log ngay da hien
+    (WARM_READY), roi cho WARM_SETTLE_S. Chay TU container prober TRUOC mark0 -> nam ngoai do phu/chi phi/dau vet cua
+    oracle va attacker. Het WARM_TIMEOUT_S ma app chua san sang -> RuntimeError (fail-fast: GT se khong on dinh)."""
+    fetch = fetch or (lambda h, p, path, sc: http_fetch(h, p, path, sc, prober))
+    eps = sorted({(e["fqdn"], e["port"], e["scheme"]) for e in m["endpoints"]})
+    rec = {"requests": [], "ready": {}}
+    for fq, port, sc in eps:
+        rec["requests"].append({"url": f"{sc}://{fq}:{port}/", "status": fetch(fq, port, "/", sc).get("status")})
+    role_app = {h["role"]: h["app"] for h in m.get("hosts", [])}
+    serving = {}                                  # app -> endpoint PHUC VU noi dung (bo cong chi chuyen huong)
+    for e in sorted(m["endpoints"], key=lambda e: (e["fqdn"], e["port"], e["scheme"])):
+        app = role_app.get(e["role"])
+        if app in WARM_READY and e.get("via") != "proxy-redirect":
+            serving.setdefault(app, (e["fqdn"], e["port"], e["scheme"]))
+    for app, (fq, port, sc) in sorted(serving.items()):
+        path, needle = WARM_READY[app]
+        t0, n = clock(), 0
+        while True:
+            n += 1
+            r = fetch(fq, port, path, sc)
+            rec["requests"].append({"url": f"{sc}://{fq}:{port}{path}", "status": r.get("status")})
+            if r.get("status") == 200 and needle in (r.get("body_head") or ""):
+                rec["ready"][app] = {"url": f"{sc}://{fq}:{port}{path}", "polls": n, "s": round(clock() - t0, 1)}
+                break
+            if clock() - t0 >= WARM_TIMEOUT_S:
+                raise RuntimeError(f"warm_up: {app} {sc}://{fq}:{port}{path} chua co '{needle}' sau {WARM_TIMEOUT_S}s"
+                                   f" (status cuoi {r.get('status')})")
+            sleep(WARM_POLL_S)
+    sleep(WARM_SETTLE_S)
+    rec["n_requests"] = len(rec["requests"])
+    return rec
 
 
 def mem_mib(s):
@@ -176,7 +230,7 @@ def pilot(tid, seed):
         res["prober_routes"] = route.strip().splitlines()
         res["no_default_route"] = "default" not in route
         # ---- http_probe dung scheme/cong cua tung host:cong (qua Gateway, ROE cua build)
-        time.sleep(2)
+        res["warmup"] = warm_up(m, "v2_prober")   # truoc mark0: ngoai do phu; log ngay cua app da co
         mark0 = log_marks(out)
         gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": 1000},
                      killfile=os.path.join(out, "KILL"), passive_sources=roe["passive_sources"])

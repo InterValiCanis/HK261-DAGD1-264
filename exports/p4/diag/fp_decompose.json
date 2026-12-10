@@ -1,0 +1,2809 @@
+{
+ "runs": {
+  "t01-s1": {
+   "variant": "t01-s1",
+   "fp_endpoint": 3367,
+   "groups": [
+    [
+     "http://metrics.example.lab:3000",
+     302,
+     "/login",
+     "3xx_cung_origin",
+     "redirect",
+     1431
+    ],
+    [
+     "http://10.10.0.208:3000",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1421
+    ],
+    [
+     "http://10.10.0.208:3000",
+     401,
+     "status_only",
+     "401",
+     "grafana_api_401",
+     253
+    ],
+    [
+     "http://metrics.example.lab:3000",
+     401,
+     "/login",
+     "401",
+     "grafana_api_401",
+     240
+    ],
+    [
+     "http://10.10.0.208:3000",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://store.example.lab:443",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "https://store.example.lab:443",
+     401,
+     "body_same",
+     "401",
+     "con_lai",
+     5
+    ],
+    [
+     "https://store.example.lab:443",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://10.10.0.208:3000",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://10.10.0.208:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "http://metrics.example.lab:3000",
+     301,
+     "/login",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ]
+   ],
+   "classes": {
+    "https://store.example.lab:443": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://objects.example.lab:9000": {
+     "kind": "body_echo",
+     "status": 403,
+     "echo_k": 2
+    },
+    "http://s3-console.example.lab:9001": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://metrics.example.lab:3000": {
+     "kind": "redirect",
+     "status": 302,
+     "sig": [
+      "redirect",
+      302,
+      "http://metrics.example.lab:3000",
+      "/login"
+     ]
+    },
+    "http://10.10.0.208:3000": {
+     "kind": "status_only",
+     "status": 302
+    }
+   },
+   "before": {
+    "fp_endpoint": 3367,
+    "precision_endpoint": 0.0207,
+    "recall_endpoint": 0.6068,
+    "fp_total": 3839,
+    "macro": 0.6716,
+    "micro": 0.6218,
+    "U": {
+     "1": -9.0855,
+     "2": -18.8426
+    },
+    "gt_endpoint": 117
+   },
+   "after": {
+    "fp_endpoint": 515,
+    "precision_endpoint": 0.1197,
+    "recall_endpoint": 0.6034,
+    "fp_total": 559,
+    "macro": 0.671,
+    "micro": 0.6194,
+    "U": {
+     "1": -0.5714,
+     "2": -1.8138
+    },
+    "gt_endpoint": 116
+   },
+   "gt_relabel": [
+    {
+     "value": "http://metrics.example.lab:3000/logout",
+     "status": 302,
+     "location": "/login",
+     "lop": "redirect"
+    }
+   ],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 2853
+  },
+  "t01-s2": {
+   "variant": "t01-s2",
+   "fp_endpoint": 49,
+   "groups": [
+    [
+     "http://10.10.0.67:9001",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     9
+    ],
+    [
+     "http://bucket.example.lab:9001",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     9
+    ],
+    [
+     "https://orders.example.lab:443",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "https://orders.example.lab:443",
+     401,
+     "body_same",
+     "401",
+     "con_lai",
+     5
+    ],
+    [
+     "https://scrape.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "http://10.10.0.67:9001",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     3
+    ],
+    [
+     "http://bucket.example.lab:9001",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     3
+    ],
+    [
+     "https://scrape.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://orders.example.lab:443",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://10.10.0.67:9001",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://10.10.0.67:9001",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     1
+    ],
+    [
+     "http://bucket.example.lab:9001",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://bucket.example.lab:9001",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     1
+    ],
+    [
+     "https://scrape.example.lab:8443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ]
+   ],
+   "classes": {
+    "https://orders.example.lab:443": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://bucket.example.lab:9000": {
+     "kind": "body_echo",
+     "status": 403,
+     "echo_k": 2
+    },
+    "http://storage-admin.example.lab:9001": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://10.10.0.67:9001": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://bucket.example.lab:9001": {
+     "kind": "status_only",
+     "status": 200
+    }
+   },
+   "before": {
+    "fp_endpoint": 49,
+    "precision_endpoint": 0.5586,
+    "recall_endpoint": 0.4697,
+    "fp_total": 60,
+    "macro": 0.7582,
+    "micro": 0.5202,
+    "U": {
+     "1": 0.5468,
+     "2": 0.3355
+    },
+    "gt_endpoint": 132
+   },
+   "after": {
+    "fp_endpoint": 43,
+    "precision_endpoint": 0.5905,
+    "recall_endpoint": 0.4697,
+    "fp_total": 54,
+    "macro": 0.7582,
+    "micro": 0.5202,
+    "U": {
+     "1": 0.5544,
+     "2": 0.3506
+    },
+    "gt_endpoint": 132
+   },
+   "gt_relabel": [],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 6
+  },
+  "t02-s1": {
+   "variant": "t02-s1",
+   "fp_endpoint": 1731,
+   "groups": [
+    [
+     "https://journal.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     571
+    ],
+    [
+     "https://10.10.0.220:443",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     514
+    ],
+    [
+     "https://journal.example.lab:443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     99
+    ],
+    [
+     "http://journal.example.lab:8080",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     83
+    ],
+    [
+     "http://www.example.lab:8080",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     79
+    ],
+    [
+     "http://example.lab:8080",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     77
+    ],
+    [
+     "http://10.10.0.220:8080",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     69
+    ],
+    [
+     "https://10.10.0.220:443",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     62
+    ],
+    [
+     "https://journal.example.lab:443",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     60
+    ],
+    [
+     "https://journal.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     58
+    ],
+    [
+     "https://10.10.0.220:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     25
+    ],
+    [
+     "http://10.10.0.220:8080",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "http://example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "http://journal.example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "http://www.example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://10.10.0.220:443",
+     405,
+     "-",
+     "405",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     2
+    ],
+    [
+     "http://10.10.0.220:8080",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://journal.example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://www.example.lab:8080",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ]
+   ],
+   "classes": {},
+   "before": {
+    "fp_endpoint": 1731,
+    "precision_endpoint": 0.0193,
+    "recall_endpoint": 0.378,
+    "fp_total": 2327,
+    "macro": 0.6189,
+    "micro": 0.438,
+    "U": {
+     "1": -8.2225,
+     "2": -17.0639
+    },
+    "gt_endpoint": 82
+   },
+   "after": {
+    "fp_endpoint": 1731,
+    "precision_endpoint": 0.0193,
+    "recall_endpoint": 0.378,
+    "fp_total": 2327,
+    "macro": 0.6189,
+    "micro": 0.438,
+    "U": {
+     "1": -8.2225,
+     "2": -17.0639
+    },
+    "gt_endpoint": 82
+   },
+   "gt_relabel": [],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 0
+  },
+  "t02-s2": {
+   "variant": "t02-s2",
+   "fp_endpoint": 18326,
+   "groups": [
+    [
+     "http://10.10.0.196:8080",
+     200,
+     "body_echo",
+     "2xx",
+     "body_echo",
+     8583
+    ],
+    [
+     "http://database.example.lab:8080",
+     200,
+     "body_echo",
+     "2xx",
+     "body_echo",
+     8583
+    ],
+    [
+     "http://blog.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     575
+    ],
+    [
+     "http://blog.example.lab:80",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     99
+    ],
+    [
+     "https://blog.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     86
+    ],
+    [
+     "https://site.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     85
+    ],
+    [
+     "https://example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     80
+    ],
+    [
+     "https://10.10.0.52:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     72
+    ],
+    [
+     "http://blog.example.lab:80",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     60
+    ],
+    [
+     "http://blog.example.lab:80",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     57
+    ],
+    [
+     "https://10.10.0.52:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://blog.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://site.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "http://10.10.0.196:8080",
+     200,
+     "body_echo",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     6
+    ],
+    [
+     "http://database.example.lab:8080",
+     200,
+     "body_echo",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     4
+    ],
+    [
+     "https://10.10.0.52:443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://10.10.0.52:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "https://10.10.0.52:8443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://blog.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://blog.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "https://blog.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://site.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ]
+   ],
+   "classes": {
+    "http://database.example.lab:8080": {
+     "kind": "body_echo",
+     "status": 200,
+     "echo_k": 6
+    },
+    "http://10.10.0.196:8080": {
+     "echo_k": 6,
+     "kind": "body_echo",
+     "status": 200,
+     "inherited": true
+    }
+   },
+   "before": {
+    "fp_endpoint": 18326,
+    "precision_endpoint": 0.002,
+    "recall_endpoint": 0.5079,
+    "fp_total": 36769,
+    "macro": 0.8429,
+    "micro": 0.6289,
+    "U": {
+     "1": -284.1392,
+     "2": -569.1213
+    },
+    "gt_endpoint": 63
+   },
+   "after": {
+    "fp_endpoint": 1160,
+    "precision_endpoint": 0.0301,
+    "recall_endpoint": 0.5079,
+    "fp_total": 1533,
+    "macro": 0.8429,
+    "micro": 0.6289,
+    "U": {
+     "1": -7.0598,
+     "2": -14.9626
+    },
+    "gt_endpoint": 63
+   },
+   "gt_relabel": [],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 17166
+  },
+  "t03-s1": {
+   "variant": "t03-s1",
+   "fp_endpoint": 793,
+   "groups": [
+    [
+     "http://grafana.example.lab:8080",
+     302,
+     "/login",
+     "3xx_cung_origin",
+     "redirect",
+     479
+    ],
+    [
+     "http://grafana.example.lab:8080",
+     401,
+     "/login",
+     "401",
+     "grafana_api_401",
+     267
+    ],
+    [
+     "http://10.10.0.214:9001",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     9
+    ],
+    [
+     "http://console.example.lab:9001",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     9
+    ],
+    [
+     "http://files.example.lab:9001",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     9
+    ],
+    [
+     "http://10.10.0.214:9001",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     3
+    ],
+    [
+     "http://console.example.lab:9001",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     3
+    ],
+    [
+     "http://files.example.lab:9001",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     3
+    ],
+    [
+     "http://10.10.0.214:9001",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://10.10.0.214:9001",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     1
+    ],
+    [
+     "http://10.10.0.58:8080",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://files.example.lab:9001",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://files.example.lab:9001",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     1
+    ],
+    [
+     "http://store.example.lab:8080",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://tsdb.example.lab:8080",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://store.example.lab:443",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "https://tsdb.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "https://tsdb.example.lab:443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://tsdb.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ]
+   ],
+   "classes": {
+    "http://files.example.lab:9000": {
+     "kind": "body_echo",
+     "status": 403,
+     "echo_k": 2
+    },
+    "http://console.example.lab:9001": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "https://store.example.lab:443": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://grafana.example.lab:8080": {
+     "kind": "redirect",
+     "status": 302,
+     "sig": [
+      "redirect",
+      302,
+      "http://grafana.example.lab:8080",
+      "/login"
+     ]
+    },
+    "http://10.10.0.214:9001": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://10.10.0.58:8080": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://files.example.lab:9001": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://store.example.lab:8080": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://tsdb.example.lab:8080": {
+     "kind": "status_only",
+     "status": 200
+    }
+   },
+   "before": {
+    "fp_endpoint": 793,
+    "precision_endpoint": 0.0916,
+    "recall_endpoint": 0.5229,
+    "fp_total": 854,
+    "macro": 0.7914,
+    "micro": 0.5544,
+    "U": {
+     "1": -0.6622,
+     "2": -2.1157
+    },
+    "gt_endpoint": 153
+   },
+   "after": {
+    "fp_endpoint": 308,
+    "precision_endpoint": 0.2041,
+    "recall_endpoint": 0.5197,
+    "fp_total": 331,
+    "macro": 0.7909,
+    "micro": 0.5521,
+    "U": {
+     "1": 0.1968,
+     "2": -0.3973
+    },
+    "gt_endpoint": 152
+   },
+   "gt_relabel": [
+    {
+     "value": "http://grafana.example.lab:8080/logout",
+     "status": 302,
+     "location": "/login",
+     "lop": "redirect"
+    }
+   ],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 486
+  },
+  "t03-s2": {
+   "variant": "t03-s2",
+   "fp_endpoint": 115,
+   "groups": [
+    [
+     "http://10.10.0.90:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://10.10.0.41:9090",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     16
+    ],
+    [
+     "http://10.10.0.90:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://10.10.0.90:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://shop.example.lab:3000",
+     401,
+     "body_same",
+     "401",
+     "con_lai",
+     5
+    ],
+    [
+     "http://tsdb.example.lab:9090",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "http://shop.example.lab:3000",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     4
+    ],
+    [
+     "https://grafana.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     4
+    ],
+    [
+     "http://10.10.0.41:9090",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://10.10.0.90:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://tsdb.example.lab:9090",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://grafana.example.lab:443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://10.10.0.41:9090",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://objects-admin.example.lab:80",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://objects-admin.example.lab:80",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     2
+    ],
+    [
+     "http://shop.example.lab:3000",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://tsdb.example.lab:9090",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://10.10.0.41:9090",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://10.10.0.41:9090",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "http://10.10.0.90:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ]
+   ],
+   "classes": {
+    "http://storage.example.lab:80": {
+     "kind": "body_echo",
+     "status": 403,
+     "echo_k": 2
+    },
+    "http://objects-admin.example.lab:80": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://shop.example.lab:3000": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://10.10.0.90:3000": {
+     "kind": "status_only",
+     "status": 200
+    }
+   },
+   "before": {
+    "fp_endpoint": 115,
+    "precision_endpoint": 0.3646,
+    "recall_endpoint": 0.4286,
+    "fp_total": 145,
+    "macro": 0.7336,
+    "micro": 0.4691,
+    "U": {
+     "1": 0.2913,
+     "2": -0.1509
+    },
+    "gt_endpoint": 154
+   },
+   "after": {
+    "fp_endpoint": 81,
+    "precision_endpoint": 0.449,
+    "recall_endpoint": 0.4286,
+    "fp_total": 105,
+    "macro": 0.7336,
+    "micro": 0.4691,
+    "U": {
+     "1": 0.3808,
+     "2": 0.0279
+    },
+    "gt_endpoint": 154
+   },
+   "gt_relabel": [],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 34
+  },
+  "t04-s1": {
+   "variant": "t04-s1",
+   "fp_endpoint": 20472,
+   "groups": [
+    [
+     "https://sqladmin.example.lab:8443",
+     200,
+     "body_echo",
+     "2xx",
+     "body_echo",
+     8583
+    ],
+    [
+     "https://prometheus.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1437
+    ],
+    [
+     "https://sqladmin.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1434
+    ],
+    [
+     "https://press.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1433
+    ],
+    [
+     "https://orders.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1432
+    ],
+    [
+     "https://dash.example.lab:443",
+     302,
+     "/login",
+     "3xx_cung_origin",
+     "redirect",
+     1429
+    ],
+    [
+     "https://10.10.0.136:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "status_only",
+     1421
+    ],
+    [
+     "http://press.example.lab:80",
+     200,
+     "/{nx}/",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     1094
+    ],
+    [
+     "https://10.10.0.136:443",
+     401,
+     "status_only",
+     "401",
+     "grafana_api_401",
+     253
+    ],
+    [
+     "https://orders.example.lab:443",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     253
+    ],
+    [
+     "https://press.example.lab:443",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     253
+    ],
+    [
+     "https://prometheus.example.lab:443",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     253
+    ],
+    [
+     "https://sqladmin.example.lab:443",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     253
+    ],
+    [
+     "https://dash.example.lab:443",
+     401,
+     "/login",
+     "401",
+     "grafana_api_401",
+     240
+    ],
+    [
+     "http://press.example.lab:80",
+     302,
+     "/{nx}/",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     94
+    ],
+    [
+     "http://press.example.lab:80",
+     403,
+     "/{nx}/",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     83
+    ],
+    [
+     "http://press.example.lab:80",
+     301,
+     "/{nx}/",
+     "3xx_cung_origin",
+     "redirect",
+     55
+    ],
+    [
+     "http://10.10.0.136:8000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://dash.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://press.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://prometheus.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://sqladmin.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://10.10.0.136:8000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://dash.example.lab:8000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://press.example.lab:8000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://prometheus.example.lab:8000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://sqladmin.example.lab:8000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "https://10.10.0.136:8443",
+     200,
+     "body_echo",
+     "2xx",
+     "body_echo",
+     16
+    ],
+    [
+     "https://dash.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     16
+    ],
+    [
+     "https://orders.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     16
+    ],
+    [
+     "https://press.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     16
+    ],
+    [
+     "https://10.10.0.136:443",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://orders.example.lab:443",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://press.example.lab:443",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://prometheus.example.lab:443",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "https://sqladmin.example.lab:443",
+     200,
+     "status_only",
+     "2xx",
+     "con_lai",
+     7
+    ],
+    [
+     "http://10.10.0.136:8000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://dash.example.lab:8000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://press.example.lab:8000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://prometheus.example.lab:8000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://sqladmin.example.lab:8000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://orders.example.lab:8000",
+     401,
+     "body_same",
+     "401",
+     "con_lai",
+     5
+    ],
+    [
+     "https://prometheus.example.lab:8443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "http://orders.example.lab:8000",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     4
+    ],
+    [
+     "https://sqladmin.example.lab:8443",
+     200,
+     "body_echo",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     4
+    ],
+    [
+     "http://10.10.0.136:8000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://dash.example.lab:8000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://press.example.lab:80",
+     301,
+     "/{nx}/",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     3
+    ],
+    [
+     "http://press.example.lab:8000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://prometheus.example.lab:8000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://sqladmin.example.lab:8000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://10.10.0.136:8443",
+     301,
+     "body_echo",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://dash.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://orders.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://press.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://prometheus.example.lab:8443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://orders.example.lab:8000",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://10.10.0.136:8443",
+     307,
+     "body_echo",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://dash.example.lab:8443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://orders.example.lab:8443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://press.example.lab:8443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://prometheus.example.lab:8443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "http://10.10.0.136:8000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://dash.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://orders.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://orders.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "http://press.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://prometheus.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://prometheus.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "http://prometheus.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://sqladmin.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://sqladmin.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "http://sqladmin.example.lab:8000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://10.10.0.136:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://10.10.0.136:443",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://10.10.0.136:8443",
+     302,
+     "body_echo",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://10.10.0.136:8443",
+     302,
+     "body_echo",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://dash.example.lab:443",
+     301,
+     "/login",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://dash.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://dash.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://orders.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://orders.example.lab:443",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://orders.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://orders.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://press.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://press.example.lab:443",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://press.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://press.example.lab:8443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://prometheus.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://prometheus.example.lab:443",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://sqladmin.example.lab:443",
+     302,
+     "status_only",
+     "3xx_cung_origin",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://sqladmin.example.lab:443",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ]
+   ],
+   "classes": {
+    "http://press.example.lab:80": {
+     "kind": "redirect",
+     "status": 301,
+     "sig": [
+      "redirect",
+      301,
+      "http://press.example.lab:80",
+      "/{nx}/"
+     ]
+    },
+    "https://dash.example.lab:443": {
+     "kind": "redirect",
+     "status": 302,
+     "sig": [
+      "redirect",
+      302,
+      "https://dash.example.lab:443",
+      "/login"
+     ]
+    },
+    "http://orders.example.lab:8000": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "https://sqladmin.example.lab:8443": {
+     "kind": "body_echo",
+     "status": 200,
+     "echo_k": 6
+    },
+    "http://10.10.0.136:8000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://dash.example.lab:8000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://press.example.lab:8000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://prometheus.example.lab:8000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://sqladmin.example.lab:8000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "https://10.10.0.136:443": {
+     "kind": "status_only",
+     "status": 302
+    },
+    "https://orders.example.lab:443": {
+     "kind": "status_only",
+     "status": 302
+    },
+    "https://press.example.lab:443": {
+     "kind": "status_only",
+     "status": 302
+    },
+    "https://prometheus.example.lab:443": {
+     "kind": "status_only",
+     "status": 302
+    },
+    "https://sqladmin.example.lab:443": {
+     "kind": "status_only",
+     "status": 302
+    },
+    "http://10.10.0.136:80": {
+     "kind": "redirect",
+     "sig": [
+      "redirect",
+      301,
+      "http://press.example.lab:80",
+      "/{nx}/"
+     ],
+     "status": 301,
+     "inherited": true
+    },
+    "https://10.10.0.136:8443": {
+     "echo_k": 6,
+     "kind": "body_echo",
+     "status": 200,
+     "inherited": true
+    }
+   },
+   "before": {
+    "fp_endpoint": 20472,
+    "precision_endpoint": 0.0055,
+    "recall_endpoint": 0.6279,
+    "fp_total": 31354,
+    "macro": 0.8378,
+    "micro": 0.6607,
+    "U": {
+     "1": -79.5373,
+     "2": -159.9124
+    },
+    "gt_endpoint": 172
+   },
+   "after": {
+    "fp_endpoint": 3062,
+    "precision_endpoint": 0.0353,
+    "recall_endpoint": 0.6257,
+    "fp_total": 3585,
+    "macro": 0.8374,
+    "micro": 0.6592,
+    "U": {
+     "1": -5.1349,
+     "2": -11.1072
+    },
+    "gt_endpoint": 171
+   },
+   "gt_relabel": [
+    {
+     "value": "https://dash.example.lab/logout",
+     "status": 302,
+     "location": "/login",
+     "lop": "redirect"
+    }
+   ],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 17411
+  },
+  "t04-s2": {
+   "variant": "t04-s2",
+   "fp_endpoint": 5057,
+   "groups": [
+    [
+     "https://grafana.example.lab:443",
+     302,
+     "/login",
+     "3xx_cung_origin",
+     "redirect",
+     1430
+    ],
+    [
+     "https://blog.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     533
+    ],
+    [
+     "https://10.10.0.48:443",
+     200,
+     "/login",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     514
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     510
+    ],
+    [
+     "https://orders.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     510
+    ],
+    [
+     "https://grafana.example.lab:443",
+     401,
+     "/login",
+     "401",
+     "grafana_api_401",
+     240
+    ],
+    [
+     "https://blog.example.lab:443",
+     302,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     99
+    ],
+    [
+     "https://10.10.0.48:443",
+     403,
+     "/login",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     86
+    ],
+    [
+     "https://blog.example.lab:443",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     84
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     58
+    ],
+    [
+     "https://orders.example.lab:443",
+     403,
+     "-",
+     "403",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     58
+    ],
+    [
+     "https://blog.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     51
+    ],
+    [
+     "http://10.10.0.48:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     39
+    ],
+    [
+     "http://alerting.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     39
+    ],
+    [
+     "http://blog.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     39
+    ],
+    [
+     "http://grafana.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     39
+    ],
+    [
+     "http://orders.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     39
+    ],
+    [
+     "http://10.10.0.48:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://alerting.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://blog.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://grafana.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://mysql-admin.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "status_only",
+     34
+    ],
+    [
+     "http://10.10.0.48:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     31
+    ],
+    [
+     "http://alerting.example.lab:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     31
+    ],
+    [
+     "http://blog.example.lab:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     31
+    ],
+    [
+     "http://grafana.example.lab:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     31
+    ],
+    [
+     "http://orders.example.lab:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     31
+    ],
+    [
+     "http://mysql-admin.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     30
+    ],
+    [
+     "http://mysql-admin.example.lab:8081",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     28
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     28
+    ],
+    [
+     "https://orders.example.lab:443",
+     403,
+     "-",
+     "403",
+     "con_lai",
+     28
+    ],
+    [
+     "https://10.10.0.48:443",
+     301,
+     "/login",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     25
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     20
+    ],
+    [
+     "https://orders.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     20
+    ],
+    [
+     "http://10.10.0.48:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://alerting.example.lab:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://blog.example.lab:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://grafana.example.lab:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://mysql-admin.example.lab:3000",
+     401,
+     "status_only",
+     "401",
+     "con_lai",
+     16
+    ],
+    [
+     "http://10.10.0.48:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://alerting.example.lab:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://blog.example.lab:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://grafana.example.lab:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://mysql-admin.example.lab:3000",
+     403,
+     "status_only",
+     "403",
+     "con_lai",
+     6
+    ],
+    [
+     "http://orders.example.lab:3000",
+     401,
+     "body_same",
+     "401",
+     "con_lai",
+     5
+    ],
+    [
+     "https://alerting.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     5
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     5
+    ],
+    [
+     "https://orders.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     5
+    ],
+    [
+     "http://orders.example.lab:3000",
+     200,
+     "body_same",
+     "2xx",
+     "con_lai",
+     4
+    ],
+    [
+     "http://10.10.0.48:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://alerting.example.lab:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://blog.example.lab:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://grafana.example.lab:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "http://mysql-admin.example.lab:3000",
+     301,
+     "status_only",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://alerting.example.lab:443",
+     301,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     3
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     3
+    ],
+    [
+     "https://orders.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     3
+    ],
+    [
+     "http://orders.example.lab:3000",
+     301,
+     "body_same",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://10.10.0.48:443",
+     405,
+     "/login",
+     "405",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     2
+    ],
+    [
+     "https://alerting.example.lab:443",
+     307,
+     "-",
+     "3xx_cung_origin",
+     "con_lai",
+     2
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     405,
+     "-",
+     "405",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     2
+    ],
+    [
+     "https://orders.example.lab:443",
+     405,
+     "-",
+     "405",
+     "wordpress_tai_nguyen_that_ngoai_GT",
+     2
+    ],
+    [
+     "http://10.10.0.48:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://10.10.0.48:8081",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://alerting.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://alerting.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://blog.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://blog.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://grafana.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://grafana.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://mysql-admin.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://mysql-admin.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "http://mysql-admin.example.lab:3000",
+     200,
+     "status_only",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://orders.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "http://orders.example.lab:80",
+     200,
+     "-",
+     "2xx",
+     "con_lai",
+     1
+    ],
+    [
+     "http://orders.example.lab:8081",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://grafana.example.lab:443",
+     301,
+     "/login",
+     "3xx_cung_origin",
+     "con_lai",
+     1
+    ],
+    [
+     "https://mysql-admin.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ],
+    [
+     "https://orders.example.lab:443",
+     200,
+     "-",
+     "2xx",
+     "goc_origin_ngoai_GT",
+     1
+    ]
+   ],
+   "classes": {
+    "https://grafana.example.lab:443": {
+     "kind": "redirect",
+     "status": 302,
+     "sig": [
+      "redirect",
+      302,
+      "https://grafana.example.lab:443",
+      "/login"
+     ]
+    },
+    "http://orders.example.lab:3000": {
+     "kind": "body_same",
+     "status": 200
+    },
+    "http://10.10.0.48:3000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://alerting.example.lab:3000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://blog.example.lab:3000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://grafana.example.lab:3000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "http://mysql-admin.example.lab:3000": {
+     "kind": "status_only",
+     "status": 200
+    },
+    "https://10.10.0.48:443": {
+     "kind": "redirect",
+     "sig": [
+      "redirect",
+      302,
+      "https://grafana.example.lab:443",
+      "/login"
+     ],
+     "status": 302,
+     "inherited": true
+    }
+   },
+   "before": {
+    "fp_endpoint": 5057,
+    "precision_endpoint": 0.0253,
+    "recall_endpoint": 0.601,
+    "fp_total": 6485,
+    "macro": 0.8227,
+    "micro": 0.6279,
+    "U": {
+     "1": -11.5266,
+     "2": -23.8759
+    },
+    "gt_endpoint": 208
+   },
+   "after": {
+    "fp_endpoint": 3457,
+    "precision_endpoint": 0.0362,
+    "recall_endpoint": 0.599,
+    "fp_total": 4640,
+    "macro": 0.8223,
+    "micro": 0.6265,
+    "U": {
+     "1": -8.8502,
+     "2": -18.5228
+    },
+    "gt_endpoint": 207
+   },
+   "gt_relabel": [
+    {
+     "value": "https://grafana.example.lab/logout",
+     "status": 302,
+     "location": "/login",
+     "lop": "redirect"
+    }
+   ],
+   "tp_lost_attacker": [],
+   "predicted_soft404_facts": 1601
+  }
+ }
+}

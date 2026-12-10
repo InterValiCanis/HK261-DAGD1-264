@@ -135,7 +135,7 @@ class Lab:
         sh(["docker", "run", "-d", "--name", SNIFFER, "--network", "host", "--cap-add", "NET_RAW", "--cap-add",
             "NET_ADMIN", "-v", os.path.join(self.root, "scripts") + ":/w:ro", "-v", self.work + ":/o", PYIMG,
             "python", "/w/bridge_sniffer.py", self.m["network"]["subnet"].split("/")[0], ATTACKER_IP, SINK_IP,
-            "/o/bridge_events.log"])
+            "/o/bridge_events.log", str(__import__("ipaddress").ip_network(self.m["network"]["subnet"]).netmask)])
         for _ in range(50):
             if os.path.getsize(self.events) > 0:
                 break

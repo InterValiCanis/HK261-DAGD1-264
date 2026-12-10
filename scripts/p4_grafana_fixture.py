@@ -83,7 +83,7 @@ def nuclei(url, tdir, rate=None):
 
 
 def subset_dir(group, ids):
-    d = tempfile.mkdtemp(prefix="p4fx_", dir=os.environ.get("RANGE_LAB_CACHE", "D:/lab-cache"))
+    d = tempfile.mkdtemp(prefix="p4fx_", dir=RS.LAB_CACHE)
     for i in ids:
         shutil.copy(os.path.join(RS.NUCLEI_ALLOW_DIR, group, i + ".yaml"), d)
     return d

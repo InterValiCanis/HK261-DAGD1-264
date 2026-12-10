@@ -1,0 +1,85 @@
+"""Chia viec theo BIEN THE (template, seed) cho nhieu may: moi chinh sach cua mot bien the chay tren CUNG mot may
+(so sanh chinh sach tren cung bien the khong bi lech do may). Sinh 1 hang doi YAML / may cho scripts/run_queue.py.
+
+    python scripts/shard_jobs.py round1 [--policies lib] [--commit HEAD] [--out queues/round1]
+    -> queues/round1/<may>.yaml + queues/round1/plan.json
+
+Ban chia vong 1 (co dinh): may-nha = t01 s1-2, t03 s1-2; azure = t04 s1-2; oracle = t02 s1-2.
+Held-out t05/t06 KHONG BAO GIO duoc xep (kiem cung).
+"""
+import json, os, subprocess, sys
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "src")]
+from reconf.lib import storage as ST  # noqa: E402
+
+HELD_OUT = {"t05", "t06"}
+PLANS = {
+    "round1": {"may-nha": [("t01", 1), ("t01", 2), ("t03", 1), ("t03", 2)],
+               "azure": [("t04", 1), ("t04", 2)],
+               "oracle": [("t02", 1), ("t02", 2)]},
+}
+# chinh sach -> tham so p4_run (moi job = 1 tien trinh `python scripts/p4_run.py <mode> t:s [...]`)
+POLICIES = {"lib": ["lib"], "gt": ["gt"]}
+
+
+def variant(t, s):
+    return f"{t}-s{s}"
+
+
+def validate(plan):
+    """Moi bien the dung 1 may, khong held-out. -> plan (raise ValueError neu sai)."""
+    seen = {}
+    for m, vs in plan.items():
+        for t, s in vs:
+            if t in HELD_OUT:
+                raise ValueError(f"{variant(t, s)}: held-out, khong duoc xep")
+            if (t, s) in seen:
+                raise ValueError(f"{variant(t, s)} xep tren 2 may: {seen[(t, s)]}, {m}")
+            seen[(t, s)] = m
+    return plan
+
+
+def jobs_for(t, s, policies):
+    out = []
+    for p in policies:
+        if p not in POLICIES:
+            raise ValueError(f"chinh sach la: {p}")
+        out.append({"id": f"{variant(t, s)}/{p}", "variant": variant(t, s), "policy": p,
+                    "argv": ["scripts/p4_run.py", *POLICIES[p], f"{t}:{s}"]})
+    return out
+
+
+def shard(plan, policies, commit, round_name):
+    validate(plan)
+    queues = {}
+    for m, vs in plan.items():
+        queues[m] = {"round": round_name, "machine": m, "commit": commit, "policies": list(policies),
+                     "jobs": [j for t, s in vs for j in jobs_for(t, s, policies)]}
+    return queues
+
+
+def main(argv):
+    name = argv[1] if len(argv) > 1 and not argv[1].startswith("--") else "round1"
+    opt = lambda n, d: argv[argv.index(n) + 1] if n in argv else d  # noqa: E731
+    policies = opt("--policies", "lib").split(",")
+    commit = opt("--commit", None) or subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True,
+                                                    text=True, check=True).stdout.strip()
+    out = opt("--out", os.path.join(ROOT, "queues", name))
+    qs = shard(PLANS[name], policies, commit, name)
+    os.makedirs(out, exist_ok=True)
+    for m, q in qs.items():
+        with open(os.path.join(out, f"{m}.yaml"), "w", encoding="utf-8", newline="\n") as fh:
+            yaml.safe_dump(q, fh, sort_keys=False, allow_unicode=True)
+    ST.write_json_atomic(os.path.join(out, "plan.json"),
+                         {"round": name, "commit": commit, "policies": policies,
+                          "assignment": {variant(t, s): m for m, vs in PLANS[name].items() for t, s in vs}})
+    for m, q in qs.items():
+        print(m, [j["id"] for j in q["jobs"]])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

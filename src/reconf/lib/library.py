@@ -7,7 +7,8 @@ Action thu dong (ct_log_query, passive_dns) chi doc nguon thu dong (ROE passive_
 import hashlib, json, os, re
 from urllib.parse import urljoin, urlsplit
 
-from reconf.classify import classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label
+from reconf.classify import (classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label,
+                             nx_suffixes)
 from reconf.schema.canonical import canon_service, canon_url
 from reconf.lib import resources as RS
 
@@ -18,7 +19,9 @@ PORT_SETS = {"ports_web": [80, 443], "ports_web_alt": [3000, 5000, 8000, 8080, 8
 OPENAPI_PATHS = ["/openapi.json", "/openapi.yaml", "/swagger.json", "/v2/api-docs", "/v3/api-docs", "/api-docs"]
 STATIC_EXT = (".js", ".mjs", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf",
               ".eot", ".map", ".webp", ".avif", ".bmp")
-CALIB = 2                                   # 2 duong dan ngau nhien (van tay soft-404) neu origin chua co van tay
+# so duong dan ngau nhien hieu chuan van tay soft-404 (goc, .html, nhieu doan) neu origin chua co van tay; = BEHAVIOR_MIN
+# (van tay hanh vi can >= 3). Chi phi CONG vao c_max cua action dung chung (tech_fingerprint, cd_*).
+CALIB = 3
 
 # ---------------------------------------------------------------- dinh nghia action (thu tu = so thu tu de bai)
 SPEC = [
@@ -327,7 +330,7 @@ def c_max(p):
     if a == "http_probe":
         return 1
     if a == "tech_fingerprint":
-        return 3
+        return 1 + CALIB                              # '/' + duong dan hieu chuan
     if a == "robots_sitemap":
         return 2
     if a in CRAWL:
@@ -474,7 +477,12 @@ def origin_ip(state, k):
 
 def nx_paths(state, k, action):
     tok = hashlib.sha1(f"{k}|{action}|{state.step}".encode()).hexdigest()[:10]
-    return [f"/{NX_TOKEN}{tok}", f"/{NX_TOKEN}{tok}.html"]
+    return [f"/{NX_TOKEN}{tok}{s}" for s in nx_suffixes(f"{NX_TOKEN}{tok[::-1]}")][:CALIB]
+
+
+def nx_samples(k, paths, byp):
+    """[(url, token, resp)] cho cac duong dan hieu chuan da co phan hoi (token = doan dau, bo .html)."""
+    return [(f"{k}{pth}", pth.lstrip("/").split("/")[0].split(".")[0], byp[pth]) for pth in paths if pth in byp]
 
 
 # ---------------------------------------------------------------- lap ke hoach + ap dung ket qua
@@ -639,8 +647,8 @@ def plan(state, action, target, p, env):
 
         def apply(res):
             byp = {r["path"]: r["resp"] for r in res or []}
-            samples = [(f"{k}{pth}", pth.lstrip("/").split(".")[0], byp[pth]) for pth in paths[1:] if pth in byp]
-            if len(samples) == 2:
+            samples = nx_samples(k, paths[1:], byp)
+            if len(samples) == len(paths) - 1:
                 state.fps[k] = fingerprint(samples)
             for pth, resp in byp.items():
                 for t in detect_tech(resp):
@@ -733,7 +741,7 @@ def plan(state, action, target, p, env):
             res = res or []
             if nx:
                 byp = {r["path"]: r["resp"] for r in res}
-                samples = [(f"{k}{pth}", pth.lstrip("/").split(".")[0], byp[pth]) for pth in nx if pth in byp]
+                samples = nx_samples(k, nx, byp)
                 if len(samples) == len(nx):
                     state.fps[k] = fingerprint(samples)
             for r in res:

@@ -58,6 +58,9 @@ def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method
 
 if __name__ == "__main__":
     a = sys.argv[1:]
+    keep_head = "--head" in a                 # lam nong: can than (danh sach /support/logs) de biet app da ghi log
+    a = [x for x in a if x != "--head"]
     r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None)
-    r.pop("body_head", None)
+    if not keep_head:
+        r.pop("body_head", None)
     print(json.dumps(r))

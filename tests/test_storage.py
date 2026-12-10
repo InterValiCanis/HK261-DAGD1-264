@@ -30,6 +30,9 @@ def test_atomic_text(tmp_path):
 
 
 def test_check_drive():
+    assert ST.check_drive("/home/u/build/x", None) is None          # Linux: khong ap
+    if os.name != "nt":
+        return
     assert ST.check_drive(r"D:\x\y", "D:") == "D:"
     with pytest.raises(RuntimeError):
         ST.check_drive(r"C:\Users\x", "D:")
@@ -46,7 +49,7 @@ def _fake_run(root):
 
 
 def test_finalize_run_policy(tmp_path):
-    drive = os.path.splitdrive(str(tmp_path))[0] or "D:"
+    drive = os.path.splitdrive(str(tmp_path))[0] or None
     root = str(tmp_path / "run")
     _fake_run(root)
     r = ST.finalize_run(root, drive=drive)
@@ -69,6 +72,7 @@ def test_finalize_run_policy(tmp_path):
     assert r2["compressed"] == r["compressed"] and r2["n_files"] == r["n_files"]
 
 
+@pytest.mark.skipif(os.name != "nt", reason="chinh sach (c) o D: chi ap tren Windows")
 def test_run_outputs_on_d_drive():
     """(c) build/ (output run) cua repo nam tren D:."""
     root = os.path.dirname(HERE)

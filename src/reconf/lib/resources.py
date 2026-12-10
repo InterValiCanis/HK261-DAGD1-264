@@ -1,6 +1,6 @@
 """Tai nguyen cua thu vien action (P4): wordlist SecLists ghim commit + allowlist template nuclei ghim release.
 
-Wordlist: CHI lay tu SecLists @ SECLISTS_COMMIT (sparse checkout tren D:), cat N dong HOP LE dau tien (bo dong trong,
+Wordlist: CHI lay tu SecLists @ SECLISTS_COMMIT (sparse checkout trong RECON_DATA_DIR; Windows: D:), cat N dong HOP LE dau tien (bo dong trong,
 chu thich, dong co khoang trang/ky tu dieu khien). Ghi sha256 cua file nguon va cua list da cat
 (exports/p4/wordlists.json). KHONG them muc nao tu manifest GT / gt.json.
 
@@ -12,8 +12,10 @@ import glob, hashlib, itertools, json, os, re, shutil, subprocess
 
 import yaml
 
+from reconf.lib import hostenv as HE
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-LAB_CACHE = os.environ.get("RANGE_LAB_CACHE", "D:/lab-cache")
+LAB_CACHE = HE.lab_cache()                      # RANGE_LAB_CACHE | <RECON_DATA_DIR>/lab-cache
 SECLISTS = os.path.join(LAB_CACHE, "SecLists")
 SECLISTS_COMMIT = "d768eca266c5332ba677e03db1a7f4b41e4e1eb4"
 NUCLEI_TEMPLATES = os.path.join(LAB_CACHE, "nuclei-templates")

@@ -433,6 +433,7 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
         res["ram_mib_total"] = round(sum(mem.values()), 1)
         res["ram_mib"] = mem
         res["no_default_route"] = "default" not in sh(["docker", "exec", sl.c("prober"), "ip", "route"]).stdout
+        res["warmup"] = PV.warm_up(m, sl.c("prober"))   # truoc mark0: ngoai do phu/chi phi; app da ghi log ngay
         sh(["docker", "rm", "-f", sl.c("prober")], check=False)
         mark0 = PV.log_marks(out)
         gt, audit_path = gt_oracle.run(out)
