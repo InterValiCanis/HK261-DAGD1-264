@@ -37,6 +37,33 @@ def load_queue(path):
     return q
 
 
+def withdrawn_path(spath):
+    """Danh sach job DA RUT khoi hang doi may nay (can tai: may khac nhan) - doc lai TRUOC MOI job."""
+    return spath.replace(".state.json", ".withdrawn.json")
+
+
+def load_withdrawn(spath):
+    p = withdrawn_path(spath)
+    if not os.path.exists(p):
+        return set()
+    return set(json.load(open(p, encoding="utf-8")).get("jobs") or [])
+
+
+def withdraw(spath, job_id, to_machine, st=None):
+    """Rut job CHUA BAT DAU (pending) khoi hang doi -> ghi file withdrawn (nguyen tu). Job dang chay/da xong -> tu choi."""
+    cur = json.load(open(spath, encoding="utf-8")) if os.path.exists(spath) else {"jobs": {}}
+    status = (cur.get("jobs", {}).get(job_id) or {}).get("status", "pending")
+    if status != "pending":
+        raise ValueError(f"{job_id} dang o trang thai {status}: khong rut duoc an toan")
+    p = withdrawn_path(spath)
+    doc = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"jobs": [], "log": []}
+    if job_id not in doc["jobs"]:
+        doc["jobs"].append(job_id)
+        doc["log"].append({"t": now(), "job": job_id, "to": to_machine})
+    ST.write_json_atomic(p, doc)
+    return doc
+
+
 def state_path(q, qdir=QDIR):
     return os.path.join(qdir, q["round"], f"{q['machine']}.state.json")
 
@@ -85,7 +112,13 @@ def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, r
     save = lambda: ST.write_json_atomic(spath, st)  # noqa: E731
     for job in q["jobs"]:
         js = st["jobs"].setdefault(job["id"], {"status": "pending", "attempts": 0})
-        if js["status"] == "done":
+        if js["status"] in ("done", "withdrawn"):
+            continue
+        if js["status"] == "pending" and job["id"] in load_withdrawn(spath):     # can tai: may khac da nhan
+            js.update(status="withdrawn", ended=now())
+            st["events"].append({"t": now(), "job": job["id"], "event": "withdrawn"})
+            save()
+            log(f"-- {job['id']}: da rut khoi hang doi (may khac nhan)")
             continue
         if js["status"] == "failed" and not retry_failed:
             log(f"DUNG: {job['id']} da loi truoc do (rc={js.get('rc')}); sua offline roi --retry-failed")

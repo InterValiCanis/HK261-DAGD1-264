@@ -262,3 +262,22 @@ def test_machine_profile_script_writes_profile(tmp_path, monkeypatch):
 def test_export_packages_machine_profile(tmp_path):
     src = open(os.path.join(ROOT, "scripts", "export_results.py"), encoding="utf-8").read()
     assert 'profile=os.path.join(ROOT, "exports", "machine_profile.json")' in src
+
+
+def test_withdraw_pending_job_is_skipped_safely(tmp_path):
+    q = {"round": "r", "machine": "azure", "commit": "c" * 40,
+         "jobs": [{"id": "t04-s1/lib", "argv": ["x"]}, {"id": "t04-s2/lib", "argv": ["y"]}]}
+    sp = str(tmp_path / "r" / "azure.state.json")
+    ran = []
+
+    def runner(job, log_path):
+        ran.append(job["id"])
+        if job["id"] == "t04-s1/lib":                      # trong luc job 1 chay, may khac nhan job 2
+            RQ.withdraw(sp, "t04-s2/lib", "oracle")
+        return 0
+    rc = RQ.run_queue(q, sp, runner=runner, probe={"disk": lambda: 100, "ram": lambda: 100}, commit="c" * 40,
+                      machine="azure", log=lambda *a: None)
+    st = json.load(open(sp, encoding="utf-8"))
+    assert rc == 0 and ran == ["t04-s1/lib"] and st["jobs"]["t04-s2/lib"]["status"] == "withdrawn"
+    with pytest.raises(ValueError):                         # job da xong/dang chay: khong rut duoc
+        RQ.withdraw(sp, "t04-s1/lib", "oracle")

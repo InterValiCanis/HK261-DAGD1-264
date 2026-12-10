@@ -36,7 +36,7 @@ def run_meta(edir):
 def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False):
     """Chep ket qua vao dest/results/<may>/ ; -> meta. Thieu job done ma khong allow_partial -> ValueError."""
     m = q["machine"]
-    pending = [j["id"] for j in q["jobs"] if state["jobs"].get(j["id"], {}).get("status") != "done"]
+    pending = [j["id"] for j in q["jobs"] if state["jobs"].get(j["id"], {}).get("status") not in ("done", "withdrawn")]   # withdrawn: may khac nhan
     if pending and not allow_partial:
         raise ValueError(f"chua xong: {pending} (--allow-partial de dong goi do dang)")
     base = os.path.join(dest, "results", m)
