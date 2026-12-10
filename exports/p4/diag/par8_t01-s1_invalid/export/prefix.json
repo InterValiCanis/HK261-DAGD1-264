@@ -1,0 +1,99 @@
+[
+ {
+  "B": 10598,
+  "frac": 0.2,
+  "executed": 60,
+  "spent": 5873,
+  "stop": "budget_exceeded",
+  "sequence_is_prefix": true,
+  "facts_equal": true,
+  "n_facts": 318,
+  "n_prefix_facts": 318,
+  "only_small": [],
+  "only_prefix": [],
+  "first_divergence": {
+   "i": 46,
+   "action": "crawl_shallow",
+   "target": "https://store.example.lab:443",
+   "fields": [
+    "pages_digest"
+   ],
+   "facts_only_full": [],
+   "facts_only_small": [],
+   "pages_only_full": [
+    [
+     "/ftp",
+     200,
+     11328,
+     "0bfc9df1"
+    ]
+   ],
+   "pages_only_small": [
+    [
+     "/ftp",
+     200,
+     11328,
+     "3d6ea2ce"
+    ]
+   ],
+   "state_full": {
+    "cands": "723e43f3849d5690",
+    "n_cands": 7,
+    "n_facts": 45
+   },
+   "state_small": {
+    "cands": "723e43f3849d5690",
+    "n_cands": 7,
+    "n_facts": 45
+   }
+  },
+  "verdict": {
+   "ok": true,
+   "mode": "target_divergence",
+   "at": {
+    "i": 46,
+    "action": "crawl_shallow",
+    "target": "https://store.example.lab:443"
+   },
+   "j": 1,
+   "request": [
+    "http",
+    "/ftp"
+   ],
+   "full_obs": [
+    200,
+    11328,
+    "0bfc9df1dbe4f65c",
+    true
+   ],
+   "small_obs": [
+    200,
+    11328,
+    "3d6ea2ce817553be",
+    true
+   ],
+   "evidence": [
+    "short",
+    "body_hash"
+   ]
+  }
+ },
+ {
+  "B": 2649,
+  "frac": 0.05,
+  "executed": 3,
+  "spent": 109,
+  "stop": "budget_exceeded",
+  "sequence_is_prefix": true,
+  "facts_equal": true,
+  "n_facts": 9,
+  "n_prefix_facts": 9,
+  "only_small": [],
+  "only_prefix": [],
+  "first_divergence": null,
+  "verdict": {
+   "ok": true,
+   "mode": "exact"
+  }
+ }
+]

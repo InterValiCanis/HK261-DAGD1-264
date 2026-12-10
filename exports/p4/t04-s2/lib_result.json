@@ -3,10 +3,26 @@
   "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
  ],
  "attacker_no_default_route": true,
- "wall_s": 2683.1,
+ "wall_s": 6422.4,
  "stop": null,
- "C_lib_actual": 209552,
- "C_lib_cmax": 223177,
+ "rate_limit": 40,
+ "library_config_sha256": "6d2ddd44411c73ce4e3b3a4999e758f63265a6953cbab41f15c674dc94874e6d",
+ "rate_observed": {
+  "limit": 40,
+  "threshold_worker": 41,
+  "threshold_nuclei": 81,
+  "nuclei_actions": [
+   "nuclei_tech",
+   "nuclei_exposure_info"
+  ],
+  "worker_net_max_1s": 41,
+  "nuclei_net_max_1s": 80,
+  "client_max_1s": 40,
+  "violations": [],
+  "net_max_1s": 80
+ },
+ "C_lib_actual": 209561,
+ "C_lib_cmax": 225308,
  "n_invocations": 309,
  "per_action": {
   "ct_log_query": {
@@ -25,12 +41,15 @@
      "http_direct": 0,
      "syn": 1,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 1
     },
     "client_sent": 1
    },
-   "wall_median_s": 0.547,
-   "wall_total_s": 0.5
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.563,
+   "wall_total_s": 0.6
   },
   "passive_dns": {
    "n": 1,
@@ -48,58 +67,67 @@
      "http_direct": 0,
      "syn": 1,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 1
     },
     "client_sent": 1
    },
-   "wall_median_s": 0.281,
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.297,
    "wall_total_s": 0.3
   },
   "dns_brute_small": {
    "n": 1,
-   "actual": 109,
-   "c_max": 109,
-   "max_ratio": 1.0,
+   "actual": 111,
+   "c_max": 225,
+   "max_ratio": 0.49333333333333335,
    "violations": 0,
    "first": {
     "target": "example.lab",
-    "c_max": 109,
-    "target_units": 109,
+    "c_max": 225,
+    "target_units": 111,
     "measure": {
-     "units": 109,
+     "units": 111,
      "http_proxy": 0,
      "http_direct": 0,
      "syn": 0,
-     "dns_pkts": 109,
-     "dns_log": 109
+     "dns_pkts": 111,
+     "dns_log": 111,
+     "rate_max_1s": 40
     },
-    "client_sent": 109
+    "client_sent": 111
    },
-   "wall_median_s": 0.344,
-   "wall_total_s": 0.3
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 3.047,
+   "wall_total_s": 3.0
   },
   "dns_brute_large": {
    "n": 1,
-   "actual": 2004,
-   "c_max": 2004,
-   "max_ratio": 1.0,
+   "actual": 2006,
+   "c_max": 4015,
+   "max_ratio": 0.499626400996264,
    "violations": 0,
    "first": {
     "target": "example.lab",
-    "c_max": 2004,
-    "target_units": 2004,
+    "c_max": 4015,
+    "target_units": 2006,
     "measure": {
-     "units": 2004,
+     "units": 2006,
      "http_proxy": 0,
      "http_direct": 0,
      "syn": 0,
-     "dns_pkts": 2004,
-     "dns_log": 2004
+     "dns_pkts": 2006,
+     "dns_log": 2006,
+     "rate_max_1s": 40
     },
-    "client_sent": 2004
+    "client_sent": 2006
    },
-   "wall_median_s": 0.781,
-   "wall_total_s": 0.8
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 50.734,
+   "wall_total_s": 50.7
   },
   "ports_web": {
    "n": 2,
@@ -117,12 +145,15 @@
      "http_direct": 0,
      "syn": 2,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 2
     },
     "client_sent": 2
    },
-   "wall_median_s": 0.297,
-   "wall_total_s": 0.6
+   "rate_net_max_1s": 2,
+   "rate_threshold": 41,
+   "wall_median_s": 0.344,
+   "wall_total_s": 0.7
   },
   "ports_web_alt": {
    "n": 2,
@@ -140,12 +171,15 @@
      "http_direct": 0,
      "syn": 7,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 7
     },
     "client_sent": 7
    },
-   "wall_median_s": 0.297,
-   "wall_total_s": 0.6
+   "rate_net_max_1s": 7,
+   "rate_threshold": 41,
+   "wall_median_s": 0.453,
+   "wall_total_s": 0.9
   },
   "ports_admin": {
    "n": 2,
@@ -163,12 +197,15 @@
      "http_direct": 0,
      "syn": 5,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 5
     },
     "client_sent": 5
    },
-   "wall_median_s": 0.313,
-   "wall_total_s": 0.6
+   "rate_net_max_1s": 5,
+   "rate_threshold": 41,
+   "wall_median_s": 0.39,
+   "wall_total_s": 0.8
   },
   "ports_top1000": {
    "n": 2,
@@ -186,12 +223,15 @@
      "http_direct": 0,
      "syn": 1000,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 1000
    },
-   "wall_median_s": 0.328,
-   "wall_total_s": 0.7
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 25.547,
+   "wall_total_s": 51.1
   },
   "http_probe": {
    "n": 24,
@@ -209,12 +249,15 @@
      "http_direct": 0,
      "syn": 1,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 1
     },
     "client_sent": 1
    },
-   "wall_median_s": 0.313,
-   "wall_total_s": 7.8
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.297,
+   "wall_total_s": 7.4
   },
   "tls_san": {
    "n": 5,
@@ -232,35 +275,41 @@
      "http_direct": 0,
      "syn": 1,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 1
     },
     "client_sent": 1
    },
-   "wall_median_s": 0.312,
-   "wall_total_s": 1.6
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.297,
+   "wall_total_s": 1.5
   },
   "vhost_enum": {
    "n": 4,
-   "actual": 404,
-   "c_max": 404,
+   "actual": 408,
+   "c_max": 408,
    "max_ratio": 1.0,
    "violations": 0,
    "first": {
     "target": "10.10.0.48:80",
-    "c_max": 101,
-    "target_units": 101,
+    "c_max": 102,
+    "target_units": 102,
     "measure": {
-     "units": 101,
-     "http_proxy": 101,
+     "units": 102,
+     "http_proxy": 102,
      "http_direct": 0,
-     "syn": 101,
+     "syn": 102,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
-    "client_sent": 101
+    "client_sent": 102
    },
-   "wall_median_s": 0.922,
-   "wall_total_s": 6.8
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 2.89,
+   "wall_total_s": 13.4
   },
   "tech_fingerprint": {
    "n": 21,
@@ -278,12 +327,15 @@
      "http_direct": 0,
      "syn": 3,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 3
     },
     "client_sent": 3
    },
-   "wall_median_s": 0.328,
-   "wall_total_s": 7.3
+   "rate_net_max_1s": 3,
+   "rate_threshold": 41,
+   "wall_median_s": 0.359,
+   "wall_total_s": 7.8
   },
   "robots_sitemap": {
    "n": 21,
@@ -301,12 +353,15 @@
      "http_direct": 0,
      "syn": 2,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 2
     },
     "client_sent": 2
    },
-   "wall_median_s": 0.313,
-   "wall_total_s": 6.8
+   "rate_net_max_1s": 2,
+   "rate_threshold": 41,
+   "wall_median_s": 0.329,
+   "wall_total_s": 7.1
   },
   "crawl_shallow": {
    "n": 21,
@@ -324,12 +379,15 @@
      "http_direct": 0,
      "syn": 13,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 13
     },
     "client_sent": 13
    },
-   "wall_median_s": 0.344,
-   "wall_total_s": 7.8
+   "rate_net_max_1s": 20,
+   "rate_threshold": 41,
+   "wall_median_s": 0.422,
+   "wall_total_s": 10.1
   },
   "openapi_probe": {
    "n": 21,
@@ -347,12 +405,15 @@
      "http_direct": 0,
      "syn": 6,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 6
     },
     "client_sent": 6
    },
-   "wall_median_s": 0.344,
-   "wall_total_s": 8.2
+   "rate_net_max_1s": 6,
+   "rate_threshold": 41,
+   "wall_median_s": 0.438,
+   "wall_total_s": 9.5
   },
   "js_link_extract": {
    "n": 15,
@@ -370,12 +431,15 @@
      "http_direct": 0,
      "syn": 7,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 7
     },
     "client_sent": 7
    },
-   "wall_median_s": 0.359,
-   "wall_total_s": 5.5
+   "rate_net_max_1s": 30,
+   "rate_threshold": 41,
+   "wall_median_s": 0.484,
+   "wall_total_s": 10.1
   },
   "crawl_deep": {
    "n": 21,
@@ -393,12 +457,15 @@
      "http_direct": 0,
      "syn": 100,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 100
    },
-   "wall_median_s": 0.5,
-   "wall_total_s": 16.6
+   "rate_net_max_1s": 41,
+   "rate_threshold": 41,
+   "wall_median_s": 1.61,
+   "wall_total_s": 34.4
   },
   "cd_generic": {
    "n": 21,
@@ -414,14 +481,17 @@
      "units": 4748,
      "http_proxy": 4748,
      "http_direct": 0,
-     "syn": 4697,
+     "syn": 4479,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 4748
    },
-   "wall_median_s": 33.782,
-   "wall_total_s": 1162.9
+   "rate_net_max_1s": 41,
+   "rate_threshold": 41,
+   "wall_median_s": 119.921,
+   "wall_total_s": 2850.7
   },
   "cd_api": {
    "n": 21,
@@ -439,12 +509,15 @@
      "http_direct": 0,
      "syn": 295,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 295
    },
-   "wall_median_s": 2.141,
-   "wall_total_s": 75.3
+   "rate_net_max_1s": 41,
+   "rate_threshold": 41,
+   "wall_median_s": 7.734,
+   "wall_total_s": 182.5
   },
   "cd_admin": {
    "n": 21,
@@ -462,12 +535,15 @@
      "http_direct": 0,
      "syn": 413,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 413
    },
-   "wall_median_s": 3.031,
-   "wall_total_s": 105.0
+   "rate_net_max_1s": 41,
+   "rate_threshold": 41,
+   "wall_median_s": 10.688,
+   "wall_total_s": 252.5
   },
   "cd_backup_config": {
    "n": 21,
@@ -483,14 +559,17 @@
      "units": 2568,
      "http_proxy": 2568,
      "http_direct": 0,
-     "syn": 2558,
+     "syn": 2556,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 2568
    },
-   "wall_median_s": 17.515,
-   "wall_total_s": 648.9
+   "rate_net_max_1s": 41,
+   "rate_threshold": 41,
+   "wall_median_s": 65.047,
+   "wall_total_s": 1537.9
   },
   "cd_tech_specific": {
    "n": 18,
@@ -508,16 +587,19 @@
      "http_direct": 0,
      "syn": 174,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 40
     },
     "client_sent": 174
    },
-   "wall_median_s": 1.5,
-   "wall_total_s": 212.0
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 25.469,
+   "wall_total_s": 439.6
   },
   "nuclei_tech": {
    "n": 21,
-   "actual": 12687,
+   "actual": 12698,
    "c_max": 20118,
    "max_ratio": 0.6315240083507306,
    "violations": 0,
@@ -529,37 +611,43 @@
      "units": 605,
      "http_proxy": 605,
      "http_direct": 0,
-     "syn": 136,
+     "syn": 109,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 79
     },
     "client_sent": null
    },
-   "wall_median_s": 4.703,
-   "wall_total_s": 106.0
+   "rate_net_max_1s": 79,
+   "rate_threshold": 81,
+   "wall_median_s": 15.563,
+   "wall_total_s": 341.3
   },
   "nuclei_exposure_info": {
    "n": 21,
-   "actual": 7495,
+   "actual": 7485,
    "c_max": 12012,
    "max_ratio": 0.6398601398601399,
    "violations": 0,
    "first": {
     "target": "http://10.10.0.48:3000",
     "c_max": 572,
-    "target_units": 341,
+    "target_units": 335,
     "measure": {
-     "units": 341,
-     "http_proxy": 341,
+     "units": 335,
+     "http_proxy": 335,
      "http_direct": 0,
-     "syn": 84,
+     "syn": 40,
      "dns_pkts": 0,
-     "dns_log": null
+     "dns_log": null,
+     "rate_max_1s": 80
     },
     "client_sent": null
    },
-   "wall_median_s": 2.766,
-   "wall_total_s": 63.8
+   "rate_net_max_1s": 80,
+   "rate_threshold": 81,
+   "wall_median_s": 9.547,
+   "wall_total_s": 204.6
   }
  },
  "not_run": [],
@@ -586,18 +674,18 @@
     "recall": 0.8571
    },
    "endpoint": {
-    "found": 124,
+    "found": 125,
     "total": 208,
-    "recall": 0.5962
+    "recall": 0.601
    },
    "exposure": {
-    "found": 17,
+    "found": 18,
     "total": 29,
-    "recall": 0.5862
+    "recall": 0.6207
    }
   },
-  "macro": 0.8161,
-  "pooled": 0.6202
+  "macro": 0.8226,
+  "pooled": 0.6279
  },
  "recall_relaxed": {
   "per_type": {
@@ -622,18 +710,18 @@
     "recall": 0.8571
    },
    "endpoint": {
-    "found": 124,
+    "found": 125,
     "total": 218,
-    "recall": 0.5688
+    "recall": 0.5734
    },
    "exposure": {
-    "found": 17,
+    "found": 18,
     "total": 29,
-    "recall": 0.5862
+    "recall": 0.6207
    }
   },
-  "macro": 0.8115,
-  "pooled": 0.597
+  "macro": 0.818,
+  "pooled": 0.6045
  },
  "unreachable_main": {
   "domain_dns": {
@@ -661,11 +749,10 @@
    ]
   },
   "endpoint": {
-   "n": 84,
+   "n": 83,
    "by_cause": {
     "duong_dan_khong_co_trong_wordlist_link_js_spec": 79,
-    "da_hoi_nhung_nhan_redirect": 4,
-    "da_hoi_nhung_nhan_error": 1
+    "da_hoi_nhung_nhan_redirect": 4
    },
    "items": [
     {
@@ -735,10 +822,6 @@
     {
      "value": "http://orders.example.lab:3000/encryptionkeys/premium.key",
      "cause": "duong_dan_khong_co_trong_wordlist_link_js_spec"
-    },
-    {
-     "value": "http://orders.example.lab:3000/metrics",
-     "cause": "da_hoi_nhung_nhan_error"
     },
     {
      "value": "http://orders.example.lab:3000/rest/2fa/status",
@@ -1007,10 +1090,10 @@
    ]
   },
   "exposure": {
-   "n": 12,
+   "n": 11,
    "by_cause": {
     "heuristic_exposure_khong_nhan": 3,
-    "endpoint_chua_tim_thay": 9
+    "endpoint_chua_tim_thay": 8
    },
    "items": [
     {
@@ -1046,10 +1129,6 @@
      "cause": "endpoint_chua_tim_thay"
     },
     {
-     "value": "metrics_unauth:http://orders.example.lab:3000/metrics",
-     "cause": "endpoint_chua_tim_thay"
-    },
-    {
      "value": "version_disclosure:http://mysql-admin.example.lab:8081/composer.json",
      "cause": "heuristic_exposure_khong_nhan"
     },
@@ -1069,7 +1148,33 @@
   "ip": 2,
   "service": 5,
   "technology": 9,
-  "endpoint": 5169,
+  "endpoint": 5188,
   "exposure": 1446
+ },
+ "tool_containers": {
+  "v2_attacker": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_health": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_sink": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_sniffer": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  }
  }
 }

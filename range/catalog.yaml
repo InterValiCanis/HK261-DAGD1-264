@@ -18,6 +18,29 @@ apps:
         how: "env PORT (server.ts: process.env.PORT ?? config server.port)"
         doc: https://pwning.owasp-juice.shop/companion-guide/latest/part4/customization.html
     probe: {port: 3000, path: /, ok: [200]}
+    deploy:                           # tham so trien khai (compose), KHONG doi ma/bien moi truong cua ung dung
+      mem_limit: 2g
+      why: >-
+        Do 2026-12-09 (image da ghim, mang --internal, request tuan tu): RSS 131-152 MiB luc nghi; 404 ngau nhien
+        500/1000/1500/2000 request -> RSS 453/613/612/625 MiB (dung o ~620-660 MiB); heap JS sau Mark-Compact hoi ve
+        54-74 MiB (phan tang la ngoai heap JS). Nguon: verify.databaseRelatedChallenges() ban ~11 truy van SQLite
+        khong await cho moi request roi xuong cuoi chuoi middleware (SPA fallback, mot phan /api,/rest). Gioi han
+        >= 1 GiB theo yeu cau; 2 GiB ~ 3x muc dung do duoc. Restart/OOMKilled trong run -> run KHONG HOP LE (M4).
+      measured: {rss_idle_mib: [131, 152], rss_plateau_mib: [620, 660], heap_after_gc_mib: [54, 74]}
+    known_behavior:                   # hanh vi CUA PHIEN BAN GHIM (khong sua ma), anh huong do dac
+      - id: serve_index_content_length_mismatch
+        what: >-
+          Trang liet ke /ftp, /ftp/quarantine (serve-index) khai Content-Length lon hon than that: serve-index dat
+          Content-Length = Buffer.byteLength(body) roi serveIndexMiddleware cua Juice boc res.end va viet lai moi
+          'a href' tuyet doi thanh tuong doi (ngan hon) SAU khi header da dat. Do 2026-12-09 (fixture internal,
+          5 lan x 3 duong: Juice truc tiep / WAF / Traefik->WAF->Juice): /ftp khai 11339, than 11327;
+          /ftp/quarantine khai 9624, than 9596 - SAI NGAY O JUICE, WAF va Traefik chuyen nguyen.
+        effect: >-
+          Proxy thay upstream ket thuc som hon do dai da khai -> huy phan hoi; luong byte kip xuong client phu thuoc
+          thoi diem flush (canary t01-s1: lan day du 12127 byte tren day, lan nho 10388 -> mat duoi trang chua link
+          juicy_malware_*). Khong tat dinh -> test tien to dung dinh nghia co dieu kien (bang chung phia muc tieu).
+        src: https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts
+        evidence: "exports/p4/diag/content_length_fixture.json; image /juice-shop/build/server.js sha256 c60d8a75c6748c52e51e702d9eefd4610750d6b6ecebee04b6226cdd07f79601; node_modules/serve-index/index.js: res.setHeader('Content-Length', Buffer.byteLength(body, 'utf8'))"
 
   wordpress:
     image: wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905

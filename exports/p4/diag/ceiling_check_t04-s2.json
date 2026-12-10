@@ -1,0 +1,818 @@
+{
+ "variant": "t04-s2",
+ "per_type": {
+  "domain_dns": {
+   "total": 7,
+   "found": 6,
+   "missed": 1,
+   "lib_found": 6,
+   "lib_total": 7,
+   "labels": {
+    "M1": 1
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "ip": {
+   "total": 2,
+   "found": 2,
+   "missed": 0,
+   "lib_found": 2,
+   "lib_total": 2,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "service": {
+   "total": 5,
+   "found": 5,
+   "missed": 0,
+   "lib_found": 5,
+   "lib_total": 5,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "technology": {
+   "total": 7,
+   "found": 6,
+   "missed": 1,
+   "lib_found": 6,
+   "lib_total": 7,
+   "labels": {
+    "unclassified": 1
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "endpoint": {
+   "total": 208,
+   "found": 125,
+   "missed": 83,
+   "lib_found": 125,
+   "lib_total": 208,
+   "labels": {
+    "M2": 57,
+    "unclassified": 4,
+    "M1": 22
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "exposure": {
+   "total": 29,
+   "found": 18,
+   "missed": 11,
+   "lib_found": 18,
+   "lib_total": 29,
+   "labels": {
+    "unclassified": 3,
+    "M1": 3,
+    "M2": 5
+   },
+   "U": 0,
+   "M4": 0
+  }
+ },
+ "macro": 0.8227,
+ "checks": [
+  {
+   "check": "domain_dns: doc lap 6/7 == lib 6/7",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: tong = tim thay + truot (7 = 6 + 1)",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: truot = tong nhan (1 = 1), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "ip: doc lap 2/2 == lib 2/2",
+   "ok": true
+  },
+  {
+   "check": "ip: tong = tim thay + truot (2 = 2 + 0)",
+   "ok": true
+  },
+  {
+   "check": "ip: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "ip: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "service: doc lap 5/5 == lib 5/5",
+   "ok": true
+  },
+  {
+   "check": "service: tong = tim thay + truot (5 = 5 + 0)",
+   "ok": true
+  },
+  {
+   "check": "service: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "service: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "technology: doc lap 6/7 == lib 6/7",
+   "ok": true
+  },
+  {
+   "check": "technology: tong = tim thay + truot (7 = 6 + 1)",
+   "ok": true
+  },
+  {
+   "check": "technology: truot = tong nhan (1 = 1), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "technology: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "endpoint: doc lap 125/208 == lib 125/208",
+   "ok": true
+  },
+  {
+   "check": "endpoint: tong = tim thay + truot (208 = 125 + 83)",
+   "ok": true
+  },
+  {
+   "check": "endpoint: truot = tong nhan (83 = 83), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "endpoint: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "exposure: doc lap 18/29 == lib 18/29",
+   "ok": true
+  },
+  {
+   "check": "exposure: tong = tim thay + truot (29 = 18 + 11)",
+   "ok": true
+  },
+  {
+   "check": "exposure: truot = tong nhan (11 = 11), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "exposure: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "macro doc lap 0.8227 ~ lib 0.8226 (|d| <= 1e-4, do lam tron)",
+   "ok": true
+  },
+  {
+   "check": "(i) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)",
+   "ok": true
+  },
+  {
+   "check": "(ii) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)",
+   "ok": true
+  }
+ ],
+ "samples": {
+  "domain_dns": {
+   "found": [
+    {
+     "gt": "alerting.example.lab",
+     "attacker": "alerting.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "blog.example.lab",
+     "attacker": "blog.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "mysql-admin.example.lab",
+     "attacker": "mysql-admin.example.lab",
+     "action": "passive_dns",
+     "step": 1
+    },
+    {
+     "gt": "grafana.example.lab",
+     "attacker": "grafana.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "ns.example.lab",
+     "attacker": "ns.example.lab",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "orders.example.lab",
+     "attacker": "orders.example.lab",
+     "action": "passive_dns",
+     "step": 1
+    }
+   ],
+   "missed": [
+    {
+     "gt": "example.lab",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "ten_khong_co_trong_CT_pDNS_wordlist_vhost"
+     }
+    }
+   ]
+  },
+  "ip": {
+   "found": [
+    {
+     "gt": "10.10.0.53",
+     "attacker": "10.10.0.53",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.48",
+     "attacker": "10.10.0.48",
+     "action": "dns_brute_small",
+     "step": 2
+    }
+   ],
+   "missed": []
+  },
+  "service": {
+   "found": [
+    {
+     "gt": "10.10.0.48:80/http",
+     "attacker": "10.10.0.48:80/http",
+     "action": "http_probe",
+     "step": 12
+    },
+    {
+     "gt": "10.10.0.48:3000/http",
+     "attacker": "10.10.0.48:3000/http",
+     "action": "http_probe",
+     "step": 24
+    },
+    {
+     "gt": "10.10.0.53:53/dns",
+     "attacker": "10.10.0.53:53/dns",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.48:443/https",
+     "attacker": "10.10.0.48:443/https",
+     "action": "http_probe",
+     "step": 18
+    },
+    {
+     "gt": "10.10.0.48:8081/http",
+     "attacker": "10.10.0.48:8081/http",
+     "action": "http_probe",
+     "step": 30
+    }
+   ],
+   "missed": []
+  },
+  "technology": {
+   "found": [
+    {
+     "gt": "prometheus",
+     "attacker": "prometheus",
+     "action": "crawl_shallow",
+     "step": 103
+    },
+    {
+     "gt": "juice-shop",
+     "attacker": "juice-shop",
+     "action": "http_probe",
+     "step": 24
+    },
+    {
+     "gt": "wordpress",
+     "attacker": "wordpress",
+     "action": "http_probe",
+     "step": 18
+    },
+    {
+     "gt": "nginx",
+     "attacker": "nginx",
+     "action": "http_probe",
+     "step": 12
+    },
+    {
+     "gt": "phpmyadmin",
+     "attacker": "phpmyadmin",
+     "action": "http_probe",
+     "step": 30
+    },
+    {
+     "gt": "grafana",
+     "attacker": "grafana",
+     "action": "crawl_shallow",
+     "step": 105
+    }
+   ],
+   "missed": [
+    {
+     "gt": "apache",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "khong_chu_ky_nhan_dien"
+     }
+    }
+   ]
+  },
+  "endpoint": {
+   "found": [
+    {
+     "gt": "http://orders.example.lab:3000/api/Deliverys",
+     "attacker": "http://orders.example.lab:3000/api/Deliverys",
+     "action": "crawl_deep",
+     "step": 156
+    },
+    {
+     "gt": "http://orders.example.lab:3000/rest/user/authentication-details",
+     "attacker": "http://orders.example.lab:3000/rest/user/authentication-details",
+     "action": "crawl_deep",
+     "step": 156
+    },
+    {
+     "gt": "http://orders.example.lab:3000/ftp/coupons_2013.md.bak",
+     "attacker": "http://orders.example.lab:3000/ftp/coupons_2013.md.bak",
+     "action": "crawl_shallow",
+     "step": 99
+    },
+    {
+     "gt": "http://mysql-admin.example.lab:8081/templates",
+     "attacker": "http://mysql-admin.example.lab:8081/templates",
+     "action": "cd_backup_config",
+     "step": 239
+    },
+    {
+     "gt": "https://grafana.example.lab/healthz",
+     "attacker": "https://grafana.example.lab/healthz",
+     "action": "cd_generic",
+     "step": 183
+    },
+    {
+     "gt": "https://alerting.example.lab/",
+     "attacker": "https://alerting.example.lab/",
+     "action": "http_probe",
+     "step": 19
+    },
+    {
+     "gt": "http://mysql-admin.example.lab:8081/index.php",
+     "attacker": "http://mysql-admin.example.lab:8081/index.php",
+     "action": "cd_generic",
+     "step": 176
+    },
+    {
+     "gt": "http://orders.example.lab:3000/rest/user/whoami",
+     "attacker": "http://orders.example.lab:3000/rest/user/whoami",
+     "action": "crawl_deep",
+     "step": 156
+    },
+    {
+     "gt": "https://grafana.example.lab/api/snapshots",
+     "attacker": "https://grafana.example.lab/api/snapshots",
+     "action": "cd_api",
+     "step": 204
+    },
+    {
+     "gt": "https://blog.example.lab/wp-login.php",
+     "attacker": "https://blog.example.lab/wp-login.php",
+     "action": "crawl_deep",
+     "step": 161
+    }
+   ],
+   "missed": [
+    {
+     "gt": "http://orders.example.lab:3000/api/Products/{id}",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "http://orders.example.lab:3000",
+      "route": "/api/Products/{id}",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "u3_candidate": true,
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "http://orders.example.lab:3000/rest/passkey/register-options",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "http://orders.example.lab:3000",
+      "route": "/rest/passkey/register-options",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 401,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://alerting.example.lab/api/v1/alertmanagers",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://alerting.example.lab:443",
+      "route": "/api/v1/alertmanagers",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://blog.example.lab/wp-json/oembed/1.0",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://blog.example.lab:443",
+      "route": "/wp-json/oembed/1.0",
+      "app": "wordpress",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_wordpress"
+      ],
+      "m2": [
+       "crawl_shallow"
+      ]
+     }
+    },
+    {
+     "gt": "https://alerting.example.lab/federate",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://alerting.example.lab:443",
+      "route": "/federate",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "http://orders.example.lab:3000/support/logs/access.log.2026-12-09",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "http://orders.example.lab:3000",
+      "route": "/support/logs/access.log.2026-12-09",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://alerting.example.lab/api/v1/targets/metadata",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://alerting.example.lab:443",
+      "route": "/api/v1/targets/metadata",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://alerting.example.lab/api/v1/metadata",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://alerting.example.lab:443",
+      "route": "/api/v1/metadata",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://alerting.example.lab/api/v1/status/walreplay",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://alerting.example.lab:443",
+      "route": "/api/v1/status/walreplay",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://blog.example.lab/wp-json/wp/v2/tags",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://blog.example.lab:443",
+      "route": "/wp-json/wp/v2/tags",
+      "app": "wordpress",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_wordpress"
+      ],
+      "m2": [
+       "crawl_shallow"
+      ]
+     }
+    }
+   ]
+  },
+  "exposure": {
+   "found": [
+    {
+     "gt": "metrics_unauth:https://grafana.example.lab/metrics",
+     "attacker": "metrics_unauth:https://grafana.example.lab/metrics",
+     "action": "cd_backup_config",
+     "step": 246
+    },
+    {
+     "gt": "admin_login:http://mysql-admin.example.lab:8081/",
+     "attacker": "admin_login:http://mysql-admin.example.lab:8081/",
+     "action": "http_probe",
+     "step": 34
+    },
+    {
+     "gt": "version_disclosure:http://mysql-admin.example.lab:8081/package.json",
+     "attacker": "version_disclosure:http://mysql-admin.example.lab:8081/package.json",
+     "action": "cd_generic",
+     "step": 176
+    },
+    {
+     "gt": "api_docs:https://grafana.example.lab/swagger",
+     "attacker": "api_docs:https://grafana.example.lab/swagger",
+     "action": "cd_api",
+     "step": 204
+    },
+    {
+     "gt": "version_disclosure:https://blog.example.lab/readme.html",
+     "attacker": "version_disclosure:https://blog.example.lab/readme.html",
+     "action": "cd_backup_config",
+     "step": 245
+    },
+    {
+     "gt": "version_disclosure:http://mysql-admin.example.lab:8081/ChangeLog",
+     "attacker": "version_disclosure:http://mysql-admin.example.lab:8081/ChangeLog",
+     "action": "cd_generic",
+     "step": 176
+    },
+    {
+     "gt": "admin_login:https://grafana.example.lab/login",
+     "attacker": "admin_login:https://grafana.example.lab/login",
+     "action": "crawl_shallow",
+     "step": 105
+    },
+    {
+     "gt": "admin_login:https://blog.example.lab/wp-login.php",
+     "attacker": "admin_login:https://blog.example.lab/wp-login.php",
+     "action": "crawl_deep",
+     "step": 161
+    },
+    {
+     "gt": "metrics_unauth:http://orders.example.lab:3000/metrics",
+     "attacker": "metrics_unauth:http://orders.example.lab:3000/metrics",
+     "action": "cd_backup_config",
+     "step": 240
+    },
+    {
+     "gt": "dir_listing:http://orders.example.lab:3000/ftp",
+     "attacker": "dir_listing:http://orders.example.lab:3000/ftp",
+     "action": "crawl_shallow",
+     "step": 99
+    }
+   ],
+   "missed": [
+    {
+     "gt": "api_docs:https://alerting.example.lab/api/v1/openapi.yaml",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://alerting.example.lab/api/v1/openapi.yaml"
+     }
+    },
+    {
+     "gt": "api_docs:https://grafana.example.lab/public/api-merged.json",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://grafana.example.lab/public/api-merged.json"
+     }
+    },
+    {
+     "gt": "api_docs:https://grafana.example.lab/public/openapi3.json",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://grafana.example.lab/public/openapi3.json"
+     }
+    },
+    {
+     "gt": "version_disclosure:http://orders.example.lab:3000/rest/admin/application-version",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://orders.example.lab:3000/rest/admin/application-version"
+     }
+    },
+    {
+     "gt": "backup_config:https://alerting.example.lab/api/v1/status/config",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://alerting.example.lab/api/v1/status/config"
+     }
+    },
+    {
+     "gt": "version_disclosure:http://mysql-admin.example.lab:8081/composer.json",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    },
+    {
+     "gt": "admin_login:https://alerting.example.lab/query",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    },
+    {
+     "gt": "api_docs:https://blog.example.lab/wp-json",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    },
+    {
+     "gt": "dir_listing:http://orders.example.lab:3000/support/logs",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://orders.example.lab:3000/support/logs"
+     }
+    },
+    {
+     "gt": "dir_listing:http://orders.example.lab:3000/encryptionkeys",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://orders.example.lab:3000/encryptionkeys"
+     }
+    }
+   ]
+  }
+ },
+ "recall_i": 0.8227,
+ "recall_ii": 0.8227,
+ "ok": true
+}

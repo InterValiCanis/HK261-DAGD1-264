@@ -1,0 +1,797 @@
+{
+ "variant": "t03-s1",
+ "per_type": {
+  "domain_dns": {
+   "total": 7,
+   "found": 6,
+   "missed": 1,
+   "lib_found": 6,
+   "lib_total": 7,
+   "labels": {
+    "M1": 1
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "ip": {
+   "total": 3,
+   "found": 3,
+   "missed": 0,
+   "lib_found": 3,
+   "lib_total": 3,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "service": {
+   "total": 6,
+   "found": 6,
+   "missed": 0,
+   "lib_found": 6,
+   "lib_total": 6,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "technology": {
+   "total": 5,
+   "found": 5,
+   "missed": 0,
+   "lib_found": 5,
+   "lib_total": 5,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "endpoint": {
+   "total": 153,
+   "found": 80,
+   "missed": 73,
+   "lib_found": 80,
+   "lib_total": 153,
+   "labels": {
+    "M1": 24,
+    "M3": 4,
+    "M2": 39,
+    "U2": 6
+   },
+   "U": 6,
+   "M4": 0
+  },
+  "exposure": {
+   "total": 19,
+   "found": 7,
+   "missed": 12,
+   "lib_found": 7,
+   "lib_total": 19,
+   "labels": {
+    "unclassified": 2,
+    "M2": 5,
+    "M1": 3,
+    "U2": 2
+   },
+   "U": 2,
+   "M4": 0
+  }
+ },
+ "macro": 0.7914,
+ "checks": [
+  {
+   "check": "domain_dns: doc lap 6/7 == lib 6/7",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: tong = tim thay + truot (7 = 6 + 1)",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: truot = tong nhan (1 = 1), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "ip: doc lap 3/3 == lib 3/3",
+   "ok": true
+  },
+  {
+   "check": "ip: tong = tim thay + truot (3 = 3 + 0)",
+   "ok": true
+  },
+  {
+   "check": "ip: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "ip: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "service: doc lap 6/6 == lib 6/6",
+   "ok": true
+  },
+  {
+   "check": "service: tong = tim thay + truot (6 = 6 + 0)",
+   "ok": true
+  },
+  {
+   "check": "service: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "service: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "technology: doc lap 5/5 == lib 5/5",
+   "ok": true
+  },
+  {
+   "check": "technology: tong = tim thay + truot (5 = 5 + 0)",
+   "ok": true
+  },
+  {
+   "check": "technology: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "technology: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "endpoint: doc lap 80/153 == lib 80/153",
+   "ok": true
+  },
+  {
+   "check": "endpoint: tong = tim thay + truot (153 = 80 + 73)",
+   "ok": true
+  },
+  {
+   "check": "endpoint: truot = tong nhan (73 = 73), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "endpoint: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "exposure: doc lap 7/19 == lib 7/19",
+   "ok": true
+  },
+  {
+   "check": "exposure: tong = tim thay + truot (19 = 7 + 12)",
+   "ok": true
+  },
+  {
+   "check": "exposure: truot = tong nhan (12 = 12), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "exposure: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "macro doc lap 0.7914 ~ lib 0.7914 (|d| <= 1e-4, do lam tron)",
+   "ok": true
+  },
+  {
+   "check": "(i) doc lap 0.8022 ~ diag 0.8022 (|d| <= 1e-4)",
+   "ok": true
+  },
+  {
+   "check": "(ii) doc lap 0.8022 ~ diag 0.8022 (|d| <= 1e-4)",
+   "ok": true
+  }
+ ],
+ "samples": {
+  "domain_dns": {
+   "found": [
+    {
+     "gt": "files.example.lab",
+     "attacker": "files.example.lab",
+     "action": "dns_brute_large",
+     "step": 3
+    },
+    {
+     "gt": "grafana.example.lab",
+     "attacker": "grafana.example.lab",
+     "action": "passive_dns",
+     "step": 1
+    },
+    {
+     "gt": "ns.example.lab",
+     "attacker": "ns.example.lab",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "tsdb.example.lab",
+     "attacker": "tsdb.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "console.example.lab",
+     "attacker": "console.example.lab",
+     "action": "dns_brute_large",
+     "step": 3
+    },
+    {
+     "gt": "store.example.lab",
+     "attacker": "store.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    }
+   ],
+   "missed": [
+    {
+     "gt": "example.lab",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "ten_khong_co_trong_CT_pDNS_wordlist_vhost"
+     }
+    }
+   ]
+  },
+  "ip": {
+   "found": [
+    {
+     "gt": "10.10.0.53",
+     "attacker": "10.10.0.53",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.58",
+     "attacker": "10.10.0.58",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.214",
+     "attacker": "10.10.0.214",
+     "action": "dns_brute_large",
+     "step": 3
+    }
+   ],
+   "missed": []
+  },
+  "service": {
+   "found": [
+    {
+     "gt": "10.10.0.58:443/https",
+     "attacker": "10.10.0.58:443/https",
+     "action": "http_probe",
+     "step": 28
+    },
+    {
+     "gt": "10.10.0.214:9001/http",
+     "attacker": "10.10.0.214:9001/http",
+     "action": "http_probe",
+     "step": 19
+    },
+    {
+     "gt": "10.10.0.58:8080/http",
+     "attacker": "10.10.0.58:8080/http",
+     "action": "http_probe",
+     "step": 30
+    },
+    {
+     "gt": "10.10.0.53:53/dns",
+     "attacker": "10.10.0.53:53/dns",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.58:80/http",
+     "attacker": "10.10.0.58:80/http",
+     "action": "http_probe",
+     "step": 22
+    },
+    {
+     "gt": "10.10.0.214:9000/http",
+     "attacker": "10.10.0.214:9000/http",
+     "action": "http_probe",
+     "step": 16
+    }
+   ],
+   "missed": []
+  },
+  "technology": {
+   "found": [
+    {
+     "gt": "prometheus",
+     "attacker": "prometheus",
+     "action": "crawl_shallow",
+     "step": 68
+    },
+    {
+     "gt": "juice-shop",
+     "attacker": "juice-shop",
+     "action": "http_probe",
+     "step": 28
+    },
+    {
+     "gt": "minio",
+     "attacker": "minio",
+     "action": "http_probe",
+     "step": 19
+    },
+    {
+     "gt": "grafana",
+     "attacker": "grafana",
+     "action": "crawl_shallow",
+     "step": 64
+    },
+    {
+     "gt": "caddy",
+     "attacker": "caddy",
+     "action": "http_probe",
+     "step": 30
+    }
+   ],
+   "missed": []
+  },
+  "endpoint": {
+   "found": [
+    {
+     "gt": "http://grafana.example.lab:8080/api/orgs",
+     "attacker": "http://grafana.example.lab:8080/api/orgs",
+     "action": "crawl_deep",
+     "step": 88
+    },
+    {
+     "gt": "https://store.example.lab/api/Users",
+     "attacker": "https://store.example.lab/api/Users",
+     "action": "crawl_deep",
+     "step": 91
+    },
+    {
+     "gt": "https://store.example.lab/api/SecurityQuestions",
+     "attacker": "https://store.example.lab/api/SecurityQuestions",
+     "action": "crawl_deep",
+     "step": 91
+    },
+    {
+     "gt": "https://store.example.lab/promotion",
+     "attacker": "https://store.example.lab/promotion",
+     "action": "cd_generic",
+     "step": 100
+    },
+    {
+     "gt": "https://store.example.lab/rest/image-captcha",
+     "attacker": "https://store.example.lab/rest/image-captcha",
+     "action": "crawl_deep",
+     "step": 91
+    },
+    {
+     "gt": "https://store.example.lab/ftp/quarantine",
+     "attacker": "https://store.example.lab/ftp/quarantine",
+     "action": "crawl_shallow",
+     "step": 67
+    },
+    {
+     "gt": "https://store.example.lab/api-docs",
+     "attacker": "https://store.example.lab/api-docs",
+     "action": "openapi_probe",
+     "step": 76
+    },
+    {
+     "gt": "http://grafana.example.lab:8080/login",
+     "attacker": "http://grafana.example.lab:8080/login",
+     "action": "crawl_shallow",
+     "step": 64
+    },
+    {
+     "gt": "https://store.example.lab/api/Complaints",
+     "attacker": "https://store.example.lab/api/Complaints",
+     "action": "crawl_deep",
+     "step": 91
+    },
+    {
+     "gt": "http://console.example.lab:9001/",
+     "attacker": "http://console.example.lab:9001/",
+     "action": "http_probe",
+     "step": 20
+    }
+   ],
+   "missed": [
+    {
+     "gt": "https://store.example.lab/rest/web3/nftMintListen",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://store.example.lab:443",
+      "route": "/rest/web3/nftMintListen",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://tsdb.example.lab/api/v1/notifications",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://tsdb.example.lab:443",
+      "route": "/api/v1/notifications",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "http://files.example.lab:9000/minio/health/cluster/read",
+     "label": "M3",
+     "evidence": {
+      "cause_lib": "origin_khong_song_khi_probe_goc",
+      "origin": "http://files.example.lab:9000",
+      "route": "/minio/health/cluster/read",
+      "app": "minio",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": []
+     }
+    },
+    {
+     "gt": "https://tsdb.example.lab/-/ready",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://tsdb.example.lab:443",
+      "route": "/-/ready",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://tsdb.example.lab/debug/pprof",
+     "label": "U2",
+     "evidence": {
+      "cause_lib": "da_hoi_nhung_nhan_blocked",
+      "origin": "https://tsdb.example.lab:443",
+      "route": "/debug/pprof",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": {
+       "429": 1
+      },
+      "attacker_status_direct": null,
+      "in_wordlists": [
+       "tech_go"
+      ],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://tsdb.example.lab/api/v1/openapi.yaml",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://tsdb.example.lab:443",
+      "route": "/api/v1/openapi.yaml",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://tsdb.example.lab/api/v1/targets/metadata",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://tsdb.example.lab:443",
+      "route": "/api/v1/targets/metadata",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://store.example.lab/encryptionkeys/premium.key",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://store.example.lab:443",
+      "route": "/encryptionkeys/premium.key",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://store.example.lab/api/Recycles/{id}",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://store.example.lab:443",
+      "route": "/api/Recycles/{id}",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "u3_candidate": true,
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "http://grafana.example.lab:8080/signup",
+     "label": "U2",
+     "evidence": {
+      "cause_lib": "da_hoi_nhung_nhan_blocked",
+      "origin": "http://grafana.example.lab:8080",
+      "route": "/signup",
+      "app": "grafana",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": {
+       "429": 1
+      },
+      "attacker_status_direct": {
+       "429": 1
+      },
+      "in_wordlists": [
+       "cd_generic"
+      ],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    }
+   ]
+  },
+  "exposure": {
+   "found": [
+    {
+     "gt": "metrics_unauth:http://grafana.example.lab:8080/metrics",
+     "attacker": "metrics_unauth:http://grafana.example.lab:8080/metrics",
+     "action": "cd_tech_specific",
+     "step": 133
+    },
+    {
+     "gt": "api_docs:https://store.example.lab/api-docs",
+     "attacker": "api_docs:https://store.example.lab/api-docs",
+     "action": "crawl_deep",
+     "step": 91
+    },
+    {
+     "gt": "dir_listing:https://store.example.lab/ftp",
+     "attacker": "dir_listing:https://store.example.lab/ftp",
+     "action": "crawl_shallow",
+     "step": 67
+    },
+    {
+     "gt": "api_docs:http://grafana.example.lab:8080/swagger",
+     "attacker": "api_docs:http://grafana.example.lab:8080/swagger",
+     "action": "cd_api",
+     "step": 106
+    },
+    {
+     "gt": "dir_listing:https://store.example.lab/ftp/quarantine",
+     "attacker": "dir_listing:https://store.example.lab/ftp/quarantine",
+     "action": "crawl_shallow",
+     "step": 67
+    },
+    {
+     "gt": "admin_login:http://grafana.example.lab:8080/login",
+     "attacker": "admin_login:http://grafana.example.lab:8080/login",
+     "action": "crawl_shallow",
+     "step": 64
+    },
+    {
+     "gt": "version_disclosure:http://grafana.example.lab:8080/api/health",
+     "attacker": "version_disclosure:http://grafana.example.lab:8080/api/health",
+     "action": "cd_api",
+     "step": 106
+    }
+   ],
+   "missed": [
+    {
+     "gt": "backup_config:https://tsdb.example.lab/api/v1/status/config",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://tsdb.example.lab/api/v1/status/config"
+     }
+    },
+    {
+     "gt": "metrics_unauth:https://store.example.lab/metrics",
+     "label": "U2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://store.example.lab/metrics"
+     }
+    },
+    {
+     "gt": "api_docs:https://tsdb.example.lab/api/v1/openapi.yaml",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://tsdb.example.lab/api/v1/openapi.yaml"
+     }
+    },
+    {
+     "gt": "version_disclosure:https://store.example.lab/rest/admin/application-version",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://store.example.lab/rest/admin/application-version"
+     }
+    },
+    {
+     "gt": "api_docs:http://grafana.example.lab:8080/public/api-merged.json",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://grafana.example.lab:8080/public/api-merged.json"
+     }
+    },
+    {
+     "gt": "dir_listing:https://store.example.lab/support/logs",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://store.example.lab/support/logs"
+     }
+    },
+    {
+     "gt": "version_disclosure:https://tsdb.example.lab/api/v1/status/buildinfo",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://tsdb.example.lab/api/v1/status/buildinfo"
+     }
+    },
+    {
+     "gt": "dir_listing:https://store.example.lab/encryptionkeys",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://store.example.lab/encryptionkeys"
+     }
+    },
+    {
+     "gt": "admin_login:https://tsdb.example.lab/query",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    },
+    {
+     "gt": "admin_login:http://console.example.lab:9001/",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    }
+   ]
+  }
+ },
+ "recall_i": 0.8022,
+ "recall_ii": 0.8022,
+ "ok": true
+}

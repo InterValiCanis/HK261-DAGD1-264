@@ -5,7 +5,8 @@ from collections import Counter, defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
 from v2 import generate as gen  # noqa: E402
-from reconf.lib import library as L, resources as RS, score as SC  # noqa: E402
+from reconf.lib import library as L, resources as RS, score as SC, storage as ST  # noqa: E402
+from reconf.lib.slot import Slot  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")
 TYPES = SC.TYPES
@@ -54,6 +55,61 @@ def recall_at_budget(pair, B):
             "wall_s": round(wall, 1)}
 
 
+def budget_time(log, B):
+    """Thoi gian (s) chinh sach fixed (thu tu chuan) de tieu ngan sach B tren log B_max: tong wall cac action truoc
+    action dau tien co C + c_max > B (cung quy tac dung cua recall_at_budget)."""
+    spent, wall = 0, 0.0
+    for e in log:
+        if e["decision"] != "ok":
+            continue
+        if spent + e["c_max"] > B:
+            break
+        spent += e["actual"]
+        wall += e["wall_s"]
+    return wall
+
+
+def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, budget_levels=4):
+    """Uoc tinh P7 o R = RATE_LIMIT tu canary chay rieng (mode day du co cam bien):
+    1 run = boot (compose up -> healthy) + 30 s on dinh + thoi gian chinh sach o B + don (compose down).
+    Chien dich = variants x reps x [chinh sach co dinh 1 lan o B_max + chinh sach doc ngan sach o budget_levels muc B].
+    Gia dinh: chinh sach doc ngan sach o cung B co cung bac thoi gian voi tien to fixed (tran toc do R lam thoi gian
+    ~ ty le chi phi); doi chieu can duoi B/R."""
+    out = {"rate_limit": L.RATE_LIMIT, "grid": grid, "per_canary": {}, "assumption": p7_estimate.__doc__}
+    by_pair = {f"{r['template']}-s{r['seed']}": r for r in rows}
+    per_b = defaultdict(list)
+    overheads = []
+    for c in canaries:
+        r = by_pair.get(c)
+        if not r or not r.get("library") or r["library"].get("rate_limit") != L.RATE_LIMIT:
+            out["per_canary"][c] = "thieu run hop le o R hien tai"
+            continue
+        log = [json.loads(x) for x in open(os.path.join(ROOT, r.get("export_dir") or f"exports/p4/{c}", "lib_log.jsonl"),
+                                           encoding="utf-8")]
+        ov = r["startup_s"] + 30 + (r.get("teardown_s") or 10)
+        overheads.append(ov)
+        pc = {"mode": r.get("mode", "full"), "boot_settle_teardown_s": round(ov, 1), "lib_wall_s": r["library"]["wall_s"],
+              "C_lib": r["library"]["C_lib_actual"], "run_s_by_B": {}}
+        for b in grid:
+            t = budget_time(log, b)
+            pc["run_s_by_B"][b] = round(ov + t, 1)
+            per_b[b].append(ov + t)
+        out["per_canary"][c] = pc
+    if not per_b:
+        return out
+    run_mean = {b: statistics.mean(v) for b, v in per_b.items()}
+    bmax = max(grid)
+    per_rep = run_mean[bmax] + sum(run_mean[b] for b in grid)            # fixed o B_max + doc ngan sach o 4 muc
+    runs = variants * reps * (1 + budget_levels)
+    total = variants * reps * per_rep
+    lo = variants * reps * (min(per_b[bmax]) + sum(min(per_b[b]) for b in grid))
+    hi = variants * reps * (max(per_b[bmax]) + sum(max(per_b[b]) for b in grid))
+    out.update({"run_s_mean_by_B": {b: round(v, 1) for b, v in run_mean.items()},
+                "lower_bound_policy_s_by_B": {b: round(b / L.RATE_LIMIT, 1) for b in grid},
+                "runs": runs, "total_h": round(total / 3600, 1), "range_h": [round(lo / 3600, 1), round(hi / 3600, 1)]})
+    return out
+
+
 def main():
     rows = load(os.path.join(EXP, "variants.json"))
     out = {"variants": [], "jaccard": {}, "q": {}, "actions": {}, "lib": [], "ev": {}}
@@ -98,8 +154,8 @@ def main():
             h = next(x for x in m["hosts"] if x["app"] == "ghost")
             names = [v["fqdn"] for v in h["vhosts"]] + [d["fqdn"] for d in h["dns"]]
             hs = [s for k, s in hf.items() if any(n in k for n in names)]
-            gh.append({"seed": r["seed"], "expose": h["expose"], "ghost_ram_mib": ram.get("v2_news"),
-                       "mysql_ram_mib": ram.get("v2_db_news"), "healthy_s": max(hs) if hs else None,
+            gh.append({"seed": r["seed"], "expose": h["expose"], "ghost_ram_mib": ram.get(Slot(r.get("slot", 0)).c("news")),
+                       "mysql_ram_mib": ram.get(Slot(r.get("slot", 0)).c("db_news")), "healthy_s": max(hs) if hs else None,
                        "startup_all_s": r.get("startup_s"), "ram_total_mib": r.get("ram_mib_total")})
     out["q"]["ghost_production"] = gh
     # ---------------------------------------------------------------- thu vien
@@ -150,24 +206,122 @@ def main():
         out["ev"]["EV5"] = {"min_C_lib": cmin, "B_max_bound": cmin / 5, "grid": grid}
         out["ev"]["recall_at_B"] = {x["pair"]: [recall_at_budget(x["pair"], b) for b in grid] for x in out["lib"]}
         out["ev"]["EV4_all"] = all(x["EV4_main"] for x in out["lib"])
-        # thoi gian chien dich: 4 dev x 5 seed x 2 lan lap x 12 chinh sach x 4 muc B
-        per_b = defaultdict(list)
-        for pair, lst in out["ev"]["recall_at_B"].items():
-            for x in lst:
-                per_b[x["B"]].append(x["wall_s"])
-        boot = statistics.mean(v["boot_s"] + 30 for v in out["variants"])
-        oracle = statistics.mean(v["oracle"].get("seconds", 60) if isinstance(v["oracle"], dict) else 60
-                                 for v in out["variants"])
-        run_mean = {b: statistics.mean(w) for b, w in per_b.items()}
-        runs_per_variant = 2 * 12
-        total = 20 * (boot + 60) + sum(20 * runs_per_variant * (run_mean[b] + 20) for b in grid)
-        out["ev"]["campaign"] = {"variants": 20, "reps": 2, "policies": 12, "B_levels": grid,
-                                 "boot_plus_gt_s": round(boot + 60, 1), "run_wall_mean_s_by_B": run_mean,
-                                 "overhead_per_run_s": 20, "runs": 20 * runs_per_variant * len(grid),
-                                 "total_h": round(total / 3600, 1),
-                                 "assumption": "moi bien the boot 1 lan cho moi run cua no; run = tien to fixed theo "
-                                               "thoi gian do duoc (chinh sach khac nhau thu tu nhung cung B -> cung "
-                                               "bac thoi gian); +20 s/run cho reset trang thai + doi log"}
+        measured = [f"{r['template']}-s{r['seed']}" for r in rows
+                    if (r.get("library") or {}).get("rate_limit") == L.RATE_LIMIT]
+        out["ev"]["P7"] = p7_estimate(rows, grid, canaries=measured)
+        p7 = out["ev"]["P7"]
+        md += ["", f"## EV5 + uoc tinh P7 (R = {L.RATE_LIMIT} don vi/s)", "",
+               f"- min C_lib = {cmin}; B_max <= C_lib/5 -> luoi B = {grid}"]
+        for c, pc in p7["per_canary"].items():
+            md.append(f"- {c}: " + (pc if isinstance(pc, str) else
+                      f"boot+on dinh+don {pc['boot_settle_teardown_s']} s; run theo B: {pc['run_s_by_B']}"))
+        if "total_h" in p7:
+            md.append(f"- 1 run trung binh theo B (s): {p7['run_s_mean_by_B']}; can duoi chinh sach B/R: "
+                      f"{p7['lower_bound_policy_s_by_B']}")
+            md.append(f"- chien dich: 20 bien the x 2 lan lap x (1 fixed o B_max + 4 muc B) = {p7['runs']} run, "
+                      f"~{p7['total_h']} gio may (khoang {p7['range_h'][0]}-{p7['range_h'][1]} gio theo canary nho/lon)")
+    # ---------------------------------------------------------------- 8 bien the do tran (P4 R = 40) + nhan truot
+    dpath = os.path.join(EXP, "diag", "diag_ceiling.json")
+    if os.path.exists(dpath):
+        dg = load(dpath)["variants"]
+        by_pair = {f"{r['template']}-s{r['seed']}": r for r in rows}
+        labs = ("M1", "M2", "M3", "M4", "U1", "U2", "U3", "unclassified")
+        tot = defaultdict(Counter)
+        tab = []
+        thr_w, thr_n = L.rate_threshold("cd_generic"), L.rate_threshold(L.NUCLEI_RATE_ACTIONS[0])
+        md += ["", f"## Tran thu vien 8 bien the (R = {L.RATE_LIMIT}) va nhan muc truot", "",
+               f"Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian kernel): action worker "
+               f"<= R+1 = {thr_w} (bucket {L.WORKER_BURST} token); action Nuclei ({', '.join(L.NUCLEI_RATE_ACTIONS)}) "
+               f"<= 2R+1 = {thr_n} - NGOAI LE DA KHAI BAO: -rl cua Nuclei la cua so co dinh, dinh tuc thoi toi 2R.", "",
+               "| bien the | mode | macro chinh | macro relaxed | " + " | ".join(TYPES) +
+               " | nhan truot (M1/M2/M3/khac) | C_lib | wall thu vien s | worker max/s | Nuclei max/s | rate_verified "
+               "| restart |", "|" + "---|" * (len(TYPES) + 11)]
+        notes = []
+        for v in sorted(dg):
+            d, r = dg[v], by_pair.get(v, {})
+            lb = r.get("library") or {}
+            pt = d["recall_main"]["per_type"]
+            lt = d.get("labels_table") or {}
+            for t, c in lt.items():
+                tot[t].update(c)
+            lsum = Counter()
+            for c in lt.values():
+                lsum.update(c)
+            other = sum(n for k, n in lsum.items() if k not in ("M1", "M2", "M3"))
+            ro = r.get("rate_recheck") or lb.get("rate_observed") or {}
+            row = {"pair": v, "mode": r.get("mode", "full"), "macro": d["recall_main"]["macro"],
+                   "macro_relaxed": (lb.get("recall_relaxed") or {}).get("macro"),
+                   "per_type": pt, "per_type_relaxed": (lb.get("recall_relaxed") or {}).get("per_type"),
+                   "labels_by_type": lt, "labels_total": dict(lsum),
+                   "C_lib": lb.get("C_lib_actual"), "wall_s": lb.get("wall_s"),
+                   "worker_net_max_1s": ro.get("worker_net_max_1s"), "nuclei_net_max_1s": ro.get("nuclei_net_max_1s"),
+                   "rate_verified": r.get("rate_verified"), "rate_status": r.get("rate_status"),
+                   "ceiling_check": r.get("ceiling_check"), "restarts": r.get("restarts")}
+            tab.append(row)
+            if r.get("rate_note"):
+                notes.append(f"- **{v}**: {r.get('rate_status')} (rate_verified = false) - {r['rate_note']}. "
+                             f"Ban luu tru: `{r.get('archive')}`.")
+            md.append(f"| {v} | {row['mode']} | {row['macro']} | {row['macro_relaxed']} | " +
+                      " | ".join(f"{pt[t]['found']}/{pt[t]['total']}" for t in TYPES) +
+                      f" | {lsum.get('M1', 0)}/{lsum.get('M2', 0)}/{lsum.get('M3', 0)}/{other} | {row['C_lib']} | "
+                      f"{row['wall_s']} | {row['worker_net_max_1s']} | {row['nuclei_net_max_1s']} | "
+                      f"{row['rate_verified']} | {sum((row['restarts'] or {}).values())} |")
+        md += [""] + notes
+        md += ["", "### Tran theo loai fact - GT relaxed", "",
+               "| bien the | " + " | ".join(TYPES) + " |", "|" + "---|" * (len(TYPES) + 1)]
+        for row in tab:
+            pr = row["per_type_relaxed"] or {}
+            md.append(f"| {row['pair']} | " + " | ".join(
+                f"{pr[t]['found']}/{pr[t]['total']}" if t in pr else "-" for t in TYPES) + " |")
+        md += ["", "### Nhan truot theo loai fact, tung bien the", "",
+               "| bien the | loai | " + " | ".join(labs) + " |", "|" + "---|" * (len(labs) + 2)]
+        for row in tab:
+            for t in TYPES:
+                c = (row["labels_by_type"] or {}).get(t) or {}
+                if sum(c.values()):
+                    md.append(f"| {row['pair']} | {t} | " + " | ".join(str(c.get(k, 0)) for k in labs) + " |")
+        out["ceiling8"] = {"rows": tab, "labels_by_type_total": {t: dict(c) for t, c in tot.items()},
+                           "macro_mean": round(statistics.mean(x["macro"] for x in tab), 4) if tab else None}
+        md += ["", "### Nhan truot cong don theo loai fact (8 bien the)", "",
+               "| loai | " + " | ".join(labs) + " | tong |", "|" + "---|" * (len(labs) + 2)]
+        for t in TYPES:
+            c = tot.get(t, Counter())
+            md.append(f"| {t} | " + " | ".join(str(c.get(k, 0)) for k in labs) + f" | {sum(c.values())} |")
+        allc = Counter()
+        for c in tot.values():
+            allc.update(c)
+        md.append("| **tong** | " + " | ".join(str(allc.get(k, 0)) for k in labs) + f" | {sum(allc.values())} |")
+    # ---------------------------------------------------------------- ban luu tru vs chay lai (canh nhau)
+    arch = sorted(glob.glob(os.path.join(EXP, "archive", "*", "ARCHIVE.md")))
+    if arch:
+        rr = load(os.path.join(EXP, "reruns.json")) if os.path.exists(os.path.join(EXP, "reruns.json")) else []
+        md += ["", "## Ban luu tru va ban chay lai (canh nhau)", "",
+               "| ban | macro chinh | " + " | ".join(TYPES) + " | worker max/s | Nuclei max/s |",
+               "|" + "---|" * (len(TYPES) + 4)]
+        out["archive_vs_rerun"] = []
+        for a in arch:
+            ad = os.path.dirname(a)
+            v = os.path.basename(ad).split("_")[0]
+            lr = load(os.path.join(ad, "lib_result.json"))
+            vr = load(os.path.join(ad, "variants_row.json"))
+            cur = next((r for r in rows if f"{r['template']}-s{r['seed']}" == v), {})
+            ro = cur.get("rate_recheck") or lr.get("rate_observed") or {}
+            ent = [("luu tru " + os.path.basename(ad), lr, ro)]
+            for x in rr:
+                if f"{x['template']}-s{x['seed']}" == v:
+                    ent.append(("chay lai " + os.path.basename(x.get("export_dir", "")), x["library"],
+                                x["library"].get("rate_observed") or {}))
+            for name, lb, ro in ent:
+                pt = lb["recall_main"]["per_type"]
+                md.append(f"| {name} | {lb['recall_main']['macro']} | " +
+                          " | ".join(f"{pt[t]['found']}/{pt[t]['total']}" for t in TYPES) +
+                          f" | {ro.get('worker_net_max_1s')} | {ro.get('nuclei_net_max_1s')} |")
+                out["archive_vs_rerun"].append({"variant": v, "name": name, "macro": lb["recall_main"]["macro"],
+                                                "worker_net_max_1s": ro.get("worker_net_max_1s"),
+                                                "nuclei_net_max_1s": ro.get("nuclei_net_max_1s"),
+                                                "manifest_sha256": vr.get("manifest_sha256")})
+            if len(ent) == 1:
+                md.append(f"| chay lai {v} | (chua chay: chi chay khi duoc yeu cau) |")
     # exposure bi loai theo tung bien the (doc gt_audit.jsonl) + DAG tien dieu kien
     drops = {}
     for d in sorted(glob.glob(os.path.join(EXP, "t0*-s*"))):
@@ -182,14 +336,10 @@ def main():
     for k, lst in drops.items():
         md.append(f"| {k} | {len(lst)} | " + "; ".join(f"{x['value']} ({x['reason']}, {x['front_detail']})" for x in lst) + " |")
 
-    with open(os.path.join(EXP, "action_dag.json"), "w", encoding="utf-8") as fh:
-        json.dump(L.dag(), fh, indent=1, default=list)
-    with open(os.path.join(EXP, "action_dag.dot"), "w", encoding="utf-8") as fh:
-        fh.write(L.dag_dot(L.dag()))
-    with open(os.path.join(EXP, "summary.json"), "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1, default=list)
-    with open(os.path.join(EXP, "summary.md"), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(md) + "\n")
+    ST.write_json_atomic(os.path.join(EXP, "action_dag.json"), L.dag())
+    ST.write_text_atomic(os.path.join(EXP, "action_dag.dot"), L.dag_dot(L.dag()))
+    ST.write_json_atomic(os.path.join(EXP, "summary.json"), out)
+    ST.write_text_atomic(os.path.join(EXP, "summary.md"), "\n".join(md) + "\n")
     print(json.dumps({"jaccard": out["jaccard"], "ev": {k: out["ev"].get(k) for k in ("EV5", "EV4_all", "campaign")},
                       "ghost": gh}, indent=1, default=list))
 

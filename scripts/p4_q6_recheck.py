@@ -7,8 +7,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
 from v2 import coverage as COV  # noqa: E402
 from v2.coverage import normalize_route, pattern_regex  # noqa: E402
+from reconf.lib import storage as ST  # noqa: E402
+from reconf.lib.slot import Slot, slot_of  # noqa: E402
 
-ORACLE_IP = "10.10.250.6"
+ORACLE_IP = Slot(0).role_ip("oracle")     # run o khe k: lay theo slot_of(manifest)
 
 
 def _write(path, obj):
@@ -25,11 +27,11 @@ def recheck(tid, seed, dry=False):
         return None
     cpath = os.path.join(e, "coverage_oracle.json")
     cov = json.load(open(cpath, encoding="utf-8"))
-    lines = open(os.path.join(b, "zeek", "logs", "http.log"), encoding="utf-8", errors="replace").read().splitlines()
+    lines = ST.read_lines(os.path.join(b, "zeek", "logs", "http.log"))      # .zst neu da ap chinh sach luu tru
     hdr = [ln for ln in lines if ln.startswith("#")]
     fields = next(ln for ln in hdr if ln.startswith("#fields")).split("\t")[1:]
     ix = fields.index("id.orig_h")
-    body = [ln for ln in lines if not ln.startswith("#") and ln.split("\t")[ix] == ORACLE_IP]
+    body = [ln for ln in lines if not ln.startswith("#") and ln.split("\t")[ix] == slot_of(m).role_ip("oracle")]
     origins = [o for o in {x["origin"] for x in cov["missed"]}]
     touched = COV.touched_set(COV.parse_zeek_http(hdr + body, only_resp={m["proxy"]["ip"]}), origins)
     got = {}

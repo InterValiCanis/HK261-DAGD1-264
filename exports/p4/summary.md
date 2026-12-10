@@ -2,23 +2,23 @@
 
 | bien the | app | host/vhost | cong khong chuan | host TLS | RAM MiB | boot s | GT chinh (dom/ip/svc/tech/ep/exp) | GT relaxed ep | waf_protected | do phu oracle |
 |---|---|---|---|---|---|---|---|---|---|---|
-| t01-s1 | juice, minio, grafana, nginx | 6 | 3000,9000,9001 | 1 | 1111 | 15.2 | 7/4/6/6/117/16 | 124 (+7) | 5 | 117/117 |
-| t01-s2 | juice, minio, prometheus, nginx | 6 | 8080,8443,9000,9001 | 4 | 991 | 10.2 | 7/3/7/6/132/18 | 141 (+9) | 5 | 132/132 |
+| t01-s1 | juice, minio, grafana, nginx | 6 | 3000,9000,9001 | 1 | 528 | 11.2 | 7/4/6/6/117/16 | 124 (+7) | 5 | 117/117 |
+| t01-s2 | juice, minio, prometheus, nginx | 6 | 8080,8443,9000,9001 | 4 | 425 | 8.5 | 7/3/7/6/132/18 | 141 (+9) | 5 | 132/132 |
 | t01-s3 | juice, minio, prometheus, nginx | 6 | 9000,9001 | 3 | 1048 | 9.5 | 7/3/5/6/120/15 | 129 (+9) | 5 | 120/120 |
 | t01-s4 | juice, minio, grafana, nginx | 6 | 8080,8443 | 6 | 1101 | 22.1 | 7/2/5/6/127/19 | 134 (+7) | 5 | 127/127 |
 | t01-s5 | juice, minio, prometheus, nginx | 6 | 8080,9090 | 5 | 978 | 8.7 | 7/3/5/6/132/18 | 141 (+9) | 5 | 132/132 |
-| t02-s1 | wordpress, ghost, phpmyadmin, nginx | 5 | 8080,8081 | 3 | 1517 | 73.3 | 6/3/5/6/82/19 | 83 (+1) | 0 | 82/82 |
-| t02-s2 | wordpress, ghost, adminer, nginx | 5 | 8080,8443 | 3 | 1501 | 71.7 | 6/3/5/7/63/13 | 64 (+1) | 0 | 63/63 |
+| t02-s1 | wordpress, ghost, phpmyadmin, nginx | 5 | 8080,8081 | 3 | 980 | 52.0 | 6/3/5/6/82/19 | 83 (+1) | 0 | 82/82 |
+| t02-s2 | wordpress, ghost, adminer, nginx | 5 | 8080,8443 | 3 | 861 | 47.8 | 6/3/5/7/63/13 | 64 (+1) | 0 | 63/63 |
 | t02-s3 | wordpress, ghost, phpmyadmin, nginx | 5 | 2368,8888 | 2 | 1629 | 75.5 | 6/4/5/6/82/14 | 83 (+1) | 0 | 82/82 |
 | t02-s4 | wordpress, ghost, adminer, nginx | 5 | 2368,8080 | 3 | 1515 | 46.8 | 6/4/5/7/63/12 | 64 (+1) | 0 | 63/63 |
 | t02-s5 | wordpress, ghost, phpmyadmin, nginx | 5 | 8080,8443 | 4 | 1504 | 47.8 | 6/3/5/6/82/14 | 83 (+1) | 0 | 82/82 |
-| t03-s1 | prometheus, minio, juice, grafana | 5 | 8080,9000,9001 | 2 | 1097 | 14.3 | 7/3/6/5/153/19 | 163 (+10) | 0 | 153/153 |
-| t03-s2 | grafana, minio, juice, prometheus | 5 | 3000,9090 | 1 | 1090 | 14.3 | 7/4/5/5/154/19 | 164 (+10) | 0 | 154/154 |
+| t03-s1 | prometheus, minio, juice, grafana | 5 | 8080,9000,9001 | 2 | 510 | 10.8 | 7/3/6/5/153/19 | 163 (+10) | 0 | 153/153 |
+| t03-s2 | grafana, minio, juice, prometheus | 5 | 3000,9090 | 1 | 525 | 10.5 | 7/4/5/5/154/19 | 164 (+10) | 0 | 154/154 |
 | t03-s3 | prometheus, minio, juice, grafana | 5 | 8000,9000,9001 | 1 | 1107 | 19.4 | 7/4/6/5/142/16 | 152 (+10) | 12 | 142/142 |
 | t03-s4 | prometheus, minio, juice, grafana | 5 | 3000,8080 | 1 | 1070 | 25.0 | 7/3/5/5/154/19 | 164 (+10) | 0 | 154/154 |
 | t03-s5 | grafana, minio, juice, prometheus | 5 | 3000,9000,9001,9090 | 1 | 1081 | 23.5 | 7/5/7/5/153/19 | 163 (+10) | 0 | 153/153 |
-| t04-s1 | wordpress, grafana, juice, prometheus, adminer | 5 | 8000,8443 | 3 | 1162 | 27.2 | 7/2/5/8/172/30 | 182 (+10) | 0 | 172/172 |
-| t04-s2 | wordpress, grafana, juice, prometheus, phpmyadmin | 5 | 3000,8081 | 3 | 1266 | 27.8 | 7/2/5/7/208/29 | 218 (+10) | 0 | 208/208 |
+| t04-s1 | wordpress, grafana, juice, prometheus, adminer | 5 | 8000,8443 | 3 | 1208 | 36.6 | 7/2/5/8/172/30 | 182 (+10) | 0 | 172/172 |
+| t04-s2 | wordpress, grafana, juice, prometheus, phpmyadmin | 5 | 3000,8081 | 3 | 589 | 14.2 | 7/2/5/7/208/29 | 218 (+10) | 0 | 208/208 |
 | t04-s3 | wordpress, grafana, juice, prometheus, phpmyadmin | 5 | 8080,8081 | 2 | 1177 | 21.5 | 7/2/5/7/208/35 | 218 (+10) | 0 | 208/208 |
 | t04-s4 | wordpress, prometheus, juice, grafana, adminer | 5 | 8000,8443,9090 | 3 | 1162 | 17.8 | 7/2/6/8/189/24 | 199 (+10) | 0 | 189/189 |
 | t04-s5 | wordpress, prometheus, juice, grafana, phpmyadmin | 5 | 8000,8080 | 2 | 1170 | 20.4 | 7/2/5/7/209/35 | 219 (+10) | 0 | 209/209 |
@@ -29,6 +29,108 @@
 - t02: 0.724 (min 0.667, max 0.857)
 - t03: 0.832 (min 0.5, max 1.0)
 - t04: 0.784 (min 0.571, max 0.889)
+
+## EV5 + uoc tinh P7 (R = 40 don vi/s)
+
+- min C_lib = 52984; B_max <= C_lib/5 -> luoi B = [1000, 2500, 5000, 10000]
+- t01-s1: boot+on dinh+don 44.2 s; run theo B: {1000: 48.1, 2500: 48.1, 5000: 153.6, 10000: 217.9}
+- t01-s2: boot+on dinh+don 40.9 s; run theo B: {1000: 44.8, 2500: 44.8, 5000: 150.4, 10000: 236.9}
+- t02-s1: boot+on dinh+don 85.7 s; run theo B: {1000: 92.4, 2500: 92.4, 5000: 196.3, 10000: 944.0}
+- t02-s2: boot+on dinh+don 81.7 s; run theo B: {1000: 88.3, 2500: 88.3, 5000: 193.5, 10000: 974.7}
+- t03-s1: boot+on dinh+don 42.7 s; run theo B: {1000: 46.6, 2500: 46.6, 5000: 152.1, 10000: 244.7}
+- t03-s2: boot+on dinh+don 42.5 s; run theo B: {1000: 46.4, 2500: 46.4, 5000: 153.0, 10000: 245.9}
+- t04-s1: boot+on dinh+don 76.6 s; run theo B: {1000: 81.3, 2500: 81.3, 5000: 250.9, 10000: 302.5}
+- t04-s2: boot+on dinh+don 47.3 s; run theo B: {1000: 51.2, 2500: 51.2, 5000: 212.6, 10000: 256.6}
+- 1 run trung binh theo B (s): {1000: 62.4, 2500: 62.4, 5000: 182.8, 10000: 427.9}; can duoi chinh sach B/R: {1000: 25.0, 2500: 62.5, 5000: 125.0, 10000: 250.0}
+- chien dich: 20 bien the x 2 lan lap x (1 fixed o B_max + 4 muc B) = 200 run, ~12.9 gio may (khoang 7.5-26.5 gio theo canary nho/lon)
+
+## Tran thu vien 8 bien the (R = 40) va nhan muc truot
+
+Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian kernel): action worker <= R+1 = 41 (bucket 1 token); action Nuclei (nuclei_tech, nuclei_exposure_info) <= 2R+1 = 81 - NGOAI LE DA KHAI BAO: -rl cua Nuclei la cua so co dinh, dinh tuc thoi toi 2R.
+
+| bien the | mode | macro chinh | macro relaxed | domain_dns | ip | service | technology | endpoint | exposure | nhan truot (M1/M2/M3/khac) | C_lib | wall thu vien s | worker max/s | Nuclei max/s | rate_verified | restart |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| t01-s1 | ceiling | 0.6716 | 0.6659 | 5/7 | 3/4 | 4/6 | 4/6 | 71/117 | 10/16 | 2/43/12/2 | 52984 | 1799.2 | 40 | 80 | True | 0 |
+| t01-s2 | ceiling | 0.7582 | 0.7532 | 6/7 | 3/3 | 7/7 | 5/6 | 62/132 | 7/18 | 26/33/22/2 | 60927 | 2789.4 | 40 | 80 | True | 0 |
+| t02-s1 | ceiling | 0.6189 | 0.6181 | 5/6 | 2/3 | 4/5 | 4/6 | 31/82 | 7/19 | 1/16/45/6 | 91780 | 4998.2 | 41 | 80 | True | 0 |
+| t02-s2 | ceiling | 0.8429 | 0.8416 | 6/6 | 3/3 | 5/5 | 6/7 | 32/63 | 9/13 | 0/16/17/3 | 120356 | 5468.8 | 41 | 80 | True | 0 |
+| t03-s1 | ceiling | 0.7914 | 0.7861 | 6/7 | 3/3 | 6/6 | 5/5 | 80/153 | 7/19 | 28/44/4/10 | 61137 | 3015.9 | 40 | 80 | True | 0 |
+| t03-s2 | ceiling | 0.7336 | 0.7292 | 6/7 | 4/4 | 5/5 | 4/5 | 66/154 | 6/19 | 28/46/4/25 | 62022 | 2030.2 | 40 | 80 | True | 0 |
+| t04-s1 | full | 0.8378 | 0.832 | 6/7 | 2/2 | 5/5 | 7/8 | 108/172 | 20/30 | 30/44/0/2 | 223800 | 6299.0 | 44 | 80 | False | 0 |
+| t04-s2 | ceiling | 0.8226 | 0.818 | 6/7 | 2/2 | 5/5 | 6/7 | 125/208 | 18/29 | 26/62/0/8 | 209561 | 6422.4 | 41 | 80 | True | 0 |
+
+- **t04-s1**: đo trần hợp lệ, chờ đo lại tốc độ (rate_verified = false) - chạy trước khi có biểu đồ tốc độ theo giây (sniffer dấu thời gian cũ); action worker đo 42–44/s, nghi do sai số đo, không kiểm lại được. Ban luu tru: `exports/p4/archive/t04-s1_R40_pre-kernel-ts`.
+
+### Tran theo loai fact - GT relaxed
+
+| bien the | domain_dns | ip | service | technology | endpoint | exposure |
+|---|---|---|---|---|---|---|
+| t01-s1 | 5/7 | 3/4 | 4/6 | 4/6 | 71/124 | 10/16 |
+| t01-s2 | 6/7 | 3/3 | 7/7 | 5/6 | 62/141 | 7/18 |
+| t02-s1 | 5/6 | 2/3 | 4/5 | 4/6 | 31/83 | 7/19 |
+| t02-s2 | 6/6 | 3/3 | 5/5 | 6/7 | 32/64 | 9/13 |
+| t03-s1 | 6/7 | 3/3 | 6/6 | 5/5 | 80/163 | 7/19 |
+| t03-s2 | 6/7 | 4/4 | 5/5 | 4/5 | 66/164 | 6/19 |
+| t04-s1 | 6/7 | 2/2 | 5/5 | 7/8 | 108/182 | 20/30 |
+| t04-s2 | 6/7 | 2/2 | 5/5 | 6/7 | 125/218 | 18/29 |
+
+### Nhan truot theo loai fact, tung bien the
+
+| bien the | loai | M1 | M2 | M3 | M4 | U1 | U2 | U3 | unclassified |
+|---|---|---|---|---|---|---|---|---|---|
+| t01-s1 | domain_dns | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t01-s1 | ip | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| t01-s1 | service | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 |
+| t01-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| t01-s1 | endpoint | 0 | 38 | 8 | 0 | 0 | 0 | 0 | 0 |
+| t01-s1 | exposure | 0 | 5 | 1 | 0 | 0 | 0 | 0 | 0 |
+| t01-s2 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t01-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t01-s2 | endpoint | 22 | 30 | 18 | 0 | 0 | 0 | 0 | 0 |
+| t01-s2 | exposure | 3 | 3 | 4 | 0 | 0 | 0 | 0 | 1 |
+| t02-s1 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t02-s1 | ip | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| t02-s1 | service | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0 |
+| t02-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| t02-s1 | endpoint | 0 | 16 | 35 | 0 | 0 | 0 | 0 | 0 |
+| t02-s1 | exposure | 0 | 0 | 8 | 0 | 0 | 0 | 0 | 4 |
+| t02-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t02-s2 | endpoint | 0 | 16 | 15 | 0 | 0 | 0 | 0 | 0 |
+| t02-s2 | exposure | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
+| t03-s1 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t03-s1 | endpoint | 24 | 39 | 4 | 0 | 0 | 6 | 0 | 0 |
+| t03-s1 | exposure | 3 | 5 | 0 | 0 | 0 | 2 | 0 | 2 |
+| t03-s2 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t03-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t03-s2 | endpoint | 24 | 41 | 4 | 0 | 0 | 19 | 0 | 0 |
+| t03-s2 | exposure | 3 | 5 | 0 | 0 | 0 | 3 | 0 | 2 |
+| t04-s1 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t04-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t04-s1 | endpoint | 25 | 39 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t04-s1 | exposure | 4 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t04-s2 | domain_dns | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| t04-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| t04-s2 | endpoint | 22 | 57 | 0 | 0 | 0 | 0 | 0 | 4 |
+| t04-s2 | exposure | 3 | 5 | 0 | 0 | 0 | 0 | 0 | 3 |
+
+### Nhan truot cong don theo loai fact (8 bien the)
+
+| loai | M1 | M2 | M3 | M4 | U1 | U2 | U3 | unclassified | tong |
+|---|---|---|---|---|---|---|---|---|---|
+| domain_dns | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| ip | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 2 |
+| service | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0 | 3 |
+| technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 9 | 9 |
+| endpoint | 117 | 276 | 84 | 0 | 0 | 25 | 0 | 4 | 506 |
+| exposure | 16 | 28 | 15 | 0 | 0 | 5 | 0 | 15 | 79 |
+| **tong** | 141 | 304 | 104 | 0 | 0 | 30 | 0 | 28 | 607 |
+
+## Ban luu tru va ban chay lai (canh nhau)
+
+| ban | macro chinh | domain_dns | ip | service | technology | endpoint | exposure | worker max/s | Nuclei max/s |
+|---|---|---|---|---|---|---|---|---|---|
+| luu tru t04-s1_R40_pre-kernel-ts | 0.8378 | 6/7 | 2/2 | 5/5 | 7/8 | 108/172 | 20/30 | 44 | 80 |
+| chay lai t04-s1 | (chua chay: chi chay khi duoc yeu cau) |
 
 ## Exposure bi loai
 | bien the | n | ly do |

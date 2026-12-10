@@ -73,7 +73,7 @@ class Gateway:
     spent[k] + c_max(action)[k] <= budget[k]. c_max tinh tu tham so action (so dong wordlist, so cong, ...),
     nen tong chi phi da tieu khong bao gio vuot budget (khong co action cuoi "vuot tran")."""
 
-    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None):
+    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
         # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
         self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
@@ -81,6 +81,8 @@ class Gateway:
         self.budget = budget or {}
         self.spent = {k: 0 for k in self.budget}
         self.killfile = killfile
+        # ROE tran toc do (don vi/giay): action PHAI khai bao params["rate"] <= rate_limit (cham hon duoc, nhanh hon: tu choi)
+        self.rate_limit = rate_limit
 
     def in_scope(self, target: str) -> bool:
         target = target.strip().lower()
@@ -121,6 +123,10 @@ class Gateway:
             return Decision(False, "passive_off_source")
         if not to_passive and not self.in_scope(action.target):
             return Decision(False, "out_of_scope")
+        if self.rate_limit is not None:
+            r = action.params.get("rate")
+            if not isinstance(r, (int, float)) or isinstance(r, bool) or not 0 < r <= self.rate_limit:
+                return Decision(False, "rate_exceeds_roe")
         if self.budget and cost_bound(action) is None:
             return Decision(False, "unbounded_cost")
         if not self.within_budget(action):

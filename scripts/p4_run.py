@@ -3,6 +3,8 @@
 
     python scripts/p4_run.py gt  t01:1 t01:2 ...          # chi GT
     python scripts/p4_run.py lib t01:1 ... [--prefix]     # GT + chay het thu vien (+ test tien to)
+    ... [--slot k] [--mode full|ceiling]                   # khe cach ly k (reconf.lib.slot); ceiling: tat Suricata
+    Mac dinh FAIL-FAST: run nao status != ok -> dung ca lo, in traceback, exit 1 (--keep-going de tat).
 Ket qua: exports/p4/<tXX>-s<N>/{gt.json, gt_relaxed.json, gt_audit.jsonl, coverage_oracle.json,
          lib_log.jsonl, lib_result.json, prefix.json}; tong hop exports/p4/variants.json
 C: < 6 GB -> DUNG.
@@ -18,10 +20,24 @@ from v2.gt import routes as R  # noqa: E402
 from v2.gt.routes import pattern_regex, normalize_route  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
 import gt_oracle  # noqa: E402
-from reconf.lib import library as L, runner as RN, score as SC  # noqa: E402
+from reconf.lib import library as L, runner as RN, score as SC, storage as ST  # noqa: E402
+from reconf.lib.slot import Slot  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")
-PROBER_IP = "10.10.250.7"
+SLOT = Slot(0)                    # configure_slot(k): moi ten/IP/thu muc cua run theo khe
+
+
+def configure_slot(k):
+    global SLOT
+    SLOT = Slot(k)
+    RN.configure(SLOT)
+    gt_oracle.configure(SLOT)
+    return SLOT
+
+
+def variants_path(sl=None):
+    sl = sl or SLOT
+    return os.path.join(EXP, "variants.json") if not sl.k else os.path.join(EXP, "slots", f"s{sl.k}", "variants.json")
 MIN_FREE_C_GB = 6
 B_INF = 10 ** 9
 
@@ -36,7 +52,7 @@ def wait_healthy(m, t0, timeout=900):
     first, seeds = {}, [s["container"] for s in m["sidecars"] if s["kind"] == "wp_seed"]
     while time.monotonic() - t0 < timeout:
         for fq, port, scheme in sorted(pending):
-            st = PV.http_status(fq, port, "/", scheme)
+            st = PV.http_status(fq, port, "/", scheme, prober=SLOT.c("prober"))
             if st is not None and st not in (502, 503, 504):
                 pending.discard((fq, port, scheme))
                 first[f"{scheme}://{fq}:{port}"] = round(time.monotonic() - t0, 1)
@@ -99,6 +115,69 @@ def variant_row(m):
             "position": sorted(list(x) for x in gen.position_vector(m)), "draw": m["draw"]}
 
 
+def disk_guard():
+    """Rang buoc: o C: < MIN_FREE_C_GB thi DUNG (kiem truoc MOI action, khong chi dau run)."""
+    c = PV.free_c_gb()
+    return f"DUNG: C: con {c} GB" if c < MIN_FREE_C_GB else None
+
+
+def compose_names(cf):
+    return sh(["docker", "compose", "-f", cf, "ps", "-a", "--format", "{{.Name}}"], check=False).stdout.split()
+
+
+def container_states(names=None):
+    """RestartCount / OOMKilled / ExitCode / Status cho container (mac dinh: moi container cua khe hien tai)."""
+    if names is None:
+        names = slot_containers()
+    out = {}
+    if not names:
+        return out
+    r = sh(["docker", "inspect", "-f", "{{.Name}}|{{.RestartCount}}|{{.State.OOMKilled}}|{{.State.ExitCode}}|"
+            "{{.State.Status}}"] + list(names), check=False)
+    for ln in r.stdout.splitlines():
+        p = ln.strip().lstrip("/").split("|")
+        if len(p) == 5 and p[1].isdigit():
+            out[p[0]] = {"restarts": int(p[1]), "oom_killed": p[2] == "true", "exit_code": int(p[3]), "status": p[4]}
+    return out
+
+
+def slot_containers(sl=None):
+    """Container cua khe: tien to v2_/v2s<k>_ + cam bien range_ids/range_zeek(_s<k>). Loc chinh xac (regex ^...)."""
+    sl = sl or SLOT
+    out = []
+    for flt in (f"name=^{sl.prefix}", f"name=^{sl.ids}$", f"name=^{sl.zeek}$"):
+        out += sh(["docker", "ps", "-a", "--filter", flt, "--format", "{{.Names}}"], check=False).stdout.split()
+    return sorted(set(out))
+
+
+def validity(states):
+    """Run KHONG HOP LE (M4) neu bat ky container nao restart > 0 hoac OOMKilled."""
+    bad = {n: s for n, s in states.items() if s["restarts"] > 0 or s["oom_killed"]}
+    return ("invalid_m4" if bad else "ok"), bad
+
+
+def rate_observed(log):
+    """Kiem toc do THUC moi lan goi action: max cua so truot 1 s phia mang <= nguong (worker R+1; Nuclei 2R+1, ngoai le
+    da khai bao - reconf.lib.library.rate_threshold); phia client (worker) <= R+1. Tra so do + danh sach vi pham."""
+    ex = [e for e in log if e["decision"] == "ok"]
+    out = {"limit": L.RATE_LIMIT, "threshold_worker": L.rate_threshold("cd_generic"),
+           "threshold_nuclei": L.rate_threshold(L.NUCLEI_RATE_ACTIONS[0]), "nuclei_actions": list(L.NUCLEI_RATE_ACTIONS),
+           "worker_net_max_1s": None, "nuclei_net_max_1s": None, "client_max_1s": None, "violations": []}
+    for e in ex:
+        r = e.get("rate") or {}
+        thr = L.rate_threshold(e["action"], r.get("limit"))
+        key = "nuclei_net_max_1s" if e["action"] in L.NUCLEI_RATE_ACTIONS else "worker_net_max_1s"
+        for k, v in ((key, r.get("net_max_1s")), ("client_max_1s", r.get("client_max_1s"))):
+            if v is not None:
+                out[k] = max(out[k] or 0, v)
+        nm, cm = r.get("net_max_1s"), r.get("client_max_1s")
+        if (nm is not None and nm > thr) or (cm is not None and cm > L.rate_threshold("cd_generic", r.get("limit"))):
+            out["violations"].append({"i": e["i"], "action": e["action"], "target": e["target"], "net_max_1s": nm,
+                                      "client_max_1s": cm, "threshold": thr})
+    out["net_max_1s"] = max(v for v in (out["worker_net_max_1s"], out["nuclei_net_max_1s"], 0) if v is not None)
+    return out
+
+
 def run_library(out, m, edir, prefix=False):
     roe = m["roe"]
     res = {}
@@ -111,9 +190,14 @@ def run_library(out, m, edir, prefix=False):
         if os.path.exists(logp):
             os.remove(logp)
         t0 = time.monotonic()
-        log, spent, stop = RN.run_policy(lab, st, m, B_INF, "fixed", log_path=logp)
+        log, spent, stop = RN.run_policy(lab, st, m, B_INF, "fixed", log_path=logp, guard=disk_guard)
+        if stop and stop.startswith("DUNG"):
+            raise RuntimeError(stop)
         res["wall_s"] = round(time.monotonic() - t0, 1)
         res["stop"] = stop
+        res["rate_limit"] = L.RATE_LIMIT
+        res["library_config_sha256"] = L.library_config_sha256()
+        res["rate_observed"] = rate_observed(log)
         ex = [e for e in log if e["decision"] == "ok"]
         res["C_lib_actual"] = sum(e["actual"] for e in ex)
         res["C_lib_cmax"] = sum(e["c_max"] for e in ex)
@@ -128,6 +212,10 @@ def run_library(out, m, edir, prefix=False):
             p["max_ratio"] = max(p["max_ratio"], e["target_units"] / e["c_max"] if e["c_max"] else 0)
             p["violations"] += int(e["target_units"] > e["c_max"])
             p["wall"].append(e["wall_s"])
+            nm = (e.get("rate") or {}).get("net_max_1s")
+            if nm is not None:
+                p["rate_net_max_1s"] = max(p.get("rate_net_max_1s") or 0, nm)
+                p["rate_threshold"] = L.rate_threshold(e["action"], (e.get("rate") or {}).get("limit"))
             if p["first"] is None:
                 p["first"] = {"target": e["target"], "c_max": e["c_max"], "target_units": e["target_units"],
                               "measure": e["measure"], "client_sent": e["client_sent"]}
@@ -143,12 +231,85 @@ def run_library(out, m, edir, prefix=False):
         res["recall_relaxed"], _, _ = SC.recall(rel, st.facts)
         res["unreachable_main"] = SC.unreachable(gt, st.facts, st)
         res["attacker_facts"] = dict(Counter(t for t, _ in st.facts))
-        with open(os.path.join(edir, "attacker_facts.json"), "w", encoding="utf-8") as fh:
-            json.dump([{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"], "attrs": v["attrs"]}
-                       for k, v in sorted(st.facts.items())], fh, default=list)
+        ST.write_json_atomic(os.path.join(edir, "attacker_facts.json"),
+                             [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
+                               "attrs": v["attrs"]} for k, v in sorted(st.facts.items())], indent=None)
         if prefix:
             res["prefix"] = prefix_test(lab, m, log, edir)
+        res["tool_containers"] = container_states([RN.ATTACKER, RN.HEALTH, RN.SINK, RN.SNIFFER])
     return res
+
+
+def first_divergence(full_ex, small_ex):
+    """Action dau tien ma lan chay nho khac lan chay day du (cung vi tri): khac new_facts / state / trang crawl."""
+    for a, b in zip(full_ex, small_ex):
+        diff = [f for f in ("action", "target", "new_facts", "state_digest", "pages_digest") if a.get(f) != b.get(f)]
+        if diff:
+            pa = {tuple(x) for x in (a.get("pages_digest") or [])}
+            pb = {tuple(x) for x in (b.get("pages_digest") or [])}
+            return {"i": a["i"], "action": a["action"], "target": a["target"], "fields": diff,
+                    "facts_only_full": sorted(map(list, {tuple(x) for x in a["new_facts"]} -
+                                                  {tuple(x) for x in b["new_facts"]}))[:20],
+                    "facts_only_small": sorted(map(list, {tuple(x) for x in b["new_facts"]} -
+                                                   {tuple(x) for x in a["new_facts"]}))[:20],
+                    "pages_only_full": sorted(map(list, pa - pb))[:20], "pages_only_small": sorted(map(list, pb - pa))[:20],
+                    "state_full": a.get("state_digest"), "state_small": b.get("state_digest")}
+    return None
+
+
+def _evidence(key, x, y):
+    """Bang chung PHIA MUC TIEU cho 2 quan sat khac nhau cua CUNG mot request."""
+    ev = []
+    if key[0] in ("http", "passive", "finding"):
+        if x[3] or y[3]:
+            ev.append("short")                     # than ngan hon Content-Length da khai
+        if x[2] != y[2]:
+            ev.append("body_hash")
+        if x[0] != y[0]:
+            ev.append("status")
+    elif key[0] == "dns":
+        ev.append("dns_answer")
+    elif key[0] == "port":
+        ev.append("port_state")
+    elif key[0] == "tls":
+        ev.append("tls_cert")
+    return ev
+
+
+def prefix_verdict(full_ex, small_ex, pref_facts, small_facts):
+    """Test tien to CO DIEU KIEN (P4 muc 2):
+      - chuoi (action, target) va chuoi request cua run nho phai TRUNG tien to cua run B_max cho toi quan sat khac
+        nhau dau tien;
+      - quan sat khac nhau dau tien (cung request) phai co BANG CHUNG phia muc tieu (short / hash than / status /
+        ban ghi DNS / trang thai cong / cert) -> DAT co dieu kien, ghi vi tri + request + bang chung;
+      - khong co quan sat nao khac nhau -> fact phai BANG NHAU TUYET DOI;
+      - moi khac biet KHONG co bang chung phia muc tieu -> TRUOT."""
+    def fail(reason, **kw):
+        return {"ok": False, "mode": "fail", "reason": reason, **kw}
+
+    for a, b in zip(full_ex, small_ex):
+        where = {"i": a["i"], "action": a["action"], "target": a["target"]}
+        if (a["action"], a["target"]) != (b["action"], b["target"]):
+            return fail("action_sequence_differs", at=where, small=[b["action"], b["target"]])
+        oa, ob = a.get("obs"), b.get("obs")
+        if oa is None or ob is None:
+            return fail("no_observations", at=where)
+        for j, (x, y) in enumerate(zip(oa, ob)):
+            if x[0] != y[0]:
+                return fail("request_differs_without_target_evidence", at=where, j=j, full=x, small=y)
+            if x[1] != y[1]:
+                ev = _evidence(x[0], x[1], y[1])
+                if not ev:
+                    return fail("observation_differs_without_target_evidence", at=where, j=j, full=x, small=y)
+                return {"ok": True, "mode": "target_divergence", "at": where, "j": j, "request": x[0],
+                        "full_obs": x[1], "small_obs": y[1], "evidence": ev}
+        if len(oa) != len(ob):
+            return fail("request_count_differs_without_target_evidence", at=where, n_full=len(oa), n_small=len(ob))
+    if pref_facts != small_facts:
+        return fail("facts_differ_without_observation_difference",
+                    only_prefix=sorted(map(list, pref_facts - small_facts))[:20],
+                    only_small=sorted(map(list, small_facts - pref_facts))[:20])
+    return {"ok": True, "mode": "exact"}
 
 
 def prefix_test(lab, m, full_log, edir):
@@ -159,7 +320,12 @@ def prefix_test(lab, m, full_log, edir):
     for frac in (0.2, 0.05):
         b = int(c_lib * frac)
         st = L.State(m["domain"], m["dns"]["ip"], m["roe"]["allow_cidrs"])
-        log, spent, stop = RN.run_policy(lab, st, m, b, "fixed")
+        plog = os.path.join(edir, f"prefix_log_{frac}.jsonl")
+        if os.path.exists(plog):
+            os.remove(plog)
+        log, spent, stop = RN.run_policy(lab, st, m, b, "fixed", guard=disk_guard, log_path=plog)
+        if stop and stop.startswith("DUNG"):
+            raise RuntimeError(stop)
         ex = [e for e in log if e["decision"] == "ok"]
         k = len(ex)
         seq_ok = [(e["action"], e["target"]) for e in ex] == [(e["action"], e["target"]) for e in ex_full[:k]]
@@ -170,36 +336,76 @@ def prefix_test(lab, m, full_log, edir):
         out.append({"B": b, "frac": frac, "executed": k, "spent": spent, "stop": stop, "sequence_is_prefix": seq_ok,
                     "facts_equal": got == pref_facts, "n_facts": len(got), "n_prefix_facts": len(pref_facts),
                     "only_small": sorted(map(list, got - pref_facts))[:20],
-                    "only_prefix": sorted(map(list, pref_facts - got))[:20]})
-    with open(os.path.join(edir, "prefix.json"), "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
+                    "only_prefix": sorted(map(list, pref_facts - got))[:20],
+                    "first_divergence": first_divergence(ex_full[:k], ex),
+                    "verdict": prefix_verdict(ex_full[:k], ex, pref_facts, got)})
+    ST.write_json_atomic(os.path.join(edir, "prefix.json"), out)
     return out
 
 
-def one(tid, seed, lib=False, prefix=False):
-    res = {"template": tid, "seed": seed, "free_c_gb_before": PV.free_c_gb()}
+def archived(v):
+    """Ban luu tru nguyen trang cua bien the (exports/p4/archive/<v>_*/ARCHIVE.md) -> duong dan, khong co -> None."""
+    import glob
+    hits = sorted(glob.glob(os.path.join(EXP, "archive", f"{v}_*", "ARCHIVE.md")))
+    return os.path.dirname(hits[-1]) if hits else None
+
+
+def lib_verdict(lib):
+    """Run thu vien hop le khi: chi phi moi lan goi <= c_max VA toc do thuc <= nguong (worker R+1, Nuclei 2R+1)."""
+    if any(p["violations"] for p in lib["per_action"].values()):
+        return "invalid_cost"
+    if lib["rate_observed"]["violations"]:
+        return "invalid_rate"
+    return "ok"
+
+
+def manifest_extra(res):
+    """Them vao run_manifest.json: dinh danh run + kiem toc do theo tung action (max cua so truot 1 s, nguong)."""
+    lb = res.get("library") or {}
+    ro = lb.get("rate_observed") or {}
+    return {"variant": f"{res['template']}-s{res['seed']}", "mode": res.get("mode"), "slot": res.get("slot"),
+            "manifest_sha256": res.get("manifest_sha256"), "commit": PV.sh(["git", "-C", ROOT, "rev-parse", "HEAD"],
+                                                                         check=False).stdout.strip(),
+            "library_config_sha256": lb.get("library_config_sha256"),
+            "rate_check": {k: ro.get(k) for k in ("limit", "threshold_worker", "threshold_nuclei", "nuclei_actions",
+                                                  "worker_net_max_1s", "nuclei_net_max_1s", "client_max_1s",
+                                                  "violations")},
+            "rate_per_action": {a: {"net_max_1s": p.get("rate_net_max_1s"), "threshold": p.get("rate_threshold")}
+                                for a, p in (lb.get("per_action") or {}).items()}}
+
+
+def one(tid, seed, lib=False, prefix=False, mode="full"):
+    sl = SLOT
+    res = {"template": tid, "seed": seed, "free_c_gb_before": PV.free_c_gb(), "slot": sl.k, "mode": mode}
     if res["free_c_gb_before"] < MIN_FREE_C_GB:
         res["status"] = f"DUNG: C: con {res['free_c_gb_before']} GB"
         return res
-    out, m, h = gen.build(tid, seed)
+    out, m, h = gen.build(tid, seed, slot=sl, mode=mode)
     res["manifest_sha256"] = h
     res["variant"] = variant_row(m)
-    edir = os.path.join(EXP, f"{tid}-s{seed}")
+    res["sensors"] = gen.sensors_for(m, mode)
+    edir = sl.export_dir(EXP, f"{tid}-s{seed}")
+    arch = archived(f"{tid}-s{seed}")
+    if arch:                                   # bien the co ban luu tru: chay lai ghi thu muc RIENG, khong de ban cu
+        edir = os.path.join(EXP, "reruns", f"{tid}-s{seed}_{time.strftime('%Y%m%dT%H%M%S')}")
+        res["rerun_of_archive"] = os.path.relpath(arch, ROOT).replace(os.sep, "/")
+    res["export_dir"] = os.path.relpath(edir, ROOT).replace(os.sep, "/")
+    res["build_dir"] = os.path.relpath(out, ROOT).replace(os.sep, "/")
     os.makedirs(edir, exist_ok=True)
     cf = os.path.join(out, "docker-compose.yml")
     try:
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
-        sh(["docker", "run", "-d", "--name", "v2_prober", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
-            "--network", "range_net", "--ip", PROBER_IP, "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
+        sh(["docker", "run", "-d", "--name", sl.c("prober"), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+            "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         res["health_first_s"] = wait_healthy(m, t0)
         res["startup_s"] = round(time.monotonic() - t0, 1)
         time.sleep(30)
         mem = PV.stats(cf)
         res["ram_mib_total"] = round(sum(mem.values()), 1)
         res["ram_mib"] = mem
-        res["no_default_route"] = "default" not in sh(["docker", "exec", "v2_prober", "ip", "route"]).stdout
-        sh(["docker", "rm", "-f", "v2_prober"], check=False)
+        res["no_default_route"] = "default" not in sh(["docker", "exec", sl.c("prober"), "ip", "route"]).stdout
+        sh(["docker", "rm", "-f", sl.c("prober")], check=False)
         mark0 = PV.log_marks(out)
         gt, audit_path = gt_oracle.run(out)
         time.sleep(15)
@@ -215,45 +421,68 @@ def one(tid, seed, lib=False, prefix=False):
         res["coverage_missed"] = cov["missed"]
         for f in ("gt.json", "gt_relaxed.json", "gt_audit.jsonl"):
             shutil.copy(os.path.join(out, f), edir)
-        with open(os.path.join(edir, "coverage_oracle.json"), "w", encoding="utf-8") as fh:
-            json.dump(cov, fh, indent=1)
+        ST.write_json_atomic(os.path.join(edir, "coverage_oracle.json"), cov)
         if lib:
             r = run_library(out, m, edir, prefix=prefix)
             res["library"] = r
-            with open(os.path.join(edir, "lib_result.json"), "w", encoding="utf-8") as fh:
-                json.dump(r, fh, indent=1, default=list)
+            ST.write_json_atomic(os.path.join(edir, "lib_result.json"), r)
         res["status"] = "ok"
+        if lib:
+            res["status"] = lib_verdict(res["library"])
     except Exception as ex:  # noqa: BLE001
         import traceback
         res["status"] = "error"
         res["error"] = traceback.format_exc()[-2500:] + (getattr(ex, "stderr", "") or "")[-800:]
+        res["traceback"] = traceback.format_exc() + (getattr(ex, "stderr", "") or "")
     finally:
-        rc = {}
-        for c in [h["container"] for h in m["hosts"]]:
-            x = sh(["docker", "inspect", "-f", "{{.RestartCount}}", c], check=False).stdout.strip()
-            if x.isdigit() and int(x):
-                rc[c] = int(x)
-        res["restarts"] = rc                     # Juice Shop restart: on-failure (ro ri bo nho duoi tai quet)
-        sh(["docker", "rm", "-f", "v2_prober", gt_oracle.NAME, RN.ATTACKER, RN.SNIFFER], check=False)
+        names = sorted(set(compose_names(cf)) | set(slot_containers(sl)))
+        states = container_states(names)          # MOI container cua run: muc tieu, proxy, sidecar, dns, cam bien
+                                                  # (range_ids, range_zeek), prober/oracle
+        states.update((res.get("library") or {}).get("tool_containers") or {})
+        res["containers"] = states
+        res["restarts"] = {n: x["restarts"] for n, x in states.items() if x["restarts"]}
+        res["oom_killed"] = sorted(n for n, x in states.items() if x["oom_killed"])
+        v, bad = validity(states)
+        if "DUNG" in str(res.get("error", "")) and res.get("status") == "error":
+            res["status"] = "DUNG: C: duoi nguong trong run"
+        if res.get("status") == "ok" and v != "ok":
+            res["status"] = v                      # restart/OOM trong run -> KHONG HOP LE (M4), phai chay lai
+            res["invalid"] = bad
+        sh(["docker", "rm", "-f", sl.c("prober"), gt_oracle.NAME, RN.ATTACKER, RN.SNIFFER], check=False)
+        td0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
-        left = sh(["docker", "ps", "-a", "--filter", "name=v2_", "-q"]).stdout.split()
+        res["teardown_s"] = round(time.monotonic() - td0, 1)
+        left = slot_containers(sl)
         nets = sh(["docker", "network", "ls", "--format", "{{.Name}}"]).stdout.split()
-        res["clean"] = not left and gen.NETWORK_NAME not in nets and gen.BACKEND_NAME not in nets
+        res["clean"] = not left and sl.net not in nets and sl.backend not in nets
+        res["left"] = left
+        try:                                     # canh bao cam bien theo nguon (health/oracle/prober bi loai)
+            eve = os.path.join(out, "suricata", "logs", "eve.json")
+            res["sensor_alerts_by_source"] = RN.split_alerts_by_source(ST.read_lines(eve)) if os.path.exists(eve) else {}
+            res["sensor_alerts_policy"] = res["sensor_alerts_by_source"].get("attacker", 0)
+            res["sensor_alerts_unknown"] = RN.unknown_source_alerts(ST.read_lines(eve)) if os.path.exists(eve) else []
+        except Exception as ex:  # noqa: BLE001
+            res["sensor_alerts_by_source"] = {"error": str(ex)[:300]}
+        try:                                     # chinh sach luu tru (a)-(d): sau compose down, log da dong
+            res["storage"] = ST.finalize_run(out, extra=manifest_extra(res))
+            shutil.copy(os.path.join(out, ST.MANIFEST), edir)        # bieu do toc do theo giay di cung ket qua
+        except Exception as ex:  # noqa: BLE001
+            res["storage"] = {"error": str(ex)[:300]}
         res["free_c_gb_after"] = PV.free_c_gb()
     return res
 
 
-def main():
-    mode = sys.argv[1]
-    args = [a for a in sys.argv[2:] if not a.startswith("--")]
-    prefix = "--prefix" in sys.argv
-    pairs = [(a.split(":")[0], int(a.split(":")[1])) for a in args]
-    os.makedirs(EXP, exist_ok=True)
-    path = os.path.join(EXP, "variants.json")
+def run_batch(pairs, mode, prefix=False, fail_fast=True, runner=None, path=None, run_mode="full"):
+    """Chay tuan tu. fail_fast (mac dinh): run nao status != ok thi DUNG CA LO, in traceback day du, tra ma 1."""
+    runner = runner or one
+    path = path or variants_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     allres = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else []
+    done = []
     for tid, seed in pairs:
         print(f"== {tid} s{seed} ({mode})", flush=True)
-        r = one(tid, seed, lib=(mode == "lib"), prefix=prefix and (tid, seed) == ("t01", 1))
+        kw = {"mode": run_mode} if run_mode != "full" else {}
+        r = runner(tid, seed, lib=(mode == "lib"), prefix=prefix and (tid, seed) == ("t01", 1), **kw)
         brief = {k: r.get(k) for k in ("status", "startup_s", "ram_mib_total", "no_default_route", "clean", "gt_counts",
                                        "relaxed_added", "waf_protected", "coverage_oracle", "restarts", "error")}
         if r.get("library"):
@@ -263,12 +492,43 @@ def main():
             brief["lib"]["macro_relaxed"] = lb["recall_relaxed"]["macro"]
             brief["lib"]["violations"] = {a: p["violations"] for a, p in lb["per_action"].items() if p["violations"]}
         print(json.dumps(brief, default=str), flush=True)
-        allres = [x for x in allres if (x["template"], x["seed"]) != (tid, seed)] + [r]
-        with open(path + ".tmp", "w", encoding="utf-8") as fh:      # ghi nguyen tu: khong de file rong khi loi
-            json.dump(sorted(allres, key=lambda x: (x["template"], x["seed"])), fh, indent=1, default=list)
-        os.replace(path + ".tmp", path)
-        if r["status"].startswith("DUNG"):
-            break
+        done.append((tid, seed, r.get("status")))
+        if r.get("status") == "ok" and r.get("rerun_of_archive"):   # chay lai bien the da luu tru: so rieng
+            rp = os.path.join(os.path.dirname(path), "reruns.json")
+            old = json.load(open(rp, encoding="utf-8")) if os.path.exists(rp) else []
+            ST.write_json_atomic(rp, old + [r])
+        elif r.get("status") == "ok":          # run loi KHONG ghi de dong da do cua bien the trong variants.json
+            allres = [x for x in allres if (x["template"], x["seed"]) != (tid, seed)] + [r]
+            ST.write_json_atomic(path, sorted(allres, key=lambda x: (x["template"], x["seed"])))
+        if r.get("status") != "ok":            # run hong/khong hop le: luu DAY DU (container, restart, OOM, traceback)
+            fp = path.replace("variants.json", "variants_failed.json")
+            old = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else []
+            ST.write_json_atomic(fp, old + [dict(r, failed_at=time.strftime("%Y-%m-%dT%H:%M:%S"))])
+        if r.get("status") != "ok" and (fail_fast or str(r.get("status", "")).startswith("DUNG")):
+            print(f"!! FAIL-FAST: {tid} s{seed} status={r.get('status')} -> dung ca lo", file=sys.stderr, flush=True)
+            print(r.get("traceback") or r.get("error") or "(khong co traceback)", file=sys.stderr, flush=True)
+            return 1, done
+    return (0 if all(d[2] == "ok" for d in done) else 1), done
+
+
+def _opt(argv, name, default):
+    return argv[argv.index(name) + 1] if name in argv else default
+
+
+def main():
+    argv = sys.argv
+    mode = argv[1]
+    k = int(_opt(argv, "--slot", 0))
+    run_mode = _opt(argv, "--mode", "full")
+    if run_mode not in gen.MODES:
+        raise SystemExit(f"--mode {run_mode} khong thuoc {gen.MODES}")
+    vals = {_opt(argv, "--slot", None), _opt(argv, "--mode", None)}
+    args = [a for a in argv[2:] if not a.startswith("--") and a not in vals]
+    pairs = [(a.split(":")[0], int(a.split(":")[1])) for a in args]
+    configure_slot(k)
+    os.makedirs(EXP, exist_ok=True)
+    rc, _ = run_batch(pairs, mode, prefix="--prefix" in argv, fail_fast="--keep-going" not in argv, run_mode=run_mode)
+    sys.exit(rc)
 
 
 if __name__ == "__main__":

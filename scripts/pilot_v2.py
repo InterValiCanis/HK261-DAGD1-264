@@ -34,9 +34,9 @@ def free_c_gb():
     return round(shutil.disk_usage("C:\\").free / 2**30, 2)
 
 
-def http_status(host, port, path="/", scheme="http"):
-    """1 GET tu container prober (scripts/labhttp.py): status hoac None. KHONG theo redirect."""
-    r = sh(["docker", "exec", "v2_prober", "python", "/w/labhttp.py", scheme, host, str(port), path], check=False)
+def http_status(host, port, path="/", scheme="http", prober=None):
+    """1 GET tu container prober (scripts/labhttp.py): status hoac None. KHONG theo redirect. prober: ten theo khe."""
+    r = sh(["docker", "exec", prober or gen.Slot(0).c("prober"), "python", "/w/labhttp.py", scheme, host, str(port), path], check=False)
     try:
         return json.loads(r.stdout.strip().splitlines()[-1]).get("status")
     except (ValueError, IndexError):

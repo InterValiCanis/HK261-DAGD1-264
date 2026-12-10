@@ -119,13 +119,15 @@ _LOCAL_RULES = (
     '(msg:"RANGE scan: SYN to non-web port"; flags:S; sid:1000003; rev:1;)\n'
 )
 
-def write_suricata(build_dir, et_open=False):
+def write_suricata(build_dir, et_open=False, target_cidr="10.10.0.0/24"):
+    """target_cidr: pham vi luat local (theo khe; mac dinh khe 0 nhu cu)."""
+    local = _LOCAL_RULES.replace("10.10.0.0/24", target_cidr)
     rdir = os.path.join(build_dir, "suricata", "rules")
     ldir = os.path.join(build_dir, "suricata", "logs")
     os.makedirs(rdir, exist_ok=True)
     os.makedirs(ldir, exist_ok=True)
     with open(os.path.join(rdir, "local.rules"), "w", encoding="utf-8") as fh:
-        fh.write(_LOCAL_RULES)
+        fh.write(local)
     if not et_open:
         return
     with open(ET_OPEN_TAR, "rb") as fh:
@@ -136,7 +138,7 @@ def write_suricata(build_dir, et_open=False):
         rules = sorted(n for n in members if n.startswith("rules/") and n.endswith(".rules"))
         # Suricata chi nhan 1 -S: noi local + toan bo file ET nguyen ven (luat bi comment san van tat)
         with open(os.path.join(rdir, "all.rules"), "wb") as out:
-            out.write(_LOCAL_RULES.encode("utf-8"))
+            out.write(local.encode("utf-8"))
             for n in rules:
                 out.write(tf.extractfile(members[n]).read())
         with open(os.path.join(rdir, "classification.config"), "wb") as out:
@@ -165,12 +167,13 @@ def write_dns(spec, build_dir, wildcard):
     with open(os.path.join(dns_dir, "Corefile"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(blocks) + "\n")
 
-def sensor_services(network, et_open=False):
-    """Suricata (+ET Open) va Zeek, network_mode host, bat goi tren bridge cua `network`. Dung chung v1/v2."""
+def sensor_services(network, et_open=False, names=("range_ids", "range_zeek"), suricata=True, zeek=True):
+    """Suricata (+ET Open) va Zeek, network_mode host, bat goi tren bridge cua `network`. Dung chung v1/v2.
+    names: ten container (theo khe); suricata/zeek=False: bo cam bien do (che do ceiling)."""
     spec = {"network": network}
     services = {}
     services["ids"] = {
-        "image": _SURICATA, "container_name": "range_ids",
+        "image": _SURICATA, "container_name": names[0],
         "network_mode": "host",
         "cap_add": ["NET_ADMIN", "NET_RAW", "SYS_NICE"],
         "volumes": ["./suricata/rules:/rules:ro", "./suricata/logs:/var/log/suricata"],
@@ -189,12 +192,16 @@ def sensor_services(network, et_open=False):
                 "echo \"zeek iface=$$IFACE\"; "
                 "cd /logs && exec zeek -i \"$$IFACE\" -C -f \"net %s\"") % (route_hex, spec["network"])
     services["zeek"] = {
-        "image": _ZEEK, "container_name": "range_zeek",
+        "image": _ZEEK, "container_name": names[1],
         "network_mode": "host",
         "cap_add": ["NET_ADMIN", "NET_RAW"],
         "volumes": ["./zeek/logs:/logs"],
         "command": ["sh", "-c", zeek_cmd],
     }
+    if not suricata:
+        del services["ids"]
+    if not zeek:
+        del services["zeek"]
     return services
 
 def build_compose(spec, et_open=False, detect_pl=None):

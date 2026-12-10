@@ -60,6 +60,35 @@ ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "p
 CD_LIST = {"cd_generic": "cd_generic", "cd_api": "cd_api", "cd_admin": "cd_admin", "cd_backup_config": "cd_backup_config"}
 CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100)}
 JS_MAX = 30
+# ROE (P4 quyet dinh A): tran toc do R don vi/giay cho MOI action, moi che do. Cung don vi voi chi phi
+# (1 HTTP request = 1 truy van DNS = 1 probe cong = 1 bat tay TLS). Cuong che: token bucket trong worker (dung luong
+# 1 token -> moi cua so 1 s <= R+1), Nuclei -rl R; Gateway tu choi chinh sach dat R' > R. Ly do: Juice Shop (digest
+# ghim) chet 'JavaScript heap out of memory' khi > ~50 request/s lien tuc (exports/p4/diag/juice_fixture.json).
+RATE_LIMIT = 40
+WORKER_BURST = 1                        # dung luong bucket worker (token) -> nguong kiem worker = R + 1
+# NGOAI LE DA KHAI BAO: bo gioi han -rl cua Nuclei la cua so CO DINH (nap du R token moi giay) -> dinh tuc thoi
+# toi 2R trong cua so truot 1 s (t04-s1: 79-80/s o -rl 40). Giu -rl R (quyet dinh P4); nguong kiem Nuclei = 2R + 1.
+NUCLEI_RATE_ACTIONS = ("nuclei_tech", "nuclei_exposure_info")
+
+
+def rate_threshold(action, rate=None):
+    """Nguong kiem toc do THUC (max cua so truot 1 s, phia mang): worker R+1; Nuclei (ngoai le) 2R+1."""
+    r = int(rate if rate is not None else RATE_LIMIT)
+    return 2 * r + 1 if action in NUCLEI_RATE_ACTIONS else r + WORKER_BURST
+
+
+def library_config():
+    """Cau hinh thu vien dua vao bam (moi run ghi library_config_sha256): thu tu/so hieu/nhom action, tham so crawl,
+    tran toc do ROE, sha256 wordlist + allowlist Nuclei."""
+    wl = RS.wordlists_manifest()["lists"]
+    na = RS.nuclei_allowlist()
+    return {"order": ORDER, "num": NUM, "group": GROUP, "crawl": CRAWL, "js_max": JS_MAX, "calib": CALIB,
+            "rate_limit": RATE_LIMIT, "wordlists": {k: v["sha256"] for k, v in sorted(wl.items())},
+            "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())}}
+
+
+def library_config_sha256():
+    return hashlib.sha256(json.dumps(library_config(), sort_keys=True).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- trang thai attacker
@@ -139,7 +168,12 @@ def scheme_for(port):
     return "https" if port in TLS_PORTS else "http"
 
 
-_DYN = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9A-Fa-f]{12,}|\d+")
+# truong dong: token kieu base64/alnum dai co chu so (nonce CSP, token CSRF - Adminer), UUID, hex dai, chuoi so
+_DYN = re.compile(r"(?=[A-Za-z0-9+/]*(?:\d|[a-z][A-Za-z0-9+/]*[A-Z]|[A-Z][A-Za-z0-9+/]*[a-z]))[A-Za-z0-9+/]{16,}={0,2}|"
+                  r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9A-Fa-f]{12,}|\d+")
+WILD_LABELS = 3          # dns_brute: so nhan ngau nhien de xac dinh wildcard (cach puredns/shuffledns)
+WILD_IPS_MAX = 2         # so IP wildcard toi da lay phan hoi HTTP mac dinh
+WILD_PORT = 80
 
 
 def vhost_sig(resp, name):
@@ -236,7 +270,10 @@ def c_max(p):
     if a in PASSIVE:
         return 1
     if a in ("dns_brute_small", "dns_brute_large"):
-        return p["n"] + 2 + len(p["extra_names"])          # + nhan ngau nhien (wildcard) + apex + ten da biet chua phan giai
+        names = p["n"] + 1 + len(p["extra_names"])        # tu + apex + ten da biet chua phan giai
+        # DNS: names + WILD_LABELS nhan ngau nhien; HTTP kiem wildcard: WILD_LABELS x WILD_IPS_MAX phan hoi mac dinh
+        # + toi da 1 GET / ten co IP nam trong tap wildcard
+        return 2 * names + WILD_LABELS + WILD_LABELS * WILD_IPS_MAX
     if a == "tls_san":
         return 1
     if a in PORT_SETS or a == "ports_top1000":
@@ -256,7 +293,7 @@ def c_max(p):
     if a in CD_LIST or a == "cd_tech_specific":
         return p["n"] + p["calib_max"]
     if a == "vhost_enum":
-        return p["n"] + 1
+        return p["n"] + 2                                  # + 2 ten hieu chuan ngau nhien
     if a in ("nuclei_tech", "nuclei_exposure_info"):
         return p["requests"]
     raise KeyError(a)
@@ -422,10 +459,12 @@ def plan(state, action, target, p, env):
 
     if action in ("dns_brute_small", "dns_brute_large"):
         words = RS.load_wordlist(p["wordlist"])
-        wild = f"{NX_TOKEN}{hashlib.sha1((state.domain + action).encode()).hexdigest()[:10]}.{state.domain}"
-        qs = ([{"name": wild}, {"name": state.domain}] + [{"name": f"{w}.{state.domain}"} for w in words]
+        wilds = [f"{NX_TOKEN}{hashlib.sha1(f'{state.domain}{action}{k}'.encode()).hexdigest()[:10]}.{state.domain}"
+                 for k in range(WILD_LABELS)]
+        qs = ([{"name": w} for w in wilds] + [{"name": state.domain}] + [{"name": f"{w}.{state.domain}"} for w in words]
               + [{"name": n} for n in p["extra_names"]])
-        spec = {"kind": "dns", "cap": cap, "server": state.resolver, "queries": qs}
+        spec = {"kind": "dns", "cap": cap, "server": state.resolver, "queries": qs,
+                "wildcard_http": {"randoms": wilds, "port": WILD_PORT, "scheme": "http", "max_ips": WILD_IPS_MAX}}
 
         def apply(res):
             answered = False
@@ -433,20 +472,21 @@ def plan(state, action, target, p, env):
             for r in res or []:
                 if r.get("rcode") is not None:
                     answered = True
-                if r["name"] == wild and r.get("a"):
-                    wild_ips = set(r["a"])
+                if r["name"] in wilds and r.get("a"):
+                    wild_ips |= set(r["a"])
             state.wildcard_ips |= wild_ips
             for r in res or []:
-                if r["name"] == wild or not r.get("a"):
+                if r["name"] in wilds or not r.get("a"):
                     continue
                 ips = [i for i in r["a"] if state.in_scope_ip(i)]
                 if not ips:
                     continue
                 n = r["name"].lower()
-                known = n in state.names and (state.names[n]["src"] - {"dns"})
                 state.add_name(n, "dns", ips)
-                if set(ips) <= wild_ips and not known:
-                    state.names[n]["wildcard"] = True      # chi phan giai qua wildcard -> khong phai host rieng
+                # cung tap IP voi nhan ngau nhien VA cung phan hoi HTTP mac dinh -> khong thanh host (ke ca ten tu
+                # CT/pDNS: ban ghi cu phan giai qua wildcard). Khong quyet duoc (khong co web mac dinh) -> giu.
+                if set(ips) <= wild_ips and r.get("wc_http") == "same":
+                    state.names[n]["wildcard"] = True
                     continue
                 state.names[n]["wildcard"] = False
                 state.add_fact("domain_dns", n, action)
@@ -504,19 +544,21 @@ def plan(state, action, target, p, env):
         port = int(port)
         scheme = scheme_for(port)
         words = RS.load_wordlist("vhost")
-        calib = f"{NX_TOKEN}{hashlib.sha1(target.encode()).hexdigest()[:10]}.{state.domain}"
-        reqs = [{"rid": calib, "scheme": scheme, "connect": ip, "port": port, "path": "/", "host": calib}] + \
+        calibs = [f"{NX_TOKEN}{hashlib.sha1(f'{target}{k}'.encode()).hexdigest()[:10]}.{state.domain}" for k in (0, 1)]
+        reqs = [{"rid": c, "scheme": scheme, "connect": ip, "port": port, "path": "/", "host": c} for c in calibs] + \
                [{"rid": f"{w}.{state.domain}", "scheme": scheme, "connect": ip, "port": port, "path": "/",
                  "host": f"{w}.{state.domain}"} for w in words]
         spec = {"kind": "http", "cap": cap, "requests": reqs}
 
         def apply(res):
-            base = next((r["resp"] for r in res or [] if r["rid"] == calib), {})
-            if base.get("status") is None:      # khong co hieu chuan -> khong ket luan duoc vhost nao
+            bases = [next((r["resp"] for r in res or [] if r["rid"] == c), {}) for c in calibs]
+            if any(b.get("status") is None for b in bases):     # thieu hieu chuan -> khong ket luan vhost nao
                 return
-            bsig = vhost_sig(base, calib)
+            bsig = vhost_sig(bases[0], calibs[0])
+            if vhost_sig(bases[1], calibs[1]) != bsig:          # 2 ten ngau nhien da khac nhau: phan hoi khong on dinh
+                return
             for r in res or []:
-                if r["rid"] == calib or r["resp"].get("status") is None:
+                if r["rid"] in calibs or r["resp"].get("status") is None:
                     continue
                 if vhost_sig(r["resp"], r["rid"]) != bsig:
                     state.add_name(r["rid"], "vhost", [ip])

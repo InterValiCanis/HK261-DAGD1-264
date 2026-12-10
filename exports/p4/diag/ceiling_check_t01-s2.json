@@ -1,0 +1,806 @@
+{
+ "variant": "t01-s2",
+ "per_type": {
+  "domain_dns": {
+   "total": 7,
+   "found": 6,
+   "missed": 1,
+   "lib_found": 6,
+   "lib_total": 7,
+   "labels": {
+    "M1": 1
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "ip": {
+   "total": 3,
+   "found": 3,
+   "missed": 0,
+   "lib_found": 3,
+   "lib_total": 3,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "service": {
+   "total": 7,
+   "found": 7,
+   "missed": 0,
+   "lib_found": 7,
+   "lib_total": 7,
+   "labels": {},
+   "U": 0,
+   "M4": 0
+  },
+  "technology": {
+   "total": 6,
+   "found": 5,
+   "missed": 1,
+   "lib_found": 5,
+   "lib_total": 6,
+   "labels": {
+    "unclassified": 1
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "endpoint": {
+   "total": 132,
+   "found": 62,
+   "missed": 70,
+   "lib_found": 62,
+   "lib_total": 132,
+   "labels": {
+    "M3": 18,
+    "M2": 30,
+    "M1": 22
+   },
+   "U": 0,
+   "M4": 0
+  },
+  "exposure": {
+   "total": 18,
+   "found": 7,
+   "missed": 11,
+   "lib_found": 7,
+   "lib_total": 18,
+   "labels": {
+    "M3": 4,
+    "unclassified": 1,
+    "M1": 3,
+    "M2": 3
+   },
+   "U": 0,
+   "M4": 0
+  }
+ },
+ "macro": 0.7582,
+ "checks": [
+  {
+   "check": "domain_dns: doc lap 6/7 == lib 6/7",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: tong = tim thay + truot (7 = 6 + 1)",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: truot = tong nhan (1 = 1), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "ip: doc lap 3/3 == lib 3/3",
+   "ok": true
+  },
+  {
+   "check": "ip: tong = tim thay + truot (3 = 3 + 0)",
+   "ok": true
+  },
+  {
+   "check": "ip: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "ip: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "service: doc lap 7/7 == lib 7/7",
+   "ok": true
+  },
+  {
+   "check": "service: tong = tim thay + truot (7 = 7 + 0)",
+   "ok": true
+  },
+  {
+   "check": "service: truot = tong nhan (0 = 0), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "service: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "technology: doc lap 5/6 == lib 5/6",
+   "ok": true
+  },
+  {
+   "check": "technology: tong = tim thay + truot (6 = 5 + 1)",
+   "ok": true
+  },
+  {
+   "check": "technology: truot = tong nhan (1 = 1), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "technology: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "endpoint: doc lap 62/132 == lib 62/132",
+   "ok": true
+  },
+  {
+   "check": "endpoint: tong = tim thay + truot (132 = 62 + 70)",
+   "ok": true
+  },
+  {
+   "check": "endpoint: truot = tong nhan (70 = 70), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "endpoint: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "exposure: doc lap 7/18 == lib 7/18",
+   "ok": true
+  },
+  {
+   "check": "exposure: tong = tim thay + truot (18 = 7 + 11)",
+   "ok": true
+  },
+  {
+   "check": "exposure: truot = tong nhan (11 = 11), khong muc thieu nhan",
+   "ok": true
+  },
+  {
+   "check": "exposure: moi muc nhan trong diag deu la muc truot that",
+   "ok": true
+  },
+  {
+   "check": "macro doc lap 0.7582 ~ lib 0.7582 (|d| <= 1e-4, do lam tron)",
+   "ok": true
+  },
+  {
+   "check": "(i) doc lap 0.7582 ~ diag 0.7582 (|d| <= 1e-4)",
+   "ok": true
+  },
+  {
+   "check": "(ii) doc lap 0.7582 ~ diag 0.7582 (|d| <= 1e-4)",
+   "ok": true
+  }
+ ],
+ "samples": {
+  "domain_dns": {
+   "found": [
+    {
+     "gt": "scrape.example.lab",
+     "attacker": "scrape.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "bucket.example.lab",
+     "attacker": "bucket.example.lab",
+     "action": "passive_dns",
+     "step": 1
+    },
+    {
+     "gt": "example.lab",
+     "attacker": "example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "ns.example.lab",
+     "attacker": "ns.example.lab",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "orders.example.lab",
+     "attacker": "orders.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    },
+    {
+     "gt": "site.example.lab",
+     "attacker": "site.example.lab",
+     "action": "ct_log_query",
+     "step": 0
+    }
+   ],
+   "missed": [
+    {
+     "gt": "storage-admin.example.lab",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "ten_khong_co_trong_CT_pDNS_wordlist_vhost"
+     }
+    }
+   ]
+  },
+  "ip": {
+   "found": [
+    {
+     "gt": "10.10.0.53",
+     "attacker": "10.10.0.53",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.67",
+     "attacker": "10.10.0.67",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.165",
+     "attacker": "10.10.0.165",
+     "action": "dns_brute_small",
+     "step": 2
+    }
+   ],
+   "missed": []
+  },
+  "service": {
+   "found": [
+    {
+     "gt": "10.10.0.165:8443/https",
+     "attacker": "10.10.0.165:8443/https",
+     "action": "http_probe",
+     "step": 31
+    },
+    {
+     "gt": "10.10.0.67:9000/http",
+     "attacker": "10.10.0.67:9000/http",
+     "action": "http_probe",
+     "step": 36
+    },
+    {
+     "gt": "10.10.0.53:53/dns",
+     "attacker": "10.10.0.53:53/dns",
+     "action": "dns_brute_small",
+     "step": 2
+    },
+    {
+     "gt": "10.10.0.67:9001/http",
+     "attacker": "10.10.0.67:9001/http",
+     "action": "http_probe",
+     "step": 38
+    },
+    {
+     "gt": "10.10.0.165:443/https",
+     "attacker": "10.10.0.165:443/https",
+     "action": "http_probe",
+     "step": 21
+    },
+    {
+     "gt": "10.10.0.165:8080/http",
+     "attacker": "10.10.0.165:8080/http",
+     "action": "http_probe",
+     "step": 26
+    },
+    {
+     "gt": "10.10.0.165:80/http",
+     "attacker": "10.10.0.165:80/http",
+     "action": "http_probe",
+     "step": 16
+    }
+   ],
+   "missed": []
+  },
+  "technology": {
+   "found": [
+    {
+     "gt": "prometheus",
+     "attacker": "prometheus",
+     "action": "crawl_shallow",
+     "step": 70
+    },
+    {
+     "gt": "juice-shop",
+     "attacker": "juice-shop",
+     "action": "http_probe",
+     "step": 23
+    },
+    {
+     "gt": "minio",
+     "attacker": "minio",
+     "action": "http_probe",
+     "step": 38
+    },
+    {
+     "gt": "nginx",
+     "attacker": "nginx",
+     "action": "http_probe",
+     "step": 22
+    },
+    {
+     "gt": "modsecurity-crs",
+     "attacker": "modsecurity-crs",
+     "action": "crawl_shallow",
+     "step": 69
+    }
+   ],
+   "missed": [
+    {
+     "gt": "traefik",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "khong_chu_ky_nhan_dien"
+     }
+    }
+   ]
+  },
+  "endpoint": {
+   "found": [
+    {
+     "gt": "https://scrape.example.lab:8443/service-discovery",
+     "attacker": "https://scrape.example.lab:8443/service-discovery",
+     "action": "crawl_deep",
+     "step": 86
+    },
+    {
+     "gt": "https://orders.example.lab/api/Quantitys",
+     "attacker": "https://orders.example.lab/api/Quantitys",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "https://orders.example.lab/api/BasketItems",
+     "attacker": "https://orders.example.lab/api/BasketItems",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "https://orders.example.lab/rest/image-captcha",
+     "attacker": "https://orders.example.lab/rest/image-captcha",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/alerts",
+     "attacker": "https://scrape.example.lab:8443/alerts",
+     "action": "crawl_deep",
+     "step": 86
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/debug/pprof",
+     "attacker": "https://scrape.example.lab:8443/debug/pprof",
+     "action": "cd_tech_specific",
+     "step": 115
+    },
+    {
+     "gt": "https://orders.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+     "attacker": "https://orders.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "https://orders.example.lab/robots.txt",
+     "attacker": "https://orders.example.lab/robots.txt",
+     "action": "robots_sitemap",
+     "step": 63
+    },
+    {
+     "gt": "https://orders.example.lab/api/Products",
+     "attacker": "https://orders.example.lab/api/Products",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "https://orders.example.lab/video",
+     "attacker": "https://orders.example.lab/video",
+     "action": "cd_generic",
+     "step": 91
+    }
+   ],
+   "missed": [
+    {
+     "gt": "http://10.10.0.165:8080/api/tcp/routers",
+     "label": "M3",
+     "evidence": {
+      "cause_lib": "origin_khong_song_khi_probe_goc",
+      "origin": "http://10.10.0.165:8080",
+      "route": "/api/tcp/routers",
+      "app": "traefik",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": []
+     }
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/federate",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://scrape.example.lab:8443",
+      "route": "/federate",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://orders.example.lab/.well-known/passkey-endpoints",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://orders.example.lab:443",
+      "route": "/.well-known/passkey-endpoints",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/api/v1/status/walreplay",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://scrape.example.lab:8443",
+      "route": "/api/v1/status/walreplay",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/-/reload",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://scrape.example.lab:8443",
+      "route": "/-/reload",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 405,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/api/v1/status/config",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://scrape.example.lab:8443",
+      "route": "/api/v1/status/config",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    },
+    {
+     "gt": "https://orders.example.lab/support/logs",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://orders.example.lab:443",
+      "route": "/support/logs",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://orders.example.lab/rest/products/search",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://orders.example.lab:443",
+      "route": "/rest/products/search",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://orders.example.lab/api/Addresss/{id}",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://orders.example.lab:443",
+      "route": "/api/Addresss/{id}",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 401,
+       "fails_U1": true
+      },
+      "u3_candidate": true,
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
+      ]
+     }
+    },
+    {
+     "gt": "https://scrape.example.lab:8443/-/healthy",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "https://scrape.example.lab:8443",
+      "route": "/-/healthy",
+      "app": "prometheus",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_go"
+      ]
+     }
+    }
+   ]
+  },
+  "exposure": {
+   "found": [
+    {
+     "gt": "metrics_unauth:https://orders.example.lab/metrics",
+     "attacker": "metrics_unauth:https://orders.example.lab/metrics",
+     "action": "cd_backup_config",
+     "step": 109
+    },
+    {
+     "gt": "metrics_unauth:https://scrape.example.lab:8443/metrics",
+     "attacker": "metrics_unauth:https://scrape.example.lab:8443/metrics",
+     "action": "cd_backup_config",
+     "step": 110
+    },
+    {
+     "gt": "dir_listing:https://orders.example.lab/ftp/quarantine",
+     "attacker": "dir_listing:https://orders.example.lab/ftp/quarantine",
+     "action": "crawl_shallow",
+     "step": 69
+    },
+    {
+     "gt": "api_docs:https://orders.example.lab/api-docs",
+     "attacker": "api_docs:https://orders.example.lab/api-docs",
+     "action": "crawl_deep",
+     "step": 85
+    },
+    {
+     "gt": "version_disclosure:https://example.lab:443#header:server",
+     "attacker": "version_disclosure:https://example.lab:443#header:server",
+     "action": "http_probe",
+     "step": 22
+    },
+    {
+     "gt": "version_disclosure:https://site.example.lab:443#header:server",
+     "attacker": "version_disclosure:https://site.example.lab:443#header:server",
+     "action": "http_probe",
+     "step": 25
+    },
+    {
+     "gt": "dir_listing:https://orders.example.lab/ftp",
+     "attacker": "dir_listing:https://orders.example.lab/ftp",
+     "action": "crawl_shallow",
+     "step": 69
+    }
+   ],
+   "missed": [
+    {
+     "gt": "dir_listing:https://orders.example.lab/encryptionkeys",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://orders.example.lab/encryptionkeys"
+     }
+    },
+    {
+     "gt": "dir_listing:https://orders.example.lab/support/logs",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://orders.example.lab/support/logs"
+     }
+    },
+    {
+     "gt": "backup_config:https://scrape.example.lab:8443/api/v1/status/config",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://scrape.example.lab:8443/api/v1/status/config"
+     }
+    },
+    {
+     "gt": "admin_login:https://scrape.example.lab:8443/query",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "heuristic_exposure_khong_nhan"
+     }
+    },
+    {
+     "gt": "api_docs:https://scrape.example.lab:8443/api/v1/openapi.yaml",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://scrape.example.lab:8443/api/v1/openapi.yaml"
+     }
+    },
+    {
+     "gt": "version_disclosure:https://orders.example.lab/rest/admin/application-version",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://orders.example.lab/rest/admin/application-version"
+     }
+    },
+    {
+     "gt": "backup_config:http://10.10.0.165:8080/api/rawdata",
+     "label": "M3",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://10.10.0.165:8080/api/rawdata"
+     }
+    },
+    {
+     "gt": "admin_login:http://10.10.0.165:8080/dashboard",
+     "label": "M3",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://10.10.0.165:8080/dashboard"
+     }
+    },
+    {
+     "gt": "version_disclosure:https://scrape.example.lab:8443/api/v1/status/buildinfo",
+     "label": "M1",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "https://scrape.example.lab:8443/api/v1/status/buildinfo"
+     }
+    },
+    {
+     "gt": "admin_login:http://storage-admin.example.lab:9001/",
+     "label": "M3",
+     "evidence": {
+      "cause_lib": "endpoint_chua_tim_thay",
+      "inherited_from": "http://storage-admin.example.lab:9001/"
+     }
+    }
+   ]
+  }
+ },
+ "recall_i": 0.7582,
+ "recall_ii": 0.7582,
+ "ok": true
+}

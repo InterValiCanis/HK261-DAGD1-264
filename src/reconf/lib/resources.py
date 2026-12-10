@@ -112,8 +112,8 @@ def build_wordlists():
         man["lists"][wid] = {"source": rel, "source_sha256": _sha_file(src), "n_requested": n, "n": len(lines),
                              "kind": kind, "sha256": _sha_lines(lines)}
     os.makedirs(EXPORT, exist_ok=True)
-    with open(os.path.join(EXPORT, "wordlists.json"), "w", encoding="utf-8") as fh:
-        json.dump(man, fh, indent=1)
+    from reconf.lib.storage import write_json_atomic
+    write_json_atomic(os.path.join(EXPORT, "wordlists.json"), man)
     return man
 
 
@@ -239,8 +239,8 @@ def build_nuclei_allowlist():
            "groups": {g: {"templates": len(v), "requests": sum(t["requests"] for t in v), "items": v}
                       for g, v in sel.items()}}
     os.makedirs(EXPORT, exist_ok=True)
-    with open(os.path.join(EXPORT, "nuclei_allowlist.json"), "w", encoding="utf-8") as fh:
-        json.dump(out, fh, indent=1)
+    from reconf.lib.storage import write_json_atomic
+    write_json_atomic(os.path.join(EXPORT, "nuclei_allowlist.json"), out)
     return out
 
 

@@ -29,11 +29,18 @@ class TargetDown(Cap):
 
 
 class Meter:
-    def __init__(self, cap):
+    """Dem don vi gui + tran c_max + TRAN TOC DO ROE (token bucket dung luong 1, nap `rate` token/s):
+    moi don vi cho toi luot -> trong MOI cua so 1 s co <= rate+1 don vi. Ghi dau thoi gian de bao toc do thuc."""
+
+    def __init__(self, cap, rate=None, clock=time.monotonic, sleep=time.sleep):
         self.cap = int(cap)
         self.sent = 0
         self.fail_run = 0
         self.down = False
+        self.rate = float(rate) if rate else None
+        self.clock, self.sleep = clock, sleep
+        self.next_at = None
+        self.stamps = []
 
     def outcome(self, ok):
         self.fail_run = 0 if ok else self.fail_run + 1
@@ -44,7 +51,28 @@ class Meter:
     def take(self):
         if self.sent >= self.cap:
             raise Cap()
+        if self.rate:
+            now = self.clock()
+            if self.next_at is not None and now < self.next_at:
+                self.sleep(self.next_at - now)
+                now = self.clock()
+            self.next_at = max(now, self.next_at or now) + 1.0 / self.rate
         self.sent += 1
+        self.stamps.append(self.clock())
+
+    def rate_stats(self):
+        """So don vi lon nhat trong MOI cua so 1 s (phia client) + phan bo so don vi theo tung giay."""
+        ts, best, j = self.stamps, 0, 0
+        for i, t in enumerate(ts):
+            while ts[j] <= t - 1.0:
+                j += 1
+            best = max(best, i - j + 1)
+        per = {}
+        for t in ts:
+            k = int(t - ts[0])
+            per[k] = per.get(k, 0) + 1
+        return {"limit": self.rate, "max_1s": best, "seconds": len(per),
+                "hist": {str(c): sum(1 for v in per.values() if v == c) for c in sorted(set(per.values()))}}
 
 
 # ---------------------------------------------------------------- DNS (UDP, 1 goi = 1 truy van, khong retry)
@@ -103,11 +131,60 @@ def dns_query(server, name, qtype=1, timeout=2.0):
     return {"name": name, "rcode": flags & 0xF, "a": a, "cname": cname, "ns": ns}
 
 
+# chu ky phan hoi "khong co vhost" - BAN SAO cua reconf.lib.library.vhost_sig (test kiem hai ban trung nhau)
+_DYN = re.compile(r"(?=[A-Za-z0-9+/]*(?:\d|[a-z][A-Za-z0-9+/]*[A-Z]|[A-Z][A-Za-z0-9+/]*[a-z]))[A-Za-z0-9+/]{16,}={0,2}|"
+                  r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9A-Fa-f]{12,}|\d+")
+
+
+def vsig(resp, name):
+    def norm(x):
+        return _DYN.sub("#", (x or "").replace(name, "{h}"))
+    return resp.get("status"), norm(resp.get("location")), norm((resp.get("body_head") or "")[:4096])
+
+
+def wildcard_http(spec, meter, out):
+    """Loc wildcard kieu puredns: IP wildcard = hop cac IP cua nhan ngau nhien; phan hoi HTTP mac dinh = GET / voi
+    Host ngau nhien (phai giong nhau giua cac nhan). Ten co IP trong tap wildcard -> GET / voi Host = ten:
+    'same' (khong phai host rieng) | 'diff' | 'undecidable'. Chi dung thong tin attacker thay."""
+    wc = spec["wildcard_http"]
+    rnd = list(wc["randoms"])
+    ans = {r["name"]: [i for i in (r.get("a") or [])] for r in out}
+    wild_all = sorted({ip for n in rnd for ip in ans.get(n, [])})
+    wild = wild_all[:int(wc["max_ips"])]
+    defaults = {}
+    for ip in wild:
+        sigs = []
+        for n in rnd:
+            if ip in ans.get(n, []):
+                meter.take()
+                sigs.append(vsig(fetch(wc["scheme"], ip, int(wc["port"]), "/", n, headers={"User-Agent": UA}), n))
+        ok = sigs and sigs[0][0] is not None and all(x == sigs[0] for x in sigs)
+        defaults[ip] = sigs[0] if ok else None
+    for r in out:
+        if r["name"] in rnd or not r.get("a") or not set(r["a"]) <= set(wild_all):
+            continue
+        cand = sorted(set(r["a"]) & set(wild))
+        d = defaults.get(cand[0]) if cand else None
+        if d is None:
+            r["wc_http"] = "undecidable"
+            continue
+        meter.take()
+        got = vsig(fetch(wc["scheme"], cand[0], int(wc["port"]), "/", r["name"], headers={"User-Agent": UA}),
+                   r["name"])
+        r["wc_http"] = "same" if got == d else "diff"
+    return out
+
+
 def do_dns(spec, meter):
     out = []
-    for q in spec["queries"]:
-        meter.take()
-        out.append(dns_query(spec["server"], q["name"], q.get("qtype", 1)))
+    try:
+        for q in spec["queries"]:
+            meter.take()
+            out.append(dns_query(spec["server"], q["name"], q.get("qtype", 1)))
+        if spec.get("wildcard_http"):
+            wildcard_http(spec, meter, out)
+    except Cap:
+        pass
     return out
 
 
@@ -260,7 +337,7 @@ KINDS = {"dns": do_dns, "ports": do_ports, "tls": do_tls, "http": do_http, "craw
 
 def main():
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
-    meter = Meter(spec["cap"])
+    meter = Meter(spec["cap"], spec.get("rate"))
     t0 = time.monotonic()
     cap_hit = False
     try:
@@ -268,7 +345,7 @@ def main():
     except Cap:
         res, cap_hit = None, True
     json.dump({"result": res, "sent": meter.sent, "cap": meter.cap, "target_down": meter.down,
-               "cap_hit": cap_hit or meter.sent >= meter.cap,
+               "cap_hit": cap_hit or meter.sent >= meter.cap, "rate": meter.rate_stats(),
                "seconds": round(time.monotonic() - t0, 3)}, open(sys.argv[2], "w", encoding="utf-8"))
 
 

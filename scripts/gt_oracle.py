@@ -17,8 +17,14 @@ from v2 import generate as gen  # noqa: E402
 from v2.gt import routes as R, adjudicate as A, build as B  # noqa: E402
 
 IMAGE = "python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612"
-ORACLE_IP = "10.10.250.6"
-NAME = "v2_oracle"
+from reconf.lib.slot import Slot, slot_of  # noqa: E402
+ORACLE_IP = Slot(0).role_ip("oracle")      # khe 0; Oracle(m) dung khe cua manifest
+NAME = Slot(0).c("oracle")
+
+
+def configure(slot):
+    global ORACLE_IP, NAME
+    ORACLE_IP, NAME = slot.role_ip("oracle"), slot.c("oracle")
 
 
 def sh(args, check=True):
@@ -31,15 +37,17 @@ class Oracle:
         self.odir = os.path.join(build_dir, "oracle")
         os.makedirs(self.odir, exist_ok=True)
         self.m = m
+        self.slot = slot_of(m)
+        configure(self.slot)
         self.requests = 0
         self.phase = 0
 
     def __enter__(self):
         sh(["docker", "rm", "-f", NAME], check=False)
-        sh(["docker", "run", "-d", "--name", NAME, "--network", gen.NETWORK_NAME, "--ip", ORACLE_IP,
+        sh(["docker", "run", "-d", "--name", NAME, "--network", self.slot.net, "--ip", ORACLE_IP,
             "--dns", self.m["dns"]["ip"], "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "-v", self.odir + ":/o", IMAGE, "sleep", "infinity"])
-        sh(["docker", "network", "connect", gen.BACKEND_NAME, NAME])
+        sh(["docker", "network", "connect", self.slot.backend, NAME])
         return self
 
     def __exit__(self, *a):
@@ -81,7 +89,7 @@ def _audit(fh, **kw):
 def run(build_dir):
     with open(os.path.join(build_dir, "resolved_manifest.json"), encoding="utf-8") as fh:
         m = json.load(fh)
-    msha = gen.manifest_hash(m)
+    msha = (m.get("slot") or {}).get("logical_sha256") or gen.manifest_hash(m)   # hash LOGIC (bat bien theo khe)
     cat = gen.catalog()
     orgs = {R.origin_key(o): o for o in R.origins(m)}
     cands = R.candidates(m)

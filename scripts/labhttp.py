@@ -33,8 +33,12 @@ def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method
         body = r.read(MAX_BODY)
         conn.close()
         hdrs = {k.lower(): v for k, v in r.getheaders()}
+        cl = hdrs.get("content-length")
+        declared = int(cl) if cl and cl.isdigit() else None
         return {"status": r.status, "headers": hdrs, "location": hdrs.get("location"),
                 "body_sha256": hashlib.sha256(body).hexdigest(), "length": len(body),
+                # than ngan hon Content-Length da khai: muc tieu/proxy cat phan hoi (chi ghi nhan, khong doi hanh vi)
+                "declared_length": declared, "short": declared is not None and len(body) < declared,
                 "body_head": body[:head].decode("utf-8", "replace"), "ms": int((time.monotonic() - t0) * 1000)}
     except Exception as e:  # noqa: BLE001
         return {"status": None, "error": f"{type(e).__name__}: {e}"[:300], "ms": int((time.monotonic() - t0) * 1000)}

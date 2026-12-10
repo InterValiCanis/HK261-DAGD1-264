@@ -25,6 +25,9 @@ ROOT = os.path.dirname(RANGE)
 if GEN not in sys.path:
     sys.path.insert(0, GEN)
 import compose as v1  # noqa: E402  sensor_services / write_suricata / write_zeek / _COREDNS dung chung v1
+if os.path.join(ROOT, "src") not in sys.path:
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+from reconf.lib.slot import Slot, slot_of, translate_manifest  # noqa: E402
 
 GENERATOR_VERSION = "range-v2/0.3"
 CATALOG = os.path.join(RANGE, "catalog.yaml")
@@ -36,9 +39,10 @@ CT_HOST = "ct." + PASSIVE_DOMAIN
 CT_PATH = "/api/v1/certs.json"
 PDNS_HOST = "pdns." + PASSIVE_DOMAIN
 PDNS_PATH = "/api/v1/pdns.json"
-NETWORK_NAME = "range_net"
-BACKEND_NAME = "range_backend"
-BACKEND_SUBNET = "10.11.0.0/24"
+NETWORK_NAME = Slot(0).net               # ten khe 0; khe k: reconf.lib.slot (render_compose doc slot_of(m))
+BACKEND_NAME = Slot(0).backend
+BACKEND_SUBNET = Slot(0).backend_subnet
+MODES = ("full", "ceiling")               # ceiling: tat Suricata; Zeek chi khi can (proxy Caddy / app truc tiep nhieu ten)
 OPENSSL_CANDIDATES = ["openssl", r"C:\msys64\ucrt64\bin\openssl.exe", r"C:\Program Files\Git\usr\bin\openssl.exe"]
 DEFAULT_LISTEN = {False: 80, True: 443}
 
@@ -529,23 +533,41 @@ echo SEED_OK
 
 
 def _nets(m, which, ip, extra_backend_ip=None):
+    sl = slot_of(m)
     if which == "backend":
-        return {BACKEND_NAME: {"ipv4_address": ip}}
-    n = {NETWORK_NAME: {"ipv4_address": ip}}
+        return {sl.backend: {"ipv4_address": ip}}
+    n = {sl.net: {"ipv4_address": ip}}
     if extra_backend_ip:
-        n[BACKEND_NAME] = {"ipv4_address": extra_backend_ip}
+        n[sl.backend] = {"ipv4_address": extra_backend_ip}
     return n
 
 
-def render_compose(m, out, sec, et_open):
+def needs_zeek(m):
+    """Zeek can cho do phu Q6 khi: proxy Caddy (log khong co cong listener) hoac app truc tiep nhieu ten/cong
+    (khong quy duoc origin tu log app) -- xem pilot_v2.collect_records."""
+    return m["proxy"]["app"] == "caddy" or any(h["net"] == "front" and len(h["dns"]) != 1 for h in m["hosts"])
+
+
+def sensors_for(m, mode="full"):
+    if mode not in MODES:
+        raise ValueError(f"mode {mode} khong thuoc {MODES}")
+    return {"suricata": mode == "full", "zeek": mode == "full" or needs_zeek(m)}
+
+
+def render_compose(m, out, sec, et_open, mode="full"):
     cat = catalog()
+    sl = slot_of(m)
     dns_ip = m["dns"]["ip"]
-    svcs = {"dns": {"image": v1._COREDNS, "container_name": "v2_dns", "command": ["-conf", "/etc/coredns/Corefile"],
-                    "volumes": ["./dns:/etc/coredns:ro"], "networks": {NETWORK_NAME: {"ipv4_address": dns_ip}}}}
-    svcs.update(v1.sensor_services(m["network"]["target_cidr"], et_open))
+    svcs = {"dns": {"image": v1._COREDNS, "container_name": sl.c("dns"), "command": ["-conf", "/etc/coredns/Corefile"],
+                    "volumes": ["./dns:/etc/coredns:ro"], "networks": {sl.net: {"ipv4_address": dns_ip}}}}
+    svcs.update(v1.sensor_services(m["network"]["target_cidr"], et_open, names=(sl.ids, sl.zeek),
+                                   **sensors_for(m, mode)))
 
     def base(name, image, net, ip, extra_backend_ip=None):
-        s = {"image": image, "container_name": name, "restart": "no", "networks": _nets(m, net, ip, extra_backend_ip)}
+        # core=1: tat core dump qua pipe cua WSL (moi lan Juice crash ghi ~3 GB vao %LOCALAPPDATA%\Temp\wsl-crashes
+        # tren C:; da thu: mac dinh -> co dump, --ulimit core=1 -> khong)
+        s = {"image": image, "container_name": name, "restart": "no", "networks": _nets(m, net, ip, extra_backend_ip),
+             "ulimits": {"core": 1}}
         if net == "front":
             s["dns"] = [dns_ip]
         return s
@@ -559,15 +581,18 @@ def render_compose(m, out, sec, et_open):
     for h in m["hosts"]:
         s = base(h["container"], h["image"], h["net"], h["ip"], h.get("backend_ip"))
         o, app = h["options"], h["app"]
+        dep = cat["apps"].get(app, {}).get("deploy", {})
+        if dep.get("mem_limit"):
+            s["mem_limit"] = dep["mem_limit"]          # tham so trien khai tu catalog (khong vao manifest/GT)
         vh0 = h["vhosts"][0] if h["vhosts"] else None
         env = {}
         if app == "juice-shop":
             env["PORT"] = str(h["ports"]["http"])
-            # Juice Shop giu ~0.6 MB/request (tai hien doc lap: 5.6k request -> heap 2 GB -> exit 139); cho tu khoi
-            # dong lai thay vi de range chet giua run. Bao cao: so lan restart theo bien the.
+            # luoi an toan: tu khoi dong lai thay vi de range chet giua run; NHUNG run co restart = KHONG HOP LE (M4),
+            # p4_run danh dau status=invalid_m4 va dung lo (fail-fast). Gioi han bo nho: catalog apps.juice-shop.deploy.
             s["restart"] = "on-failure"
         elif app == "wordpress":
-            db = f"v2_db_{h['role']}"
+            db = sl.c(f"db_{h['role']}")
             env.update({"WORDPRESS_DB_HOST": db, "WORDPRESS_DB_USER": "wp", "WORDPRESS_DB_NAME": "wp",
                         "WORDPRESS_DB_PASSWORD": sec[f"{h['role']}_db_pw"]})
             if h["tls"]:
@@ -579,11 +604,11 @@ def render_compose(m, out, sec, et_open):
         elif app == "phpmyadmin":
             env["APACHE_PORT"] = str(h["ports"]["http"])
             link = (h.get("links") or {}).get("db")
-            env.update({"PMA_HOST": f"v2_db_{link}"} if link else {"PMA_ARBITRARY": "1"})
+            env.update({"PMA_HOST": sl.c(f"db_{link}")} if link else {"PMA_ARBITRARY": "1"})
         elif app == "adminer":
             link = (h.get("links") or {}).get("db")
             if link:
-                env["ADMINER_DEFAULT_SERVER"] = f"v2_db_{link}"
+                env["ADMINER_DEFAULT_SERVER"] = sl.c(f"db_{link}")
         elif app == "grafana":
             env.update({"GF_SERVER_HTTP_PORT": str(h["ports"]["http"]),
                         "GF_AUTH_ANONYMOUS_ENABLED": str(bool(o.get("anonymous_viewer", False))).lower(),
@@ -601,11 +626,11 @@ def render_compose(m, out, sec, et_open):
             url = (_site_url(vh0["scheme"], vh0["fqdn"], vh0["listen"]) if vh0
                    else _site_url("http", h["fqdn"], h["ports"]["http"]))
             env.update({"NODE_ENV": "production", "url": url, "database__client": "mysql",
-                        "database__connection__host": f"v2_db_{h['role']}", "database__connection__user": "ghost",
+                        "database__connection__host": sl.c(f"db_{h['role']}"), "database__connection__user": "ghost",
                         "database__connection__password": sec[f"{h['role']}_db_pw"],
                         "database__connection__database": "ghost"})
             # Ghost thoat (exit 2) neu MySQL chua mo TCP -> cho healthcheck cua MySQL (Q5, lan thu 1 that bai do thu tu)
-            s["depends_on"] = {f"v2_db_{h['role']}": {"condition": "service_healthy"}}
+            s["depends_on"] = {sl.c(f"db_{h['role']}"): {"condition": "service_healthy"}}
         elif app == "prometheus":
             s["command"] = ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
                             f"--web.listen-address=:{h['ports']['http']}"]
@@ -649,7 +674,7 @@ def render_compose(m, out, sec, et_open):
             s.update({"user": "33:33", "depends_on": [host["container"]],
                       "volumes": [f"wp_{host['role']}:/var/www/html", f"./seed/{host['role']}.sh:/seed.sh:ro"],
                       "entrypoint": ["sh", "/seed.sh"],
-                      "environment": {"WORDPRESS_DB_HOST": f"v2_db_{host['role']}", "WORDPRESS_DB_USER": "wp",
+                      "environment": {"WORDPRESS_DB_HOST": sl.c(f"db_{host['role']}"), "WORDPRESS_DB_USER": "wp",
                                       "WORDPRESS_DB_NAME": "wp", "WORDPRESS_DB_PASSWORD": sec[f"{host['role']}_db_pw"],
                                       "SEED_URL": sd["url"], "SEED_TITLE": sd["site_title"], "SEED_DOMAIN": m["domain"],
                                       "SEED_ADMIN": "siteadmin", "SEED_ADMIN_PW": sec[f"{host['role']}_admin_pw"],
@@ -665,11 +690,12 @@ def render_compose(m, out, sec, et_open):
                  {sc["container"] for sc in m["sidecars"] if sc["kind"] == "waf"})
     if ups:
         psvc["depends_on"] = ups
-    doc = {"name": f"range-v2-{m['template']}-s{m['seed']}", "services": svcs,
-           "networks": {NETWORK_NAME: {"name": NETWORK_NAME, "driver": "bridge", "internal": True,
-                                       "ipam": {"config": [{"subnet": m["network"]["subnet"]}]}},
-                        BACKEND_NAME: {"name": BACKEND_NAME, "driver": "bridge", "internal": True,
-                                       "ipam": {"config": [{"subnet": BACKEND_SUBNET}]}}}}
+    proj = f"range-v2-{m['template']}-s{m['seed']}" + (f"-k{sl.k}" if sl.k else "")
+    doc = {"name": proj, "services": svcs,
+           "networks": {sl.net: {"name": sl.net, "driver": "bridge", "internal": True,
+                                 "ipam": {"config": [{"subnet": m["network"]["subnet"]}]}},
+                        sl.backend: {"name": sl.backend, "driver": "bridge", "internal": True,
+                                     "ipam": {"config": [{"subnet": m["network"]["backend"]["subnet"]}]}}}}
     if vols:
         doc["volumes"] = vols
     _w(os.path.join(out, "docker-compose.yml"), yaml.safe_dump(doc, sort_keys=False, default_flow_style=False))
@@ -730,9 +756,20 @@ def write_ct(m, out, entries):
 
 
 # ---------------------------------------------------------------- build
-def build(template_id, seed, out=None, certs=True, et_open=True):
-    m = resolve(template_id, seed)
-    out = out or os.path.join(BUILD, f"{template_id}-s{seed}")
+def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full"):
+    """slot k: manifest khe k = translate_manifest(manifest logic) (ten/IP/mang rieng); hash tra ve = hash LOGIC
+    (bat bien theo khe). mode ceiling: bo Suricata, Zeek chi khi needs_zeek."""
+    sl = slot if isinstance(slot, Slot) else Slot(slot)
+    m0 = resolve(template_id, seed)
+    h = manifest_hash(m0)
+    if sl.k or mode != "full":
+        m = translate_manifest(m0, sl)
+        m["slot"]["logical_sha256"] = h
+        m["slot"]["mode"] = mode
+        m["slot"]["sensors"] = sensors_for(m0, mode)
+    else:
+        m = m0                               # khe 0 + full: resolved_manifest.json giu nguyen byte nhu truoc
+    out = out or sl.build_dir(BUILD, f"{template_id}-s{seed}")
     if os.path.isdir(out):
         shutil.rmtree(out)
     os.makedirs(out)
@@ -740,20 +777,21 @@ def build(template_id, seed, out=None, certs=True, et_open=True):
     sec = {f"{r}_{k}": secrets.token_urlsafe(16) for r in roles for k in ("db_pw", "admin_pw", "root_pw")}
     _w(os.path.join(out, "secrets.json"), json.dumps(sec, indent=1, sort_keys=True) + "\n")
     render_dns(m, out)
-    v1.write_suricata(out, et_open=et_open)
+    v1.write_suricata(out, et_open=et_open and sensors_for(m0, mode)["suricata"],
+                      target_cidr=m["network"]["target_cidr"])
     v1.write_zeek(out)
-    render_compose(m, out, sec, et_open)
+    render_compose(m, out, sec, et_open, mode)
     entries = make_certs(m, out) if certs and m["tls"]["certs"] else []
     if not certs:
         os.makedirs(os.path.join(out, "certs"), exist_ok=True)
     write_ct(m, out, entries)
     write_pdns(m, out)
-    _w(os.path.join(out, "roe.json"), json.dumps({**m["roe"], "resolver": m["dns"]["ip"], "network": NETWORK_NAME},
+    _w(os.path.join(out, "roe.json"), json.dumps({**m["roe"], "resolver": m["dns"]["ip"], "network": sl.net},
                                                  indent=2, sort_keys=True) + "\n")
     with open(os.path.join(out, "resolved_manifest.json"), "wb") as fh:
         fh.write(manifest_bytes(m))
-    h = manifest_hash(m)
-    _w(os.path.join(out, "resolved_manifest.sha256"), h + "  resolved_manifest.json\n")
+    _w(os.path.join(out, "resolved_manifest.sha256"),
+       (h if m is m0 else manifest_hash(m) + f"  (logic {h})") + "  resolved_manifest.json\n")
     return out, m, h
 
 

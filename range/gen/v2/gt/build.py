@@ -7,6 +7,7 @@ Tang / nguon:
   exposure : exposure_rules.yaml tren endpoint/header DA xac nhan               source=exposure_rules
 """
 import json
+import os
 from collections import Counter
 
 from reconf.schema.canonical import canon_service, canon_url
@@ -212,5 +213,8 @@ def validate(gt):
 
 
 def dump(gt, path):
-    with open(path, "w", encoding="utf-8") as fh:
+    """Ghi nguyen tu (tmp + os.replace): GT khong bao gio bi cat do dang."""
+    tmp = f"{path}.tmp-{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as fh:
         json.dump(gt, fh, indent=1, ensure_ascii=False, sort_keys=False)
+    os.replace(tmp, path)
