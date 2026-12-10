@@ -141,7 +141,8 @@ CASES = [
     ("trang chan CRS", H80, "/etc/passwd", None,
      _raw(403, "Forbidden", [("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")], CRS), "blocked"),
     ("429", H80, "/rl", None, _raw(429, "Too Many Requests"), "blocked"),
-    ("500", H80, "/boom", None, _raw(500, "Internal Server Error", body=b"e"), "error"),
+    ("500", H80, "/boom", None, _raw(500, "Internal Server Error", body=b"e"), "relaxed_exists"),
+    ("502", H80, "/gw", None, _raw(502, "Bad Gateway", body=b"g"), "error"),
     ("liet ke thu muc", H80, "/files/", None, _raw(200, "OK", [("Content-Type", "text/html")], LIST), "exists"),
     ("header phien ban", H80, "/v", None, _raw(200, "OK", [("Server", "Apache/2.4.58"), ("X-Powered-By", "PHP/8.2.1")],
                                                b"v"), "exists"),
@@ -203,10 +204,9 @@ def test_dedup_trailing_slash_and_default_port_collapse_identically():
     assert CN.canon_url("http://app.example.lab:8080/x") == "http://app.example.lab:8080/x"
 
 
-@pytest.mark.xfail(strict=True, reason="BAT DOI XUNG DA BIET: GT relaxed nhan endpoint 400/422/500/501 (is_relaxed), "
-                                       "record_http chi sinh fact khi exists -> muc relaxed khong bao gio tim thay "
-                                       "(0/58 o 8 bien the P4). Chua sua: can quyet dinh ngu nghia tang relaxed.")
 def test_relaxed_tier_reachable_by_scorer(srv):
+    """Truoc day xfail (bat doi xung: 0/58 muc relaxed tim duoc). Nay: cung nhan relaxed_exists o oracle va attacker;
+    che do relaxed tinh, che do strict trung tinh; trang thai policy (facts/seen) khong doi."""
     RAW["/needs-param"] = _raw(500, "Internal Server Error", body=b"missing id")
     resp = labhttp.fetch("http", "127.0.0.1", srv.port, "/needs-param", "app.example.lab")
     lab = A.classify(resp, gt_oracle._url(H80, "/needs-param"), [])
@@ -215,4 +215,9 @@ def test_relaxed_tier_reachable_by_scorer(srv):
                       "attributes": {"origin": H80, "route": "/needs-param"}}]}
     st = L.State("example.lab", "10.10.0.53", ["10.10.0.0/16"])
     L.record_http(st, "cd_generic", H80, "/needs-param", resp, fp=[])
-    assert SC.recall(rel, st.facts)[0]["per_type"]["endpoint"]["found"] == 1
+    assert st.facts == {} and st.seen[(H80, "/needs-param")] == "error"          # policy thay nhu cu
+    assert list(st.relaxed_facts) == [("endpoint", B.endpoint_url(H80, "/needs-param"))]
+    r = SC.recall(rel, st.facts, relaxed_facts=st.relaxed_facts, mode="relaxed")[0]
+    assert r["per_type"]["endpoint"]["found"] == 1 and r["per_type"]["endpoint"]["fp"] == 0
+    s = SC.recall({"facts": []}, st.facts, relaxed_facts=st.relaxed_facts, mode="strict")[0]
+    assert s["per_type"]["endpoint"]["fp"] == 0 and s["per_type"]["endpoint"]["n_facts"] == 0

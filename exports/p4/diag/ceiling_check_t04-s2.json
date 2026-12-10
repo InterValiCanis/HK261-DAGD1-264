@@ -14,6 +14,7 @@
    "M4": 0,
    "fp": 2,
    "n_facts": 8,
+   "neutral": 0,
    "precision": 0.75
   },
   "ip": {
@@ -27,6 +28,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 2,
+   "neutral": 0,
    "precision": 1.0
   },
   "service": {
@@ -40,6 +42,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 5,
+   "neutral": 0,
    "precision": 1.0
   },
   "technology": {
@@ -55,6 +58,7 @@
    "M4": 0,
    "fp": 3,
    "n_facts": 9,
+   "neutral": 0,
    "precision": 0.6667
   },
   "endpoint": {
@@ -64,14 +68,15 @@
    "lib_found": 125,
    "lib_total": 208,
    "labels": {
-    "M2": 57,
-    "unclassified": 4,
+    "M2": 56,
+    "unclassified": 5,
     "M1": 22
    },
    "U": 0,
    "M4": 0,
    "fp": 5057,
    "n_facts": 5188,
+   "neutral": 0,
    "precision": 0.0253
   },
   "exposure": {
@@ -89,6 +94,7 @@
    "M4": 0,
    "fp": 1423,
    "n_facts": 1446,
+   "neutral": 0,
    "precision": 0.0159
   }
  },
@@ -100,6 +106,67 @@
   "2": -23.8759
  },
  "fp_empty_types": {},
+ "relaxed": {
+  "per_type": {
+   "domain_dns": {
+    "total": 7,
+    "found": 6,
+    "fp": 2,
+    "n_facts": 8,
+    "neutral": 0,
+    "precision": 0.75
+   },
+   "ip": {
+    "total": 2,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "service": {
+    "total": 5,
+    "found": 5,
+    "fp": 0,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "technology": {
+    "total": 7,
+    "found": 6,
+    "fp": 3,
+    "n_facts": 9,
+    "neutral": 0,
+    "precision": 0.6667
+   },
+   "endpoint": {
+    "total": 218,
+    "found": 133,
+    "fp": 6771,
+    "n_facts": 6910,
+    "neutral": 0,
+    "precision": 0.0201
+   },
+   "exposure": {
+    "total": 29,
+    "found": 18,
+    "fp": 1423,
+    "n_facts": 1446,
+    "neutral": 0,
+    "precision": 0.0159
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.8242,
+  "micro": 0.6343,
+  "U": {
+   "1": -12.6496,
+   "2": -26.1235
+  },
+  "fp_empty_types": {},
+  "n_relaxed_facts": 1722
+ },
  "checks": [
   {
    "check": "domain_dns: doc lap 6/7 == lib 6/7",
@@ -198,7 +265,7 @@
    "ok": true
   },
   {
-   "check": "macro doc lap (K_eff=6) 0.8227 ~ lib 0.8226 (|d| <= 1e-4)",
+   "check": "macro doc lap (K_eff=6) 0.8227 ~ lib 0.8227 (|d| <= 1e-4)",
    "ok": true
   },
   {
@@ -238,11 +305,27 @@
    "ok": true
   },
   {
-   "check": "(i) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)",
+   "check": "trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]",
    "ok": true
   },
   {
-   "check": "(ii) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)",
+   "check": "[relaxed] doc lap TP/FP/trung tinh == harness (1722 fact relaxed_exists)",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] macro 0.8242 / micro 0.6343 / U {'1': -12.6496, '2': -26.1235} == harness 0.8242 / 0.6343 / {'1': -12.6496, '2': -26.1235}",
+   "ok": true
+  },
+  {
+   "check": "[strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed",
+   "ok": true
+  },
+  {
+   "check": "(i) doc lap 0.8227 ~ diag 0.8227 (|d| <= 1e-4)",
+   "ok": true
+  },
+  {
+   "check": "(ii) doc lap 0.8227 ~ diag 0.8227 (|d| <= 1e-4)",
    "ok": true
   }
  ],
@@ -599,34 +682,6 @@
      }
     },
     {
-     "gt": "http://orders.example.lab:3000/support/logs/access.log.2026-12-09",
-     "label": "M2",
-     "evidence": {
-      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
-      "origin": "http://orders.example.lab:3000",
-      "route": "/support/logs/access.log.2026-12-09",
-      "app": "juice-shop",
-      "u1_check": {
-       "oracle_label": "exists",
-       "status": 200,
-       "fails_U1": true
-      },
-      "attacker_status": null,
-      "attacker_status_direct": null,
-      "in_wordlists": [],
-      "lists_run_on_origin": [
-       "cd_admin",
-       "cd_api",
-       "cd_backup_config",
-       "cd_generic",
-       "tech_node"
-      ],
-      "m2": [
-       "crawl_deep"
-      ]
-     }
-    },
-    {
      "gt": "https://alerting.example.lab/api/v1/targets/metadata",
      "label": "M1",
      "evidence": {
@@ -726,6 +781,34 @@
       ],
       "m2": [
        "crawl_shallow"
+      ]
+     }
+    },
+    {
+     "gt": "http://orders.example.lab:3000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+     "label": "M2",
+     "evidence": {
+      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
+      "origin": "http://orders.example.lab:3000",
+      "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "m2": [
+       "crawl_deep"
       ]
      }
     }

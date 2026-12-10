@@ -9,7 +9,7 @@ from v2.gt import routes as R, build as B
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-LAB = {200: ("exists", "200"), 404: ("absent", "404"), 500: ("error", "http_500"), 502: ("error", "http_502")}
+LAB = {200: ("exists", "200"), 404: ("absent", "404"), 500: ("relaxed_exists", "http_500"), 502: ("error", "http_502")}
 
 
 def _fake_gt(tid="t04", seed=1, status_for=lambda c: 200, backend_for=lambda c: False, relaxed=False):
@@ -36,8 +36,20 @@ def test_waf_protected_tier_not_in_main_and_relaxed_superset():
     assert wp and not main & wp                                   # Q2: tang rieng, khong vao mau so recall
     rel_ep = {f["value"] for f in rel["facts"] if f["type"] == "endpoint"}
     assert main < rel_ep and rel["relaxed_added"] == len(rel_ep - main) > 0      # Q3
-    assert all(f["attributes"]["label"] == "error" for f in rel["facts"] if f["value"] in rel_ep - main)
+    assert all(f["attributes"]["label"] == "relaxed_exists" for f in rel["facts"] if f["value"] in rel_ep - main)
     assert gt["tier"] == "main" and rel["tier"] == "relaxed"
+
+
+def test_relaxed_tier_accepts_legacy_error_verdict():
+    """Audit/GT lap truoc khi co nhan relaxed_exists ('error', http_500) -> cung tang relaxed (doc lai offline)."""
+    m = g.resolve("t01", 1)
+    c = next(c for c in R.candidates(m) if c["path"] != "/")
+    resp = {"status": 500, "body_head": "e", "body_sha256": "x", "headers": {}}
+    for lab in (("error", "http_500"), ("relaxed_exists", "http_500")):
+        v = {c["id"]: {"cand": c, "verdict": lab[0], "detail": lab[1], "resp": resp, "front_resp": resp,
+                       "front_verdict": lab[0], "via_backend": False}}
+        _, rel = B.assemble(m, g.catalog(), v, {}, {}, {"requests": 1}, g.manifest_hash(m))
+        assert rel["relaxed_added"] == 1
 
 
 @pytest.mark.parametrize("tid", ["t01", "t02", "t03", "t04"])

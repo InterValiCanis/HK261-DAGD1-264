@@ -53,3 +53,13 @@ ok = True, don sach = True
 | v2s1_storage | range_net_s1 | cap mang khong duoc phep: NET_RAW |
 | v2s1_waf_shop | range_backend_s1 | cap mang khong duoc phep: NET_RAW |
 | v2s1_www | range_backend_s1 | cap mang khong duoc phep: NET_RAW |
+
+## Suricata khong SYS_NICE (kiem nhanh, scripts/suricata_nice_check.py)
+
+| cau hinh | cap_add | loi khoi dong | request ok | kernel_drops | pcap | dat |
+|---|---|---|---|---|---|---|
+| nice_dropped | NET_ADMIN,NET_RAW | 0 | 400/400 | 0 | pcap total:8862 recv:8862 drop:0 (0.0%) | True |
+| control_sys_nice | NET_ADMIN,NET_RAW,SYS_NICE | 0 | 400/400 | 0 | pcap total:8834 recv:8834 drop:0 (0.0%) | True |
+
+Ket luan: BO SYS_NICE (compose.sensor_services cap_add = NET_ADMIN, NET_RAW). 
+Lan chay dau (stats.log, bo qua bo dem = 0 -> kernel_drops vang) bi thay bang lan nay doc eve.json. eve http: so su kien http dao dong (355 roi 0) do checksum offload (invalid chksum ~100%), nhu nhau o doi chung co SYS_NICE -> khong lien quan SYS_NICE.

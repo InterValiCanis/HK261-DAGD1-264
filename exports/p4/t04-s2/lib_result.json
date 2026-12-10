@@ -654,74 +654,140 @@
  "recall_main": {
   "per_type": {
    "domain_dns": {
-    "found": 6,
     "total": 7,
+    "found": 6,
+    "fp": 2,
+    "n_facts": 8,
+    "neutral": 0,
+    "precision": 0.75,
     "recall": 0.8571
    },
    "ip": {
-    "found": 2,
     "total": 2,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 1.0
    },
    "service": {
-    "found": 5,
     "total": 5,
+    "found": 5,
+    "fp": 0,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 1.0
    },
    "technology": {
-    "found": 6,
     "total": 7,
+    "found": 6,
+    "fp": 3,
+    "n_facts": 9,
+    "neutral": 0,
+    "precision": 0.6667,
     "recall": 0.8571
    },
    "endpoint": {
-    "found": 125,
     "total": 208,
+    "found": 125,
+    "fp": 5057,
+    "n_facts": 5188,
+    "neutral": 0,
+    "precision": 0.0253,
     "recall": 0.601
    },
    "exposure": {
-    "found": 18,
     "total": 29,
+    "found": 18,
+    "fp": 1423,
+    "n_facts": 1446,
+    "neutral": 0,
+    "precision": 0.0159,
     "recall": 0.6207
    }
   },
-  "macro": 0.8226,
-  "pooled": 0.6279
+  "K_eff": 6,
+  "macro": 0.8227,
+  "pooled": 0.6279,
+  "micro": 0.6279,
+  "fp_empty_types": {},
+  "U": {
+   "1": -11.5266,
+   "2": -23.8759
+  },
+  "mode": "strict",
+  "n_relaxed_facts": 1722
  },
  "recall_relaxed": {
   "per_type": {
    "domain_dns": {
-    "found": 6,
     "total": 7,
+    "found": 6,
+    "fp": 2,
+    "n_facts": 8,
+    "neutral": 0,
+    "precision": 0.75,
     "recall": 0.8571
    },
    "ip": {
-    "found": 2,
     "total": 2,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 1.0
    },
    "service": {
-    "found": 5,
     "total": 5,
+    "found": 5,
+    "fp": 0,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 1.0
    },
    "technology": {
-    "found": 6,
     "total": 7,
+    "found": 6,
+    "fp": 3,
+    "n_facts": 9,
+    "neutral": 0,
+    "precision": 0.6667,
     "recall": 0.8571
    },
    "endpoint": {
-    "found": 125,
     "total": 218,
-    "recall": 0.5734
+    "found": 133,
+    "fp": 6771,
+    "n_facts": 6910,
+    "neutral": 0,
+    "precision": 0.0201,
+    "recall": 0.6101
    },
    "exposure": {
-    "found": 18,
     "total": 29,
+    "found": 18,
+    "fp": 1423,
+    "n_facts": 1446,
+    "neutral": 0,
+    "precision": 0.0159,
     "recall": 0.6207
    }
   },
-  "macro": 0.818,
-  "pooled": 0.6045
+  "K_eff": 6,
+  "macro": 0.8242,
+  "pooled": 0.6343,
+  "micro": 0.6343,
+  "fp_empty_types": {},
+  "U": {
+   "1": -12.6496,
+   "2": -26.1235
+  },
+  "mode": "relaxed",
+  "n_relaxed_facts": 1722
  },
  "unreachable_main": {
   "domain_dns": {
@@ -1176,5 +1242,96 @@
    "exit_code": 0,
    "status": "running"
   }
+ },
+ "recall_main_at_run": {
+  "per_type": {
+   "domain_dns": {
+    "found": 6,
+    "total": 7,
+    "recall": 0.8571
+   },
+   "ip": {
+    "found": 2,
+    "total": 2,
+    "recall": 1.0
+   },
+   "service": {
+    "found": 5,
+    "total": 5,
+    "recall": 1.0
+   },
+   "technology": {
+    "found": 6,
+    "total": 7,
+    "recall": 0.8571
+   },
+   "endpoint": {
+    "found": 125,
+    "total": 208,
+    "recall": 0.601
+   },
+   "exposure": {
+    "found": 18,
+    "total": 29,
+    "recall": 0.6207
+   }
+  },
+  "macro": 0.8226,
+  "pooled": 0.6279
+ },
+ "recall_relaxed_at_run": {
+  "per_type": {
+   "domain_dns": {
+    "found": 6,
+    "total": 7,
+    "recall": 0.8571
+   },
+   "ip": {
+    "found": 2,
+    "total": 2,
+    "recall": 1.0
+   },
+   "service": {
+    "found": 5,
+    "total": 5,
+    "recall": 1.0
+   },
+   "technology": {
+    "found": 6,
+    "total": 7,
+    "recall": 0.8571
+   },
+   "endpoint": {
+    "found": 125,
+    "total": 218,
+    "recall": 0.5734
+   },
+   "exposure": {
+    "found": 18,
+    "total": 29,
+    "recall": 0.6207
+   }
+  },
+  "macro": 0.818,
+  "pooled": 0.6045
+ },
+ "relaxed_found": {
+  "tier_total": 10,
+  "found": 8,
+  "items": [
+   "http://orders.example.lab:3000/dataerasure",
+   "http://orders.example.lab:3000/profile",
+   "http://orders.example.lab:3000/redirect",
+   "http://orders.example.lab:3000/rest/country-mapping",
+   "http://orders.example.lab:3000/rest/deluxe-membership",
+   "http://orders.example.lab:3000/rest/order-history",
+   "http://orders.example.lab:3000/rest/user/security-question",
+   "https://blog.example.lab/wp-admin/admin-ajax.php"
+  ]
+ },
+ "recompute_offline": {
+  "script": "scripts/p4_recompute_offline.py",
+  "relaxed_facts_source": "log_tai_dung",
+  "note": "strict: relaxed_exists + waf_protected trung tinh; GT {date}"
  }
 }

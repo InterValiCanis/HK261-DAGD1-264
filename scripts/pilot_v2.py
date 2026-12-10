@@ -159,7 +159,7 @@ def pilot(tid, seed):
     try:
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
-        sh(["docker", "run", "-d", "--name", "v2_prober", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+        sh(["docker", "run", "-d", "--name", "v2_prober", "--cap-drop", "NET_RAW", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "--network", "range_net", "--ip", PROBER_IP, "--dns", m["dns"]["ip"], PROBER, "sleep", "infinity"])
         res["network_internal"] = {n: json.loads(sh(["docker", "network", "inspect", n]).stdout)[0]["Internal"]
                                    for n in (gen.NETWORK_NAME, gen.BACKEND_NAME)}

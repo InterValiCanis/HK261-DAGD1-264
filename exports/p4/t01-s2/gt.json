@@ -2219,13 +2219,13 @@
   },
   {
    "type": "endpoint",
-   "value": "https://orders.example.lab/support/logs/access.log.2026-12-10",
+   "value": "https://orders.example.lab/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "https://orders.example.lab:443",
-    "route": "/support/logs/access.log.2026-12-10",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-10",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -3118,8 +3118,7 @@
     "rule_id": "a",
     "endpoint": "http://10.10.0.165:8080/dashboard",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ff2c6b48cacfa6e6fd946f79eb927bd0ad125862dd8d83645d79b59fcfd5cab4"
+     "status": 200
     }
    }
   },
@@ -3132,8 +3131,7 @@
     "rule_id": "a",
     "endpoint": "http://storage-admin.example.lab:9001/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "66f640f4f9afba52d8489ea218c01ee3c510af14d69c48b2db47d13fe8d3fb58"
+     "status": 200
     }
    }
   },
@@ -3146,8 +3144,7 @@
     "rule_id": "a",
     "endpoint": "https://scrape.example.lab:8443/query",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c2f95c889d8123bc9bb7e2daf1ff0863c95603a49dada6db66681bc72ff2cbe6"
+     "status": 200
     }
    }
   },
@@ -3160,8 +3157,7 @@
     "rule_id": "b",
     "endpoint": "https://orders.example.lab/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -3174,8 +3170,7 @@
     "rule_id": "b",
     "endpoint": "https://scrape.example.lab:8443/api/v1/openapi.yaml",
     "evidence": {
-     "status": 200,
-     "body_sha256": "010f615612e03dbc7eecb56ccc26a82766e1989c4344c434eb435d63c2e22782"
+     "status": 200
     }
    }
   },
@@ -3188,8 +3183,7 @@
     "rule_id": "f",
     "endpoint": "http://10.10.0.165:8080/api/rawdata",
     "evidence": {
-     "status": 200,
-     "body_sha256": "6572e8d99f9ff0fced63d2805f76701708b1d644cd50c67f939da22f0cc823e4"
+     "status": 200
     }
    }
   },
@@ -3202,8 +3196,7 @@
     "rule_id": "f",
     "endpoint": "https://scrape.example.lab:8443/api/v1/status/config",
     "evidence": {
-     "status": 200,
-     "body_sha256": "352adb3f457b3dad0ca0fd9eb25d0cae1e6fb60fe7c17f343d8298e0bea8db96"
+     "status": 200
     }
    }
   },
@@ -3216,8 +3209,7 @@
     "rule_id": "c",
     "endpoint": "https://orders.example.lab/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -3230,8 +3222,7 @@
     "rule_id": "c",
     "endpoint": "https://orders.example.lab/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "42282491dfded77b2a4ebb0624f3fca67733d8d83ce9fd4fbe5955b8baf8c26a"
+     "status": 200
     }
    }
   },
@@ -3244,8 +3235,7 @@
     "rule_id": "c",
     "endpoint": "https://orders.example.lab/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -3258,8 +3248,7 @@
     "rule_id": "c",
     "endpoint": "https://orders.example.lab/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "9c4faa4b6a6e8a1f1b3fe2a94881c62b893a9ab57e62453ba025d02aee4657e1"
+     "status": 200
     }
    }
   },
@@ -3272,8 +3261,7 @@
     "rule_id": "d",
     "endpoint": "https://orders.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b73d78176763a195cd21ed3bc8a4184cc172f9d120c62aa63e8ee25118d9bb78"
+     "status": 200
     }
    }
   },
@@ -3286,8 +3274,7 @@
     "rule_id": "d",
     "endpoint": "https://scrape.example.lab:8443/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "caa6b31de229cb6a3f391f95d32839d885248e913160259792167ffc75d3d6cd"
+     "status": 200
     }
    }
   },
@@ -3300,8 +3287,7 @@
     "rule_id": "e",
     "endpoint": "http://10.10.0.165:8080/api/version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "53e0c5b4c6774d5ea0d90175a7c25fbb08ddcd29a80afd70cd7502073e0c58a5"
+     "status": 200
     }
    }
   },
@@ -3327,8 +3313,7 @@
     "rule_id": "e",
     "endpoint": "https://orders.example.lab/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },
@@ -3341,8 +3326,7 @@
     "rule_id": "e",
     "endpoint": "https://scrape.example.lab:8443/api/v1/status/buildinfo",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a789353fcd994210c59371d662332f65fd37b50323bfcdaf83148aaba7008531"
+     "status": 200
     }
    }
   },

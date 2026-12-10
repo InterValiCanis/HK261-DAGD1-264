@@ -175,7 +175,8 @@ def sensor_services(network, et_open=False, names=("range_ids", "range_zeek"), s
     services["ids"] = {
         "image": _SURICATA, "container_name": names[0],
         "network_mode": "host",
-        "cap_add": ["NET_ADMIN", "NET_RAW", "SYS_NICE"],
+        # SYS_NICE bo (P9): Suricata khoi dong + bat goi khong can (exports/p4/diag/suricata_nice_check.json)
+        "cap_add": ["NET_ADMIN", "NET_RAW"],
         "volumes": ["./suricata/rules:/rules:ro", "./suricata/logs:/var/log/suricata"],
         "command": ["--pcap=any", "-S", "/rules/local.rules", "-l", "/var/log/suricata",
                     f"net {spec['network']}"],

@@ -11,7 +11,14 @@ Chi so (GT chinh: KHONG gom tang waf_protected):
   bao rieng (fp_empty_types).
   macro recall = (1/K_eff) * sum_{|GT_k|>0} TP_k/|GT_k|   (tinh tu gia tri chua lam tron)
   micro recall (= "pooled") = sum TP_k / sum |GT_k|
-  U_alpha = (1/K_eff) * sum_{|GT_k|>0} (TP_k - alpha*FP_k)/|GT_k|   (alpha = muc phat FP; co the < 0)
+  U_alpha = (1/K_eff) * sum_{|GT_k|>0} (TP_k - alpha*FP_k)/|GT_k|   (alpha = 1 chinh, alpha = 2 do nhay; co the < 0)
+Fact TRUNG TINH (khong TP, khong FP, khong vao n_facts/precision; dem rieng "neutral"):
+  - fact attacker khop muc GT thuoc tang BI LOAI: waf_protected (gt["waf_protected"]) va muc truyen qua `neutral`
+    (vd muc nhan U1-U3 khi bo khoi mau so) - va KHONG khop muc GT duoc tinh nao;
+  - che do strict: moi fact relaxed_exists cua attacker (relaxed_facts) - bo qua hoan toan.
+Hai che do (Q3, doi xung):
+  strict  : GT = gt.json (chinh); fact = fact 'exists' cua attacker; relaxed_exists TRUNG TINH.
+  relaxed : GT = gt_relaxed.json (chinh + tang relaxed); fact = fact 'exists' + relaxed_exists (deu duoc tinh).
 """
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
@@ -20,6 +27,7 @@ from v2.gt.routes import normalize_route, pattern_regex
 
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 ALPHAS = (1, 2)
+MODES = ("strict", "relaxed")
 
 
 def _ep_index(gt_facts):
@@ -69,13 +77,15 @@ def match(gt, facts):
 
 
 def summarize(counts, alphas=ALPHAS):
-    """counts: {type: (|GT_k|, TP_k, FP_k, so fact attacker khop)} -> bang tung loai + macro/micro/U_alpha.
-    Ham thuan (dung chung cho harness va test); khong chia cho 0 khi moi loai rong."""
+    """counts: {type: (|GT_k|, TP_k, FP_k, so fact attacker khop[, so fact trung tinh])} -> bang tung loai +
+    macro/micro/U_alpha. Ham thuan (dung chung cho harness va test); khong chia cho 0 khi moi loai rong."""
     per, fp_empty = {}, {}
     for t in TYPES:
-        tot, got, fp, matched = counts.get(t, (0, 0, 0, 0))
+        c = tuple(counts.get(t, (0, 0, 0, 0)))
+        tot, got, fp, matched = c[:4]
+        neutral = c[4] if len(c) > 4 else 0
         n = matched + fp
-        per[t] = {"total": tot, "found": got, "fp": fp, "n_facts": n,
+        per[t] = {"total": tot, "found": got, "fp": fp, "n_facts": n, "neutral": neutral,
                   "precision": round(matched / n, 4) if n else None,
                   "recall": round(got / tot, 4) if tot else None}
         if not tot:
@@ -92,24 +102,58 @@ def summarize(counts, alphas=ALPHAS):
             "fp_empty_types": fp_empty, "U": u}
 
 
-def recall(gt, facts, alphas=ALPHAS):
-    hits, by_type = match(gt, facts)
+def neutral_items(gt, extra=None):
+    """Muc GT thuoc tang bi loai (khong vao mau so): waf_protected + `extra` (danh sach fact GT, vd muc U1-U3)."""
+    return list(((gt.get("waf_protected") or {}).get("facts") or [])) + list(extra or [])
+
+
+def scored_facts(facts, relaxed_facts=None, mode="strict"):
+    """Fact attacker duoc cham theo che do: strict -> chi 'exists'; relaxed -> 'exists' + relaxed_exists."""
+    assert mode in MODES, mode
+    if mode == "strict" or not relaxed_facts:
+        return dict(facts)
+    out = dict(relaxed_facts)
+    out.update(facts)
+    return out
+
+
+def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=None):
+    """gt: gt.json (strict) / gt_relaxed.json (relaxed). facts / relaxed_facts: {(type, value): {"attrs"}}.
+    neutral: muc GT bi loai them (ngoai waf_protected). Tra (tom tat, hits, by_type)."""
+    fs = scored_facts(facts, relaxed_facts, mode)
+    hits, by_type = match(gt, fs)
+    nitems = neutral_items(gt, neutral)
+    nhits = match({"facts": nitems}, fs)[0] if nitems else {t: {} for t in TYPES}
     counts = {}
     for t in TYPES:
         matched = {a for vs in hits[t].values() for a in vs}
-        n = sum(1 for (ft, _) in facts if ft == t)
-        counts[t] = (len(by_type[t]), sum(1 for v in by_type[t] if hits[t].get(v)), n - len(matched), len(matched))
-    return summarize(counts, alphas), hits, by_type
+        neu = {a for vs in nhits[t].values() for a in vs} - matched
+        n = sum(1 for (ft, _) in fs if ft == t)
+        counts[t] = (len(by_type[t]), sum(1 for v in by_type[t] if hits[t].get(v)), n - len(matched) - len(neu),
+                     len(matched), len(neu))
+    r = summarize(counts, alphas)
+    r["mode"] = mode
+    r["n_relaxed_facts"] = len(relaxed_facts or {})
+    return r, hits, by_type
+
+
+def relaxed_found(rel_gt, main_gt, facts, relaxed_facts=None):
+    """So muc tang relaxed (co trong gt_relaxed, khong trong gt chinh) tim duoc o che do relaxed."""
+    main = {f["value"] for f in main_gt["facts"]}
+    _, hits, by_type = recall(rel_gt, facts, relaxed_facts=relaxed_facts, mode="relaxed")
+    tier = [v for t in TYPES for v in by_type[t] if v not in main]
+    found = sorted(v for t in TYPES for v in by_type[t] if v not in main and hits[t].get(v))
+    return {"tier_total": len(tier), "found": len(found), "items": found}
 
 
 def type_table_md(r):
     """Bang bao cao bat buoc: tung loai (|GT_k|, TP, FP, precision, recall) + macro (K_eff) + micro + U_alpha."""
-    md = ["| loai | GT | TP | FP | precision | recall |", "|---|---|---|---|---|---|"]
+    md = ["| loai | GT | TP | FP | trung tinh | precision | recall |", "|---|---|---|---|---|---|---|"]
     for t in TYPES:
         p = r["per_type"][t]
-        md.append(f"| {t} | {p['total']} | {p['found']} | {p.get('fp', '-')} | {p.get('precision', '-')} | "
-                  f"{p['recall'] if p['recall'] is not None else 'n/a (GT rong)'} |")
-    md.append(f"\nmacro recall (K_eff = {r.get('K_eff')}) = {r['macro']}; micro recall = {r.get('micro', r['pooled'])}; "
+        md.append(f"| {t} | {p['total']} | {p['found']} | {p.get('fp', '-')} | {p.get('neutral', 0)} | "
+                  f"{p.get('precision', '-')} | {p['recall'] if p['recall'] is not None else 'n/a (GT rong)'} |")
+    md.append(f"\n[{r.get('mode', 'strict')}] macro recall (K_eff = {r.get('K_eff')}) = {r['macro']}; micro recall = {r.get('micro', r['pooled'])}; "
               + "; ".join(f"U_a={a}: {v}" for a, v in (r.get("U") or {}).items()))
     if r.get("fp_empty_types"):
         md.append("FP tren loai GT rong (khong vao mau so): "

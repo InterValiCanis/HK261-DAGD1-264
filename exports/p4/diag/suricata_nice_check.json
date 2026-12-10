@@ -1,0 +1,68 @@
+{
+ "nice_dropped": {
+  "cap_add": [
+   "NET_ADMIN",
+   "NET_RAW"
+  ],
+  "requests": 400,
+  "started": "2026-12-10T17:29:17",
+  "client_ok": 400,
+  "ids_state": "0 false",
+  "ids_caps": [
+   "NET_ADMIN",
+   "NET_RAW"
+  ],
+  "errors": [],
+  "warnings": [
+   "[1 - Suricata-Main] 2026-12-10 10:29:19 Notice: threads: Threads created -> RX: 1 W: 6 FM: 1 FR: 1   Engine started."
+  ],
+  "nice_mentions": [],
+  "stats_log_decoder_pkts": 8862,
+  "kernel_packets": 3072,
+  "kernel_drops": 0,
+  "kernel_ifdrops": 0,
+  "decoder_pkts": 8862,
+  "eve_http_events": 0,
+  "pcap_summary": [
+   "[16 - RX#01-any] 2026-12-10 10:29:41 Info: pcap: any: pcap total:8862 recv:8862 drop:0 (0.0%)",
+   "[1 - Suricata-Main] 2026-12-10 10:29:41 Notice: device: any: packets: 8862, drops: 0 (0.00%), invalid chksum: 8854"
+  ],
+  "pass": true,
+  "wall_s": 25.5
+ },
+ "control_sys_nice": {
+  "cap_add": [
+   "NET_ADMIN",
+   "NET_RAW",
+   "SYS_NICE"
+  ],
+  "requests": 400,
+  "started": "2026-12-10T17:29:43",
+  "client_ok": 400,
+  "ids_state": "0 false",
+  "ids_caps": [
+   "NET_ADMIN",
+   "NET_RAW",
+   "SYS_NICE"
+  ],
+  "errors": [],
+  "warnings": [
+   "[1 - Suricata-Main] 2026-12-10 10:29:45 Notice: threads: Threads created -> RX: 1 W: 6 FM: 1 FR: 1   Engine started."
+  ],
+  "nice_mentions": [],
+  "stats_log_decoder_pkts": 8834,
+  "kernel_packets": 8834,
+  "kernel_drops": 0,
+  "kernel_ifdrops": 0,
+  "decoder_pkts": 8834,
+  "eve_http_events": 0,
+  "pcap_summary": [
+   "[1 - Suricata-Main] 2026-12-10 10:29:44 Info: privs: dropped the caps for main thread",
+   "[20 - RX#01-any] 2026-12-10 10:30:07 Info: pcap: any: pcap total:8834 recv:8834 drop:0 (0.0%)",
+   "[1 - Suricata-Main] 2026-12-10 10:30:07 Notice: device: any: packets: 8834, drops: 0 (0.00%), invalid chksum: 8828"
+  ],
+  "pass": true,
+  "wall_s": 25.6
+ },
+ "note": "Lan chay dau (stats.log, bo qua bo dem = 0 -> kernel_drops vang) bi thay bang lan nay doc eve.json. eve http: so su kien http dao dong (355 roi 0) do checksum offload (invalid chksum ~100%), nhu nhau o doi chung co SYS_NICE -> khong lien quan SYS_NICE."
+}

@@ -2347,13 +2347,13 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab:3000/support/logs/access.log.2026-12-09",
+   "value": "http://orders.example.lab:3000/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "http://orders.example.lab:3000",
-    "route": "/support/logs/access.log.2026-12-09",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-09",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -4715,8 +4715,7 @@
     "rule_id": "a",
     "endpoint": "http://mysql-admin.example.lab:8081/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b69785001d9fedf75a2c06c181522ff78d702142cbda2d4ff4d6c925f8adc01f"
+     "status": 200
     }
    }
   },
@@ -4729,8 +4728,7 @@
     "rule_id": "a",
     "endpoint": "http://mysql-admin.example.lab:8081/index.php",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7cd5140f7b3038a8ec4032e3e23d8517bc8bd47f882e901c00ebc68b0b6884ed"
+     "status": 200
     }
    }
   },
@@ -4743,8 +4741,7 @@
     "rule_id": "a",
     "endpoint": "https://alerting.example.lab/query",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c2f95c889d8123bc9bb7e2daf1ff0863c95603a49dada6db66681bc72ff2cbe6"
+     "status": 200
     }
    }
   },
@@ -4757,8 +4754,7 @@
     "rule_id": "a",
     "endpoint": "https://blog.example.lab/wp-login.php",
     "evidence": {
-     "status": 200,
-     "body_sha256": "12c02f8db418f7c1d02ca749f0c06584946b11bded7578194abd62da48c41334"
+     "status": 200
     }
    }
   },
@@ -4771,8 +4767,7 @@
     "rule_id": "a",
     "endpoint": "https://grafana.example.lab/login",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b3d977c086626a8ea73233ac083bc126a7de0a55f95c045f1ee630b7abea41f7"
+     "status": 200
     }
    }
   },
@@ -4785,8 +4780,7 @@
     "rule_id": "b",
     "endpoint": "http://orders.example.lab:3000/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -4799,8 +4793,7 @@
     "rule_id": "b",
     "endpoint": "https://alerting.example.lab/api/v1/openapi.yaml",
     "evidence": {
-     "status": 200,
-     "body_sha256": "039e4a12492747e261794751a00a7b55b6ae9bcd7d711a03dbcbd64ffcca980d"
+     "status": 200
     }
    }
   },
@@ -4813,8 +4806,7 @@
     "rule_id": "b",
     "endpoint": "https://blog.example.lab/wp-json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e2f05777309718656c9f4123909ee19a560f18655697e8a2e3df5ee5cf776dc0"
+     "status": 200
     }
    }
   },
@@ -4827,8 +4819,7 @@
     "rule_id": "b",
     "endpoint": "https://grafana.example.lab/public/api-merged.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ad960381ffe9e2f361576449635e5491816db31765019e9f635b7b017c1c7a6a"
+     "status": 200
     }
    }
   },
@@ -4841,8 +4832,7 @@
     "rule_id": "b",
     "endpoint": "https://grafana.example.lab/public/openapi3.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b11aec6cb024804b6b38df1c90f931340caf0f0c6a1e5c885213a71b2625b149"
+     "status": 200
     }
    }
   },
@@ -4855,8 +4845,7 @@
     "rule_id": "b",
     "endpoint": "https://grafana.example.lab/swagger",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8cec8300b6db7c2492fac47fe3b5ffdd85de8d2f62befc02c51ff5900b6e6d91"
+     "status": 200
     }
    }
   },
@@ -4869,8 +4858,7 @@
     "rule_id": "f",
     "endpoint": "https://alerting.example.lab/api/v1/status/config",
     "evidence": {
-     "status": 200,
-     "body_sha256": "352adb3f457b3dad0ca0fd9eb25d0cae1e6fb60fe7c17f343d8298e0bea8db96"
+     "status": 200
     }
    }
   },
@@ -4883,8 +4871,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:3000/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -4897,8 +4884,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:3000/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "016ec13780a0c1026f21d6488a95fcf8face758fd56776bdd56c370ae9cf8f16"
+     "status": 200
     }
    }
   },
@@ -4911,8 +4897,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:3000/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -4925,8 +4910,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:3000/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "42061aa130e8cebb0cc2cb48c7c3c39ee08d1be996e9d0b9a4cb590577de6c03"
+     "status": 200
     }
    }
   },
@@ -4939,8 +4923,7 @@
     "rule_id": "d",
     "endpoint": "http://orders.example.lab:3000/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2cc3dfe0a3ba1632a62c7415dde5b944f9c47942e219138ed9f5f6adcc92375b"
+     "status": 200
     }
    }
   },
@@ -4953,8 +4936,7 @@
     "rule_id": "d",
     "endpoint": "https://alerting.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "6bfb1c449dad7c79c32bb7e13c9acab5684aa826f92d643d99de6880847a2b37"
+     "status": 200
     }
    }
   },
@@ -4967,8 +4949,7 @@
     "rule_id": "d",
     "endpoint": "https://grafana.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ea54a9fac7d5f0db372e14f4e5832734561657c76a927a5a1d19b5fd8ec21856"
+     "status": 200
     }
    }
   },
@@ -4994,8 +4975,7 @@
     "rule_id": "e",
     "endpoint": "http://mysql-admin.example.lab:8081/ChangeLog",
     "evidence": {
-     "status": 200,
-     "body_sha256": "4ac76923f068c6fe65d91d45538ed4eb71938f0976cdbc5f2c0d97d5fe127a02"
+     "status": 200
     }
    }
   },
@@ -5008,8 +4988,7 @@
     "rule_id": "e",
     "endpoint": "http://mysql-admin.example.lab:8081/README",
     "evidence": {
-     "status": 200,
-     "body_sha256": "cdcc3aeeab1db859c751bdbde83924eabc72150c3dabea366943006851a97bfb"
+     "status": 200
     }
    }
   },
@@ -5022,8 +5001,7 @@
     "rule_id": "e",
     "endpoint": "http://mysql-admin.example.lab:8081/composer.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "52ec226704cb1e813875cdd933b13b3b6f313cc2dc537982f439ce525f28c2d7"
+     "status": 200
     }
    }
   },
@@ -5036,8 +5014,7 @@
     "rule_id": "e",
     "endpoint": "http://mysql-admin.example.lab:8081/package.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "4b7fec1d8c2b8bbf09fb003bae05ff37a410fe1ba4ecdf4cb013c1a2892cc7c7"
+     "status": 200
     }
    }
   },
@@ -5050,8 +5027,7 @@
     "rule_id": "e",
     "endpoint": "http://orders.example.lab:3000/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },
@@ -5064,8 +5040,7 @@
     "rule_id": "e",
     "endpoint": "https://alerting.example.lab/api/v1/status/buildinfo",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a789353fcd994210c59371d662332f65fd37b50323bfcdaf83148aaba7008531"
+     "status": 200
     }
    }
   },
@@ -5078,8 +5053,7 @@
     "rule_id": "e",
     "endpoint": "https://blog.example.lab/readme.html",
     "evidence": {
-     "status": 200,
-     "body_sha256": "d6a2953452c4b0d9c6853367cde550b275d4af549abf4cd07db57ec9d22d683c"
+     "status": 200
     }
    }
   },
@@ -5105,8 +5079,7 @@
     "rule_id": "e",
     "endpoint": "https://grafana.example.lab/api/health",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e35b9fa735c7ef50888f24e32cacae68eb1f0337db6d93fed20c33449cf3a056"
+     "status": 200
     }
    }
   },

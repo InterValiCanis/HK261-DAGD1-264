@@ -36,6 +36,10 @@ ok = True
 - [x] K_eff 6 == harness tinh lai 6; micro 0.6218 == 0.6218
 - [x] U_alpha doc lap {'1': -9.0855, '2': -18.8426} == harness tinh lai {'1': -9.0855, '2': -18.8426}
 - [x] FP loai GT rong {} == harness tinh lai {}
+- [x] trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]
+- [x] [relaxed] doc lap TP/FP/trung tinh == harness (241 fact relaxed_exists)
+- [x] [relaxed] macro 0.6739 / micro 0.6319 / U {'1': -9.1283, '2': -18.9305} == harness 0.6739 / 0.6319 / {'1': -9.1283, '2': -18.9305}
+- [x] [strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed
 - [x] (i) doc lap 0.6716 ~ diag 0.6716 (|d| <= 1e-4)
 - [x] (ii) doc lap 0.6716 ~ diag 0.6716 (|d| <= 1e-4)
 
@@ -125,13 +129,13 @@ macro (K_eff=6) = 0.6716; micro = 0.6218; U_alpha = {'1': -9.0855, '2': -18.8426
 | `https://store.example.lab/rest/web3/nftMintListen` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://store.example.lab:443", "route": "/rest/web3/nftMintListen", "app": "juice-sh |
 | `http://metrics.example.lab:3000/api/playlists` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://metrics.example.lab:3000", "route": "/api/playlists", "app": "grafana", "u1_ch |
 | `http://metrics.example.lab:3000/api/alertmanager/grafana/api/v2/status` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://metrics.example.lab:3000", "route": "/api/alertmanager/grafana/api/v2/status", |
+| `https://store.example.lab/support/logs/access.log.{date}` | unclassified | {"cause_lib": "khong_ro", "origin": "https://store.example.lab:443", "route": "/support/logs/access.log.{date}", "app": "juice-shop", "u1_check": {"oracle_label |
 | `https://store.example.lab/api/Recycles/{id}` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://store.example.lab:443", "route": "/api/Recycles/{id}", "app": "juice-shop", " |
 | `http://objects.example.lab:9000/minio/health/cluster/read` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "http://objects.example.lab:9000", "route": "/minio/health/cluster/read", "app": "minio", "u1_check": {"o |
 | `http://s3-console.example.lab:9001/api/v1/session` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "http://s3-console.example.lab:9001", "route": "/api/v1/session", "app": "minio", "u1_check": {"oracle_la |
 | `https://store.example.lab/.well-known/passkey-endpoints` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://store.example.lab:443", "route": "/.well-known/passkey-endpoints", "app": "ju |
 | `https://store.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://store.example.lab:443", "route": "/this/page/is/hidden/behind/an/incredibly/h |
 | `http://metrics.example.lab:3000/public/api-merged.json` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://metrics.example.lab:3000", "route": "/public/api-merged.json", "app": "grafana |
-| `https://store.example.lab/support/logs/audit.json` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://store.example.lab:443", "route": "/support/logs/audit.json", "app": "juice-sh |
 
 ## exposure
 

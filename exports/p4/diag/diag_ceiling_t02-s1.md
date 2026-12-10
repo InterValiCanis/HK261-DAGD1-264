@@ -6,6 +6,22 @@
 |---|---|---|---|---|---|---|---|---|
 | t02-s1 | 5/6 | 2/3 | 4/5 | 4/6 | 31/82 | 7/19 | 0.6189 | 0.438 |
 
+### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha
+
+**t02-s1**
+
+| loai | GT | TP | FP | trung tinh | precision | recall |
+|---|---|---|---|---|---|---|
+| domain_dns | 6 | 5 | 2 | 0 | 0.7143 | 0.8333 |
+| ip | 3 | 2 | 0 | 0 | 1.0 | 0.6667 |
+| service | 5 | 4 | 0 | 0 | 1.0 | 0.8 |
+| technology | 6 | 4 | 3 | 0 | 0.5714 | 0.6667 |
+| endpoint | 82 | 31 | 1731 | 0 | 0.0193 | 0.378 |
+| exposure | 19 | 7 | 591 | 0 | 0.015 | 0.3684 |
+
+[strict] macro recall (K_eff = 6) = 0.6189; micro recall = 0.438; U_a=1: -8.2225; U_a=2: -17.0639
+
+
 ## 3b Chi phi theo action (tong 8 bien the; n/muc tieu/don vi/fact moi/muc GT moi)
 
 | action | n | muc tieu | don vi | fact moi | GT moi | GT moi / 1k don vi |
@@ -27,11 +43,13 @@
 | openapi_probe | 9 | 9 | 54 | 0 | 0 | 0.0 |
 | js_link_extract | 5 | 5 | 123 | 0 | 0 | 0.0 |
 | crawl_deep | 9 | 9 | 124 | 111 | 5 | 40.32 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | - |
 | cd_generic | 9 | 9 | 42732 | 155 | 3 | 0.07 |
 | cd_api | 9 | 9 | 2655 | 1 | 0 | 0.0 |
 | cd_admin | 9 | 9 | 3717 | 0 | 0 | 0.0 |
 | cd_backup_config | 9 | 9 | 23112 | 269 | 4 | 0.17 |
 | cd_tech_specific | 6 | 6 | 3852 | 1764 | 13 | 3.37 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | - |
 | nuclei_tech | 9 | 9 | 5443 | 1 | 0 | 0.0 |
 | nuclei_exposure_info | 9 | 9 | 3290 | 0 | 0 | 0.0 |
 
@@ -48,9 +66,9 @@
 | t02-s1 | domain_dns | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | t02-s1 | ip | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | t02-s1 | service | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
-| t02-s1 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| t02-s1 | technology | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
 | t02-s1 | endpoint | 0 | 0 | 0 | 0 | 35 | 16 | 0 | 0 |
-| t02-s1 | exposure | 0 | 0 | 0 | 0 | 8 | 0 | 0 | 4 |
+| t02-s1 | exposure | 0 | 0 | 0 | 0 | 11 | 0 | 0 | 1 |
 
 ## 3e Recall kha dat
 
@@ -65,8 +83,8 @@
 | domain_dns | `db-admin.example.lab` | M1 | {"cause_lib": "ten_khong_co_trong_CT_pDNS_wordlist_vhost"} |
 | ip | `10.10.0.68` | M3 | {"cause_lib": "khong_ten_nao_phan_giai_toi_IP"} |
 | service | `10.10.0.68:8081/http` | M3 | {"cause_lib": "cong_khong_nam_trong_tap_quet"} |
-| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
-| technology | `phpmyadmin` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
+| technology | `phpmyadmin` | M3 | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": [{"rule": "M3_tech", "services": ["10.10.0.68:8081/http"], "origins_on_services": {}, "why": "khong action nhan dien cong nghe nao chay tren dich vu cua cong nghe"}]} |
 | endpoint | `http://db-admin.example.lab:8081/` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "http://db-admin.example.lab:8081", "route": "/", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": [], "lists_run_on_origin": [ |
 | endpoint | `http://db-admin.example.lab:8081/ChangeLog` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "http://db-admin.example.lab:8081", "route": "/ChangeLog", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": ["cd_generic", "cd_ |
 | endpoint | `http://db-admin.example.lab:8081/LICENSE` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "http://db-admin.example.lab:8081", "route": "/LICENSE", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": ["cd_generic"], "list |
@@ -121,14 +139,14 @@
 | exposure | `admin_login:http://db-admin.example.lab:8081/` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/"} |
 | exposure | `admin_login:http://db-admin.example.lab:8081/index.php` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/index.php"} |
 | exposure | `admin_login:http://digest.example.lab:8080/ghost` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://digest.example.lab:8080/ghost"} |
-| exposure | `api_docs:https://journal.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| exposure | `version_disclosure:http://db-admin.example.lab:8081#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
-| exposure | `version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| exposure | `api_docs:https://journal.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| exposure | `version_disclosure:http://db-admin.example.lab:8081#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://db-admin.example.lab:8081", "why": "khong action HTTP nao chay tren origin cua header"}]} |
+| exposure | `version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://db-admin.example.lab:8081", "why": "khong action HTTP nao chay tren origin cua header"}]} |
 | exposure | `version_disclosure:http://db-admin.example.lab:8081/ChangeLog` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/ChangeLog"} |
 | exposure | `version_disclosure:http://db-admin.example.lab:8081/README` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/README"} |
 | exposure | `version_disclosure:http://db-admin.example.lab:8081/composer.json` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/composer.json"} |
 | exposure | `version_disclosure:http://db-admin.example.lab:8081/package.json` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://db-admin.example.lab:8081/package.json"} |
-| exposure | `version_disclosure:http://digest.example.lab:8080#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| exposure | `version_disclosure:http://digest.example.lab:8080#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "http://digest.example.lab:8080", "why": "khong action HTTP nao chay tren origin cua header"}]} |
 | exposure | `version_disclosure:http://digest.example.lab:8080/ghost/api/admin/site` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://digest.example.lab:8080/ghost/api/admin/site"} |
 
 ## 3b chi tiet theo action
@@ -152,10 +170,12 @@
 | openapi_probe | 9 | 9 | 54 | 0 | 0 | 0 |
 | js_link_extract | 5 | 5 | 123 | 0 | 0 | 0 |
 | crawl_deep | 9 | 9 | 124 | 111 | 5 | 0 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | 0 |
 | cd_generic | 9 | 9 | 42732 | 155 | 3 | 0 |
 | cd_api | 9 | 9 | 2655 | 1 | 0 | 0 |
 | cd_admin | 9 | 9 | 3717 | 0 | 0 | 0 |
 | cd_backup_config | 9 | 9 | 23112 | 269 | 4 | 0 |
 | cd_tech_specific | 6 | 6 | 3852 | 1764 | 13 | 0 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | 0 |
 | nuclei_tech | 9 | 9 | 5443 | 1 | 0 | 0 |
 | nuclei_exposure_info | 9 | 9 | 3290 | 0 | 0 | 0 |

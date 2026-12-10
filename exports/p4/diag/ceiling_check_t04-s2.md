@@ -26,7 +26,7 @@ ok = True
 - [x] exposure: tong = tim thay + truot (29 = 18 + 11)
 - [x] exposure: truot = tong nhan (11 = 11), khong muc thieu nhan
 - [x] exposure: moi muc nhan trong diag deu la muc truot that
-- [x] macro doc lap (K_eff=6) 0.8227 ~ lib 0.8226 (|d| <= 1e-4)
+- [x] macro doc lap (K_eff=6) 0.8227 ~ lib 0.8227 (|d| <= 1e-4)
 - [x] domain_dns: FP doc lap 2 == harness tinh lai 2; precision 0.75 == 0.75
 - [x] ip: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0
 - [x] service: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0
@@ -36,8 +36,12 @@ ok = True
 - [x] K_eff 6 == harness tinh lai 6; micro 0.6279 == 0.6279
 - [x] U_alpha doc lap {'1': -11.5266, '2': -23.8759} == harness tinh lai {'1': -11.5266, '2': -23.8759}
 - [x] FP loai GT rong {} == harness tinh lai {}
-- [x] (i) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)
-- [x] (ii) doc lap 0.8227 ~ diag 0.8226 (|d| <= 1e-4)
+- [x] trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]
+- [x] [relaxed] doc lap TP/FP/trung tinh == harness (1722 fact relaxed_exists)
+- [x] [relaxed] macro 0.8242 / micro 0.6343 / U {'1': -12.6496, '2': -26.1235} == harness 0.8242 / 0.6343 / {'1': -12.6496, '2': -26.1235}
+- [x] [strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed
+- [x] (i) doc lap 0.8227 ~ diag 0.8227 (|d| <= 1e-4)
+- [x] (ii) doc lap 0.8227 ~ diag 0.8227 (|d| <= 1e-4)
 
 | loai | GT | TP | FP | precision | recall |
 |---|---|---|---|---|---|
@@ -125,11 +129,11 @@ macro (K_eff=6) = 0.8227; micro = 0.6279; U_alpha = {'1': -11.5266, '2': -23.875
 | `https://alerting.example.lab/api/v1/alertmanagers` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://alerting.example.lab:443", "route": "/api/v1/alertmanagers", "app": "promethe |
 | `https://blog.example.lab/wp-json/oembed/1.0` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://blog.example.lab:443", "route": "/wp-json/oembed/1.0", "app": "wordpress", "u |
 | `https://alerting.example.lab/federate` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://alerting.example.lab:443", "route": "/federate", "app": "prometheus", "u1_che |
-| `http://orders.example.lab:3000/support/logs/access.log.2026-12-09` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/support/logs/access.log.2026-12-09", "app |
 | `https://alerting.example.lab/api/v1/targets/metadata` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://alerting.example.lab:443", "route": "/api/v1/targets/metadata", "app": "prome |
 | `https://alerting.example.lab/api/v1/metadata` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://alerting.example.lab:443", "route": "/api/v1/metadata", "app": "prometheus",  |
 | `https://alerting.example.lab/api/v1/status/walreplay` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://alerting.example.lab:443", "route": "/api/v1/status/walreplay", "app": "prome |
 | `https://blog.example.lab/wp-json/wp/v2/tags` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://blog.example.lab:443", "route": "/wp-json/wp/v2/tags", "app": "wordpress", "u |
+| `http://orders.example.lab:3000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/this/page/is/hidden/behind/an/incredibly/ |
 
 ## exposure
 

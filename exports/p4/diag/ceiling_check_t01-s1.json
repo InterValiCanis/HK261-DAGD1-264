@@ -14,6 +14,7 @@
    "M4": 0,
    "fp": 2,
    "n_facts": 7,
+   "neutral": 0,
    "precision": 0.7143
   },
   "ip": {
@@ -29,6 +30,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 3,
+   "neutral": 0,
    "precision": 1.0
   },
   "service": {
@@ -44,6 +46,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 4,
+   "neutral": 0,
    "precision": 1.0
   },
   "technology": {
@@ -60,6 +63,7 @@
    "M4": 0,
    "fp": 1,
    "n_facts": 5,
+   "neutral": 0,
    "precision": 0.8
   },
   "endpoint": {
@@ -69,13 +73,15 @@
    "lib_found": 71,
    "lib_total": 117,
    "labels": {
-    "M2": 38,
-    "M3": 8
+    "M2": 37,
+    "M3": 8,
+    "unclassified": 1
    },
    "U": 0,
    "M4": 0,
    "fp": 3367,
    "n_facts": 3438,
+   "neutral": 0,
    "precision": 0.0207
   },
   "exposure": {
@@ -92,6 +98,7 @@
    "M4": 0,
    "fp": 469,
    "n_facts": 479,
+   "neutral": 0,
    "precision": 0.0209
   }
  },
@@ -103,6 +110,67 @@
   "2": -18.8426
  },
  "fp_empty_types": {},
+ "relaxed": {
+  "per_type": {
+   "domain_dns": {
+    "total": 7,
+    "found": 5,
+    "fp": 2,
+    "n_facts": 7,
+    "neutral": 0,
+    "precision": 0.7143
+   },
+   "ip": {
+    "total": 4,
+    "found": 3,
+    "fp": 0,
+    "n_facts": 3,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "service": {
+    "total": 6,
+    "found": 4,
+    "fp": 0,
+    "n_facts": 4,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "technology": {
+    "total": 6,
+    "found": 4,
+    "fp": 1,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 0.8
+   },
+   "endpoint": {
+    "total": 124,
+    "found": 77,
+    "fp": 3602,
+    "n_facts": 3679,
+    "neutral": 0,
+    "precision": 0.0209
+   },
+   "exposure": {
+    "total": 16,
+    "found": 10,
+    "fp": 469,
+    "n_facts": 479,
+    "neutral": 0,
+    "precision": 0.0209
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.6739,
+  "micro": 0.6319,
+  "U": {
+   "1": -9.1283,
+   "2": -18.9305
+  },
+  "fp_empty_types": {},
+  "n_relaxed_facts": 241
+ },
  "checks": [
   {
    "check": "domain_dns: doc lap 5/7 == lib 5/7",
@@ -238,6 +306,22 @@
   },
   {
    "check": "FP loai GT rong {} == harness tinh lai {}",
+   "ok": true
+  },
+  {
+   "check": "trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] doc lap TP/FP/trung tinh == harness (241 fact relaxed_exists)",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] macro 0.6739 / micro 0.6319 / U {'1': -9.1283, '2': -18.9305} == harness 0.6739 / 0.6319 / {'1': -9.1283, '2': -18.9305}",
+   "ok": true
+  },
+  {
+   "check": "[strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed",
    "ok": true
   },
   {
@@ -582,6 +666,39 @@
      }
     },
     {
+     "gt": "https://store.example.lab/support/logs/access.log.{date}",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "khong_ro",
+      "origin": "https://store.example.lab:443",
+      "route": "/support/logs/access.log.{date}",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "u3_candidate": true,
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "U3",
+        "why": "vong 0 khong luu than phan hoi -> khong chung minh duoc 'khong gia tri nao'"
+       }
+      ]
+     }
+    },
+    {
      "gt": "https://store.example.lab/api/Recycles/{id}",
      "label": "M2",
      "evidence": {
@@ -728,34 +845,6 @@
        "cd_backup_config",
        "cd_generic",
        "tech_php"
-      ],
-      "m2": [
-       "crawl_deep"
-      ]
-     }
-    },
-    {
-     "gt": "https://store.example.lab/support/logs/audit.json",
-     "label": "M2",
-     "evidence": {
-      "cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec",
-      "origin": "https://store.example.lab:443",
-      "route": "/support/logs/audit.json",
-      "app": "juice-shop",
-      "u1_check": {
-       "oracle_label": "exists",
-       "status": 200,
-       "fails_U1": true
-      },
-      "attacker_status": null,
-      "attacker_status_direct": null,
-      "in_wordlists": [],
-      "lists_run_on_origin": [
-       "cd_admin",
-       "cd_api",
-       "cd_backup_config",
-       "cd_generic",
-       "tech_node"
       ],
       "m2": [
        "crawl_deep"

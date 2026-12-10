@@ -44,7 +44,7 @@ class Oracle:
 
     def __enter__(self):
         sh(["docker", "rm", "-f", NAME], check=False)
-        sh(["docker", "run", "-d", "--name", NAME, "--network", self.slot.net, "--ip", ORACLE_IP,
+        sh(["docker", "run", "-d", "--name", NAME, "--network", self.slot.net, "--ip", ORACLE_IP, "--cap-drop", "NET_RAW",
             "--dns", self.m["dns"]["ip"], "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "-v", self.odir + ":/o", IMAGE, "sleep", "infinity"])
         sh(["docker", "network", "connect", self.slot.backend, NAME])
@@ -238,7 +238,7 @@ def run(build_dir):
             c, r = v["cand"], v["resp"] or {}
             keep = v["verdict"] == "exists"
             tier = ("waf_protected" if v.get("via_backend") else "main") if keep else \
-                ("relaxed" if v["verdict"] == "error" and A.is_relaxed(A.Label("error", v.get("detail") or ""))
+                ("relaxed" if A.is_relaxed(A.Label(v["verdict"], v.get("detail") or ""))
                  and not v.get("via_backend") else None)
             _audit(af, kind="endpoint", action=("add" if c.get("from_listing") else "keep") if keep else "drop",
                    url=_url(c["origin"], c["path"]), route=c["route"], verdict=v["verdict"], detail=v.get("detail"),

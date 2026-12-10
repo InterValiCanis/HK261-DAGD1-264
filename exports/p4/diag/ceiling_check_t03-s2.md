@@ -36,6 +36,10 @@ ok = True
 - [x] K_eff 6 == harness tinh lai 6; micro 0.4691 == 0.4691
 - [x] U_alpha doc lap {'1': 0.2913, '2': -0.1509} == harness tinh lai {'1': 0.2913, '2': -0.1509}
 - [x] FP loai GT rong {} == harness tinh lai {}
+- [x] trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]
+- [x] [relaxed] doc lap TP/FP/trung tinh == harness (487 fact relaxed_exists)
+- [x] [relaxed] macro 0.7363 / micro 0.4804 / U {'1': -0.1861, '2': -1.1086} == harness 0.7363 / 0.4804 / {'1': -0.1861, '2': -1.1086}
+- [x] [strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed
 - [x] (i) doc lap 0.7535 ~ diag 0.7535 (|d| <= 1e-4)
 - [x] (ii) doc lap 0.7535 ~ diag 0.7535 (|d| <= 1e-4)
 
@@ -122,6 +126,7 @@ macro (K_eff=6) = 0.7336; micro = 0.4691; U_alpha = {'1': 0.2913, '2': -0.1509};
 |---|---|---|
 | `http://tsdb.example.lab:9090/-/quit` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://tsdb.example.lab:9090", "route": "/-/quit", "app": "prometheus", "u1_check": { |
 | `http://tsdb.example.lab:9090/api/v1/status/walreplay` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://tsdb.example.lab:9090", "route": "/api/v1/status/walreplay", "app": "prometheu |
+| `http://shop.example.lab:3000/support/logs/access.log.{date}` | unclassified | {"cause_lib": "khong_ro", "origin": "http://shop.example.lab:3000", "route": "/support/logs/access.log.{date}", "app": "juice-shop", "u1_check": {"oracle_label" |
 | `https://grafana.example.lab/healthz` | U2 | {"cause_lib": "da_hoi_nhung_nhan_blocked", "origin": "https://grafana.example.lab:443", "route": "/healthz", "app": "grafana", "u1_check": {"oracle_label": "exi |
 | `http://tsdb.example.lab:9090/api/v1/targets` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://tsdb.example.lab:9090", "route": "/api/v1/targets", "app": "prometheus", "u1_c |
 | `http://shop.example.lab:3000/rest/products/{id}/reviews` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://shop.example.lab:3000", "route": "/rest/products/{id}/reviews", "app": "juice- |
@@ -129,7 +134,6 @@ macro (K_eff=6) = 0.7336; micro = 0.4691; U_alpha = {'1': 0.2913, '2': -0.1509};
 | `http://objects-admin.example.lab/api/v1/buckets` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://objects-admin.example.lab:80", "route": "/api/v1/buckets", "app": "minio", "u1 |
 | `http://tsdb.example.lab:9090/-/healthy` | M1 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://tsdb.example.lab:9090", "route": "/-/healthy", "app": "prometheus", "u1_check" |
 | `https://grafana.example.lab/api/search` | U2 | {"cause_lib": "da_hoi_nhung_nhan_blocked", "origin": "https://grafana.example.lab:443", "route": "/api/search", "app": "grafana", "u1_check": {"oracle_label": " |
-| `https://grafana.example.lab/api/frontend/settings` | U2 | {"cause_lib": "da_hoi_nhung_nhan_blocked", "origin": "https://grafana.example.lab:443", "route": "/api/frontend/settings", "app": "grafana", "u1_check": {"oracl |
 
 ## exposure
 

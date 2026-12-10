@@ -23,7 +23,7 @@ from reconf.lib import score as SC  # noqa: E402
 ANCHORS = os.path.join(ROOT, "anchors", "audit_anchors.jsonl")
 FIELDS = ["variant", "mode", "commit", "manifest_sha256", "run_manifest_sha256", "library_config_sha256",
           "nuclei_allowlist_sha256", "audit_anchor_head", "audit_verified", "K_eff", "macro", "micro", "U_a1", "U_a2",
-          "C_lib", "wall_s", "effective_rate_issue", "decide_s", "issue_s", "worker_net_max_1s", "nuclei_net_max_1s"]
+          "macro_relaxed", "U_relaxed_a1", "relaxed_found", "relaxed_source", "C_lib", "wall_s", "effective_rate_issue", "decide_s", "issue_s", "worker_net_max_1s", "nuclei_net_max_1s"]
 
 
 def sha256_file(p):
@@ -66,7 +66,23 @@ def row_for(edir, anchors=ANCHORS, mp=None):
     if os.path.exists(gp) and os.path.exists(fp):
         inputs[gp], inputs[fp] = sha256_file(gp), sha256_file(fp)
         gt, facts = json.load(open(gp, encoding="utf-8")), json.load(open(fp, encoding="utf-8"))
-        met = SC.recall(gt, {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts})[0]
+        fd = {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts}
+        rp, ap_r = os.path.join(edir, "gt_relaxed.json"), os.path.join(edir, "attacker_relaxed.json")
+        rd, rsrc = {}, "khong_co"
+        if os.path.exists(ap_r):
+            inputs[ap_r] = sha256_file(ap_r)
+            rl = json.load(open(ap_r, encoding="utf-8"))
+            rd = {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in rl}
+            rsrc = "log_tai_dung" if any((f.get("attrs") or {}).get("reconstructed_from") for f in rl) else "run"
+        met = SC.recall(gt, fd, relaxed_facts=rd, mode="strict")[0]
+        if os.path.exists(rp):
+            inputs[rp] = sha256_file(rp)
+            rgt = json.load(open(rp, encoding="utf-8"))
+            rmet = SC.recall(rgt, fd, relaxed_facts=rd, mode="relaxed")[0]
+            rf = SC.relaxed_found(rgt, gt, fd, rd)
+            met.update({"macro_relaxed": rmet["macro"], "U_relaxed_a1": rmet["U"]["1"],
+                        "relaxed_found": f"{rf['found']}/{rf['tier_total']}",
+                        "relaxed_source": rsrc})
     anc = man.get("audit_anchor") or lr.get("audit_anchor") or {}
     ver = "khong_co"
     ap = os.path.join(edir, "lib_audit.jsonl")
@@ -83,6 +99,8 @@ def row_for(edir, anchors=ANCHORS, mp=None):
            "audit_anchor_head": anc.get("head", ""), "audit_verified": ver,
            "K_eff": met.get("K_eff", ""), "macro": met.get("macro", ""), "micro": met.get("micro", ""),
            "U_a1": (met.get("U") or {}).get("1", ""), "U_a2": (met.get("U") or {}).get("2", ""),
+           "macro_relaxed": met.get("macro_relaxed", ""), "U_relaxed_a1": met.get("U_relaxed_a1", ""),
+           "relaxed_found": met.get("relaxed_found", ""), "relaxed_source": met.get("relaxed_source", ""),
            "C_lib": lr.get("C_lib_actual", ""), "wall_s": lr.get("wall_s", ""),
            "effective_rate_issue": tm.get("effective_rate_issue", ""), "decide_s": tm.get("decide_s", ""),
            "issue_s": tm.get("issue_s", ""), "worker_net_max_1s": rc.get("worker_net_max_1s", ""),

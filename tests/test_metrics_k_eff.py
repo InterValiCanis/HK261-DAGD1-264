@@ -31,7 +31,7 @@ def both(gt_facts, facts):
     h = SC.recall(gt, {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts})[0]
     g, hits = CC.independent_hits(gt, facts)
     per = {t: {"total": len(g[t]), "found": len(hits[t])} for t in SC.TYPES}
-    for t, (fp, ok) in CC.independent_fp(gt, facts).items():
+    for t, (fp, ok, _) in CC.independent_fp(gt, facts).items():
         per[t]["fp"] = fp
     return h, CC.independent_metrics(per)
 
@@ -41,7 +41,8 @@ def test_empty_type_with_one_fp_no_division_error_and_not_in_denominator():
     facts = [{"type": "domain_dns", "value": "a.example.lab"}, {"type": "ip", "value": "10.10.0.9"}]
     h, ind = both(gt, facts)
     assert h["K_eff"] == ind["K_eff"] == 1
-    assert h["per_type"]["ip"] == {"total": 0, "found": 0, "fp": 1, "n_facts": 1, "precision": 0.0, "recall": None}
+    assert h["per_type"]["ip"] == {"total": 0, "found": 0, "fp": 1, "n_facts": 1, "neutral": 0, "precision": 0.0,
+                                     "recall": None}
     assert h["fp_empty_types"]["ip"] == ind["fp_empty_types"]["ip"] == 1
     assert h["macro"] == ind["macro"] == 1.0                 # chi domain_dns; ip rong KHONG duoc tinh = 1 hay 0
     assert h["micro"] == ind["micro"] == 1.0

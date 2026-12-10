@@ -39,6 +39,8 @@ CT_HOST = "ct." + PASSIVE_DOMAIN
 CT_PATH = "/api/v1/certs.json"
 PDNS_HOST = "pdns." + PASSIVE_DOMAIN
 PDNS_PATH = "/api/v1/pdns.json"
+# P9 (capability): moi container cua range tru attacker (naabu SYN) va cam bien bo NET_RAW
+CAP_DROP_LAB = ("NET_RAW",)
 NETWORK_NAME = Slot(0).net               # ten khe 0; khe k: reconf.lib.slot (render_compose doc slot_of(m))
 BACKEND_NAME = Slot(0).backend
 BACKEND_SUBNET = Slot(0).backend_subnet
@@ -559,15 +561,17 @@ def render_compose(m, out, sec, et_open, mode="full"):
     sl = slot_of(m)
     dns_ip = m["dns"]["ip"]
     svcs = {"dns": {"image": v1._COREDNS, "container_name": sl.c("dns"), "command": ["-conf", "/etc/coredns/Corefile"],
-                    "volumes": ["./dns:/etc/coredns:ro"], "networks": {sl.net: {"ipv4_address": dns_ip}}}}
+                    "volumes": ["./dns:/etc/coredns:ro"], "networks": {sl.net: {"ipv4_address": dns_ip}},
+                    "cap_drop": list(CAP_DROP_LAB)}}
     svcs.update(v1.sensor_services(m["network"]["target_cidr"], et_open, names=(sl.ids, sl.zeek),
                                    **sensors_for(m, mode)))
 
     def base(name, image, net, ip, extra_backend_ip=None):
         # core=1: tat core dump qua pipe cua WSL (moi lan Juice crash ghi ~3 GB vao %LOCALAPPDATA%\Temp\wsl-crashes
         # tren C:; da thu: mac dinh -> co dump, --ulimit core=1 -> khong)
+        # P9: muc tieu/proxy/sidecar/nguon thu dong KHONG can socket tho -> bo NET_RAW (mac dinh Docker)
         s = {"image": image, "container_name": name, "restart": "no", "networks": _nets(m, net, ip, extra_backend_ip),
-             "ulimits": {"core": 1}}
+             "ulimits": {"core": 1}, "cap_drop": list(CAP_DROP_LAB)}
         if net == "front":
             s["dns"] = [dns_ip]
         return s

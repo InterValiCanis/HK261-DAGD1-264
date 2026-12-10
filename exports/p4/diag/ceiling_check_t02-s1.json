@@ -14,6 +14,7 @@
    "M4": 0,
    "fp": 2,
    "n_facts": 7,
+   "neutral": 0,
    "precision": 0.7143
   },
   "ip": {
@@ -29,6 +30,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 2,
+   "neutral": 0,
    "precision": 1.0
   },
   "service": {
@@ -44,6 +46,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 4,
+   "neutral": 0,
    "precision": 1.0
   },
   "technology": {
@@ -60,6 +63,7 @@
    "M4": 0,
    "fp": 3,
    "n_facts": 7,
+   "neutral": 0,
    "precision": 0.5714
   },
   "endpoint": {
@@ -76,6 +80,7 @@
    "M4": 0,
    "fp": 1731,
    "n_facts": 1765,
+   "neutral": 0,
    "precision": 0.0193
   },
   "exposure": {
@@ -92,6 +97,7 @@
    "M4": 0,
    "fp": 591,
    "n_facts": 600,
+   "neutral": 0,
    "precision": 0.015
   }
  },
@@ -103,6 +109,67 @@
   "2": -17.0639
  },
  "fp_empty_types": {},
+ "relaxed": {
+  "per_type": {
+   "domain_dns": {
+    "total": 6,
+    "found": 5,
+    "fp": 2,
+    "n_facts": 7,
+    "neutral": 0,
+    "precision": 0.7143
+   },
+   "ip": {
+    "total": 3,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "service": {
+    "total": 5,
+    "found": 4,
+    "fp": 0,
+    "n_facts": 4,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "technology": {
+    "total": 6,
+    "found": 4,
+    "fp": 3,
+    "n_facts": 7,
+    "neutral": 0,
+    "precision": 0.5714
+   },
+   "endpoint": {
+    "total": 83,
+    "found": 32,
+    "fp": 1860,
+    "n_facts": 1895,
+    "neutral": 0,
+    "precision": 0.0185
+   },
+   "exposure": {
+    "total": 19,
+    "found": 7,
+    "fp": 591,
+    "n_facts": 600,
+    "neutral": 0,
+    "precision": 0.015
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.6201,
+  "micro": 0.4426,
+  "U": {
+   "1": -8.4379,
+   "2": -17.496
+  },
+  "fp_empty_types": {},
+  "n_relaxed_facts": 130
+ },
  "checks": [
   {
    "check": "domain_dns: doc lap 5/6 == lib 5/6",
@@ -238,6 +305,22 @@
   },
   {
    "check": "FP loai GT rong {} == harness tinh lai {}",
+   "ok": true
+  },
+  {
+   "check": "trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] doc lap TP/FP/trung tinh == harness (130 fact relaxed_exists)",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] macro 0.6201 / micro 0.4426 / U {'1': -8.4379, '2': -17.496} == harness 0.6201 / 0.4426 / {'1': -8.4379, '2': -17.496}",
+   "ok": true
+  },
+  {
+   "check": "[strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed",
    "ok": true
   },
   {

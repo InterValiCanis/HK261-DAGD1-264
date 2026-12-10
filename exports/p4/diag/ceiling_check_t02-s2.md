@@ -36,6 +36,10 @@ ok = True
 - [x] K_eff 6 == harness tinh lai 6; micro 0.6289 == 0.6289
 - [x] U_alpha doc lap {'1': -284.1392, '2': -569.1213} == harness tinh lai {'1': -284.1392, '2': -569.1213}
 - [x] FP loai GT rong {} == harness tinh lai {}
+- [x] trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]
+- [x] [relaxed] doc lap TP/FP/trung tinh == harness (65 fact relaxed_exists)
+- [x] [relaxed] macro 0.8442 / micro 0.6327 / U {'1': -283.5471, '2': -567.9383} == harness 0.8442 / 0.6327 / {'1': -283.5471, '2': -567.9383}
+- [x] [strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed
 - [x] (i) doc lap 0.8429 ~ diag 0.8429 (|d| <= 1e-4)
 - [x] (ii) doc lap 0.8429 ~ diag 0.8429 (|d| <= 1e-4)
 

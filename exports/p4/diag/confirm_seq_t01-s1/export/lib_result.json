@@ -566,74 +566,140 @@
  "recall_main": {
   "per_type": {
    "domain_dns": {
-    "found": 5,
     "total": 7,
+    "found": 5,
+    "fp": 2,
+    "n_facts": 7,
+    "neutral": 0,
+    "precision": 0.7143,
     "recall": 0.7143
    },
    "ip": {
-    "found": 3,
     "total": 4,
+    "found": 3,
+    "fp": 0,
+    "n_facts": 3,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 0.75
    },
    "service": {
-    "found": 4,
     "total": 6,
+    "found": 4,
+    "fp": 0,
+    "n_facts": 4,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 0.6667
    },
    "technology": {
-    "found": 4,
     "total": 6,
+    "found": 4,
+    "fp": 1,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 0.8,
     "recall": 0.6667
    },
    "endpoint": {
-    "found": 71,
     "total": 117,
+    "found": 71,
+    "fp": 3367,
+    "n_facts": 3438,
+    "neutral": 0,
+    "precision": 0.0207,
     "recall": 0.6068
    },
    "exposure": {
-    "found": 10,
     "total": 16,
+    "found": 10,
+    "fp": 469,
+    "n_facts": 479,
+    "neutral": 0,
+    "precision": 0.0209,
     "recall": 0.625
    }
   },
+  "K_eff": 6,
   "macro": 0.6716,
-  "pooled": 0.6218
+  "pooled": 0.6218,
+  "micro": 0.6218,
+  "fp_empty_types": {},
+  "U": {
+   "1": -9.0855,
+   "2": -18.8426
+  },
+  "mode": "strict",
+  "n_relaxed_facts": 0
  },
  "recall_relaxed": {
   "per_type": {
    "domain_dns": {
-    "found": 5,
     "total": 7,
+    "found": 5,
+    "fp": 2,
+    "n_facts": 7,
+    "neutral": 0,
+    "precision": 0.7143,
     "recall": 0.7143
    },
    "ip": {
-    "found": 3,
     "total": 4,
+    "found": 3,
+    "fp": 0,
+    "n_facts": 3,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 0.75
    },
    "service": {
-    "found": 4,
     "total": 6,
+    "found": 4,
+    "fp": 0,
+    "n_facts": 4,
+    "neutral": 0,
+    "precision": 1.0,
     "recall": 0.6667
    },
    "technology": {
-    "found": 4,
     "total": 6,
+    "found": 4,
+    "fp": 1,
+    "n_facts": 5,
+    "neutral": 0,
+    "precision": 0.8,
     "recall": 0.6667
    },
    "endpoint": {
-    "found": 71,
     "total": 124,
+    "found": 71,
+    "fp": 3367,
+    "n_facts": 3438,
+    "neutral": 0,
+    "precision": 0.0207,
     "recall": 0.5726
    },
    "exposure": {
-    "found": 10,
     "total": 16,
+    "found": 10,
+    "fp": 469,
+    "n_facts": 479,
+    "neutral": 0,
+    "precision": 0.0209,
     "recall": 0.625
    }
   },
+  "K_eff": 6,
   "macro": 0.6659,
-  "pooled": 0.5951
+  "pooled": 0.5951,
+  "micro": 0.5951,
+  "fp_empty_types": {},
+  "U": {
+   "1": -8.8205,
+   "2": -18.3068
+  },
+  "mode": "relaxed",
+  "n_relaxed_facts": 0
  },
  "unreachable_main": {
   "domain_dns": {
@@ -1053,5 +1119,87 @@
    "exit_code": 0,
    "status": "running"
   }
+ },
+ "recall_main_at_run": {
+  "per_type": {
+   "domain_dns": {
+    "found": 5,
+    "total": 7,
+    "recall": 0.7143
+   },
+   "ip": {
+    "found": 3,
+    "total": 4,
+    "recall": 0.75
+   },
+   "service": {
+    "found": 4,
+    "total": 6,
+    "recall": 0.6667
+   },
+   "technology": {
+    "found": 4,
+    "total": 6,
+    "recall": 0.6667
+   },
+   "endpoint": {
+    "found": 71,
+    "total": 117,
+    "recall": 0.6068
+   },
+   "exposure": {
+    "found": 10,
+    "total": 16,
+    "recall": 0.625
+   }
+  },
+  "macro": 0.6716,
+  "pooled": 0.6218
+ },
+ "recall_relaxed_at_run": {
+  "per_type": {
+   "domain_dns": {
+    "found": 5,
+    "total": 7,
+    "recall": 0.7143
+   },
+   "ip": {
+    "found": 3,
+    "total": 4,
+    "recall": 0.75
+   },
+   "service": {
+    "found": 4,
+    "total": 6,
+    "recall": 0.6667
+   },
+   "technology": {
+    "found": 4,
+    "total": 6,
+    "recall": 0.6667
+   },
+   "endpoint": {
+    "found": 71,
+    "total": 124,
+    "recall": 0.5726
+   },
+   "exposure": {
+    "found": 10,
+    "total": 16,
+    "recall": 0.625
+   }
+  },
+  "macro": 0.6659,
+  "pooled": 0.5951
+ },
+ "relaxed_found": {
+  "tier_total": 7,
+  "found": 0,
+  "items": []
+ },
+ "recompute_offline": {
+  "script": "scripts/p4_recompute_offline.py",
+  "relaxed_facts_source": "khong_co",
+  "note": "strict: relaxed_exists + waf_protected trung tinh; GT {date}"
  }
 }

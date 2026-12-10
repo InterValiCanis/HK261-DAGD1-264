@@ -359,7 +359,9 @@ def apply_rules(d, labels):
             x["label"] = lab
 
 
-def recall_adj(gt, hits, labels, drop):
+def recall_adj(gt, hits, labels, drop, fdict=None):
+    """Recall kha dat: bo muc nhan `drop` khoi mau so. Co fdict -> them U_alpha/FP, muc bi bo la TRUNG TINH
+    (fact attacker khop chung khong la FP)."""
     per = {}
     dropped = {(x["type"], x["value"]) for x in labels if x["label"] in drop}
     for t in TYPES:
@@ -371,7 +373,15 @@ def recall_adj(gt, hits, labels, drop):
     return {"per_type": per, "K_eff": len(eff),
             "macro": round(sum(x["found"] / x["total"] for x in eff) / len(eff), 4) if eff else None,
             "pooled": round(fo / to, 4) if to else None, "micro": round(fo / to, 4) if to else None,
-            "dropped": len(dropped)}
+            "dropped": len(dropped), **(_u_adj(gt, dropped, fdict) if fdict is not None else {})}
+
+
+def _u_adj(gt, dropped, fdict):
+    kept = [f for f in gt["facts"] if (f["type"], f["value"]) not in dropped]
+    gone = [f for f in gt["facts"] if (f["type"], f["value"]) in dropped]
+    r = SC.recall({**gt, "facts": kept}, fdict, neutral=gone)[0]
+    return {"U": r["U"], "fp": {t: r["per_type"][t]["fp"] for t in TYPES},
+            "neutral": {t: r["per_type"][t]["neutral"] for t in TYPES}}
 
 
 def main(tag, only=None):
@@ -398,8 +408,8 @@ def main(tag, only=None):
              "fake_hosts": fake_hosts(d),
              "labels_table": {t: dict(c) for t, c in tab.items()},
              "labels_total": dict(Counter(x["label"] for x in labels)),
-             "recall_i_drop_U": recall_adj(d["gt"], hits, labels, {"U1", "U2", "U3"}),
-             "recall_ii_drop_U_M4": recall_adj(d["gt"], hits, labels, {"U1", "U2", "U3", "M4"}),
+             "recall_i_drop_U": recall_adj(d["gt"], hits, labels, {"U1", "U2", "U3"}, d["fdict"]),
+             "recall_ii_drop_U_M4": recall_adj(d["gt"], hits, labels, {"U1", "U2", "U3", "M4"}, d["fdict"]),
              "u3_candidates": sum(1 for x in labels if x["evidence"].get("u3_candidate")),
              "restarts": d["restarts"],
              "C_lib_actual": d["lr"]["C_lib_actual"], "items": labels}

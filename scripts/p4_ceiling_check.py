@@ -21,10 +21,19 @@ U, M4 = {"U1", "U2", "U3"}, {"M4"}
 _NUM = re.compile(r"^(\d+|[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}|[0-9a-fA-F]{24,})$")
 
 
+# DAC TA ngay (viet lai doc lap): nam 19xx|20xx + thang hop le + ngay hop le, phan cach '-', '_', '.' giong nhau
+# hoac lien (8 chu so), khong dinh chu so ke ben -> '{date}'.
+_YMD = re.compile(r"(?<![0-9])(19|20)[0-9][0-9]([-_.]?)(0[1-9]|1[012])\2(0[1-9]|[12][0-9]|3[01])(?![0-9])")
+
+
+def _seg(s):
+    return "{id}" if _NUM.match(s) else _YMD.sub("{date}", s)
+
+
 def norm_path(p):
-    """Chuan hoa doc lap: bo query, doan so/uuid/hex dai -> {id}, bo '/' cuoi (tru '/')."""
+    """Chuan hoa doc lap: bo query, doan so/uuid/hex dai -> {id}, ngay -> {date}, bo '/' cuoi (tru '/')."""
     p = urlsplit(p if p.startswith("/") else "/" + p).path or "/"
-    segs = ["{id}" if _NUM.match(s) else s for s in p.split("/")]
+    segs = [_seg(s) for s in p.split("/")]
     p = "/".join(segs)
     return p.rstrip("/") or "/"
 
@@ -127,11 +136,10 @@ def independent_hits(gt, facts):
     return g, hits
 
 
-def independent_fp(gt, facts):
-    """Moi fact attacker (loai trong TYPES) co khop muc GT nao cung loai khong (luat doc lap nhu independent_hits).
-    -> {loai: (FP, so fact khop)}. Fact khop cung muc GT nhieu lan khong la FP."""
+def _matcher(items):
+    """Ham doc lap: fact attacker -> co khop muc nao trong `items` (fact GT) khong (luat nhu independent_hits)."""
     g = defaultdict(dict)
-    for f in gt["facts"]:
+    for f in items:
         g[f["type"]][f["value"]] = f
     eps = [(f["attributes"]["origin"], route_rx(f["attributes"]["route"]), query_rx(f["attributes"]["route"]))
            for f in g["endpoint"].values()]
@@ -141,28 +149,52 @@ def independent_fp(gt, facts):
         if e:
             exps[(f["attributes"]["rule"], e["attributes"]["origin"])].append(
                 (route_rx(e["attributes"]["route"]), query_rx(e["attributes"]["route"])))
+    def hit(f):
+        t, a = f["type"], f.get("attrs") or {}
+        if t in ("domain_dns", "ip", "service", "technology"):
+            return f["value"] in g[t]
+        if t == "endpoint":
+            raw = a.get("path") or urlsplit(f["value"]).path
+            pth, q = norm_path(raw), urlsplit(raw).query or urlsplit(f["value"]).query
+            return any(o == a.get("origin") and rx.match(pth) and route_query_ok(qrx, q) for o, rx, qrx in eps)
+        pq = a.get("path") or "/"
+        return f["value"] in g[t] or any(rx.match(norm_path(pq)) and route_query_ok(qrx, urlsplit(pq).query)
+                                         for rx, qrx in exps.get((a.get("rule"), a.get("origin")), []))
+    return hit
+
+
+# DAC TA tang bi loai (doc lap voi reconf.lib.score): fact khop CHI muc waf_protected hoac muc loai them (vd U1-U3)
+# -> trung tinh (khong TP, khong FP, khong vao precision).
+def independent_fp(gt, facts, neutral=None):
+    """Moi fact attacker (loai trong TYPES): khop muc GT duoc tinh -> ok; khong khop nhung khop muc tang bi loai
+    (gt.waf_protected + neutral) -> trung tinh; con lai -> FP. -> {loai: (FP, so fact khop, so trung tinh)}.
+    Fact khop cung muc GT nhieu lan khong la FP."""
+    counted = _matcher(gt["facts"])
+    excl = list(((gt.get("waf_protected") or {}).get("facts") or [])) + list(neutral or [])
+    excluded = _matcher(excl) if excl else (lambda f: False)
     out = {}
     for t in TYPES:
-        seen, fp, ok = set(), 0, 0
+        seen, fp, ok, neu = set(), 0, 0, 0
         for f in facts:
             if f["type"] != t or f["value"] in seen:
                 continue
             seen.add(f["value"])
-            a = f.get("attrs") or {}
-            if t in ("domain_dns", "ip", "service", "technology"):
-                m = f["value"] in g[t]
-            elif t == "endpoint":
-                raw = a.get("path") or urlsplit(f["value"]).path
-                pth, q = norm_path(raw), urlsplit(raw).query or urlsplit(f["value"]).query
-                m = any(o == a.get("origin") and rx.match(pth) and route_query_ok(qrx, q) for o, rx, qrx in eps)
+            if counted(f):
+                ok += 1
+            elif excluded(f):
+                neu += 1
             else:
-                pq = a.get("path") or "/"
-                m = f["value"] in g[t] or any(rx.match(norm_path(pq)) and route_query_ok(qrx, urlsplit(pq).query)
-                                              for rx, qrx in exps.get((a.get("rule"), a.get("origin")), []))
-            ok += m
-            fp += not m
-        out[t] = (fp, ok)
+                fp += 1
+        out[t] = (fp, ok, neu)
     return out
+
+
+def independent_facts(facts, relaxed_facts=None, mode="strict"):
+    """DAC TA che do: strict -> chi fact 'exists' (relaxed_exists bi bo qua = trung tinh); relaxed -> hop hai tap."""
+    if mode == "strict":
+        return list(facts)
+    vals = {(f["type"], f["value"]) for f in facts}
+    return list(facts) + [f for f in (relaxed_facts or []) if (f["type"], f["value"]) not in vals]
 
 
 def independent_metrics(per, alphas=(1, 2)):
@@ -178,12 +210,24 @@ def independent_metrics(per, alphas=(1, 2)):
             "fp_empty_types": {t: per[t]["fp"] for t in TYPES if not per[t]["total"]}}
 
 
-def harness_recall(gt, facts):
+def harness_recall(gt, facts, relaxed_facts=None, mode="strict", neutral=None):
     """Harness (reconf.lib.score) tinh lai tren cung du lieu -- CHI de doi chieu, khong dung de tinh."""
     sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
     from reconf.lib import score as SC
     fd = {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts}
-    return SC.recall(gt, fd)[0]
+    rd = {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in relaxed_facts or []}
+    return SC.recall(gt, fd, relaxed_facts=rd, mode=mode, neutral=neutral)[0]
+
+
+def independent_all(gt, facts, relaxed_facts=None, mode="strict", neutral=None):
+    """Bang tung loai + chi so, hoan toan doc lap (dung trong main va test)."""
+    fs = independent_facts(facts, relaxed_facts, mode)
+    g, hits = independent_hits(gt, fs)
+    per = {t: {"total": len(g[t]), "found": len(hits[t])} for t in TYPES}
+    for t, (fp, ok, neu) in independent_fp(gt, fs, neutral).items():
+        per[t].update({"fp": fp, "n_facts": fp + ok, "neutral": neu,
+                       "precision": round(ok / (fp + ok), 4) if fp + ok else None})
+    return per, independent_metrics(per)
 
 
 def pick(values, n=10):
@@ -227,16 +271,17 @@ def main(v, src=None, diag=None):
                       "missed": [{"gt": x, "label": (labels[t].get(x, (None,))[0] if labels else None),
                                   "evidence": (labels[t].get(x, (None, None))[1] if labels else None)}
                                  for x in pick(missed)]}
-    for t, (fp, ok) in independent_fp(gt, facts).items():
-        per[t]["fp"], per[t]["n_facts"] = fp, fp + ok
+    for t, (fp, ok, neu) in independent_fp(gt, facts).items():
+        per[t]["fp"], per[t]["n_facts"], per[t]["neutral"] = fp, fp + ok, neu
         per[t]["precision"] = round(ok / (fp + ok), 4) if fp + ok else None
     im = independent_metrics(per)
     macro = im["macro"]
     # run cu: thu vien lam tron recall tung loai TRUOC khi lay trung binh -> chenh <= 1e-4 la do lam tron
     checks.append((f"macro doc lap (K_eff={im['K_eff']}) {macro} ~ lib {lr['recall_main']['macro']} (|d| <= 1e-4)",
                    macro is not None and abs(macro - lr["recall_main"]["macro"]) <= 1e-4))
-    hr = lr["recall_main"] if "fp" in lr["recall_main"]["per_type"]["endpoint"] else harness_recall(gt, facts)
-    src_h = "lib" if hr is lr["recall_main"] else "harness tinh lai"
+    # harness tinh lai tren cung du lieu (FP/trung tinh theo dinh nghia hien hanh; lib_result cu co the theo dinh nghia cu)
+    hr = harness_recall(gt, facts)
+    src_h = "harness tinh lai"
     for t in TYPES:
         checks.append((f"{t}: FP doc lap {per[t]['fp']} == {src_h} {hr['per_type'][t]['fp']}; precision "
                        f"{per[t]['precision']} == {hr['per_type'][t]['precision']}",
@@ -246,9 +291,32 @@ def main(v, src=None, diag=None):
     checks.append((f"U_alpha doc lap {im['U']} == {src_h} {hr['U']}", im["U"] == hr["U"]))
     checks.append((f"FP loai GT rong {im['fp_empty_types']} == {src_h} {hr['fp_empty_types']}",
                    im["fp_empty_types"] == hr["fp_empty_types"]))
+    checks.append((f"trung tinh (waf_protected) doc lap {[per[t]['neutral'] for t in TYPES]} == {src_h} "
+                   f"{[hr['per_type'][t]['neutral'] for t in TYPES]}",
+                   all(per[t]["neutral"] == hr["per_type"][t]["neutral"] for t in TYPES)))
+    # che do relaxed: gt_relaxed.json + fact exists + relaxed_exists (attacker_relaxed.json; neu khong co -> rong)
+    rel_out = None
+    rp = os.path.join(e, "gt_relaxed.json")
+    if os.path.exists(rp):
+        rgt = json.load(open(rp, encoding="utf-8"))
+        ap = os.path.join(e, "attacker_relaxed.json")
+        rfacts = json.load(open(ap, encoding="utf-8")) if os.path.exists(ap) else []
+        rper, rim = independent_all(rgt, facts, rfacts, "relaxed")
+        rh = harness_recall(rgt, facts, rfacts, "relaxed")
+        checks.append((f"[relaxed] doc lap TP/FP/trung tinh == harness ({len(rfacts)} fact relaxed_exists)",
+                       all((rper[t]["found"], rper[t]["fp"], rper[t]["neutral"]) ==
+                           (rh["per_type"][t]["found"], rh["per_type"][t]["fp"], rh["per_type"][t]["neutral"])
+                           for t in TYPES)))
+        checks.append((f"[relaxed] macro {rim['macro']} / micro {rim['micro']} / U {rim['U']} == harness "
+                       f"{rh['macro']} / {rh['micro']} / {rh['U']}",
+                       (rim["macro"], rim["micro"], rim["U"]) == (rh["macro"], rh["micro"], rh["U"])))
+        sper, sim = independent_all(gt, facts, rfacts, "strict")
+        checks.append(("[strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed",
+                       sim == im and all(sper[t]["fp"] == per[t]["fp"] for t in TYPES)))
+        rel_out = {"per_type": rper, **rim, "n_relaxed_facts": len(rfacts)}
     out = {"variant": v, "per_type": per, "macro": macro, "K_eff": im["K_eff"], "micro": im["micro"], "U": im["U"],
-           "fp_empty_types": im["fp_empty_types"], "checks": [{"check": c, "ok": ok} for c, ok in checks],
-           "samples": samples}
+           "fp_empty_types": im["fp_empty_types"], "relaxed": rel_out,
+           "checks": [{"check": c, "ok": ok} for c, ok in checks], "samples": samples}
     if labels is not None:
         def adj(drop):
             r = []

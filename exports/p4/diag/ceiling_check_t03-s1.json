@@ -14,6 +14,7 @@
    "M4": 0,
    "fp": 2,
    "n_facts": 8,
+   "neutral": 0,
    "precision": 0.75
   },
   "ip": {
@@ -27,6 +28,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 3,
+   "neutral": 0,
    "precision": 1.0
   },
   "service": {
@@ -40,6 +42,7 @@
    "M4": 0,
    "fp": 0,
    "n_facts": 6,
+   "neutral": 0,
    "precision": 1.0
   },
   "technology": {
@@ -53,6 +56,7 @@
    "M4": 0,
    "fp": 1,
    "n_facts": 6,
+   "neutral": 0,
    "precision": 0.8333
   },
   "endpoint": {
@@ -64,13 +68,15 @@
    "labels": {
     "M1": 24,
     "M3": 4,
-    "M2": 39,
-    "U2": 6
+    "M2": 38,
+    "U2": 6,
+    "unclassified": 1
    },
    "U": 6,
    "M4": 0,
    "fp": 793,
    "n_facts": 873,
+   "neutral": 0,
    "precision": 0.0916
   },
   "exposure": {
@@ -89,6 +95,7 @@
    "M4": 0,
    "fp": 58,
    "n_facts": 65,
+   "neutral": 0,
    "precision": 0.1077
   }
  },
@@ -100,6 +107,67 @@
   "2": -2.1157
  },
  "fp_empty_types": {},
+ "relaxed": {
+  "per_type": {
+   "domain_dns": {
+    "total": 7,
+    "found": 6,
+    "fp": 2,
+    "n_facts": 8,
+    "neutral": 0,
+    "precision": 0.75
+   },
+   "ip": {
+    "total": 3,
+    "found": 3,
+    "fp": 0,
+    "n_facts": 3,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "service": {
+    "total": 6,
+    "found": 6,
+    "fp": 0,
+    "n_facts": 6,
+    "neutral": 0,
+    "precision": 1.0
+   },
+   "technology": {
+    "total": 5,
+    "found": 5,
+    "fp": 1,
+    "n_facts": 6,
+    "neutral": 0,
+    "precision": 0.8333
+   },
+   "endpoint": {
+    "total": 163,
+    "found": 87,
+    "fp": 856,
+    "n_facts": 943,
+    "neutral": 0,
+    "precision": 0.0923
+   },
+   "exposure": {
+    "total": 19,
+    "found": 7,
+    "fp": 58,
+    "n_facts": 65,
+    "neutral": 0,
+    "precision": 0.1077
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.7932,
+  "micro": 0.5616,
+  "U": {
+   "1": -0.6718,
+   "2": -2.1367
+  },
+  "fp_empty_types": {},
+  "n_relaxed_facts": 70
+ },
  "checks": [
   {
    "check": "domain_dns: doc lap 6/7 == lib 6/7",
@@ -235,6 +303,22 @@
   },
   {
    "check": "FP loai GT rong {} == harness tinh lai {}",
+   "ok": true
+  },
+  {
+   "check": "trung tinh (waf_protected) doc lap [0, 0, 0, 0, 0, 0] == harness tinh lai [0, 0, 0, 0, 0, 0]",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] doc lap TP/FP/trung tinh == harness (70 fact relaxed_exists)",
+   "ok": true
+  },
+  {
+   "check": "[relaxed] macro 0.7932 / micro 0.5616 / U {'1': -0.6718, '2': -2.1367} == harness 0.7932 / 0.5616 / {'1': -0.6718, '2': -2.1367}",
+   "ok": true
+  },
+  {
+   "check": "[strict] relaxed_exists trung tinh: so lieu khong doi khi them fact relaxed",
    "ok": true
   },
   {
@@ -586,6 +670,39 @@
      }
     },
     {
+     "gt": "https://store.example.lab/support/logs/access.log.{date}",
+     "label": "unclassified",
+     "evidence": {
+      "cause_lib": "khong_ro",
+      "origin": "https://store.example.lab:443",
+      "route": "/support/logs/access.log.{date}",
+      "app": "juice-shop",
+      "u1_check": {
+       "oracle_label": "exists",
+       "status": 200,
+       "fails_U1": true
+      },
+      "u3_candidate": true,
+      "attacker_status": null,
+      "attacker_status_direct": null,
+      "in_wordlists": [],
+      "lists_run_on_origin": [
+       "cd_admin",
+       "cd_api",
+       "cd_backup_config",
+       "cd_generic",
+       "tech_node"
+      ],
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "U3",
+        "why": "vong 0 khong luu than phan hoi -> khong chung minh duoc 'khong gia tri nao'"
+       }
+      ]
+     }
+    },
+    {
      "gt": "https://tsdb.example.lab/api/v1/openapi.yaml",
      "label": "M1",
      "evidence": {
@@ -689,37 +806,6 @@
       ],
       "m2": [
        "crawl_deep"
-      ]
-     }
-    },
-    {
-     "gt": "http://grafana.example.lab:8080/signup",
-     "label": "U2",
-     "evidence": {
-      "cause_lib": "da_hoi_nhung_nhan_blocked",
-      "origin": "http://grafana.example.lab:8080",
-      "route": "/signup",
-      "app": "grafana",
-      "u1_check": {
-       "oracle_label": "exists",
-       "status": 200,
-       "fails_U1": true
-      },
-      "attacker_status": {
-       "429": 1
-      },
-      "attacker_status_direct": {
-       "429": 1
-      },
-      "in_wordlists": [
-       "cd_generic"
-      ],
-      "lists_run_on_origin": [
-       "cd_admin",
-       "cd_api",
-       "cd_backup_config",
-       "cd_generic",
-       "tech_go"
       ]
      }
     }

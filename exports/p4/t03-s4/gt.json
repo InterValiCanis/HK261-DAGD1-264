@@ -2597,13 +2597,13 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab/support/logs/access.log.2026-12-09",
+   "value": "http://orders.example.lab/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "http://orders.example.lab:80",
-    "route": "/support/logs/access.log.2026-12-09",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-09",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -3540,8 +3540,7 @@
     "rule_id": "a",
     "endpoint": "http://grafana.example.lab:3000/login",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ecf65faeb5b189882fc61e3867912e6b43e966a6d956d1b2bd267c4685e40a17"
+     "status": 200
     }
    }
   },
@@ -3554,8 +3553,7 @@
     "rule_id": "a",
     "endpoint": "http://storage-admin.example.lab:8080/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "66f640f4f9afba52d8489ea218c01ee3c510af14d69c48b2db47d13fe8d3fb58"
+     "status": 200
     }
    }
   },
@@ -3568,8 +3566,7 @@
     "rule_id": "a",
     "endpoint": "https://scrape.example.lab/query",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c2f95c889d8123bc9bb7e2daf1ff0863c95603a49dada6db66681bc72ff2cbe6"
+     "status": 200
     }
    }
   },
@@ -3582,8 +3579,7 @@
     "rule_id": "b",
     "endpoint": "http://grafana.example.lab:3000/public/api-merged.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ad960381ffe9e2f361576449635e5491816db31765019e9f635b7b017c1c7a6a"
+     "status": 200
     }
    }
   },
@@ -3596,8 +3592,7 @@
     "rule_id": "b",
     "endpoint": "http://grafana.example.lab:3000/public/openapi3.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b11aec6cb024804b6b38df1c90f931340caf0f0c6a1e5c885213a71b2625b149"
+     "status": 200
     }
    }
   },
@@ -3610,8 +3605,7 @@
     "rule_id": "b",
     "endpoint": "http://grafana.example.lab:3000/swagger",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8cec8300b6db7c2492fac47fe3b5ffdd85de8d2f62befc02c51ff5900b6e6d91"
+     "status": 200
     }
    }
   },
@@ -3624,8 +3618,7 @@
     "rule_id": "b",
     "endpoint": "http://orders.example.lab/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -3638,8 +3631,7 @@
     "rule_id": "b",
     "endpoint": "https://scrape.example.lab/api/v1/openapi.yaml",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3cc6b3e5f6de273292383e34ccb78b680c04c7b211e7978a08734fded692ae52"
+     "status": 200
     }
    }
   },
@@ -3652,8 +3644,7 @@
     "rule_id": "f",
     "endpoint": "https://scrape.example.lab/api/v1/status/config",
     "evidence": {
-     "status": 200,
-     "body_sha256": "352adb3f457b3dad0ca0fd9eb25d0cae1e6fb60fe7c17f343d8298e0bea8db96"
+     "status": 200
     }
    }
   },
@@ -3666,8 +3657,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -3680,8 +3670,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3751e9339f1a4413388d67dda5f742b9af66caadc1caa730d050901482d1634b"
+     "status": 200
     }
    }
   },
@@ -3694,8 +3683,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -3708,8 +3696,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "71675100187a1104b6bd8486baf2f9de70936d28a11add22153f173c6d98cb3f"
+     "status": 200
     }
    }
   },
@@ -3722,8 +3709,7 @@
     "rule_id": "d",
     "endpoint": "http://grafana.example.lab:3000/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a7938fb57492d5dc6e8faa8b5268cff76a3a646a2e1cb831b008697ade80b834"
+     "status": 200
     }
    }
   },
@@ -3736,8 +3722,7 @@
     "rule_id": "d",
     "endpoint": "http://orders.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "12b27013bdbd8646f75b60e8fe5157fb17cca58c315328c5342128453caa9e6e"
+     "status": 200
     }
    }
   },
@@ -3750,8 +3735,7 @@
     "rule_id": "d",
     "endpoint": "https://scrape.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2529f1007a327fbe34d9e26a4f10a765d067f1b217f963ab76496b7663d57be7"
+     "status": 200
     }
    }
   },
@@ -3764,8 +3748,7 @@
     "rule_id": "e",
     "endpoint": "http://grafana.example.lab:3000/api/health",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e35b9fa735c7ef50888f24e32cacae68eb1f0337db6d93fed20c33449cf3a056"
+     "status": 200
     }
    }
   },
@@ -3778,8 +3761,7 @@
     "rule_id": "e",
     "endpoint": "http://orders.example.lab/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },
@@ -3792,8 +3774,7 @@
     "rule_id": "e",
     "endpoint": "https://scrape.example.lab/api/v1/status/buildinfo",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a789353fcd994210c59371d662332f65fd37b50323bfcdaf83148aaba7008531"
+     "status": 200
     }
    }
   }

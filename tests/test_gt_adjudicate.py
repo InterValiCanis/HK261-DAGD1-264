@@ -48,8 +48,8 @@ def test_no_fingerprint_when_random_paths_404():
 
 @pytest.mark.parametrize("st,label,detail", [(200, "exists", "200"), (204, "exists", "204"), (401, "exists", "401"),
                                              (403, "exists", "403"), (405, "exists", "405"), (404, "absent", "404"),
-                                             (400, "error", "http_400"), (422, "error", "http_422"),
-                                             (500, "error", "http_500"), (501, "error", "http_501"),
+                                             (400, "relaxed_exists", "http_400"), (422, "relaxed_exists", "http_422"),
+                                             (500, "relaxed_exists", "http_500"), (501, "relaxed_exists", "http_501"),
                                              (429, "blocked", "rate_limited"), (None, "error", "no_response")])
 def test_status_classes(st, label, detail):
     assert tuple(A.classify({"status": st, "body_sha256": "b"}, "http://h:80/p", [])) == (label, detail)

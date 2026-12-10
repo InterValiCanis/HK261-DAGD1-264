@@ -2686,13 +2686,13 @@
   },
   {
    "type": "endpoint",
-   "value": "https://store.example.lab/support/logs/access.log.2026-12-10",
+   "value": "https://store.example.lab/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "https://store.example.lab:443",
-    "route": "/support/logs/access.log.2026-12-10",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-10",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -2798,8 +2798,7 @@
     "rule_id": "a",
     "endpoint": "http://metrics.example.lab:3000/login",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7cfa643658a51fc4e9c350ecccfb6990745b5a37acc3ca25b6acf9c13783537c"
+     "status": 200
     }
    }
   },
@@ -2812,8 +2811,7 @@
     "rule_id": "a",
     "endpoint": "http://s3-console.example.lab:9001/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "66f640f4f9afba52d8489ea218c01ee3c510af14d69c48b2db47d13fe8d3fb58"
+     "status": 200
     }
    }
   },
@@ -2826,8 +2824,7 @@
     "rule_id": "b",
     "endpoint": "http://metrics.example.lab:3000/public/api-merged.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ad960381ffe9e2f361576449635e5491816db31765019e9f635b7b017c1c7a6a"
+     "status": 200
     }
    }
   },
@@ -2840,8 +2837,7 @@
     "rule_id": "b",
     "endpoint": "http://metrics.example.lab:3000/public/openapi3.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b11aec6cb024804b6b38df1c90f931340caf0f0c6a1e5c885213a71b2625b149"
+     "status": 200
     }
    }
   },
@@ -2854,8 +2850,7 @@
     "rule_id": "b",
     "endpoint": "http://metrics.example.lab:3000/swagger",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8cec8300b6db7c2492fac47fe3b5ffdd85de8d2f62befc02c51ff5900b6e6d91"
+     "status": 200
     }
    }
   },
@@ -2868,8 +2863,7 @@
     "rule_id": "b",
     "endpoint": "https://store.example.lab/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -2882,8 +2876,7 @@
     "rule_id": "c",
     "endpoint": "https://store.example.lab/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -2896,8 +2889,7 @@
     "rule_id": "c",
     "endpoint": "https://store.example.lab/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "1b407d56509793f2a3ff519a8e4fb7d4a42179e07b4be8937e6068f61282dacc"
+     "status": 200
     }
    }
   },
@@ -2910,8 +2902,7 @@
     "rule_id": "c",
     "endpoint": "https://store.example.lab/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -2924,8 +2915,7 @@
     "rule_id": "c",
     "endpoint": "https://store.example.lab/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c3eec81b4d00ba110c33cc8419ed5727d8ab358d6fb2835e9026760463b37d40"
+     "status": 200
     }
    }
   },
@@ -2938,8 +2928,7 @@
     "rule_id": "d",
     "endpoint": "http://metrics.example.lab:3000/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7b9b743e81ffe1d5464593d40462edb5ee118e149ca5bf312a878cab95be795d"
+     "status": 200
     }
    }
   },
@@ -2952,8 +2941,7 @@
     "rule_id": "d",
     "endpoint": "https://store.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3509c384956ccbd71163ddb46a1f3ec84dcb6c5e53888ac4d9ed6ca13103eb9f"
+     "status": 200
     }
    }
   },
@@ -2992,8 +2980,7 @@
     "rule_id": "e",
     "endpoint": "http://metrics.example.lab:3000/api/health",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e35b9fa735c7ef50888f24e32cacae68eb1f0337db6d93fed20c33449cf3a056"
+     "status": 200
     }
    }
   },
@@ -3006,8 +2993,7 @@
     "rule_id": "e",
     "endpoint": "https://store.example.lab/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },

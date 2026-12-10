@@ -30,10 +30,11 @@ def test_oracle_and_scorer_same_label(path, resp):
     st.fps[ORIGIN] = FP
     scorer = L.record_http(st, "cd_generic", ORIGIN, path, resp)
     assert tuple(oracle) == tuple(scorer)
-    assert st.seen[(ORIGIN, path)] == oracle.label
+    assert st.seen[(ORIGIN, path)] == C.policy_label(oracle)      # policy: relaxed_exists -> 'error' (nhu cu)
     is_ep = ("endpoint", "http://shop.example.lab" + (path if path != "/" else "/")) in st.facts or \
         any(t == "endpoint" for t, _ in st.facts)
-    assert is_ep == (oracle.label == "exists")          # chi nhan 'exists' moi thanh fact endpoint
+    assert is_ep == (oracle.label == "exists")          # chi nhan 'exists' moi thanh fact endpoint (policy thay)
+    assert bool(st.relaxed_facts) == (oracle.label == "relaxed_exists")   # relaxed: chi bo cham thay
 
 
 def test_labels_closed_set():

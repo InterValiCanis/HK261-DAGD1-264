@@ -5,6 +5,8 @@ Tang / nguon:
   technology (san pham app + proxy/WAF/web server phia truoc, phien ban = thuoc tinh) : catalog   source=catalog
   endpoint : manifest route theo app, CHI giu muc oracle xac nhan               source=route_manifest
   exposure : exposure_rules.yaml tren endpoint/header DA xac nhan               source=exposure_rules
+Bat bien theo ngay chay oracle: route/value chuan hoa ngay -> {date} (routes.normalize_route), sample_path che ngay;
+bang chung exposure chi giu status (than phan hoi - trang liet ke co ten log theo ngay, mtime - CHI o gt_audit.jsonl).
 """
 import json
 import os
@@ -12,7 +14,7 @@ from collections import Counter
 
 from reconf.schema.canonical import canon_service, canon_url
 
-from .routes import origins, origin_key, load_exposure_rules
+from .routes import origins, origin_key, load_exposure_rules, mask_dates, normalize_route
 from .adjudicate import header_versions, is_relaxed, Label
 
 SCHEMA = "range-v2/gt/2"
@@ -123,15 +125,14 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
         url = endpoint_url(c["origin"], c["route"])
         if v["verdict"] == "exists":
             tier = waf_protected if v.get("via_backend") else endpoints
-        elif (v["verdict"] == "error" and is_relaxed(Label("error", v.get("detail") or ""))
-              and not v.get("via_backend")):
+        elif is_relaxed(Label(v["verdict"], v.get("detail") or "")) and not v.get("via_backend"):
             tier = relaxed
         else:
             continue
         if url in endpoints or url in tier:
             continue
         tier[url] = _fact("endpoint", url, "route_manifest", origin=c["origin"], route=c["route"],
-                          method="GET", sample_path=c["path"], status=v["resp"].get("status"),
+                          method="GET", sample_path=mask_dates(c["path"]), status=v["resp"].get("status"),
                           label=v["verdict"], detail=v.get("detail"),
                           app=c["app"], tags=c["tags"], src=c["src"], manifest=c["manifest"],
                           via_backend=v.get("via_backend", False), from_listing=c.get("from_listing"),
@@ -158,8 +159,7 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
             if body_any and not any(b in (front.get("body_head") or "") for b in body_any):
                 continue
             exposures[f"{tag}:{url}"] = _fact("exposure", f"{tag}:{url}", "exposure_rules", rule=tag, rule_id=rule["id"],
-                                              endpoint=url, evidence={"status": front.get("status"),
-                                                                      "body_sha256": front.get("body_sha256")})
+                                              endpoint=url, evidence={"status": front.get("status")})
     hr = rules["version_disclosure"]["header_rule"]
     for ok, hdrs in origin_headers.items():
         found = header_versions(hdrs, hr["regex"])
@@ -183,6 +183,63 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
            "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
            "oracle": oracle_meta, "facts": rel_facts, "waf_protected": gt["waf_protected"]}
     return gt, rel
+
+
+def renormalize(gt, main=None):
+    """GT lap truoc khi co {date} -> GT nhu assemble hien hanh se lap: route/value chuan hoa lai (gop muc trung),
+    sample_path che ngay, bang chung exposure chi giu status. gt_relaxed: truyen `main` (gt chinh DA chuan hoa lai).
+    Tra (gt_moi, thay_doi) - thay_doi: [{"type", "old", "new"}] cho moi muc doi gia tri/gop."""
+    changes = []
+
+    def ep(f):
+        a = dict(f["attributes"])
+        old = f["value"]
+        a["route"] = normalize_route(a["route"])
+        if a.get("sample_path"):
+            a["sample_path"] = mask_dates(a["sample_path"])
+        new = endpoint_url(a["origin"], a["route"])
+        if new != old:
+            changes.append({"type": "endpoint", "old": old, "new": new})
+        return {**f, "value": new, "attributes": a}
+
+    def endpoints(fs, skip=()):
+        out = {}
+        for f in fs:
+            g = ep(f)
+            if g["value"] not in out and g["value"] not in skip:
+                out[g["value"]] = g
+        return [out[k] for k in sorted(out)]
+
+    base = [f for f in gt["facts"] if f["type"] not in ("endpoint", "exposure")]
+    wp = endpoints((gt.get("waf_protected") or {}).get("facts") or [])
+    if main is not None:
+        mvals = {f["value"] for f in main["facts"]}
+        extra = endpoints([f for f in gt["facts"] if f["type"] == "endpoint"], skip=mvals)
+        facts = list(main["facts"]) + extra
+        out = {**gt, "facts": facts, "relaxed_added": len(extra), "waf_protected": main["waf_protected"]}
+    else:
+        eps = endpoints([f for f in gt["facts"] if f["type"] == "endpoint"])
+        emap = {c["old"]: c["new"] for c in changes}
+        exps = {}
+        for f in gt["facts"]:
+            if f["type"] != "exposure":
+                continue
+            a = dict(f["attributes"])
+            val = f["value"]
+            if "endpoint" in a:
+                a["endpoint"] = emap.get(a["endpoint"], a["endpoint"])
+                val = f"{a['rule']}:{a['endpoint']}"
+                if val != f["value"]:
+                    changes.append({"type": "exposure", "old": f["value"], "new": val})
+                if isinstance(a.get("evidence"), dict) and "status" in a["evidence"]:
+                    a["evidence"] = {"status": a["evidence"]["status"]}
+            exps.setdefault(val, {**f, "value": val, "attributes": a})
+        facts = base + eps + [exps[k] for k in sorted(exps)]
+        out = {**gt, "facts": facts,
+               "waf_protected": {"counts": dict(Counter(f["type"] for f in wp)), "facts": wp}}
+    c = Counter(f["type"] for f in out["facts"])
+    out["counts"] = {t: c.get(t, 0) for t in FACT_TYPES}
+    return out, changes
 
 
 def validate(gt):

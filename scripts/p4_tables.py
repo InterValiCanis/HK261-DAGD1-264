@@ -46,7 +46,8 @@ def render(csv_path, deep=False, base=ROOT):
     chain = verify(csv_path, deep, base)
     with open(csv_path, encoding="utf-8", newline="") as fh:
         rows = list(csv.DictReader(fh))
-    cols = ["variant", "mode", "K_eff", "macro", "micro", "U_a1", "U_a2", "C_lib", "wall_s", "effective_rate_issue",
+    cols = ["variant", "mode", "K_eff", "macro", "micro", "U_a1", "U_a2", "macro_relaxed", "U_relaxed_a1", "relaxed_found",
+            "relaxed_source", "C_lib", "wall_s", "effective_rate_issue",
             "worker_net_max_1s", "nuclei_net_max_1s", "audit_verified", "commit"]
     md = [f"# Bang run P4 (sinh tu `{chain['csv']}`, sha256 {chain['csv_sha256'][:16]}, "
           f"trich xuat boi `{chain['extract_script']}` sha256 {chain['extract_script_sha256'][:16]})", "",

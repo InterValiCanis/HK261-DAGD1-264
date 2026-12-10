@@ -35,7 +35,11 @@ def test_effective_caps_and_findings():
     assert C.effective_caps({"CapDrop": ["ALL"], "CapAdd": ["NET_BIND_SERVICE"]}) == {"NET_BIND_SERVICE"}
     sur = {"HostConfig": {"CapAdd": ["NET_ADMIN", "NET_RAW", "SYS_NICE"], "NetworkMode": "host"}}
     f = C.cap_findings("range_ids", sur, {"range_ids"})
-    assert f == ["cap them ngoai mac dinh: NET_ADMIN,SYS_NICE"]
+    assert f == ["cap them ngoai mac dinh: SYS_NICE"]                # NET_ADMIN cua cam bien: duoc phep
+    sur2 = {"HostConfig": {"CapAdd": ["NET_ADMIN", "NET_RAW"], "NetworkMode": "host"}}
+    assert C.cap_findings("range_ids", sur2, {"range_ids"}) == []
+    assert C.cap_findings("v2_shop", {"HostConfig": {"CapAdd": ["NET_ADMIN"]}}, set()) == [
+        "cap them ngoai mac dinh: NET_ADMIN", "cap mang khong duoc phep: NET_ADMIN,NET_RAW"]
     app = {"HostConfig": {"NetworkMode": "range_net"}}
     assert C.cap_findings("v2_shop", app, {"range_ids"}) == ["cap mang khong duoc phep: NET_RAW"]
     hard = {"HostConfig": {"NetworkMode": "range_net", "CapDrop": ["ALL"]}}
@@ -99,7 +103,16 @@ def test_static_capability_audit_offline(tmp_path):
     caps = C.static_capability_audit("t01", 1, out_dir=str(tmp_path))
     assert caps["v2_sniffer"]["network_mode"] == "host" and "NET_ADMIN" in caps["v2_sniffer"]["effective"]
     assert not any("khong duoc phep" in f for f in caps["v2_sniffer"]["findings"] + caps["range_zeek"]["findings"])
-    assert "cap mang khong duoc phep: NET_RAW" in caps["v2_attacker"]["findings"]      # mac dinh Docker, chua drop
+    # P9 vong 1: attacker GIU NET_RAW (naabu SYN); moi container khac bo NET_RAW; Suricata khong SYS_NICE
+    assert "NET_RAW" in caps["v2_attacker"]["effective"] and caps["v2_attacker"]["findings"] == []
+    assert "SYS_NICE" not in caps["range_ids"]["effective"]
+    allowed = {"v2_sniffer", "range_ids", "range_zeek", "v2_attacker", C.NUCLEI_LABEL}
+    for n, c in caps.items():
+        if n not in allowed:
+            assert "NET_RAW" not in c["effective"], n
+    for n in ("v2_oracle", "v2_health", "v2_sink", "v2_dns", "v2_proxy"):
+        assert n in caps
+    assert all(c["findings"] == [] for c in caps.values()), {n: c["findings"] for n, c in caps.items() if c["findings"]}
     assert not any(c["network_mode"] == "host" for n, c in caps.items()
                    if n not in ("v2_sniffer", "range_ids", "range_zeek"))
     assert not any("privileged" in f for c in caps.values() for f in c["findings"])

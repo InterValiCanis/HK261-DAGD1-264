@@ -6,38 +6,71 @@
    "recall_main": {
     "per_type": {
      "domain_dns": {
-      "found": 6,
       "total": 6,
+      "found": 6,
+      "fp": 2,
+      "n_facts": 8,
+      "neutral": 0,
+      "precision": 0.75,
       "recall": 1.0
      },
      "ip": {
-      "found": 3,
       "total": 3,
+      "found": 3,
+      "fp": 0,
+      "n_facts": 3,
+      "neutral": 0,
+      "precision": 1.0,
       "recall": 1.0
      },
      "service": {
-      "found": 5,
       "total": 5,
+      "found": 5,
+      "fp": 0,
+      "n_facts": 5,
+      "neutral": 0,
+      "precision": 1.0,
       "recall": 1.0
      },
      "technology": {
-      "found": 6,
       "total": 7,
+      "found": 6,
+      "fp": 2,
+      "n_facts": 8,
+      "neutral": 0,
+      "precision": 0.75,
       "recall": 0.8571
      },
      "endpoint": {
-      "found": 32,
       "total": 63,
+      "found": 32,
+      "fp": 18326,
+      "n_facts": 18362,
+      "neutral": 0,
+      "precision": 0.002,
       "recall": 0.5079
      },
      "exposure": {
-      "found": 9,
       "total": 13,
+      "found": 9,
+      "fp": 18439,
+      "n_facts": 18450,
+      "neutral": 0,
+      "precision": 0.0006,
       "recall": 0.6923
      }
     },
+    "K_eff": 6,
     "macro": 0.8429,
-    "pooled": 0.6289
+    "pooled": 0.6289,
+    "micro": 0.6289,
+    "fp_empty_types": {},
+    "U": {
+     "1": -284.1392,
+     "2": -569.1213
+    },
+    "mode": "strict",
+    "n_relaxed_facts": 0
    },
    "actions": {
     "ct_log_query": {
@@ -176,6 +209,13 @@
      "new_gt": 4,
      "env_fault": 0
     },
+    "crawl_deep_large": {
+     "n": 0,
+     "targets": 0,
+     "units": 0,
+     "new_facts": 0,
+     "new_gt": 0
+    },
     "cd_generic": {
      "n": 12,
      "targets": 12,
@@ -215,6 +255,13 @@
      "new_facts": 4672,
      "new_gt": 11,
      "env_fault": 0
+    },
+    "dirlist_expand": {
+     "n": 0,
+     "targets": 0,
+     "units": 0,
+     "new_facts": 0,
+     "new_gt": 0
     },
     "nuclei_tech": {
      "n": 12,
@@ -263,14 +310,14 @@
      "M3": 15
     },
     "exposure": {
-     "M3": 2,
-     "unclassified": 2
+     "M3": 3,
+     "unclassified": 1
     }
    },
    "labels_total": {
-    "unclassified": 3,
+    "unclassified": 2,
     "M2": 16,
-    "M3": 17
+    "M3": 18
    },
    "recall_i_drop_U": {
     "per_type": {
@@ -305,9 +352,31 @@
       "recall": 0.6923
      }
     },
+    "K_eff": 6,
     "macro": 0.8429,
     "pooled": 0.6289,
-    "dropped": 0
+    "micro": 0.6289,
+    "dropped": 0,
+    "U": {
+     "1": -284.1392,
+     "2": -569.1213
+    },
+    "fp": {
+     "domain_dns": 2,
+     "ip": 0,
+     "service": 0,
+     "technology": 2,
+     "endpoint": 18326,
+     "exposure": 18439
+    },
+    "neutral": {
+     "domain_dns": 0,
+     "ip": 0,
+     "service": 0,
+     "technology": 0,
+     "endpoint": 0,
+     "exposure": 0
+    }
    },
    "recall_ii_drop_U_M4": {
     "per_type": {
@@ -342,9 +411,31 @@
       "recall": 0.6923
      }
     },
+    "K_eff": 6,
     "macro": 0.8429,
     "pooled": 0.6289,
-    "dropped": 0
+    "micro": 0.6289,
+    "dropped": 0,
+    "U": {
+     "1": -284.1392,
+     "2": -569.1213
+    },
+    "fp": {
+     "domain_dns": 2,
+     "ip": 0,
+     "service": 0,
+     "technology": 2,
+     "endpoint": 18326,
+     "exposure": 18439
+    },
+    "neutral": {
+     "domain_dns": 0,
+     "ip": 0,
+     "service": 0,
+     "technology": 0,
+     "endpoint": 0,
+     "exposure": 0
+    }
    },
    "u3_candidates": 1,
    "restarts": {},
@@ -355,7 +446,9 @@
      "value": "apache",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "khong_chu_ky_nhan_dien"
+      "cause_lib": "khong_chu_ky_nhan_dien",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
@@ -1161,15 +1254,25 @@
      "value": "api_docs:http://blog.example.lab/wp-json",
      "label": "unclassified",
      "evidence": {
-      "cause_lib": "heuristic_exposure_khong_nhan"
+      "cause_lib": "heuristic_exposure_khong_nhan",
+      "was_unclassified": true,
+      "rule_trail": []
      }
     },
     {
      "type": "exposure",
      "value": "version_disclosure:https://digest.example.lab:8443#header:server",
-     "label": "unclassified",
+     "label": "M3",
      "evidence": {
-      "cause_lib": "header_chua_quan_sat"
+      "cause_lib": "header_chua_quan_sat",
+      "was_unclassified": true,
+      "rule_trail": [
+       {
+        "rule": "M3_header",
+        "origin": "https://digest.example.lab:8443",
+        "why": "khong action HTTP nao chay tren origin cua header"
+       }
+      ]
      }
     },
     {

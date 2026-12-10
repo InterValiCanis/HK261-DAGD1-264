@@ -2580,13 +2580,13 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab:8000/support/logs/access.log.2026-12-09",
+   "value": "http://orders.example.lab:8000/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "http://orders.example.lab:8000",
-    "route": "/support/logs/access.log.2026-12-09",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-09",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -4329,8 +4329,7 @@
     "rule_id": "a",
     "endpoint": "http://monitor.example.lab:9090/login",
     "evidence": {
-     "status": 200,
-     "body_sha256": "fdbfcb2e211b4736fbf787caa2ca8c7f8eba0e34f10b7fc9b4a531b4c2b09c01"
+     "status": 200
     }
    }
   },
@@ -4343,8 +4342,7 @@
     "rule_id": "a",
     "endpoint": "https://db.example.lab:8443/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "cd09e7175698bf4dd2fb0c349925ab1a5f0db2762fa902029df6e951c18329e3"
+     "status": 200
     }
    }
   },
@@ -4357,8 +4355,7 @@
     "rule_id": "a",
     "endpoint": "https://stories.example.lab/wp-login.php",
     "evidence": {
-     "status": 200,
-     "body_sha256": "d4f5838471781baf6ae3364e5fbe9dc3fe21b426729942092dc5187017a4d1e0"
+     "status": 200
     }
    }
   },
@@ -4371,8 +4368,7 @@
     "rule_id": "a",
     "endpoint": "https://tsdb.example.lab/query",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c2f95c889d8123bc9bb7e2daf1ff0863c95603a49dada6db66681bc72ff2cbe6"
+     "status": 200
     }
    }
   },
@@ -4385,8 +4381,7 @@
     "rule_id": "b",
     "endpoint": "http://monitor.example.lab:9090/public/api-merged.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ad960381ffe9e2f361576449635e5491816db31765019e9f635b7b017c1c7a6a"
+     "status": 200
     }
    }
   },
@@ -4399,8 +4394,7 @@
     "rule_id": "b",
     "endpoint": "http://monitor.example.lab:9090/public/openapi3.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b11aec6cb024804b6b38df1c90f931340caf0f0c6a1e5c885213a71b2625b149"
+     "status": 200
     }
    }
   },
@@ -4413,8 +4407,7 @@
     "rule_id": "b",
     "endpoint": "http://monitor.example.lab:9090/swagger",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8cec8300b6db7c2492fac47fe3b5ffdd85de8d2f62befc02c51ff5900b6e6d91"
+     "status": 200
     }
    }
   },
@@ -4427,8 +4420,7 @@
     "rule_id": "b",
     "endpoint": "http://orders.example.lab:8000/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -4441,8 +4433,7 @@
     "rule_id": "b",
     "endpoint": "https://stories.example.lab/wp-json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "55ed3d8f6b9f79a3182cab42126be96fd28d753382c3130a115f64704e29be71"
+     "status": 200
     }
    }
   },
@@ -4455,8 +4446,7 @@
     "rule_id": "b",
     "endpoint": "https://tsdb.example.lab/api/v1/openapi.yaml",
     "evidence": {
-     "status": 200,
-     "body_sha256": "4319d64a619252612265753c5c40deff91fb1f052767c323248a1ca5fd2639ba"
+     "status": 200
     }
    }
   },
@@ -4469,8 +4459,7 @@
     "rule_id": "f",
     "endpoint": "https://tsdb.example.lab/api/v1/status/config",
     "evidence": {
-     "status": 200,
-     "body_sha256": "352adb3f457b3dad0ca0fd9eb25d0cae1e6fb60fe7c17f343d8298e0bea8db96"
+     "status": 200
     }
    }
   },
@@ -4483,8 +4472,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -4497,8 +4485,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b727a62a21170183b77a8c4a146bb70f65cd6f516a10304020672e523ec4020c"
+     "status": 200
     }
    }
   },
@@ -4511,8 +4498,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -4525,8 +4511,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7ac29a9fd3b6c450b52190245d2f2d1c1cf1c3e746ba3d183562dbd94890f14b"
+     "status": 200
     }
    }
   },
@@ -4539,8 +4524,7 @@
     "rule_id": "d",
     "endpoint": "http://monitor.example.lab:9090/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ddea4c7a3994c0d751c109b1a1f6c85144e8c8c215c254fd234c1eea88cdb1dc"
+     "status": 200
     }
    }
   },
@@ -4553,8 +4537,7 @@
     "rule_id": "d",
     "endpoint": "http://orders.example.lab:8000/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7b91a47b9d039612513a8c63421342d6f55cf7af6f260fa3ebe779d21191db81"
+     "status": 200
     }
    }
   },
@@ -4567,8 +4550,7 @@
     "rule_id": "d",
     "endpoint": "https://tsdb.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "fde834cc9f450c1219759ee7052cb10c524bdf93b19215368192d8fadc6d86bd"
+     "status": 200
     }
    }
   },
@@ -4581,8 +4563,7 @@
     "rule_id": "e",
     "endpoint": "http://monitor.example.lab:9090/api/health",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e35b9fa735c7ef50888f24e32cacae68eb1f0337db6d93fed20c33449cf3a056"
+     "status": 200
     }
    }
   },
@@ -4595,8 +4576,7 @@
     "rule_id": "e",
     "endpoint": "http://orders.example.lab:8000/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },
@@ -4622,8 +4602,7 @@
     "rule_id": "e",
     "endpoint": "https://stories.example.lab/readme.html",
     "evidence": {
-     "status": 200,
-     "body_sha256": "d6a2953452c4b0d9c6853367cde550b275d4af549abf4cd07db57ec9d22d683c"
+     "status": 200
     }
    }
   },
@@ -4649,8 +4628,7 @@
     "rule_id": "e",
     "endpoint": "https://tsdb.example.lab/api/v1/status/buildinfo",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a789353fcd994210c59371d662332f65fd37b50323bfcdaf83148aaba7008531"
+     "status": 200
     }
    }
   }

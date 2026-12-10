@@ -7,7 +7,7 @@ Action thu dong (ct_log_query, passive_dns) chi doc nguon thu dong (ROE passive_
 import hashlib, json, os, re
 from urllib.parse import urljoin, urlsplit
 
-from reconf.classify import classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN
+from reconf.classify import classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label
 from reconf.schema.canonical import canon_service, canon_url
 from reconf.lib import resources as RS
 
@@ -149,6 +149,9 @@ class State:
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
         self.seen = {}                  # (okey, path) -> nhan
         self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
+        # CHI bo cham doc (policy/tien dieu kien KHONG doc): endpoint nhan relaxed_exists (400/422/500/501 khac
+        # soft-404) -> doi xung voi tang GT relaxed. Khong vao facts/seen/cands -> hanh vi chinh sach khong doi.
+        self.relaxed_facts = {}         # ("endpoint", value) -> {"step", "action", "attrs"}
         self.done = set()
         self.step = 0
 
@@ -418,7 +421,7 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     scheme, host, port = split_okey(k)
     url = f"{k}{path}"
     lab = classify(resp, url, state.fps.get(k) if fp is None else fp)
-    state.seen[(k, path)] = lab.label
+    state.seen[(k, path)] = policy_label(lab)
     if lab.label == "exists" and resp.get("location") and 300 <= (resp.get("status") or 0) < 400:
         lp = urlsplit(urljoin(url, resp["location"]))          # cung origin: Location chi la UNG VIEN
         tgt = (lp.path or "/") + ("?" + lp.query if lp.query else "")
@@ -435,6 +438,9 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     if lab.detail == "waf_crs":                 # trang chan CRS (van tay rieng cua image) -> nhan dien WAF
         state.tech.setdefault(k, set()).add("modsecurity-crs")
         state.add_fact("technology", "modsecurity-crs", action, origin=k, evidence="crs_block_page")
+    if lab.label == "relaxed_exists" and allow_endpoint:
+        state.relaxed_facts.setdefault(("endpoint", canon_url(url)), {"step": state.step, "action": action, "attrs": {
+            "origin": k, "path": path, "status": resp.get("status"), "label": lab.label}})
     if lab.label != "exists":
         return lab
     for t in detect_tech(resp):

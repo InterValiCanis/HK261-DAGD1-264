@@ -91,7 +91,7 @@ def coverage_q6(m, gt, out, start, until):
     miss = []
     raw = defaultdict(set)
     for meth, scheme, host, port, target in recs:
-        raw[target].add(f"{scheme}://{host}:{port}")
+        raw[normalize_route(target)].add(f"{scheme}://{host}:{port}")     # sample_path GT da che ngay ({date})
     total = covered = 0
     for o, routes in pats.items():
         for r in sorted(routes):
@@ -101,7 +101,7 @@ def coverage_q6(m, gt, out, start, until):
                 covered += 1
                 continue
             sp = sample.get((o, r))
-            seen_at = sorted(raw.get(sp, set()))
+            seen_at = sorted(raw.get(normalize_route(sp), set())) if sp else []
             reason = ("chuan_hoa_khong_khop" if o in seen_at else
                       "log_ghi_origin_khac:" + ",".join(seen_at) if seen_at else "khong_co_dong_log")
             miss.append({"origin": o, "route": r, "sample_path": sp, "reason": reason,
@@ -239,13 +239,18 @@ def run_library(out, m, edir, prefix=False):
         res["not_run"] = [a for a in L.ORDER if a not in per]
         gt = json.load(open(os.path.join(out, "gt.json"), encoding="utf-8"))
         rel = json.load(open(os.path.join(out, "gt_relaxed.json"), encoding="utf-8"))
-        res["recall_main"], _, _ = SC.recall(gt, st.facts)
-        res["recall_relaxed"], _, _ = SC.recall(rel, st.facts)
+        # Q3 doi xung: strict (relaxed_exists trung tinh) / relaxed (GT relaxed + fact relaxed_exists)
+        res["recall_main"], _, _ = SC.recall(gt, st.facts, relaxed_facts=st.relaxed_facts, mode="strict")
+        res["recall_relaxed"], _, _ = SC.recall(rel, st.facts, relaxed_facts=st.relaxed_facts, mode="relaxed")
+        res["relaxed_found"] = SC.relaxed_found(rel, gt, st.facts, st.relaxed_facts)
         res["unreachable_main"] = SC.unreachable(gt, st.facts, st)
         res["attacker_facts"] = dict(Counter(t for t, _ in st.facts))
         ST.write_json_atomic(os.path.join(edir, "attacker_facts.json"),
                              [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
                                "attrs": v["attrs"]} for k, v in sorted(st.facts.items())], indent=None)
+        ST.write_json_atomic(os.path.join(edir, "attacker_relaxed.json"),
+                             [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
+                               "attrs": v["attrs"]} for k, v in sorted(st.relaxed_facts.items())], indent=None)
         if prefix:
             res["prefix"] = prefix_test(lab, m, log, edir)
         res["tool_containers"] = container_states([RN.ATTACKER, RN.HEALTH, RN.SINK, RN.SNIFFER])
@@ -419,7 +424,7 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
     try:
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
-        sh(["docker", "run", "-d", "--name", sl.c("prober"), "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+        sh(["docker", "run", "-d", "--name", sl.c("prober"), "--cap-drop", "NET_RAW", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         res["health_first_s"] = wait_healthy(m, t0)
         res["startup_s"] = round(time.monotonic() - t0, 1)

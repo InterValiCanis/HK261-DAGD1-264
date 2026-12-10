@@ -1,7 +1,8 @@
 """Manifest route theo ung dung (range/catalog/gt/<app>.yaml) -> ung vien endpoint cho tung origin cua topology.
 
-Chuan hoa route (dung chung GT + do phu): so -> {id}, uuid -> {uuid}, hex dai -> {hash}; query chi giu cac khoa
-mang nghia dinh tuyen (rest_route, feed, p, page_id, ...).
+Chuan hoa route (dung chung GT + do phu + bo cham): so -> {id}, uuid -> {uuid}, hex dai -> {hash}; ngay trong ten
+doan (access.log.2026-12-10, error-2026_12_10.log, backup.20261210.sql ...) -> {date} (log xoay vong theo ngay cua
+Juice Shop: GT khong phu thuoc ngay chay oracle); query chi giu cac khoa mang nghia dinh tuyen (rest_route, feed, ...).
 """
 import hashlib, os, re
 from urllib.parse import parse_qsl, urlsplit
@@ -20,6 +21,10 @@ ROUTE_QUERY_KEYS = {"rest_route", "feed", "p", "page_id", "cat", "author", "rout
 _UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.I)
 _HEX = re.compile(r"^[0-9a-f]{16,}$", re.I)
 _NUM = re.compile(r"^\d+$")
+# Ngay lich (nam 19xx/20xx, thang 01-12, ngay 01-31) trong mot doan: YYYY-MM-DD, YYYY_MM_DD, YYYY.MM.DD (cung dau
+# phan cach) hoac YYYYMMDD; khong dinh voi chu so ke ben. Doan TOAN so van la {id} (kiem truoc).
+_DATE = re.compile(r"(?<!\d)(?:19|20)\d{2}(?:([-_.])(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])|"
+                   r"(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)")
 
 
 def _norm_seg(seg):
@@ -29,7 +34,7 @@ def _norm_seg(seg):
         return "{uuid}"
     if _HEX.match(seg):
         return "{hash}"
-    return seg
+    return _DATE.sub("{date}", seg)
 
 
 def normalize_route(target):
@@ -52,6 +57,13 @@ def normalize_route(target):
             v = "*"
         q.append((k, v))
     return path + ("?" + "&".join(f"{k}={v}" for k, v in sorted(q)) if q else "")
+
+
+def mask_dates(path):
+    """Chi thay ngay (-> {date}) trong phan duong dan, giu nguyen phan khac (sample_path cua GT bat bien theo ngay)."""
+    parts = urlsplit(path if path.startswith("/") else "/" + path)
+    p = "/".join(s if _NUM.match(s) else _DATE.sub("{date}", s) for s in parts.path.split("/"))
+    return p + ("?" + parts.query if parts.query else "")
 
 
 def is_static(path):

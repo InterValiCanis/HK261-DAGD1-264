@@ -123,9 +123,9 @@ class Lab:
         sh(["docker", "rm", "-f", ATTACKER, SNIFFER, SINK, HEALTH], check=False)
         open(self.events, "w").close()
         self._marks = 0
-        sh(["docker", "run", "-d", "--name", SINK, "--network", NETWORK, "--ip", SINK_IP, PYIMG,
+        sh(["docker", "run", "-d", "--name", SINK, "--network", NETWORK, "--ip", SINK_IP, "--cap-drop", "NET_RAW", PYIMG,
             "sleep", "infinity"])
-        sh(["docker", "run", "-d", "--name", HEALTH, "--network", NETWORK, "--ip", HEALTH_IP,
+        sh(["docker", "run", "-d", "--name", HEALTH, "--network", NETWORK, "--ip", HEALTH_IP, "--cap-drop", "NET_RAW",
             "--dns", self.m["dns"]["ip"], "--ulimit", "core=1", "-v", os.path.join(self.root, "scripts") + ":/w:ro",
             PYIMG, "sleep", "infinity"])
         hosts = [f"{s['ip']} {s['fqdn']}" for s in self.m["passive_sources"]]   # nguon thu dong: dia chi cong khai

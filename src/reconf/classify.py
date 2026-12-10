@@ -7,7 +7,10 @@ Nhan (KHONG theo redirect):
   soft404  : khop van tay soft-404 cua origin (tru '/'), bat ke status
   redirect : 3xx ra origin khac -> Location chi la UNG VIEN
   blocked  : trang chan CRS (Q2) hoac 429 (rate limit)
-  error    : khong co phan hoi, hoac status khac (400, 422, 5xx ...) -> detail http_<status>
+  relaxed_exists : 400 / 422 / 500 / 501 KHAC van tay soft-404 (Q3: route co ton tai nhung thieu tham so) -> detail
+             http_<status>. Tang GT relaxed (oracle) va fact relaxed cua attacker (bo cham) dung CUNG nhan nay.
+             Chinh sach KHONG thay nhan nay: policy_label() -> 'error' (trang thai policy giu nguyen nhu truoc).
+  error    : khong co phan hoi, hoac status khac (502, 503, 3xx...) -> detail http_<status>
 
 Van tay trang chan CRS (owasp/modsecurity-crs nginx): 403 + than la trang 403 MAC DINH cua nginx KHONG kem phien ban
 (SERVER_TOKENS=off) + header CORS ma image gan cho moi 403 (more_set_headers -s 403, cors.conf.template).
@@ -17,7 +20,7 @@ import re
 from collections import namedtuple
 from urllib.parse import urljoin, urlsplit
 
-LABELS = ("exists", "absent", "soft404", "redirect", "blocked", "error")
+LABELS = ("exists", "absent", "soft404", "redirect", "blocked", "relaxed_exists", "error")
 Label = namedtuple("Label", "label detail")
 
 EXISTS_STATUS = {401, 403, 405}
@@ -109,12 +112,23 @@ def classify(resp, request_url, fp=None):
         if loc and same_origin(loc, request_url):
             return Label("exists", f"{st}_same_origin")
         return Label("redirect", f"{st}_cross_origin" if loc else f"{st}_no_location")
+    if st in RELAXED_STATUS:
+        return Label("relaxed_exists", f"http_{st}")
     return Label("error", f"http_{st}")
 
 
 def is_relaxed(lab):
-    """Q3: nhan error voi status 400/422/500/501 (DA qua kiem soft-404 trong classify)."""
-    return lab.label == "error" and lab.detail.startswith("http_") and int(lab.detail[5:]) in RELAXED_STATUS
+    """Q3: nhan relaxed_exists (DA qua kiem soft-404 trong classify). Chap nhan ca dang cu ('error', http_400/422/500/501)
+    cua audit/GT lap truoc khi co nhan rieng -> doc lai offline khong doi ket qua."""
+    if lab.label == "relaxed_exists":
+        return True
+    d = lab.detail or ""
+    return lab.label == "error" and d.startswith("http_") and d[5:].isdigit() and int(d[5:]) in RELAXED_STATUS
+
+
+def policy_label(lab):
+    """Nhan chinh sach duoc thay: relaxed_exists -> 'error' (nhu truoc khi tach nhan). Chi bo cham thay relaxed."""
+    return "error" if lab.label == "relaxed_exists" else lab.label
 
 
 def is_listing(resp):

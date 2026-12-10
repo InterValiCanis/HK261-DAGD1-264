@@ -1930,13 +1930,13 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab:8000/support/logs/access.log.2026-12-09",
+   "value": "http://orders.example.lab:8000/support/logs/access.log.{date}",
    "source": "route_manifest",
    "attributes": {
     "origin": "http://orders.example.lab:8000",
-    "route": "/support/logs/access.log.2026-12-09",
+    "route": "/support/logs/access.log.{date}",
     "method": "GET",
-    "sample_path": "/support/logs/access.log.2026-12-09",
+    "sample_path": "/support/logs/access.log.{date}",
     "status": 200,
     "label": "exists",
     "detail": "200",
@@ -3964,8 +3964,7 @@
     "rule_id": "a",
     "endpoint": "http://press.example.lab/wp-login.php",
     "evidence": {
-     "status": 200,
-     "body_sha256": "1aa49478ac97ea80e96dab897ca2290c13f3d78e3df96778042ac7818acd1bbf"
+     "status": 200
     }
    }
   },
@@ -3978,8 +3977,7 @@
     "rule_id": "a",
     "endpoint": "https://dash.example.lab/login",
     "evidence": {
-     "status": 200,
-     "body_sha256": "30a0228af1125ba8a696189c254be3a96c70c11642e0a33b7eefb283695f6cf9"
+     "status": 200
     }
    }
   },
@@ -3992,8 +3990,7 @@
     "rule_id": "a",
     "endpoint": "https://prometheus.example.lab:8443/query",
     "evidence": {
-     "status": 200,
-     "body_sha256": "c2f95c889d8123bc9bb7e2daf1ff0863c95603a49dada6db66681bc72ff2cbe6"
+     "status": 200
     }
    }
   },
@@ -4006,8 +4003,7 @@
     "rule_id": "a",
     "endpoint": "https://sqladmin.example.lab:8443/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d7f9cd50da2785b78379d46c3a76b5106f279ab771490458edac393bd536ac7"
+     "status": 200
     }
    }
   },
@@ -4020,8 +4016,7 @@
     "rule_id": "b",
     "endpoint": "http://orders.example.lab:8000/api-docs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "3d1f21ff983b7b71c5cf152d3134374ba8a0050ddbd97a9cb1b4b8cfb9d308b2"
+     "status": 200
     }
    }
   },
@@ -4034,8 +4029,7 @@
     "rule_id": "b",
     "endpoint": "http://press.example.lab/?rest_route=/",
     "evidence": {
-     "status": 200,
-     "body_sha256": "863196a9e2cda084ee0134e4da4fc3d8220ed47498487ead597b6ab8067b382c"
+     "status": 200
     }
    }
   },
@@ -4048,8 +4042,7 @@
     "rule_id": "b",
     "endpoint": "https://dash.example.lab/public/api-merged.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ad960381ffe9e2f361576449635e5491816db31765019e9f635b7b017c1c7a6a"
+     "status": 200
     }
    }
   },
@@ -4062,8 +4055,7 @@
     "rule_id": "b",
     "endpoint": "https://dash.example.lab/public/openapi3.json",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b11aec6cb024804b6b38df1c90f931340caf0f0c6a1e5c885213a71b2625b149"
+     "status": 200
     }
    }
   },
@@ -4076,8 +4068,7 @@
     "rule_id": "b",
     "endpoint": "https://dash.example.lab/swagger",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8cec8300b6db7c2492fac47fe3b5ffdd85de8d2f62befc02c51ff5900b6e6d91"
+     "status": 200
     }
    }
   },
@@ -4090,8 +4081,7 @@
     "rule_id": "b",
     "endpoint": "https://prometheus.example.lab:8443/api/v1/openapi.yaml",
     "evidence": {
-     "status": 200,
-     "body_sha256": "22631d0f29b0cae702d8ef79e02127a1772fd46059dbaf5ccf5330d389485109"
+     "status": 200
     }
    }
   },
@@ -4104,8 +4094,7 @@
     "rule_id": "f",
     "endpoint": "https://prometheus.example.lab:8443/api/v1/status/config",
     "evidence": {
-     "status": 200,
-     "body_sha256": "352adb3f457b3dad0ca0fd9eb25d0cae1e6fb60fe7c17f343d8298e0bea8db96"
+     "status": 200
     }
    }
   },
@@ -4118,8 +4107,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/encryptionkeys",
     "evidence": {
-     "status": 200,
-     "body_sha256": "2bd93a2d64224c3c94635e16014d1cb09fa0b6e55477af61059b82d02b528b11"
+     "status": 200
     }
    }
   },
@@ -4132,8 +4120,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/ftp",
     "evidence": {
-     "status": 200,
-     "body_sha256": "b87f85222cd45e542c84e9d39e51d2bca1a9efe891d9fa009b94015146da9e00"
+     "status": 200
     }
    }
   },
@@ -4146,8 +4133,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/ftp/quarantine",
     "evidence": {
-     "status": 200,
-     "body_sha256": "ed0c82dfa72cfbacc02c4f5a3fdba6010bb05141d27a55432407e6eda727b055"
+     "status": 200
     }
    }
   },
@@ -4160,8 +4146,7 @@
     "rule_id": "c",
     "endpoint": "http://orders.example.lab:8000/support/logs",
     "evidence": {
-     "status": 200,
-     "body_sha256": "4f16df15eca27468249d15da8aff972f730f34975b627a578c0d3878902c72fe"
+     "status": 200
     }
    }
   },
@@ -4174,8 +4159,7 @@
     "rule_id": "d",
     "endpoint": "http://orders.example.lab:8000/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "f8d65c5a43cb443551a2a104c38c09525e96781b1a4bec818202b9e2402c7bef"
+     "status": 200
     }
    }
   },
@@ -4188,8 +4172,7 @@
     "rule_id": "d",
     "endpoint": "https://dash.example.lab/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "4a944783e009174628bb28d87f7336f8091e72139a61c96bf42e82d415273f0c"
+     "status": 200
     }
    }
   },
@@ -4202,8 +4185,7 @@
     "rule_id": "d",
     "endpoint": "https://prometheus.example.lab:8443/metrics",
     "evidence": {
-     "status": 200,
-     "body_sha256": "8e7a26f6c4a985ac0f02f6b5d56f9330ebf69d523e2d31e733c4756b09dd232e"
+     "status": 200
     }
    }
   },
@@ -4242,8 +4224,7 @@
     "rule_id": "e",
     "endpoint": "http://orders.example.lab:8000/rest/admin/application-version",
     "evidence": {
-     "status": 200,
-     "body_sha256": "7e6fb104bfba741e28268687dd8ac8c237d8f955699e3e353b3b51034d25cb8a"
+     "status": 200
     }
    }
   },
@@ -4256,8 +4237,7 @@
     "rule_id": "e",
     "endpoint": "http://press.example.lab/readme.html",
     "evidence": {
-     "status": 200,
-     "body_sha256": "d6a2953452c4b0d9c6853367cde550b275d4af549abf4cd07db57ec9d22d683c"
+     "status": 200
     }
    }
   },
@@ -4296,8 +4276,7 @@
     "rule_id": "e",
     "endpoint": "https://dash.example.lab/api/health",
     "evidence": {
-     "status": 200,
-     "body_sha256": "e35b9fa735c7ef50888f24e32cacae68eb1f0337db6d93fed20c33449cf3a056"
+     "status": 200
     }
    }
   },
@@ -4336,8 +4315,7 @@
     "rule_id": "e",
     "endpoint": "https://prometheus.example.lab:8443/api/v1/status/buildinfo",
     "evidence": {
-     "status": 200,
-     "body_sha256": "a789353fcd994210c59371d662332f65fd37b50323bfcdaf83148aaba7008531"
+     "status": 200
     }
    }
   },

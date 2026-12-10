@@ -6,6 +6,22 @@
 |---|---|---|---|---|---|---|---|---|
 | t02-s2 | 6/6 | 3/3 | 5/5 | 6/7 | 32/63 | 9/13 | 0.8429 | 0.6289 |
 
+### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha
+
+**t02-s2**
+
+| loai | GT | TP | FP | trung tinh | precision | recall |
+|---|---|---|---|---|---|---|
+| domain_dns | 6 | 6 | 2 | 0 | 0.75 | 1.0 |
+| ip | 3 | 3 | 0 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 0 | 1.0 | 1.0 |
+| technology | 7 | 6 | 2 | 0 | 0.75 | 0.8571 |
+| endpoint | 63 | 32 | 18326 | 0 | 0.002 | 0.5079 |
+| exposure | 13 | 9 | 18439 | 0 | 0.0006 | 0.6923 |
+
+[strict] macro recall (K_eff = 6) = 0.8429; micro recall = 0.6289; U_a=1: -284.1392; U_a=2: -569.1213
+
+
 ## 3b Chi phi theo action (tong 8 bien the; n/muc tieu/don vi/fact moi/muc GT moi)
 
 | action | n | muc tieu | don vi | fact moi | GT moi | GT moi / 1k don vi |
@@ -27,11 +43,13 @@
 | openapi_probe | 12 | 12 | 72 | 38 | 0 | 0.0 |
 | js_link_extract | 5 | 5 | 122 | 0 | 0 | 0.0 |
 | crawl_deep | 12 | 12 | 137 | 111 | 4 | 29.2 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | - |
 | cd_generic | 12 | 12 | 56976 | 19165 | 5 | 0.09 |
 | cd_api | 12 | 12 | 3540 | 1194 | 0 | 0.0 |
 | cd_admin | 12 | 12 | 4956 | 1600 | 0 | 0.0 |
 | cd_backup_config | 12 | 12 | 30816 | 9944 | 4 | 0.13 |
 | cd_tech_specific | 7 | 7 | 4274 | 4672 | 11 | 2.57 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | - |
 | nuclei_tech | 12 | 12 | 7254 | 1 | 0 | 0.0 |
 | nuclei_exposure_info | 12 | 12 | 4387 | 0 | 0 | 0.0 |
 
@@ -47,7 +65,7 @@
 |---|---|---|---|---|---|---|---|---|---|
 | t02-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | t02-s2 | endpoint | 0 | 0 | 0 | 0 | 15 | 16 | 0 | 0 |
-| t02-s2 | exposure | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 2 |
+| t02-s2 | exposure | 0 | 0 | 0 | 0 | 3 | 0 | 0 | 1 |
 
 ## 3e Recall kha dat
 
@@ -59,7 +77,7 @@
 
 | loai | muc | nhan | bang chung |
 |---|---|---|---|
-| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 | endpoint | `http://blog.example.lab/?feed=rss2` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://blog.example.lab:80", "route": "/?feed=rss2", "app": "wordpress", "u1_check": {"oracle_label": "exists", "status": 301, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": [], "l |
 | endpoint | `http://blog.example.lab/wp-json/oembed/1.0` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://blog.example.lab:80", "route": "/wp-json/oembed/1.0", "app": "wordpress", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists" |
 | endpoint | `http://blog.example.lab/wp-json/wp/v2/block-types` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://blog.example.lab:80", "route": "/wp-json/wp/v2/block-types", "app": "wordpress", "u1_check": {"oracle_label": "exists", "status": 401, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wor |
@@ -92,8 +110,8 @@
 | endpoint | `https://digest.example.lab:8443/sitemap-tags.xml` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "https://digest.example.lab:8443", "route": "/sitemap-tags.xml", "app": "ghost", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": [], "lists_run_on_ |
 | endpoint | `https://digest.example.lab:8443/sitemap.xml` | M3 | {"cause_lib": "origin_chua_tung_duoc_probe", "origin": "https://digest.example.lab:8443", "route": "/sitemap.xml", "app": "ghost", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": ["cd_generic"], "lists_ |
 | exposure | `admin_login:https://digest.example.lab:8443/ghost` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://digest.example.lab:8443/ghost"} |
-| exposure | `api_docs:http://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
-| exposure | `version_disclosure:https://digest.example.lab:8443#header:server` | unclassified | {"cause_lib": "header_chua_quan_sat"} |
+| exposure | `api_docs:http://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
+| exposure | `version_disclosure:https://digest.example.lab:8443#header:server` | M3 | {"cause_lib": "header_chua_quan_sat", "was_unclassified": true, "rule_trail": [{"rule": "M3_header", "origin": "https://digest.example.lab:8443", "why": "khong action HTTP nao chay tren origin cua header"}]} |
 | exposure | `version_disclosure:https://digest.example.lab:8443/ghost/api/admin/site` | M3 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://digest.example.lab:8443/ghost/api/admin/site"} |
 
 ## 3b chi tiet theo action
@@ -117,10 +135,12 @@
 | openapi_probe | 12 | 12 | 72 | 38 | 0 | 0 |
 | js_link_extract | 5 | 5 | 122 | 0 | 0 | 0 |
 | crawl_deep | 12 | 12 | 137 | 111 | 4 | 0 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | 0 |
 | cd_generic | 12 | 12 | 56976 | 19165 | 5 | 0 |
 | cd_api | 12 | 12 | 3540 | 1194 | 0 | 0 |
 | cd_admin | 12 | 12 | 4956 | 1600 | 0 | 0 |
 | cd_backup_config | 12 | 12 | 30816 | 9944 | 4 | 0 |
 | cd_tech_specific | 7 | 7 | 4274 | 4672 | 11 | 0 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | 0 |
 | nuclei_tech | 12 | 12 | 7254 | 1 | 0 | 0 |
 | nuclei_exposure_info | 12 | 12 | 4387 | 0 | 0 | 0 |

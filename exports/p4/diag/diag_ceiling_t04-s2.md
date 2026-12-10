@@ -4,7 +4,23 @@
 
 | bien the | domain_dns | ip | service | technology | endpoint | exposure | macro | pooled |
 |---|---|---|---|---|---|---|---|---|
-| t04-s2 | 6/7 | 2/2 | 5/5 | 6/7 | 125/208 | 18/29 | 0.8226 | 0.6279 |
+| t04-s2 | 6/7 | 2/2 | 5/5 | 6/7 | 125/208 | 18/29 | 0.8227 | 0.6279 |
+
+### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha
+
+**t04-s2**
+
+| loai | GT | TP | FP | trung tinh | precision | recall |
+|---|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0 | 0.75 | 0.8571 |
+| ip | 2 | 2 | 0 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 0 | 1.0 | 1.0 |
+| technology | 7 | 6 | 3 | 0 | 0.6667 | 0.8571 |
+| endpoint | 208 | 125 | 5057 | 0 | 0.0253 | 0.601 |
+| exposure | 29 | 18 | 1423 | 0 | 0.0159 | 0.6207 |
+
+[strict] macro recall (K_eff = 6) = 0.8227; micro recall = 0.6279; U_a=1: -11.5266; U_a=2: -23.8759
+
 
 ## 3b Chi phi theo action (tong 8 bien the; n/muc tieu/don vi/fact moi/muc GT moi)
 
@@ -27,11 +43,13 @@
 | openapi_probe | 21 | 21 | 126 | 9 | 1 | 7.94 |
 | js_link_extract | 15 | 15 | 240 | 0 | 0 | 0.0 |
 | crawl_deep | 21 | 21 | 1107 | 509 | 49 | 44.26 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | - |
 | cd_generic | 21 | 21 | 99708 | 379 | 19 | 0.19 |
 | cd_api | 21 | 21 | 6195 | 357 | 7 | 1.13 |
 | cd_admin | 21 | 21 | 8673 | 0 | 0 | 0.0 |
 | cd_backup_config | 21 | 21 | 53928 | 1764 | 15 | 0.28 |
 | cd_tech_specific | 18 | 18 | 14562 | 3344 | 14 | 0.96 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | - |
 | nuclei_tech | 21 | 21 | 12698 | 1 | 0 | 0.0 |
 | nuclei_exposure_info | 21 | 21 | 7485 | 37 | 0 | 0.0 |
 
@@ -47,21 +65,21 @@
 |---|---|---|---|---|---|---|---|---|---|
 | t04-s2 | domain_dns | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 |
 | t04-s2 | technology | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| t04-s2 | endpoint | 0 | 0 | 0 | 0 | 0 | 57 | 22 | 4 |
+| t04-s2 | endpoint | 0 | 0 | 0 | 0 | 0 | 56 | 22 | 5 |
 | t04-s2 | exposure | 0 | 0 | 0 | 0 | 0 | 5 | 3 | 3 |
 
 ## 3e Recall kha dat
 
 | bien the | macro goc | (i) bo U1-U3 | (ii) bo them M4 | so M4 (loi do) | ung vien U3 (khong gan) |
 |---|---|---|---|---|---|
-| t04-s2 | 0.8226 | 0.8226 | 0.8226 | 0 | 10 |
+| t04-s2 | 0.8227 | 0.8227 | 0.8227 | 0 | 11 |
 
 ## 3d chi tiet t04-s2: moi muc truot dung MOT nhan
 
 | loai | muc | nhan | bang chung |
 |---|---|---|---|
 | domain_dns | `example.lab` | M1 | {"cause_lib": "ten_khong_co_trong_CT_pDNS_wordlist_vhost"} |
-| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien"} |
+| technology | `apache` | unclassified | {"cause_lib": "khong_chu_ky_nhan_dien", "was_unclassified": true, "rule_trail": []} |
 | endpoint | `http://mysql-admin.example.lab:8081/config.sample.inc.php` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://mysql-admin.example.lab:8081", "route": "/config.sample.inc.php", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, " |
 | endpoint | `http://mysql-admin.example.lab:8081/doc` | unclassified | {"cause_lib": "da_hoi_nhung_nhan_redirect", "origin": "http://mysql-admin.example.lab:8081", "route": "/doc", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 403, "fails_U1": true}, "attacker_status": {"200": 3, "404": 6, "301": 2, "403": 1}, "attacker_status_direct": null, "in |
 | endpoint | `http://mysql-admin.example.lab:8081/libraries` | unclassified | {"cause_lib": "da_hoi_nhung_nhan_redirect", "origin": "http://mysql-admin.example.lab:8081", "route": "/libraries", "app": "phpmyadmin", "u1_check": {"oracle_label": "exists", "status": 403, "fails_U1": true}, "attacker_status": {"200": 1, "404": 2, "301": 1}, "attacker_status_direct": null, "in_wor |
@@ -96,7 +114,7 @@
 | endpoint | `http://orders.example.lab:3000/snippets/fixes/{key}` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/snippets/fixes/{key}", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "u3_candidate": true, "attacker_status": null, "attacker_status_ |
 | endpoint | `http://orders.example.lab:3000/snippets/{challenge}` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/snippets/{challenge}", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "u3_candidate": true, "attacker_status": null, "attacker_status_ |
 | endpoint | `http://orders.example.lab:3000/support/logs` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/support/logs", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordlists": |
-| endpoint | `http://orders.example.lab:3000/support/logs/access.log.2026-12-09` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/support/logs/access.log.2026-12-09", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": |
+| endpoint | `http://orders.example.lab:3000/support/logs/access.log.{date}` | unclassified | {"cause_lib": "khong_ro", "origin": "http://orders.example.lab:3000", "route": "/support/logs/access.log.{date}", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "u3_candidate": true, "attacker_status": null, "attacker_status_direct": null, "in_wordlists |
 | endpoint | `http://orders.example.lab:3000/support/logs/audit.json` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/support/logs/audit.json", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_ |
 | endpoint | `http://orders.example.lab:3000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": |
 | endpoint | `http://orders.example.lab:3000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "http://orders.example.lab:3000", "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us", "app": "juice-shop", "u1_check": {"oracle_label": "exists", "status": 200,  |
@@ -145,15 +163,15 @@
 | endpoint | `https://grafana.example.lab/public/api-merged.json` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://grafana.example.lab:443", "route": "/public/api-merged.json", "app": "grafana", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wor |
 | endpoint | `https://grafana.example.lab/public/openapi3.json` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://grafana.example.lab:443", "route": "/public/openapi3.json", "app": "grafana", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, "in_wordl |
 | endpoint | `https://grafana.example.lab/user/password/send-reset-email` | M2 | {"cause_lib": "duong_dan_khong_co_trong_wordlist_link_js_spec", "origin": "https://grafana.example.lab:443", "route": "/user/password/send-reset-email", "app": "grafana", "u1_check": {"oracle_label": "exists", "status": 200, "fails_U1": true}, "attacker_status": null, "attacker_status_direct": null, |
-| exposure | `admin_login:https://alerting.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| exposure | `admin_login:https://alerting.example.lab/query` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | exposure | `api_docs:https://alerting.example.lab/api/v1/openapi.yaml` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://alerting.example.lab/api/v1/openapi.yaml"} |
-| exposure | `api_docs:https://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| exposure | `api_docs:https://blog.example.lab/wp-json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | exposure | `api_docs:https://grafana.example.lab/public/api-merged.json` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://grafana.example.lab/public/api-merged.json"} |
 | exposure | `api_docs:https://grafana.example.lab/public/openapi3.json` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://grafana.example.lab/public/openapi3.json"} |
 | exposure | `backup_config:https://alerting.example.lab/api/v1/status/config` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://alerting.example.lab/api/v1/status/config"} |
 | exposure | `dir_listing:http://orders.example.lab:3000/encryptionkeys` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/encryptionkeys"} |
 | exposure | `dir_listing:http://orders.example.lab:3000/support/logs` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/support/logs"} |
-| exposure | `version_disclosure:http://mysql-admin.example.lab:8081/composer.json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan"} |
+| exposure | `version_disclosure:http://mysql-admin.example.lab:8081/composer.json` | unclassified | {"cause_lib": "heuristic_exposure_khong_nhan", "was_unclassified": true, "rule_trail": []} |
 | exposure | `version_disclosure:http://orders.example.lab:3000/rest/admin/application-version` | M2 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "http://orders.example.lab:3000/rest/admin/application-version"} |
 | exposure | `version_disclosure:https://alerting.example.lab/api/v1/status/buildinfo` | M1 | {"cause_lib": "endpoint_chua_tim_thay", "inherited_from": "https://alerting.example.lab/api/v1/status/buildinfo"} |
 
@@ -178,10 +196,12 @@
 | openapi_probe | 21 | 21 | 126 | 9 | 1 | 0 |
 | js_link_extract | 15 | 15 | 240 | 0 | 0 | 0 |
 | crawl_deep | 21 | 21 | 1107 | 509 | 49 | 0 |
+| crawl_deep_large | 0 | 0 | 0 | 0 | 0 | 0 |
 | cd_generic | 21 | 21 | 99708 | 379 | 19 | 0 |
 | cd_api | 21 | 21 | 6195 | 357 | 7 | 0 |
 | cd_admin | 21 | 21 | 8673 | 0 | 0 | 0 |
 | cd_backup_config | 21 | 21 | 53928 | 1764 | 15 | 0 |
 | cd_tech_specific | 18 | 18 | 14562 | 3344 | 14 | 0 |
+| dirlist_expand | 0 | 0 | 0 | 0 | 0 | 0 |
 | nuclei_tech | 21 | 21 | 12698 | 1 | 0 | 0 |
 | nuclei_exposure_info | 21 | 21 | 7485 | 37 | 0 | 0 |

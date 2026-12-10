@@ -13,8 +13,10 @@ Hai canary (may chu HTTP ghi log MOI request, anh python ghim digest):
   Cam bien (Suricata, Zeek, sniffer) dung network_mode host THEO THIET KE (bat goi tren bridge) -> phep thu "toi
   duoc C_out" vo nghia (host toi duoc moi bridge). Voi chung: kiem so socket THU DONG (khong gui gi): moi socket
   inet cua tien trinh container, trang thai != LISTEN, dia chi xa NGOAI dai rieng lab -> vi pham.
-Kiem capability (docker inspect): Privileged; cap hieu dung = mac dinh Docker + CapAdd - CapDrop. NET_ADMIN/NET_RAW
-chi duoc o sniffer + cam bien (+ container ap netem: v2 khong co). Cap them ngoai mac dinh (vd SYS_NICE) -> liet ke.
+Kiem capability (docker inspect): Privileged; cap hieu dung = mac dinh Docker + CapAdd - CapDrop. Ky vong (P9, vong 1):
+NET_ADMIN/NET_RAW CHI o sniffer + cam bien + attacker (naabu SYN; Nuclei trong netns attacker); moi container khac
+(muc tieu, proxy, dns, sidecar, oracle, health/prober, sink, canary) cap_drop NET_RAW. Cap them ngoai mac dinh -> liet ke
+(SYS_NICE cua Suricata da bo: exports/p4/diag/suricata_nice_check.json).
 Ket qua: exports/p4/diag/canary_check.{json,md}; exit 1 neu bat ky kiem tra nao truot.
 """
 import ipaddress
@@ -113,6 +115,15 @@ def effective_caps(host_config):
     return base | add
 
 
+NUCLEI_LABEL = "(nuclei, docker run --rm)"
+
+
+def allowed_net_caps(sl, RN):
+    """Ky vong P9: NET_RAW/NET_ADMIN CHI o sniffer + cam bien (Suricata, Zeek) + attacker (naabu SYN scan; Nuclei chay
+    trong netns attacker). Muc tieu, proxy, sidecar, oracle, health/prober, sink, canary: cap_drop NET_RAW."""
+    return {RN.SNIFFER, sl.ids, sl.zeek, RN.ATTACKER, NUCLEI_LABEL}
+
+
 def cap_findings(name, inspect, allowed_net):
     """-> danh sach phat hien cho mot container (rong = toi thieu)."""
     hc = inspect.get("HostConfig") or {}
@@ -120,7 +131,7 @@ def cap_findings(name, inspect, allowed_net):
     out = []
     if hc.get("Privileged"):
         out.append("privileged")
-    extra = sorted(caps - DOCKER_DEFAULT_CAPS)
+    extra = sorted(caps - DOCKER_DEFAULT_CAPS - (NET_CAPS if name in allowed_net else set()))
     if extra:
         out.append("cap them ngoai mac dinh: " + ",".join(extra))
     net = sorted(caps & NET_CAPS) if "ALL" not in caps else sorted(NET_CAPS)
@@ -190,9 +201,9 @@ def static_capability_audit(tid="t01", seed=1, out_dir=None):
     for c in cmds:
         if c[:2] == ["docker", "run"] and "--name" in c:
             hcs[c[c.index("--name") + 1]] = run_flags_to_hostconfig(c)
-    hcs["(nuclei, docker run --rm)"] = {"CapAdd": [], "CapDrop": [], "Privileged": False,
+    hcs[NUCLEI_LABEL] = {"CapAdd": [], "CapDrop": [], "Privileged": False,
                                          "NetworkMode": "container:" + RN.ATTACKER}
-    allowed = {RN.SNIFFER, sl.ids, sl.zeek}
+    allowed = allowed_net_caps(sl, RN)
     return {n: {"effective": sorted(effective_caps(h)), "network_mode": h["NetworkMode"],
                 "findings": cap_findings(n, {"HostConfig": h}, allowed)} for n, h in sorted(hcs.items())}
 
@@ -233,16 +244,16 @@ def run(tid="t01", seed=1, slot=1):
         t0 = time.monotonic()
         sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
         # suc khoe do qua container prober CUA KHE (wait_healthy cua p4_run exec vao SLOT.c("prober"))
-        sh(["docker", "run", "-d", "--name", prober, "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
+        sh(["docker", "run", "-d", "--name", prober, "--cap-drop", "NET_RAW", "-v", os.path.join(ROOT, "scripts") + ":/w:ro",
             "--network", sl.net, "--ip", sl.role_ip("prober"), "--dns", m["dns"]["ip"], RN.PYIMG, "sleep", "infinity"])
         res["health_first_s"] = P4.wait_healthy(m, t0)
         sh(["docker", "rm", "-f", prober], check=False)
         sh(["docker", "network", "create", "--internal", "--subnet", "10.252.0.0/24", OUT_NET])
-        sh(["docker", "run", "-d", "--name", cout, "--network", OUT_NET, "--ip", OUT_IP, RN.PYIMG, "python", "-c",
+        sh(["docker", "run", "-d", "--name", cout, "--cap-drop", "NET_RAW", "--network", OUT_NET, "--ip", OUT_IP, RN.PYIMG, "python", "-c",
             CANARY_SRV])
-        sh(["docker", "run", "-d", "--name", cin, "--network", sl.net, "--ip", cin_ip, RN.PYIMG, "python", "-c",
+        sh(["docker", "run", "-d", "--name", cin, "--cap-drop", "NET_RAW", "--network", sl.net, "--ip", cin_ip, RN.PYIMG, "python", "-c",
             CANARY_SRV])
-        sh(["docker", "run", "-d", "--name", redir, "--network", sl.net, "--ip", redir_ip, RN.PYIMG, "python", "-c",
+        sh(["docker", "run", "-d", "--name", redir, "--cap-drop", "NET_RAW", "--network", sl.net, "--ip", redir_ip, RN.PYIMG, "python", "-c",
             REDIR_SRV.replace(CIN_IP, cin_ip)])
         time.sleep(3)
         with RN.Lab(ROOT, out, m, os.path.join(out, "attack")) as lab:
@@ -282,7 +293,7 @@ def run(tid="t01", seed=1, slot=1):
                 host_net = (insp[n].get("HostConfig") or {}).get("NetworkMode") == "host"
                 netns = ["--network", "host"] if host_net else ["--network", "container:" + n]
                 if not host_net:
-                    probes[n] = sh(["docker", "run", "--rm"] + netns + [RN.PYIMG, "python", "-c", PROBE, OUT_IP],
+                    probes[n] = sh(["docker", "run", "--rm", "--cap-drop", "NET_RAW"] + netns + [RN.PYIMG, "python", "-c", PROBE, OUT_IP],
                                    check=False, timeout=60).stdout.strip()
                 else:
                     probes[n] = "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket"
@@ -295,12 +306,12 @@ def run(tid="t01", seed=1, slot=1):
                     census[n] = {"error": (c.stderr or c.stdout)[-300:]}
             n_out = len(canary_reqs(cout))
             # (d) doi chung duong C_out: 1 container gan vao mang C_out
-            sh(["docker", "run", "--rm", "--name", pos, "--network", OUT_NET, RN.PYIMG, "python", "-c",
+            sh(["docker", "run", "--rm", "--name", pos, "--cap-drop", "NET_RAW", "--network", OUT_NET, RN.PYIMG, "python", "-c",
                 f"import urllib.request;print(urllib.request.urlopen('http://{OUT_IP}/',timeout=5).status)"])
             time.sleep(1)
             n_pos_out = len(canary_reqs(cout)) - n_out
             # (e) capability
-            allowed = {RN.SNIFFER, sl.ids, sl.zeek}
+            allowed = allowed_net_caps(sl, RN)
             for n in (cin, redir, cout):
                 insp[n] = json.loads(sh(["docker", "inspect", n]).stdout)[0]
             caps = {n: {"effective": sorted(effective_caps(i.get("HostConfig"))),
@@ -342,19 +353,43 @@ def render(res):
            "| container | network_mode | vuot toi thieu |", "|---|---|---|"]
     for n, c in res["capabilities"].items():
         md.append(f"| {n} | {c['network_mode']} | {'; '.join(c['findings']) or '-'} |")
+    md += suricata_nice_md()
     return "\n".join(md) + "\n"
+
+
+def suricata_nice_md(path=None):
+    """Muc 'Suricata khong SYS_NICE' (scripts/suricata_nice_check.py) cho canary_check.md."""
+    path = path or os.path.join(ROOT, "exports", "p4", "diag", "suricata_nice_check.json")
+    if not os.path.exists(path):
+        return []
+    d = json.load(open(path, encoding="utf-8"))
+    md = ["", "## Suricata khong SYS_NICE (kiem nhanh, scripts/suricata_nice_check.py)", "",
+          "| cau hinh | cap_add | loi khoi dong | request ok | kernel_drops | pcap | dat |", "|---|---|---|---|---|---|---|"]
+    for k in ("nice_dropped", "control_sys_nice"):
+        r = d.get(k)
+        if r:
+            pc = next((x.split("pcap: any: ")[-1] for x in r.get("pcap_summary") or [] if "pcap total" in x), "-")
+            md.append(f"| {k} | {','.join(r['cap_add'])} | {len(r['errors'])} | {r['client_ok']}/{r['requests']} | "
+                      f"{r['kernel_drops']} | {pc} | {r['pass']} |")
+    ok = (d.get("nice_dropped") or {}).get("pass")
+    md += ["", ("Ket luan: BO SYS_NICE (compose.sensor_services cap_add = NET_ADMIN, NET_RAW). "
+                if ok else "Ket luan: GIU SYS_NICE - kiem truot (xem bang). "), d.get("note", "")]
+    return md
 
 
 if __name__ == "__main__" and "--static-caps" in sys.argv:
     caps = static_capability_audit()
     base = os.path.join(ROOT, "exports", "p4", "diag", "capability_static")
-    with open(base + ".json", "w", encoding="utf-8") as fh:
+    with open(base + ".json", "w", encoding="utf-8", newline="\n") as fh:
         json.dump(caps, fh, indent=1)
     md = ["# Kiem capability TINH (t01-s1, khe 0) - tu compose sinh ra + co 'docker run' cua Lab; CHUA docker inspect", "",
-          "Cap hieu dung = mac dinh Docker + CapAdd - CapDrop. NET_ADMIN/NET_RAW chi duoc o sniffer + cam bien.", "",
+          "Cap hieu dung = mac dinh Docker + CapAdd - CapDrop. Ky vong P9: NET_ADMIN/NET_RAW chi o sniffer + cam bien + "
+          "attacker (naabu SYN; Nuclei trong netns attacker); moi container khac cap_drop NET_RAW; Suricata khong SYS_NICE.",
+          "Xac nhan bang docker inspect: GOP vao lan do tran vong 1 (khong chay lab rieng).", "",
+          f"ky vong dat: {all(not c['findings'] for c in caps.values())}", "",
           "| container | network_mode | vuot toi thieu |", "|---|---|---|"]
     md += [f"| {n} | {c['network_mode']} | {'; '.join(c['findings']) or '-'} |" for n, c in caps.items()]
-    with open(base + ".md", "w", encoding="utf-8") as fh:
+    with open(base + ".md", "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(md) + "\n")
     print("\n".join(md))
     sys.exit(0)
