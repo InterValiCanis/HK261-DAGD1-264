@@ -1,0 +1,1149 @@
+{
+ "by_root": {
+  "R1_ten_khong_nguon_cong_khai": 49,
+  "R4_host_thieu_cong": 13,
+  "R3_goc_redirect_cong_khac": 12,
+  "R2_wildcard_mot_cong": 36
+ },
+ "variants": {
+  "t01-s1": [
+   {
+    "type": "ip",
+    "value": "10.10.0.68",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "khong_ten_nao_phan_giai_toi_IP",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:9000/http",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "cong_khong_nam_trong_tap_quet",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:9001/http",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "cong_khong_nam_trong_tap_quet",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "technology",
+    "value": "minio",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "khong_chu_ky_nhan_dien",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/cluster",
+    "origin": "http://objects.example.lab:9000",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/cluster/read",
+    "origin": "http://objects.example.lab:9000",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/live",
+    "origin": "http://objects.example.lab:9000",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/ready",
+    "origin": "http://objects.example.lab:9000",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://s3-console.example.lab:9001/",
+    "origin": "http://s3-console.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://s3-console.example.lab:9001/api/v1/buckets",
+    "origin": "http://s3-console.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://s3-console.example.lab:9001/api/v1/login",
+    "origin": "http://s3-console.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://s3-console.example.lab:9001/api/v1/session",
+    "origin": "http://s3-console.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://s3-console.example.lab:9001/",
+    "origin": "http://s3-console.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   }
+  ],
+  "t01-s2": [
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/entrypoints",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/http/middlewares",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/http/routers",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/http/services",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/overview",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/rawdata",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/tcp/routers",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/udp/routers",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/api/version",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://10.10.0.165:8080/dashboard",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/cluster",
+    "origin": "http://bucket.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/cluster/read",
+    "origin": "http://bucket.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/live",
+    "origin": "http://bucket.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/ready",
+    "origin": "http://bucket.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage-admin.example.lab:9001/",
+    "origin": "http://storage-admin.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage-admin.example.lab:9001/api/v1/buckets",
+    "origin": "http://storage-admin.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage-admin.example.lab:9001/api/v1/login",
+    "origin": "http://storage-admin.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage-admin.example.lab:9001/api/v1/session",
+    "origin": "http://storage-admin.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://10.10.0.165:8080/dashboard",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://storage-admin.example.lab:9001/",
+    "origin": "http://storage-admin.example.lab:9001",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "backup_config:http://10.10.0.165:8080/api/rawdata",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://10.10.0.165:8080/api/version",
+    "origin": "http://10.10.0.165:8080",
+    "root": "R4_host_thieu_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "header Host thieu cong khac mac dinh -> app tra Location tuyet doi mat cong -> redirect bi coi la sang origin khac -> origin 'khong song' / muc thanh 'redirect'",
+    "would_open": "http_probe / cd voi Host dung (host:port)",
+    "fix": "SUA: labhttp.host_value (test_dag_fixes 1)"
+   }
+  ],
+  "t02-s1": [
+   {
+    "type": "ip",
+    "value": "10.10.0.68",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "khong_ten_nao_phan_giai_toi_IP",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:8081/http",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "cong_khong_nam_trong_tap_quet",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "technology",
+    "value": "phpmyadmin",
+    "origin": null,
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "khong_chu_ky_nhan_dien",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/ChangeLog",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/LICENSE",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/README",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/composer.json",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/composer.lock",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/config.sample.inc.php",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/doc",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/index.php",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/libraries",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/locale",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/package.json",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/robots.txt",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/show_config_errors.php",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/sql",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/templates",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/tmp",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/url.php",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/vendor",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/yarn.lock",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/admin/posts",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/admin/site",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/content/posts",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/content/settings",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/member",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/site",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/robots.txt",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/rss",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/sitemap-authors.xml",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/sitemap-pages.xml",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/sitemap-posts.xml",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/sitemap-tags.xml",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/sitemap.xml",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://db-admin.example.lab:8081/",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://db-admin.example.lab:8081/index.php",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:http://digest.example.lab:8080/ghost",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:server",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "header_chua_quan_sat",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "header_chua_quan_sat",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081/ChangeLog",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081/README",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081/composer.json",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081/package.json",
+    "origin": "http://db-admin.example.lab:8081",
+    "root": "R1_ten_khong_nguon_cong_khai",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten host khong co trong CT/pDNS/wordlist/link -> IP khong bao gio biet -> khong quet cong, khong probe",
+    "would_open": "dns_brute/vhost_enum (ten khong co trong nguon) - KHONG phai loi DAG; mo rong (quet CIDR) ngoai pham vi",
+    "fix": "khong sua (thieu nguon, M1 phia ten)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://digest.example.lab:8080#header:server",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "header_chua_quan_sat",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://digest.example.lab:8080/ghost/api/admin/site",
+    "origin": "http://digest.example.lab:8080",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   }
+  ],
+  "t02-s2": [
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/admin/posts",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/admin/site",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/content/posts",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/content/settings",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/members/api/member",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/members/api/site",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/robots.txt",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/rss",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/sitemap-authors.xml",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/sitemap-pages.xml",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/sitemap-posts.xml",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/sitemap-tags.xml",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/sitemap.xml",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "origin_chua_tung_duoc_probe",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://digest.example.lab:8443/ghost",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://digest.example.lab:8443#header:server",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "header_chua_quan_sat",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://digest.example.lab:8443/ghost/api/admin/site",
+    "origin": "https://digest.example.lab:8443",
+    "root": "R2_wildcard_mot_cong",
+    "cause_lib": "endpoint_chua_tim_thay",
+    "precondition": "ten co nguon chung thuc (pDNS) bi gan wildcard vi '/' o cong 80 giong ten ngau nhien; vhost that o cong khac",
+    "would_open": "vhost_enum kiem lai tren tung cong mo -> origin (ten, cong)",
+    "fix": "SUA: attested_wildcard_names + vhost_enum ghi origin (test_dag_fixes 3,4)"
+   }
+  ],
+  "t03-s1": [
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/cluster",
+    "origin": "http://files.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/cluster/read",
+    "origin": "http://files.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/live",
+    "origin": "http://files.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/ready",
+    "origin": "http://files.example.lab:9000",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   }
+  ],
+  "t03-s2": [
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/cluster",
+    "origin": "http://storage.example.lab:80",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/cluster/read",
+    "origin": "http://storage.example.lab:80",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/live",
+    "origin": "http://storage.example.lab:80",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/ready",
+    "origin": "http://storage.example.lab:80",
+    "root": "R3_goc_redirect_cong_khac",
+    "cause_lib": "origin_khong_song_khi_probe_goc",
+    "precondition": "'/' redirect sang cong khac cung host (MinIO API -> console) -> origin 'khong song' -> khong action nao chay",
+    "would_open": "http_probe danh dau song -> cd/crawl/nuclei",
+    "fix": "SUA: root_live (test_dag_fixes 2)"
+   }
+  ],
+  "t04-s1": [],
+  "t04-s2": []
+ },
+ "by_variant_root": {
+  "t01-s1": {
+   "R1_ten_khong_nguon_cong_khai": 13
+  },
+  "t01-s2": {
+   "R4_host_thieu_cong": 13,
+   "R3_goc_redirect_cong_khac": 4,
+   "R1_ten_khong_nguon_cong_khai": 5
+  },
+  "t02-s1": {
+   "R1_ten_khong_nguon_cong_khai": 31,
+   "R2_wildcard_mot_cong": 18
+  },
+  "t02-s2": {
+   "R2_wildcard_mot_cong": 18
+  },
+  "t03-s1": {
+   "R3_goc_redirect_cong_khac": 4
+  },
+  "t03-s2": {
+   "R3_goc_redirect_cong_khac": 4
+  },
+  "t04-s1": {},
+  "t04-s2": {}
+ }
+}

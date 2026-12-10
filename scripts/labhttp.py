@@ -11,8 +11,20 @@ UA = "Mozilla/5.0 (range-lab-oracle)"
 MAX_BODY = 4 * 1024 * 1024
 
 
+DEFAULT_PORT = {"http": 80, "https": 443}
+
+
+def host_value(host, scheme, port):
+    """Gia tri header Host theo RFC 9110 7.2: host[:port], KEM cong khi cong khac mac dinh cua scheme.
+    Thieu cong -> app dung Location tuyet doi tu Host (Apache UseCanonicalName Off, Traefik dashboard) tra ve URL
+    MAT cong -> redirect bi coi la sang origin khac (chan doan M3 vong 0)."""
+    if host.startswith("[") or ":" in host:
+        return host
+    return host if int(port) == DEFAULT_PORT.get(scheme) else f"{host}:{port}"
+
+
 def fetch(scheme, connect_host, port, path, host_header=None, timeout=10, method="GET", headers=None, head=4096):
-    host_header = host_header or connect_host
+    host_header = host_value(host_header or connect_host, scheme, port)
     t0 = time.monotonic()
     try:
         if scheme == "https":

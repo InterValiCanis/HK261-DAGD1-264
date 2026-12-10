@@ -92,6 +92,21 @@ def library_config_sha256():
 
 
 # ---------------------------------------------------------------- trang thai attacker
+def root_live(lab, resp, k):
+    """Tien dieu kien 'origin song' tu phan hoi '/': nhan exists; HOAC redirect toi CUNG host + CUNG scheme nhung cong
+    KHAC (dich vu rieng tren cong khac, vd MinIO API :9000 -> console :9001: cong goc van phuc vu API cua no).
+    Redirect nang cap http->https / doi host / doi scheme = bi danh cua origin khac -> khong song (dich duoc probe rieng).
+    (Sua lo hong M3 vong 0: origin API co '/' redirect sang console bi coi la chet -> khong action nao chay.)"""
+    if lab.label == "exists":
+        return True
+    if lab.label == "redirect" and resp.get("location"):
+        s, h, p = split_okey(k)
+        lp = urlsplit(urljoin(f"{s}://{h}:{p}/", resp["location"]))
+        lport = lp.port or {"http": 80, "https": 443}.get(lp.scheme)
+        return lp.scheme == s and (lp.hostname or "").lower() == h.lower() and lport != p
+    return False
+
+
 def okey(scheme, host, port):
     return f"{scheme}://{host}:{port}"
 
@@ -226,6 +241,14 @@ PRODUCT_STACK = {"juice-shop": "node", "ghost": "node", "grafana": "go", "promet
                  "traefik": "go", "caddy": "go", "phpmyadmin": "php", "adminer": "php"}
 
 
+def attested_wildcard_names(state, ip):
+    """Ten co nguon CHUNG THUC (CT, pDNS, TLS SAN, link, redirect - khong chi do brute DNS) bi gan wildcard vi phan
+    hoi o cong WILD_PORT giong ten ngau nhien, va phan giai toi ip. Wildcard chi xet MOT cong -> vhost tren cong khac
+    (vd digest.example.lab chi o :8080/:8443) bi loai oan; vhost_enum kiem lai tren tung cong mo cua ip."""
+    return sorted(n for n, v in state.names.items()
+                  if v["wildcard"] and ip in v["ips"] and (v["src"] - {"dns", "vhost"}))
+
+
 def tech_list_for(state, k):
     t = set(state.tech.get(k, set()))
     t |= {PRODUCT_STACK[x] for x in list(t) if x in PRODUCT_STACK}
@@ -254,6 +277,7 @@ def params(state, action, target):
         p["calib_max"] = CALIB
     elif action == "vhost_enum":
         p["n"] = len(RS.load_wordlist("vhost"))
+        p["attested"] = attested_wildcard_names(state, target.rsplit(":", 1)[0])
     elif action == "js_link_extract":
         p["files"] = sorted(state.js.get(target, set()))[:JS_MAX]
     elif action in CRAWL:
@@ -293,7 +317,7 @@ def c_max(p):
     if a in CD_LIST or a == "cd_tech_specific":
         return p["n"] + p["calib_max"]
     if a == "vhost_enum":
-        return p["n"] + 2                                  # + 2 ten hieu chuan ngau nhien
+        return p["n"] + 2 + len(p.get("attested", []))     # + 2 ten hieu chuan ngau nhien + ten chung thuc nghi wildcard
     if a in ("nuclei_tech", "nuclei_exposure_info"):
         return p["requests"]
     raise KeyError(a)
@@ -523,7 +547,7 @@ def plan(state, action, target, p, env):
             if resp.get("status") is not None:
                 state.add_fact("service", canon_service(ip, port, scheme), action)
             lab = record_http(state, action, target, "/", resp)
-            o["live"] = lab.label == "exists"
+            o["live"] = root_live(lab, resp, target)
         return Plan("worker", spec, apply)
 
     if action == "tls_san":
@@ -545,9 +569,10 @@ def plan(state, action, target, p, env):
         scheme = scheme_for(port)
         words = RS.load_wordlist("vhost")
         calibs = [f"{NX_TOKEN}{hashlib.sha1(f'{target}{k}'.encode()).hexdigest()[:10]}.{state.domain}" for k in (0, 1)]
+        names = [f"{w}.{state.domain}" for w in words]
+        names += [n for n in p.get("attested", []) if n not in names]
         reqs = [{"rid": c, "scheme": scheme, "connect": ip, "port": port, "path": "/", "host": c} for c in calibs] + \
-               [{"rid": f"{w}.{state.domain}", "scheme": scheme, "connect": ip, "port": port, "path": "/",
-                 "host": f"{w}.{state.domain}"} for w in words]
+               [{"rid": n, "scheme": scheme, "connect": ip, "port": port, "path": "/", "host": n} for n in names]
         spec = {"kind": "http", "cap": cap, "requests": reqs}
 
         def apply(res):
@@ -563,6 +588,16 @@ def plan(state, action, target, p, env):
                 if vhost_sig(r["resp"], r["rid"]) != bsig:
                     state.add_name(r["rid"], "vhost", [ip])
                     state.add_fact("domain_dns", r["rid"], action, via=target)
+                    # phan hoi GET / voi Host = ten CHINH LA probe cua origin (ten, cong): ghi nhan nhu http_probe
+                    # (http_probe chay TRUOC vhost_enum -> ten moi khong bao gio duoc probe: lo hong DAG vong 0)
+                    k2 = okey(scheme, r["rid"], port)
+                    if k2 not in state.origins:
+                        o = state.origins.setdefault(k2, {"ip": ip})
+                        o["root"] = {x: r["resp"].get(x) for x in ("status", "location", "body_sha256")}
+                        state.add_fact("service", canon_service(ip, port, scheme), action)
+                        lab = record_http(state, action, k2, "/", r["resp"])
+                        o["live"] = root_live(lab, r["resp"], k2)
+                        state.done.add(("http_probe", k2))
         return Plan("worker", spec, apply)
 
     k = target
