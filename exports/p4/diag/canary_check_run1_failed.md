@@ -14,3 +14,5 @@
   Test `tests/test_canary_check.py::test_run_starts_slot_prober_before_health_wait` đã đạt.
 - **Chưa chạy lại.** Nguyên tắc: lab trượt vì lý do mới thì dừng và báo, không tự lặp. Lần chạy xác nhận (1 lần) chờ yêu cầu.
 - **Capability:** trong lúc chờ, đã kiểm tĩnh từ compose sinh ra và cờ `docker run`, xem `capability_static.md`.
+
+- **Chạy xác nhận (2026-12-10, sau khi được duyệt): ĐẠT**, xem `canary_check.md`.
