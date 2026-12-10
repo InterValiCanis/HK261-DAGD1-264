@@ -385,13 +385,15 @@ def scope_target(action, target, m):
 
 
 def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=4, only=None, guard=None, rate=None,
-               audit=None):
+               audit=None, order=None, chooser=None):
     """fixed: dung o lan Gateway tu choi DAU TIEN. fixed_fill: bo qua action khong vua roi di tiep.
     Thu tu chuan: L.ORDER, lap toi diem bat dong (<= max_passes vong).
     guard(): kiem moi truong TRUOC moi action (vd. o C: < 6 GB) -> chuoi ly do thi DUNG ngay (stop = ly do).
     rate: toc do chinh sach chon (don vi/giay), mac dinh tran ROE L.RATE_LIMIT; Gateway tu choi rate > ROE.
     audit: AuditLog (chuoi bam) -> moi quyet dinh (ok/tu choi/dung) ghi 1 dong; neo do NGUOI GOI ghi sau run.
     Thoi gian: decide_s = thoi gian chinh sach + Gateway giua hai lan phat (tach khoi issue_s = thoi gian phat request)."""
+    if chooser is not None:
+        return run_chooser(lab, state, m, budget, chooser, log_path=log_path, guard=guard, rate=rate, audit=audit)
     rate = L.RATE_LIMIT if rate is None else rate
     roe = m["roe"]
     gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": budget},
@@ -407,7 +409,7 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                 "obs", "measure", "gaps", "state_digest", "pages_digest", "env", "rate")}, default=list)))
     for _ in range(max_passes):
         progressed = False
-        for a in L.ORDER:
+        for a in (order or L.ORDER):
             if only and a not in only:
                 continue
             for t in L.targets(state, a):
@@ -447,6 +449,72 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                 break
         if stop or not progressed:
             break
+    return log, gw.spent["requests"], stop
+
+
+def _log_row(log_path, entry):
+    if log_path:                            # obs (theo request) chi giu trong bo nho; dia: digest
+        row = {k: v for k, v in entry.items() if k != "obs"}
+        row["obs_n"] = len(entry.get("obs") or [])
+        row["obs_sha"] = hashlib.sha256(json.dumps(entry.get("obs"), default=list).encode()).hexdigest()[:16]
+        with open(log_path, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, default=list) + "\n")
+
+
+def run_chooser(lab, state, m, budget, chooser, log_path=None, guard=None, rate=None, audit=None):
+    """Chinh sach chon TUNG BUOC (reconf.lib.policies): moi buoc lay ung vien kha dung {(a, t)} tu L.targets (chi
+    trang thai attacker), chooser.pick -> (a, t) hoac None (dung). Gateway tu choi: chooser.prefix -> dung ngay (tuong
+    thich tien to); nguoc lai bo ung vien do, di tiep (fill). chooser.feedback nhan muc log (fact moi, chi phi thuc).
+    Cung Gateway / execute / audit / log nhu run_policy."""
+    rate = L.RATE_LIMIT if rate is None else rate
+    roe = m["roe"]
+    gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": budget},
+                 killfile=os.path.join(lab.build, "KILL"), passive_sources=roe["passive_sources"],
+                 rate_limit=L.RATE_LIMIT)
+    log, stop, skipped = [], None, set()
+    t_dec = time.monotonic()
+
+    def _audit(e):
+        if audit is not None:
+            audit.append(json.loads(json.dumps({k: v for k, v in e.items() if k not in (
+                "obs", "measure", "gaps", "state_digest", "pages_digest", "env", "rate")}, default=list)))
+    while True:
+        avail = [(a, t) for a in chooser.actions() for t in L.targets(state, a) if (a, t) not in skipped]
+        if not avail:
+            break
+        pick = chooser.pick(state, avail)
+        if pick is None:
+            stop = "policy_stop"
+            break
+        a, t = pick
+        g = guard() if guard else None
+        if g:
+            stop = g
+            log.append({"i": len(log), "action": a, "num": L.NUM[a], "target": t, "decision": g,
+                        "spent_before": gw.spent["requests"]})
+            _audit(log[-1])
+            break
+        p = dict(L.params(state, a, t), rate=rate)
+        act = Action(name=a, adapter="lib", target=scope_target(a, t, m), params=p)
+        d = gw.authorize(act)
+        if not d.allow:
+            log.append({"i": len(log), "action": a, "num": L.NUM[a], "target": t, "decision": d.reason,
+                        "c_max": L.c_max(p), "spent_before": gw.spent["requests"]})
+            _audit(log[-1])
+            if chooser.prefix:
+                stop = d.reason
+                break
+            skipped.add((a, t))
+            chooser.refused(a, t)
+            continue
+        decide_s = round(time.monotonic() - t_dec, 4)
+        entry = execute(lab, state, a, t, p, gw, len(log))
+        entry.setdefault("timing", {})["decide_s"] = decide_s
+        t_dec = time.monotonic()
+        log.append(entry)
+        _audit(entry)
+        chooser.feedback(a, t, entry)
+        _log_row(log_path, entry)
     return log, gw.spent["requests"], stop
 
 
