@@ -1,5 +1,6 @@
 range/wordlists/*        text eol=lf
 range/nuclei/templates/* text eol=lf
-# Chuoi bam P8: file trong exports/ va anchors/ duoc kiem sha256 theo BYTE, khong doi dong ket thuc khi checkout
-exports/** -text
-anchors/** -text
+# Chuoi bam P8: file van ban trong exports/ va anchors/ luon LF khi checkout (nhi phan nhu .zst tu nhan dien);
+# sha256 cua chuoi bam tinh tren byte da chuan hoa CRLF->LF (scripts/p4_extract.py) -> on dinh moi may.
+exports/** text=auto eol=lf
+anchors/** text=auto eol=lf

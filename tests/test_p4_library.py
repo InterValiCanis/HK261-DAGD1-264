@@ -324,7 +324,7 @@ def test_wordlists_are_seclists_cuts_and_overlap_with_gt_manifest_is_reported():
     total_wl = sum(len(RS.load_wordlist(w)) for w in overlap)
     rep = {"gt_manifest_paths": len(gt_paths), "wordlist_entries": total_wl,
            "overlap_counts": {k: len(v) for k, v in overlap.items()}, "overlap": overlap}
-    with open(os.path.join(RS.EXPORT, "wordlist_overlap.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(RS.EXPORT, "wordlist_overlap.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(rep, fh, indent=1)
     print("\nwordlist x GT manifest overlap:", rep["overlap_counts"])
     # trung ngau nhien: moi muc trung DEU nam trong cat SecLists (da kiem o tren), va la thieu so nho

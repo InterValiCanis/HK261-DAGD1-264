@@ -1,4 +1,4 @@
-# Bang run P4 (sinh tu `exports/p4/tables/runs.csv`, sha256 c43bde44caf31dd4, trich xuat boi `scripts/p4_extract.py` sha256 b61838cd33414a2d)
+# Bang run P4 (sinh tu `exports/p4/tables/runs.csv`, sha256 811b66834c5620bb, trich xuat boi `scripts/p4_extract.py` sha256 33134877d6263d08)
 
 | variant | mode | K_eff | macro | micro | U_a1 | U_a2 | C_lib | wall_s | effective_rate_issue | worker_net_max_1s | nuclei_net_max_1s | audit_verified | commit |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|

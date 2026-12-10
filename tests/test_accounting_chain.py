@@ -166,3 +166,16 @@ def test_tampered_audit_is_reported_not_ok(tmp_path):
     ap.write_text(ap.read_text().replace("http_probe", "ports_web"))
     EX.extract(str(exp), str(out), anchors=str(tmp_path / "anchors.jsonl"), base=str(tmp_path))
     assert list(csv.DictReader(open(out, encoding="utf-8")))[0]["audit_verified"] == "SAI"
+
+
+def test_chain_is_stable_across_line_ending_checkout(tmp_path):
+    """Git co the checkout file van ban voi CRLF hoac LF: chuoi bam khong duoc vo; sua NOI DUNG van bi phat hien."""
+    exp, out = _export(tmp_path)
+    for p in [out, exp / "t01-s1" / "lib_result.json", exp / "t01-s1" / "run_manifest.json"]:
+        b = open(p, "rb").read().replace(b"\r\n", b"\n")
+        open(p, "wb").write(b.replace(b"\n", b"\r\n"))
+    TB.verify(str(out), deep=True, base=str(tmp_path))
+    s = open(out, "rb").read()
+    open(out, "wb").write(s.replace(b",1.0,", b",0.9,", 1))
+    with pytest.raises(TB.HashChainError):
+        TB.verify(str(out), base=str(tmp_path))

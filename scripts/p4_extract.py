@@ -27,11 +27,11 @@ FIELDS = ["variant", "mode", "commit", "manifest_sha256", "run_manifest_sha256",
 
 
 def sha256_file(p):
-    h = hashlib.sha256()
+    """sha256 tren byte da chuan hoa dong ket thuc (CRLF -> LF): Git checkout file van ban theo eol cua may
+    (.gitattributes: exports/** text=auto eol=lf) -> hash phai bat bien qua checkout. File nhi phan khong co CRLF
+    co nghia nen khong bi anh huong o day (chuoi bam chi gom JSON/JSONL/CSV)."""
     with open(p, "rb") as fh:
-        for b in iter(lambda: fh.read(1 << 16), b""):
-            h.update(b)
-    return h.hexdigest()
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _rel(p, base):
@@ -104,7 +104,8 @@ def extract(exp, out, anchors=ANCHORS, base=ROOT):
         w = csv.DictWriter(fh, FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    chain = {"schema": "range-v2/hash_chain/1", "csv": _rel(out, base), "csv_sha256": sha256_file(out),
+    chain = {"schema": "range-v2/hash_chain/1", "hash": "sha256(byte, CRLF->LF)", "csv": _rel(out, base),
+             "csv_sha256": sha256_file(out),
              "extract_script": _rel(os.path.abspath(__file__), ROOT),
              "extract_script_sha256": sha256_file(os.path.abspath(__file__)),
              "anchors": _rel(anchors, base), "inputs": {_rel(p, base): h for p, h in sorted(inputs.items())},

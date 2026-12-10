@@ -19,8 +19,9 @@ class HashChainError(RuntimeError):
 
 
 def _sha(p):
+    """Cung quy uoc voi p4_extract: sha256 tren byte da chuan hoa CRLF -> LF (bat bien qua Git checkout)."""
     with open(p, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def verify(csv_path, deep=False, base=ROOT):
