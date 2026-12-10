@@ -12,6 +12,9 @@ MAX_BODY = 4 * 1024 * 1024
 
 
 DEFAULT_PORT = {"http": 80, "https": 443}
+# --head (lam nong): danh sach /support/logs cua Juice Shop (serve-index) nhung style.css 4610 B + icon base64 vao
+# <style> TRUOC danh sach tep -> ten tep nam sau byte ~6800, ngoai 4 KiB mac dinh.
+WARM_HEAD = 256 * 1024
 
 
 def host_value(host, scheme, port):
@@ -60,7 +63,7 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     keep_head = "--head" in a                 # lam nong: can than (danh sach /support/logs) de biet app da ghi log
     a = [x for x in a if x != "--head"]
-    r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None)
+    r = fetch(a[0], a[1], int(a[2]), a[3], a[4] if len(a) > 4 else None, head=WARM_HEAD if keep_head else 4096)
     if not keep_head:
         r.pop("body_head", None)
     print(json.dumps(r))

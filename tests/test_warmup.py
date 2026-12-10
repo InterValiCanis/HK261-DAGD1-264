@@ -81,3 +81,35 @@ def test_redirect_only_port_is_not_polled_t01_s1_confirm_failure():
     r = PV.warm_up(m, fetch=fetch, sleep=ck.sleep, clock=ck)
     assert (80, "/support/logs") not in calls and (443, "/support/logs") in calls
     assert r["ready"]["juice-shop"]["url"] == "https://store.example.lab:443/support/logs"
+
+
+def test_labhttp_head_reaches_serve_index_file_list_after_inline_css(tmp_path):
+    """Tai hien lan xac nhan 2: /support/logs 200 nhung 'access.log' nam SAU 4 KiB (serve-index nhung style.css 4610 B
+    + icon vao <style>). labhttp --head phai tra du than de thay ten tep."""
+    import json, subprocess, threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+    body = ("<html><head><style>" + "x" * 6500 + "</style></head><body><ul>"
+            "<li><a href='/support/logs/access.log.2026-12-10'>access.log.2026-12-10</a></li></ul></body></html>").encode()
+
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    try:
+        cli = [sys.executable, os.path.join(ROOT, "scripts", "labhttp.py"), "http", "127.0.0.1",
+               str(srv.server_address[1]), "/support/logs"]
+        warm = json.loads(subprocess.run(cli + ["--head"], capture_output=True, text=True).stdout.splitlines()[-1])
+        plain = json.loads(subprocess.run(cli, capture_output=True, text=True).stdout.splitlines()[-1])
+    finally:
+        srv.shutdown()
+    assert body.index(b"access.log") > 4096
+    assert warm["status"] == 200 and "access.log" in warm["body_head"]
+    assert "body_head" not in plain                    # duong khong lam nong giu nguyen dau ra cu
