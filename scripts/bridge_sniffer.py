@@ -52,6 +52,9 @@ def kernel_drops(sock):
         return 0
 
 
+CLK_EVERY = 0.1
+
+
 def main(argv):
     net, att, sink, out = argv[1], argv[2], argv[3], argv[4]
     iface = find_bridge(net, open("/proc/net/route").read().splitlines(), argv[5] if len(argv) > 5 else None)
@@ -75,8 +78,19 @@ def main(argv):
     fh.write("# ts kernel\n")
     warned = False
     drops = 0
+    # dong ho: "# clk <wall> <mono>" moi CLK_EVERY giay (time.time(), time.monotonic() trong sniffer) -> do offset
+    # wall - mono theo thoi gian (SO_TIMESTAMPNS dung dong ho THUC; buoc nhay dong ho may ao lam don dau thoi gian)
+    s.settimeout(CLK_EVERY / 2)
+    last_clk = -1.0
     while True:
-        pkt, anc, _, addr = s.recvmsg(65535, CMSG)
+        mono = time.monotonic()
+        if mono - last_clk >= CLK_EVERY:
+            fh.write(f"# clk {time.time():.6f} {mono:.6f}\n")
+            last_clk = mono
+        try:
+            pkt, anc, _, addr = s.recvmsg(65535, CMSG)
+        except socket.timeout:
+            continue
         ts = kernel_ts(anc)
         if ts is None:
             ts = time.time()
@@ -98,7 +112,8 @@ def main(argv):
             sport, dport = struct.unpack(">HH", l4[:4])
             flags = l4[13]
             if flags & 0x02 and not flags & 0x10:
-                fh.write(f"S {dst} {dport} {sport} {ts:.6f}\n")
+                isn = struct.unpack(">I", l4[4:8])[0]          # ISN: phan biet phat lai voi cong nguon dung lai
+                fh.write(f"S {dst} {dport} {sport} {ts:.6f} {isn}\n")
             off = (l4[12] >> 4) * 4
             if l4[off:off + 4] in METHODS:
                 fh.write(f"H {dst} {dport} {ts:.6f}\n")

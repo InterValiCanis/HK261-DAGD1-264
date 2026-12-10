@@ -129,8 +129,12 @@ def sniffer_rate(path):
     src = "kernel" if "# ts kernel" in lines and "# ts user" not in lines else (
         "user" if any(ln.startswith(("S ", "H ", "D ")) and len(ln.split()) >= 3 for ln in lines) else "none")
     ps = RC.per_second(lines)
+    steps = RC.clock_steps(lines)
     return {"ts_source": src, "max_1s_sliding": RC.max_1s(lines), "per_second": ps,
-            "max_per_second_bin": max(ps["units"]) if ps["units"] else None}
+            "max_per_second_bin": max(ps["units"]) if ps["units"] else None,
+            "clock_corrected": bool(RC.clock_samples(lines)), "clock_steps": steps,
+            # buoc nhay dong ho thuc: recall/tran van hop le; DAU VET (Suricata/Zeek dong ho thuc) KHONG hop le
+            "footprint_valid": not steps}
 
 
 def finalize_run(out, extra=None, drive=REQUIRED_DRIVE, level=ZSTD_LEVEL):
@@ -154,6 +158,8 @@ def finalize_run(out, extra=None, drive=REQUIRED_DRIVE, level=ZSTD_LEVEL):
                           "bytes": os.path.getsize(sp), "counts": sniffer_summary(sp), "kernel_drops": sniffer_drops(sp),
                           "deleted": True}
         man["rate_net"] = sniffer_rate(sp)       # bieu do theo giay giu lai thay cho file su kien (khong giu pcap)
+        man["clock_steps"] = man["rate_net"]["clock_steps"]
+        man["footprint_valid"] = man["rate_net"]["footprint_valid"]
         os.remove(sp)
     # (b)
     z = zstd_bin()

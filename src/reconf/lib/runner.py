@@ -281,7 +281,7 @@ class Lab:
         plines, self._proxy_off = self._read_from(self.proxy_log, self._proxy_off)
         http_proxy = count_policy_http(plines)
         elines, self._ev_off = self._read_from(self.events, self._ev_off)
-        syn = {tuple(x.split()[1:4]) for x in elines if x.startswith("S ")}
+        syn = RC.parse(elines)["S"]                             # ket noi moi (khu trung theo ISN / cua so 3 s)
         http_direct = sum(1 for x in elines if x.startswith("H ") and x.split()[1] in self.direct_ips)
         dns_pkts = sum(1 for x in elines if x.startswith("D "))
         rate = rate_max_1s(elines)

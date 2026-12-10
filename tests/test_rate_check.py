@@ -153,14 +153,13 @@ NGINX = "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e
 @pytest.mark.docker
 @pytest.mark.slow
 @pytest.mark.serial
-@pytest.mark.flaky_quarantine
 def test_sniffer_kernel_ts_worker_replay_r40_every_window_at_most_41(tmp_path):
     """Phat lai bang worker that o R = 40 (400 request) tren mang internal rieng; sniffer that (network host,
     SO_TIMESTAMPNS): moi cua so truot 1 s <= 41, nguon dau thoi gian = kernel.
-    CACH LY (flaky_quarantine, 2026-12-11): truot trong luot chay TOAN BO tuan tu (324 s), DAT khi chay rieng (18 s);
-    phien truoc cung truot 1 lan khi may tai nang. Khong trung subnet voi test khac (10.98.5 chi o day). Nguyen nhan
-    CHUA xac dinh (nghi: phu thuoc thoi gian/tai CPU cua sniffer userspace) - can thong diep loi o lan chay tang 3 de
-    ket luan; khong chay lai cho toi khi qua."""
+    Dau thoi gian kernel = dong ho THUC: may ao Docker Desktop lui ~1.7 s moi ~28 s -> ratecheck hieu chinh theo mau
+    '# clk' (cach 2) va dem SYN theo ISN (cong nguon dung lai khong bi gop). Xac nhan 11/12/2026: chay rieng 6 lan ->
+    6/6 dat (400 SYN; mx hieu chinh 40-41; 3 lan co buoc nhay, mx tho 70/88/71). Bo cach ly.
+    Giu log: dat RATE_EVLOG_DIR."""
     if not _docker_ok():
         pytest.skip("docker khong san sang")
     tag = uuid.uuid4().hex[:6]
@@ -206,12 +205,21 @@ def test_sniffer_kernel_ts_worker_replay_r40_every_window_at_most_41(tmp_path):
     finally:
         run(["docker", "rm", "-f"] + names)
         run(["docker", "network", "rm", net])
+    keep = os.environ.get("RATE_EVLOG_DIR")             # kiem thanh phan dong ho: giu log sniffer + ket qua worker
+    if keep:
+        import shutil
+        os.makedirs(keep, exist_ok=True)
+        stamp = time.strftime("%Y%m%dT%H%M%S")
+        shutil.copy(work / "ev.log", os.path.join(keep, f"ev_{stamp}_{tag}.log"))
+        shutil.copy(work / "res.json", os.path.join(keep, f"res_{stamp}_{tag}.json"))
     assert res["sent"] == n and res["rate"]["max_1s"] <= 41
     assert "# ts kernel" in lines and "# ts user" not in lines
     ev = RC.parse(lines)
     assert len(ev["S"]) == n                    # moi request = 1 ket noi (Connection: close)
     mx = RC.max_1s(lines)
-    print("sniffer kernel-ts max_1s =", mx, "per_second =", RC.per_second(lines)["units"])
+    raw = RC._win([float(x.split()[4]) for x in lines if x.startswith("S ")])
+    print("sniffer kernel-ts max_1s =", mx, "raw =", raw, "syn =", len(ev["S"]), "clock_steps =",
+          [x["step_ms"] for x in RC.clock_steps(lines)], "per_second =", RC.per_second(lines)["units"])
     assert mx <= 41
 
 

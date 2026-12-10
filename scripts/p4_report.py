@@ -127,6 +127,24 @@ def type_metrics(v):
     return SC.recall(gt, {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts})[0]
 
 
+def footprint_validity_md(root=EXP):
+    """Run co buoc nhay dong ho thuc (run_manifest.clock_steps, |delta| >= 50 ms): HOP LE cho recall/tran, KHONG HOP LE
+    cho dau vet (Suricata/Zeek dung dong ho thuc; loi do, phai chay lai)."""
+    rows = []
+    for mp in sorted(glob.glob(os.path.join(root, "**", "run_manifest.json"), recursive=True)):
+        man = load(mp)
+        if "clock_steps" not in man and "clock_steps" not in (man.get("rate_net") or {}):
+            continue
+        steps = man.get("clock_steps", (man.get("rate_net") or {}).get("clock_steps")) or []
+        rel = os.path.relpath(os.path.dirname(mp), root).replace(os.sep, "/")
+        rows.append(f"| {rel} | {len(steps)} | {', '.join(str(x['step_ms']) for x in steps[:5])} | "
+                    f"{'hop le' if not steps else 'KHONG HOP LE (loi do dong ho, chay lai)'} | hop le |")
+    md = ["", "## Dau vet theo run: buoc nhay dong ho (clock_steps)", "",
+          "Run co buoc nhay dong ho thuc >= 50 ms: hop le cho recall/tran, KHONG hop le cho dau vet (do lai).", "",
+          "| run | so buoc nhay | delta (ms) | dau vet | recall/tran |", "|---|---|---|---|---|"]
+    return md + (rows or ["| (chua co run nao ghi clock_steps) | | | | |"])
+
+
 def inventory_md():
     """Hach toan MOI run da khoi dong (P8): ti le loai theo (chinh sach, topology), > 5 % -> CANH BAO."""
     from reconf.lib import inventory as INV
@@ -389,6 +407,7 @@ def main():
     ST.write_json_atomic(os.path.join(EXP, "action_dag.json"), L.dag())
     ST.write_text_atomic(os.path.join(EXP, "action_dag.dot"), L.dag_dot(L.dag()))
     ST.write_json_atomic(os.path.join(EXP, "summary.json"), out)
+    md += footprint_validity_md()
     md += inventory_md()
     ST.write_text_atomic(os.path.join(EXP, "summary.md"), "\n".join(md) + "\n")
     print(json.dumps({"jaccard": out["jaccard"], "ev": {k: out["ev"].get(k) for k in ("EV5", "EV4_all", "campaign")},

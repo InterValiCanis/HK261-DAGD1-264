@@ -23,6 +23,40 @@ CHUA chay: test docker/slow (tang 3) va component_check — can Windows + Docker
   t04-s2 .823/.867/.837..844. (Van la thu vien VONG 0; so chinh xac cua diem vao PHP can oracle o hieu chuan.)
 - Sua nho: test_rate_check::test_batch_waits_for_ram_not_skip -> skipif khong phai Windows (goi ctypes.windll).
 
+## B: SUA DO TOC DO (11/12/2026) — XONG
+- ratecheck: hieu chinh buoc nhay dong ho CACH 2 (offset cua mau '# clk' sao cho mono cua goi nam giua 2 mau) +
+  clock_steps (|delta| >= 50 ms); SYN phat lai = trung (dst, dport, sport, ISN); log cu khong ISN: trung trong <= 3 s.
+- bridge_sniffer: '# clk <wall> <mono>' moi 100 ms; ISN o CUOI dong S (cac truong cu giu nguyen).
+- run_manifest: clock_steps + footprint_valid (rate_net + top-level); p4_report: muc "Dau vet theo run" (co buoc nhay ->
+  dau vet KHONG HOP LE, recall/tran hop le). runner.measure dem SYN qua RC.parse (cung quy tac).
+- Test offline tests/test_clock_rate.py (6): buoc -1.7 s o 7 vi tri giua 2 mau clk -> cach 2 = 40 moi vi tri, kernel tho
+  > 41, cach 1 > 41 moi khi >= 2 goi giua buoc va mau ke tiep (sai co he thong); ISN: cong dung lai sau 9.2 s -> 2,
+  phat lai cung ISN -> 1; log cu: 9.2 s -> 2, <= 3 s -> 1; manifest/bao cao danh dau dau vet khong hop le.
+- Test sniffer that, chay RIENG 6 lan: 6/6 DAT -> bo flaky_quarantine.
+| lan | syn | mx hieu chinh | mx tho | clock_steps (ms) |
+|---|---|---|---|---|
+| 1 | 400 | 40 | 70 | -199.0, -1297.9 |
+| 2 | 400 | 40 | 40 | - |
+| 3 | 400 | 41 | 88 | -453.5, -1284.3 |
+| 4 | 400 | 40 | 40 | - |
+| 5 | 400 | 40 | 40 | - |
+| 6 | 400 | 40 | 71 | -434.3, -1283.1 |
+- Tang 2 truoc commit: `pytest -q -n auto` 599 passed, 1 skipped (40.2 s). Test docker lien quan (sniffer): 6 lan rieng.
+
+## HASH_A (11/12/2026) — VM CHECKOUT COMMIT NAY
+**HASH_A = 4130f10c7bd652e5f10dd43928d5bd7d3df9f72e** (range-v2, da push; thay f2032f2).
+- 4130f10 test(range-v2): track telemetry log fixtures excluded by *.log  [.gitignore `!tests/fixtures/*.log` + 4 fixture]
+  Worktree SACH tai 4130f10 (fixture checkout CRLF): `pytest -q -n auto` 593 passed, 1 skipped, 0 failed (38.5 s).
+- 50af55d fix(range-v2): GT from privileged enumeration (not tool output), neutral verified-unlisted and alias origins,
+  slash and string-sibling calibration, fixed seed dates, LF-stable hashes  [Prompt 3 + CLAUDE.md + notes + pytest.ini]
+- f2032f2 feat(range-v2): policy framework and locked baseline spec (12 policies, LOTO dev tables)
+- Tang 3 truoc commit (Windows): `pytest -q -m "not flaky_quarantine"` 607 passed, 1 skipped, 1 deselected (201.7 s);
+  component_check: juice/ghost/wordpress/oracle deu dat (17/61/27/117 s). Test sniffer cach ly: xem muc dong ho.
+- Kiem sau (a) tren worktree SACH tai 50af55d (khong co runner.py moi): 582 passed, 3 FAILED - tests/test_canonical_
+  telemetry.py (zeek_http_dns, zeek_notice, modsec_audit): FileNotFound tests/fixtures/*.log. LOI CO SAN: .gitignore
+  `*.log` -> fixture .log chua tung duoc commit -> MOI checkout sach (ca 3 VM) truot 3 test nay. DA SUA o 4130f10.
+- Thay doi do toc do (B) chua xong: git stash "clk-lines (B, chua xong)" da pop lai; khoi RATE_EVLOG_DIR dat lai.
+
 ## TANG 3 (Windows, Claude Code VS Code, 11/12/2026) — TRUOT -> DUNG, CHUA COMMIT
 - Lenh: `pytest -q -m ""` (gom docker, slow, serial, flaky_quarantine) tren cay lam viec HEAD d970cb2 + Prompt 3.
 - Ket qua: 599 passed, 1 skipped, **1 failed**, 194.6 s.
