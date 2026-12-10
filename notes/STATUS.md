@@ -24,6 +24,7 @@ CHUA chay: test docker/slow (tang 3) va component_check — can Windows + Docker
 - Sua nho: test_rate_check::test_batch_waits_for_ram_not_skip -> skipif khong phai Windows (goi ctypes.windll).
 
 ## B: SUA DO TOC DO (11/12/2026) — XONG
+**HASH_B = e9e0585d421c18c9daa647e7bfc4efc0f350de54** (range-v2, da push): fix(range-v2): clock-step-corrected network rate check and ISN-based SYN dedup
 - ratecheck: hieu chinh buoc nhay dong ho CACH 2 (offset cua mau '# clk' sao cho mono cua goi nam giua 2 mau) +
   clock_steps (|delta| >= 50 ms); SYN phat lai = trung (dst, dport, sport, ISN); log cu khong ISN: trung trong <= 3 s.
 - bridge_sniffer: '# clk <wall> <mono>' moi 100 ms; ISN o CUOI dong S (cac truong cu giu nguyen).
