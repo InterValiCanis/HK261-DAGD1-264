@@ -12,6 +12,7 @@ import hashlib, json, os, subprocess, time
 
 from reconf.schema import Action
 from reconf.gateway.gateway import Gateway
+from reconf.actions import nuclei_guard as NG
 from reconf.lib import library as L, ratecheck as RC, resources as RS
 from reconf.lib.slot import Slot, slot_of
 
@@ -307,16 +308,18 @@ class Lab:
         return out
 
     def nuclei(self, spec, state, tag):
+        tdir = os.path.join(RS.NUCLEI_ALLOW_DIR, spec["group"])
+        NG.verify_templates(tdir, RS.nuclei_allowed(spec["group"]))   # chi template trong allowlist, hash khop
         hosts = os.path.join(self.work, f"{tag}.hosts")
         with open(hosts, "w", encoding="utf-8", newline="\n") as fh:
             fh.write("127.0.0.1 localhost\n")
             for n, v in sorted(state.resolved().items()):
                 fh.write(f"{sorted(v['ips'])[0]} {n}\n")
-        tdir = os.path.join(RS.NUCLEI_ALLOW_DIR, spec["group"])
         cmd = ["docker", "run", "--rm", "--network", "container:" + ATTACKER, "-v", tdir + ":/templates:ro",
                "-v", hosts + ":/etc/hosts:ro", NUCLEI_IMAGE, "-u", spec["url"], "-t", "/templates/", "-dr", "-ni",
                "-retries", "0", "-duc", "-jsonl", "-silent", "-nc", "-timeout", "5", "-no-mhe",
                "-rl", str(int(spec.get("rate", L.RATE_LIMIT))), "-c", "1", "-bs", "1"]   # ROE: tran toc do
+        NG.assert_nuclei_safe(cmd)
         t0 = time.monotonic()
         r = sh(cmd, check=False, timeout=1800)
         os.remove(hosts)

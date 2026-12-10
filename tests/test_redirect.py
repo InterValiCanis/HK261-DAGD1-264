@@ -1,3 +1,5 @@
+import hashlib, json
+
 import pytest
 
 from reconf.schema import Action
@@ -17,6 +19,13 @@ def test_builder_guard_allows_plain_command():
     assert assert_no_redirect(cmd) == cmd
 
 
+def _allow(tmp_path, tdir):
+    """Allowlist chua dung cac file trong tdir (de test chot redirect, khong phai chot allowlist)."""
+    p = tmp_path / "allow.json"
+    p.write_text(json.dumps({"templates": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in tdir.iterdir()}}))
+    return str(p)
+
+
 @pytest.fixture
 def captured(monkeypatch):
     seen = []
@@ -33,7 +42,7 @@ def test_http_builders_never_follow(captured, tmp_path):
     http_probe._run_httpx_list(["http://a.example.lab/x"], "10.10.0.53", "range_net", 5, 60)
     tdir = tmp_path / "t"; tdir.mkdir()
     (tdir / "ok.yaml").write_text("id: ok\nhttp:\n  - method: GET\n    path: ['{{BaseURL}}/admin']\n")
-    nuclei._run_nuclei("http://a.example.lab", str(tdir), "10.10.0.53", "range_net", 5)
+    nuclei._run_nuclei("http://a.example.lab", str(tdir), "10.10.0.53", "range_net", 5, allowlist=_allow(tmp_path, tdir))
     assert len(captured) == 3
     for cmd in captured:
         assert not ({a.split("=")[0] for a in cmd} & _docker.REDIRECT_FLAGS)
@@ -44,7 +53,7 @@ def test_nuclei_template_with_redirects_rejected(captured, tmp_path):
     tdir = tmp_path / "t"; tdir.mkdir()
     (tdir / "bad.yaml").write_text("id: bad\nhttp:\n  - method: GET\n    redirects: true\n    path: ['{{BaseURL}}/']\n")
     with pytest.raises(RedirectFlagError):
-        nuclei._run_nuclei("http://a.example.lab", str(tdir), "10.10.0.53", "range_net", 5)
+        nuclei._run_nuclei("http://a.example.lab", str(tdir), "10.10.0.53", "range_net", 5, allowlist=_allow(tmp_path, tdir))
     assert captured == []
 
 

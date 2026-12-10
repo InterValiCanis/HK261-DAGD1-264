@@ -12,6 +12,7 @@ import json, os, re, secrets, shutil, subprocess, sys, tempfile, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src")]
+from reconf.actions import nuclei_guard as NG  # noqa: E402
 from reconf.lib import resources as RS, runner as RN, storage as ST  # noqa: E402
 
 NET, GF, PROBE = "p4fx_net", "p4fx_grafana", "p4fx_probe"
@@ -72,9 +73,11 @@ def down():
 
 
 def nuclei(url, tdir, rate=None):
+    NG.verify_templates(tdir, RS.nuclei_allowed_all())
+    cmd = NG.assert_nuclei_safe(["docker", "run", "--rm", "--network", NET, "-v", tdir + ":/templates:ro",
+                                 RN.NUCLEI_IMAGE, "-u", url, "-t", "/templates/"] + NUCLEI_FLAGS + rate_flags(rate))
     t0 = time.monotonic()
-    r = sh(["docker", "run", "--rm", "--network", NET, "-v", tdir + ":/templates:ro", RN.NUCLEI_IMAGE, "-u", url,
-            "-t", "/templates/"] + NUCLEI_FLAGS + rate_flags(rate), timeout=1800)
+    r = sh(cmd, timeout=1800)
     return {"rc": r.returncode, "findings": len([x for x in r.stdout.splitlines() if x.startswith("{")]),
             "s": round(time.monotonic() - t0, 1)}
 

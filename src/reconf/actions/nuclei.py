@@ -2,8 +2,10 @@ import hashlib, json, os
 from datetime import datetime, timezone
 from reconf.schema import FactType, EvidenceState, make_fact, Observation, CostVector
 from reconf.actions._docker import run_tool, bump, assert_no_redirect, RedirectFlagError
+from reconf.actions.nuclei_guard import assert_nuclei_safe, verify_templates, load_allowlist
 
 NUCLEI_IMAGE = "projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb"
+ALLOWLIST = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "range", "nuclei", "allowlist.json"))
 
 _TID_TO_EXPOSURE = {"exposed-admin-panel": "exposed_admin_panel"}
 
@@ -22,12 +24,14 @@ def assert_templates_no_redirect(templates_dir):
             if blk.get("redirects") or blk.get("host-redirects"):
                 raise RedirectFlagError(f"template theo redirect bi cam: {os.path.basename(p)}")
 
-def _run_nuclei(url, templates_dir, resolver, network, timeout_s):
+def _run_nuclei(url, templates_dir, resolver, network, timeout_s, allowlist=None):
+    allowed, _ = load_allowlist(allowlist or ALLOWLIST)
+    verify_templates(templates_dir, allowed)
     assert_templates_no_redirect(templates_dir)
     cmd = ["docker","run","--rm","--dns",resolver,"--network",network,
            "-v", f"{templates_dir}:/templates:ro", NUCLEI_IMAGE,
-           "-u", url, "-t", "/templates/", "-dr", "-jsonl", "-silent", "-duc"]
-    return run_tool(assert_no_redirect(cmd), timeout_s)
+           "-u", url, "-t", "/templates/", "-dr", "-ni", "-jsonl", "-silent", "-duc"]
+    return run_tool(assert_nuclei_safe(assert_no_redirect(cmd)), timeout_s)
 
 def run_nuclei(action):
     target = action.target

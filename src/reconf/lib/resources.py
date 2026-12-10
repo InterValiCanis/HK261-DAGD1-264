@@ -255,6 +255,28 @@ def nuclei_allowlist():
     return _NA
 
 
+NUCLEI_ALLOWLIST_JSON = os.path.join(EXPORT, "nuclei_allowlist.json")
+
+
+def nuclei_allowlist_sha256():
+    """sha256 cua chinh file allowlist (ghi vao run_manifest)."""
+    from reconf.actions.nuclei_guard import sha256_file
+    return sha256_file(NUCLEI_ALLOWLIST_JSON)
+
+
+def nuclei_allowed(group):
+    """{ten file trong NUCLEI_ALLOW_DIR/<group>: sha256} theo allowlist (file chep = id.yaml, byte y het nguon)."""
+    return {t["id"] + ".yaml": t["sha256"] for t in nuclei_allowlist()["groups"][group]["items"]}
+
+
+def nuclei_allowed_all():
+    """Hop cac nhom (cho thu muc con tu chon cua fixture/audit)."""
+    out = {}
+    for g in sorted(nuclei_allowlist()["groups"]):
+        out.update(nuclei_allowed(g))
+    return out
+
+
 if __name__ == "__main__":
     m = build_wordlists()
     print(json.dumps({k: (v["n"], v["sha256"][:12]) for k, v in m["lists"].items()}))

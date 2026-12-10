@@ -20,7 +20,7 @@ from v2.gt import routes as R  # noqa: E402
 from v2.gt.routes import pattern_regex, normalize_route  # noqa: E402
 import pilot_v2 as PV  # noqa: E402
 import gt_oracle  # noqa: E402
-from reconf.lib import library as L, runner as RN, score as SC, storage as ST  # noqa: E402
+from reconf.lib import library as L, resources as RS, runner as RN, score as SC, storage as ST  # noqa: E402
 from reconf.lib.slot import Slot  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")
@@ -197,6 +197,7 @@ def run_library(out, m, edir, prefix=False):
         res["stop"] = stop
         res["rate_limit"] = L.RATE_LIMIT
         res["library_config_sha256"] = L.library_config_sha256()
+        res["nuclei_allowlist_sha256"] = RS.nuclei_allowlist_sha256()
         res["order"] = list(L.ORDER)
         res["rate_observed"] = rate_observed(log)
         ex = [e for e in log if e["decision"] == "ok"]
@@ -360,6 +361,13 @@ def lib_verdict(lib):
     return "ok"
 
 
+def nuclei_preflight():
+    """Moi thu muc nhom trong NUCLEI_ALLOW_DIR chi chua template co trong allowlist, sha256 khop (raise neu khong)."""
+    from reconf.actions import nuclei_guard as NG
+    return {g: len(NG.verify_templates(os.path.join(RS.NUCLEI_ALLOW_DIR, g), RS.nuclei_allowed(g)))
+            for g in sorted(RS.nuclei_allowlist()["groups"])}
+
+
 def manifest_extra(res):
     """Them vao run_manifest.json: dinh danh run + kiem toc do theo tung action (max cua so truot 1 s, nguong)."""
     lb = res.get("library") or {}
@@ -368,6 +376,7 @@ def manifest_extra(res):
             "manifest_sha256": res.get("manifest_sha256"), "commit": PV.sh(["git", "-C", ROOT, "rev-parse", "HEAD"],
                                                                          check=False).stdout.strip(),
             "library_config_sha256": lb.get("library_config_sha256"),
+            "nuclei_allowlist_sha256": lb.get("nuclei_allowlist_sha256"),
             "rate_check": {k: ro.get(k) for k in ("limit", "threshold_worker", "threshold_nuclei", "nuclei_actions",
                                                   "worker_net_max_1s", "nuclei_net_max_1s", "client_max_1s",
                                                   "violations")},
@@ -381,6 +390,8 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
     if res["free_c_gb_before"] < MIN_FREE_C_GB:
         res["status"] = f"DUNG: C: con {res['free_c_gb_before']} GB"
         return res
+    if lib:                                    # fail-fast: allowlist Nuclei phai khop hash TRUOC khi dung lab
+        res["nuclei_templates"] = nuclei_preflight()
     out, m, h = gen.build(tid, seed, slot=sl, mode=mode)
     res["manifest_sha256"] = h
     res["variant"] = variant_row(m)
