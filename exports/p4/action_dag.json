@@ -364,6 +364,41 @@
    "consumes": [
     "live_origin"
    ]
+  },
+  {
+   "id": "crawl_deep_large",
+   "num": 25,
+   "group": "crawl",
+   "target": "origin",
+   "precondition": "origin song",
+   "produces": [
+    "endpoint",
+    "candidate_url",
+    "js_url",
+    "exposure"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin",
+    "candidate_url"
+   ]
+  },
+  {
+   "id": "dirlist_expand",
+   "num": 26,
+   "group": "dirlist",
+   "target": "origin",
+   "precondition": "origin co trang liet ke thu muc da nhan dien (Q1 is_listing)",
+   "produces": [
+    "endpoint",
+    "exposure",
+    "listing_dir"
+   ],
+   "passive": false,
+   "consumes": [
+    "live_origin",
+    "listing_dir"
+   ]
   }
  ],
  "edges": [
@@ -638,6 +673,16 @@
    "via": "live_origin"
   },
   {
+   "from": "http_probe",
+   "to": "crawl_deep_large",
+   "via": "live_origin"
+  },
+  {
+   "from": "http_probe",
+   "to": "dirlist_expand",
+   "via": "live_origin"
+  },
+  {
    "from": "tech_fingerprint",
    "to": "cd_tech_specific",
    "via": "technology"
@@ -653,6 +698,11 @@
    "via": "candidate_url"
   },
   {
+   "from": "robots_sitemap",
+   "to": "crawl_deep_large",
+   "via": "candidate_url"
+  },
+  {
    "from": "crawl_shallow",
    "to": "js_link_extract",
    "via": "js_url"
@@ -660,6 +710,11 @@
   {
    "from": "crawl_shallow",
    "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "crawl_shallow",
+   "to": "crawl_deep_large",
    "via": "candidate_url"
   },
   {
@@ -673,6 +728,11 @@
    "via": "candidate_url"
   },
   {
+   "from": "crawl_deep",
+   "to": "crawl_deep_large",
+   "via": "candidate_url"
+  },
+  {
    "from": "js_link_extract",
    "to": "crawl_shallow",
    "via": "candidate_url"
@@ -683,6 +743,11 @@
    "via": "candidate_url"
   },
   {
+   "from": "js_link_extract",
+   "to": "crawl_deep_large",
+   "via": "candidate_url"
+  },
+  {
    "from": "openapi_probe",
    "to": "crawl_shallow",
    "via": "candidate_url"
@@ -690,6 +755,11 @@
   {
    "from": "openapi_probe",
    "to": "crawl_deep",
+   "via": "candidate_url"
+  },
+  {
+   "from": "openapi_probe",
+   "to": "crawl_deep_large",
    "via": "candidate_url"
   },
   {
@@ -716,6 +786,21 @@
    "from": "nuclei_tech",
    "to": "cd_tech_specific",
    "via": "technology"
+  },
+  {
+   "from": "crawl_deep_large",
+   "to": "js_link_extract",
+   "via": "js_url"
+  },
+  {
+   "from": "crawl_deep_large",
+   "to": "crawl_shallow",
+   "via": "candidate_url"
+  },
+  {
+   "from": "crawl_deep_large",
+   "to": "crawl_deep",
+   "via": "candidate_url"
   }
  ],
  "order_fixed_all": [
@@ -736,11 +821,13 @@
   "openapi_probe",
   "js_link_extract",
   "crawl_deep",
+  "crawl_deep_large",
   "cd_generic",
   "cd_api",
   "cd_admin",
   "cd_backup_config",
   "cd_tech_specific",
+  "dirlist_expand",
   "nuclei_tech",
   "nuclei_exposure_info"
  ]

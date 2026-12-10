@@ -35,8 +35,9 @@ def test_thresholds_worker_r_plus_1_nuclei_2r_plus_1():
 
 
 def test_thresholds_not_in_hashed_library_config():
-    # nguong la phep KIEM, khong doi cach chay -> cau hinh da bam cua t04-s1 van la cau hinh hien tai
-    assert L.library_config_sha256() == "6d2ddd44411c73ce4e3b3a4999e758f63265a6953cbab41f15c674dc94874e6d"
+    # nguong la phep KIEM, khong doi cach chay -> khong nam trong cau hinh da bam (doi nguong khong doi hash)
+    cfg = json.dumps(L.library_config())
+    assert "threshold" not in cfg and "NUCLEI_RATE" not in cfg and "burst" not in cfg.lower()
 
 
 # ---------------------------------------------------------------- bucket worker: dung luong 1 token

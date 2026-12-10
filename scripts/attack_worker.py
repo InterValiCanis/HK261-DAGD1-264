@@ -267,6 +267,48 @@ def links_of(body, base_url):
     return out
 
 
+JSON_LINK_KEYS = ("href", "link", "links", "_links", "routes", "url", "uri", "path", "self", "next", "prev")
+_JSON_KV = re.compile(r'"(?:href|link|url|uri|path|self|next|prev)"\s*:\s*"([^"\\]{1,300})"')
+
+
+def json_links(body):
+    """Duong dan trong than JSON: gia tri chuoi cua khoa href/link/_links/routes/url/path... (de quy; HAL _links),
+    chuoi trong mang 'routes'/'links'; than bi cat (khong parse duoc) -> regex cap khoa:gia tri. Thu tu tat dinh."""
+    txt = (body or "").strip()
+    if not txt or txt[0] not in "{[":
+        return []
+    out = []
+
+    def add(v):
+        if isinstance(v, str) and (v.startswith("/") or v.startswith(("http://", "https://"))) and v not in out:
+            out.append(v)
+
+    def walk(x, key=None):
+        if isinstance(x, dict):
+            for k2 in x:                                  # thu tu khoa cua tai lieu (json giu thu tu)
+                v = x[k2]
+                if k2 in JSON_LINK_KEYS:
+                    if isinstance(v, str):
+                        add(v)
+                    elif isinstance(v, list):
+                        for y in v:
+                            add(y) if isinstance(y, str) else walk(y, k2)
+                        continue
+                if k2 == "routes" and isinstance(v, dict):    # {"/api/x": {...}} (vd WordPress REST index)
+                    for rk in v:
+                        add(rk)
+                walk(v, k2)
+        elif isinstance(x, list):
+            for y in x:
+                walk(y, key)
+    try:
+        walk(json.loads(txt))
+    except ValueError:
+        for m in _JSON_KV.findall(txt):
+            add(m)
+    return out
+
+
 def do_crawl(spec, meter):
     """BFS cung origin, do sau <= max_depth, <= cap trang. Ghi lai link JS (cho js_link_extract) va link origin khac."""
     o = spec["origin"]
@@ -284,7 +326,8 @@ def do_crawl(spec, meter):
             pages.append({"path": path, "depth": d, "resp": resp})
             if d >= spec["max_depth"] or resp.get("status") != 200:
                 continue
-            for u in links_of(resp.get("body_head"), base + path):
+            for u in links_of(resp.get("body_head"), base + path) + \
+                    [urljoin(base + path, j) for j in json_links(resp.get("body_head"))]:
                 p = urlsplit(u)
                 port = p.port or {"http": 80, "https": 443}.get(p.scheme)
                 if (p.scheme, (p.hostname or "").lower(), port) != (o["scheme"], o["host"].lower(), int(o["port"])):
@@ -324,6 +367,55 @@ def do_js(spec, meter):
     return out
 
 
+LISTING_MARKERS = ("Index of /", "<title>listing directory", 'id="files"')     # = reconf.classify (test dong nhat)
+_HREF = re.compile(r'href="([^"#?]+)"', re.I)
+
+
+def is_listing(resp):
+    body = resp.get("body_head") or ""
+    return resp.get("status") == 200 and any(m in body for m in LISTING_MARKERS)
+
+
+def listing_entries(body, dir_path):
+    base = dir_path if dir_path.endswith("/") else dir_path + "/"
+    out = []
+    for h in _HREF.findall(body or ""):
+        if h.startswith(("http://", "https://", "//", "mailto:")):
+            continue
+        full = urlsplit(urljoin("http://x" + dir_path, h)).path
+        if not full.startswith(base) or full == base:
+            continue
+        rest = full[len(base):]
+        if not rest or rest.startswith("..") or "/" in rest.rstrip("/"):
+            continue
+        if full not in out:
+            out.append(full)
+    return out
+
+
+def do_dirlist(spec, meter):
+    """GET moi muc cua thu muc liet ke da biet (cap 1, <= max_entries / thu muc); muc la trang liet ke -> thu muc con,
+    GET cac muc cua no (cap 2) cho toi max_subdirs thu muc con. BFS, thu tu tat dinh (thu tu muc trong trang)."""
+    o = spec["origin"]
+    seen, pages, subdirs = set(), [], []
+    queue = [(e, 1) for d in spec["dirs"] for e in d["entries"][:spec["max_entries"]]]
+    try:
+        while queue:
+            path, lvl = queue.pop(0)
+            if path in seen:
+                continue
+            seen.add(path)
+            resp = _get(meter, {"scheme": o["scheme"], "connect": o["connect"], "port": o["port"], "path": path,
+                                "host": o["host"]}, head=262144)
+            pages.append({"path": path, "level": lvl, "resp": resp})
+            if lvl < spec["max_depth"] and is_listing(resp) and len(subdirs) < spec["max_subdirs"]:
+                subdirs.append(path)
+                queue += [(e, lvl + 1) for e in listing_entries(resp.get("body_head"), path)[:spec["max_entries"]]]
+    except Cap:
+        pass
+    return {"pages": pages, "subdirs": subdirs}
+
+
 def do_passive(spec, meter):
     meter.take()
     r = fetch(spec["scheme"], spec["connect"], int(spec["port"]), spec["path"], spec["host"],
@@ -332,7 +424,7 @@ def do_passive(spec, meter):
 
 
 KINDS = {"dns": do_dns, "ports": do_ports, "tls": do_tls, "http": do_http, "crawl": do_crawl, "js": do_js,
-         "passive": do_passive}
+         "passive": do_passive, "dirlist": do_dirlist}
 
 
 def main():

@@ -49,17 +49,28 @@ SPEC = [
     (22, "vhost_enum", "http", "ip_port", "cong web mo tren IP (dich vu http/https da biet)", ["domain_dns"]),
     (23, "nuclei_tech", "nuclei", "origin", "origin song", ["technology", "endpoint"]),
     (24, "nuclei_exposure_info", "nuclei", "origin", "origin song", ["exposure", "endpoint"]),
+    # vong 1 (range/catalog/library_changelog.md)
+    (25, "crawl_deep_large", "crawl", "origin", "origin song", ["endpoint", "candidate_url", "js_url", "exposure"]),
+    (26, "dirlist_expand", "dirlist", "origin", "origin co trang liet ke thu muc da nhan dien (Q1 is_listing)",
+     ["endpoint", "exposure", "listing_dir"]),
 ]
 NUM = {s[1]: s[0] for s in SPEC}
 GROUP = {s[1]: s[2] for s in SPEC}
 PASSIVE = frozenset({"ct_log_query", "passive_dns"})
+ROUND0_ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ports_web", "ports_web_alt",
+                "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint",
+                "robots_sitemap", "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "cd_generic",
+                "cd_api", "cd_admin", "cd_backup_config", "cd_tech_specific", "nuclei_tech", "nuclei_exposure_info"]
 ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ports_web", "ports_web_alt",
          "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint", "robots_sitemap",
-         "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "cd_generic", "cd_api", "cd_admin",
-         "cd_backup_config", "cd_tech_specific", "nuclei_tech", "nuclei_exposure_info"]
+         "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "crawl_deep_large", "cd_generic", "cd_api",
+         "cd_admin", "cd_backup_config", "cd_tech_specific", "dirlist_expand", "nuclei_tech", "nuclei_exposure_info"]
 CD_LIST = {"cd_generic": "cd_generic", "cd_api": "cd_api", "cd_admin": "cd_admin", "cd_backup_config": "cd_backup_config"}
-CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100)}
-JS_MAX = 30
+CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100), "crawl_deep_large": (5, 500)}
+JS_MAX = 100                            # vong 1: 30 -> 100 file JS / origin
+# dirlist_expand: GET moi muc cua trang liet ke (<= max_entries / thu muc), de quy <= max_depth cap
+# (cap 1 = muc cua thu muc da biet, cap 2 = muc cua thu muc con la trang liet ke, toi da max_subdirs thu muc con).
+DIRLIST = {"max_dirs": 10, "max_entries": 200, "max_depth": 2, "max_subdirs": 10}
 # ROE (P4 quyet dinh A): tran toc do R don vi/giay cho MOI action, moi che do. Cung don vi voi chi phi
 # (1 HTTP request = 1 truy van DNS = 1 probe cong = 1 bat tay TLS). Cuong che: token bucket trong worker (dung luong
 # 1 token -> moi cua so 1 s <= R+1), Nuclei -rl R; Gateway tu choi chinh sach dat R' > R. Ly do: Juice Shop (digest
@@ -83,6 +94,7 @@ def library_config():
     wl = RS.wordlists_manifest()["lists"]
     na = RS.nuclei_allowlist()
     return {"order": ORDER, "num": NUM, "group": GROUP, "crawl": CRAWL, "js_max": JS_MAX, "calib": CALIB,
+            "dirlist": DIRLIST,
             "rate_limit": RATE_LIMIT, "wordlists": {k: v["sha256"] for k, v in sorted(wl.items())},
             "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())}}
 
@@ -134,6 +146,7 @@ class State:
         self.fps = {}                   # okey -> van tay soft-404
         self.cands = {}                 # okey -> set(path) ung vien chua kiem
         self.js = {}                    # okey -> set(path)
+        self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
         self.seen = {}                  # (okey, path) -> nhan
         self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
         self.done = set()
@@ -228,6 +241,8 @@ def targets(state, action):
                     out.append(f"{ip}:{p}")
     elif action == "js_link_extract":
         out = [k for k in state.live_origins() if state.js.get(k)]
+    elif action == "dirlist_expand":
+        out = [k for k in state.live_origins() if state.listings.get(k)]
     elif action == "cd_tech_specific":
         out = [k for k in state.live_origins() if tech_list_for(state, k)]
     elif GROUP[action] in ("http", "crawl", "cd", "nuclei"):
@@ -280,6 +295,10 @@ def params(state, action, target):
         p["attested"] = attested_wildcard_names(state, target.rsplit(":", 1)[0])
     elif action == "js_link_extract":
         p["files"] = sorted(state.js.get(target, set()))[:JS_MAX]
+    elif action == "dirlist_expand":
+        ls = state.listings.get(target, {})
+        p["dirs"] = [{"path": d, "entries": ls[d][:DIRLIST["max_entries"]]} for d in sorted(ls)][:DIRLIST["max_dirs"]]
+        p.update({k: DIRLIST[k] for k in ("max_entries", "max_depth", "max_subdirs")})
     elif action in CRAWL:
         p["max_depth"], p["max_pages"] = CRAWL[action]
     elif action in ("nuclei_tech", "nuclei_exposure_info"):
@@ -312,6 +331,9 @@ def c_max(p):
         return p["max_pages"]
     if a == "js_link_extract":
         return JS_MAX
+    if a == "dirlist_expand":                         # cap 1: <= max_entries / thu muc; cap 2: <= max_subdirs thu muc con
+        return sum(len(d["entries"]) for d in p["dirs"]) + (p["max_subdirs"] * p["max_entries"]
+                                                            if p["max_depth"] >= 2 else 0)
     if a == "openapi_probe":
         return len(OPENAPI_PATHS)
     if a in CD_LIST or a == "cd_tech_specific":
@@ -427,7 +449,9 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     for rule in exposures_of(path, resp):
         state.add_fact("exposure", f"{rule}:{canon_url(url)}", action, rule=rule, origin=k, path=path)
     if is_listing(resp):
-        for e in listing_entries(resp.get("body_head"), urlsplit(path).path):
+        ents = listing_entries(resp.get("body_head"), urlsplit(path).path)
+        state.listings.setdefault(k, {})[urlsplit(path).path] = ents
+        for e in ents:
             if not e.lower().endswith(STATIC_EXT):
                 state.cands.setdefault(k, set()).add(e)
     return lab
@@ -681,6 +705,18 @@ def plan(state, action, target, p, env):
                         state.cands.setdefault(k, set()).add(pth)
         return Plan("worker", spec, apply)
 
+    if action == "dirlist_expand":
+        sp = split_okey(k)
+        spec = {"kind": "dirlist", "cap": cap, "dirs": p["dirs"], "max_entries": p["max_entries"],
+                "max_depth": p["max_depth"], "max_subdirs": p["max_subdirs"],
+                "origin": {"scheme": sp[0], "host": sp[1], "port": sp[2], "connect": ip}}
+
+        def apply(res):
+            for pg in (res or {}).get("pages", []):
+                record_http(state, action, k, pg["path"], pg["resp"])
+                state.cands.get(k, set()).discard(pg["path"])
+        return Plan("worker", spec, apply)
+
     if action in CD_LIST or action == "cd_tech_specific":
         words = RS.load_wordlist(p["wordlist"])
         nx = nx_paths(state, k, action)[:p["calib"]]
@@ -792,6 +828,8 @@ def dag():
         consumes[n] = ["live_origin"]
     consumes["crawl_shallow"].append("candidate_url")
     consumes["crawl_deep"] = ["live_origin", "candidate_url"]
+    consumes["crawl_deep_large"] = ["live_origin", "candidate_url"]
+    consumes["dirlist_expand"] = ["live_origin", "listing_dir"]
     consumes["dns_brute_small"] = consumes["dns_brute_large"] = ["domain_dns (ten chua phan giai, tuy chon)"]
     edges = []
     for num, n, g, t, pre, prod in SPEC:

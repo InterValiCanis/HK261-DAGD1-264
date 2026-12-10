@@ -96,12 +96,13 @@ def _rich_state():
     st.origins["http://10.10.0.20:80"] = {"ip": "10.10.0.20", "live": True}
     st.js[k] = {f"/js/{i}.js" for i in range(40)}
     st.tech[k] = {"wordpress", "php"}
+    st.listings[k] = {"/uploads/": [f"/uploads/{i}.txt" for i in range(5)]}      # vong 1: dirlist_expand
     return st
 
 
 @need_wl
 def test_all_24_actions_have_targets_and_plans_within_cmax():
-    assert len(L.SPEC) == 24 and sorted(L.NUM.values()) == list(range(1, 25)) and set(L.ORDER) == set(L.NUM)
+    assert len(L.SPEC) == 26 and sorted(L.NUM.values()) == list(range(1, 27)) and set(L.ORDER) == set(L.NUM)
     st = _rich_state()
     env = {"passive": {"ct": {"fqdn": "ct.passive.lab", "ip": "10.10.200.10", "path": "/c"},
                        "pdns": {"fqdn": "pdns.passive.lab", "ip": "10.10.200.10", "path": "/p"}}}
@@ -118,7 +119,8 @@ def test_all_24_actions_have_targets_and_plans_within_cmax():
         assert sp["cap"] == cm
         n = {"dns": lambda: len(sp["queries"]), "ports": lambda: len(sp["targets"]), "tls": lambda: len(sp["targets"]),
              "http": lambda: len(sp["requests"]), "passive": lambda: 1, "crawl": lambda: 0,
-             "js": lambda: len(sp["files"])}.get(sp.get("kind"), lambda: 0)()
+             "js": lambda: len(sp["files"]),
+             "dirlist": lambda: sum(len(d["entries"]) for d in sp["dirs"])}.get(sp.get("kind"), lambda: 0)()
         assert n <= cm, (a, n, cm)
 
 
@@ -133,7 +135,7 @@ def test_preconditions_do_not_read_gt():
 
 def test_dag_export():
     d = L.dag()
-    assert len(d["nodes"]) == 24 and all(n["precondition"] for n in d["nodes"])
+    assert len(d["nodes"]) == 26 and all(n["precondition"] for n in d["nodes"])
     assert {"from": "http_probe", "to": "crawl_shallow", "via": "live_origin"} in d["edges"]
     assert L.dag_dot(d).startswith("digraph")
 
@@ -224,7 +226,8 @@ def test_fixed_prefix_property_and_fill(tmp_path, monkeypatch):
     full, spent_full, stop = RN.run_policy(FakeLab(m, tmp_path), fresh(), m, 10 ** 9, "fixed")
     ex_full = [e for e in full if e["decision"] == "ok"]
     assert stop is None and len(ex_full) > 30
-    assert {e["action"] for e in ex_full} == set(L.ORDER)
+    # dirlist_expand chi chay khi co trang liet ke (FakeLab khong tra trang liet ke nao)
+    assert {e["action"] for e in ex_full} == set(L.ORDER) - {"dirlist_expand"}
     for frac in (0.5, 0.2, 0.05):
         st = fresh()
         log, spent, stop = RN.run_policy(FakeLab(m, tmp_path), st, m, int(spent_full * frac), "fixed")
@@ -252,7 +255,8 @@ def test_measured_cost_within_cmax_all_24(pair):
     if not os.path.exists(p):
         pytest.skip("chua chay p4_run.py lib")
     r = json.load(open(p, encoding="utf-8"))
-    assert set(r["per_action"]) == set(L.ORDER), r["not_run"]
+    order = r.get("order") or L.ROUND0_ORDER                 # run vong 0 khong ghi order (24 action)
+    assert set(r["per_action"]) | set(r["not_run"]) == set(order) and not r["not_run"], r["not_run"]
     for a, x in r["per_action"].items():
         assert x["violations"] == 0 and x["max_ratio"] <= 1.0, (a, x)
 

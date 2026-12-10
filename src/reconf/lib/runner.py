@@ -460,7 +460,7 @@ def observations(kind, out):
     if kind == "http":
         for r in res or []:
             obs.append([["http", r.get("host") or "", r.get("path"), r.get("rid")], _resp_obs(r.get("resp"))])
-    elif kind == "crawl":
+    elif kind in ("crawl", "dirlist"):
         for pg in (res or {}).get("pages", []):
             obs.append([["http", pg["path"]], _resp_obs(pg.get("resp"))])
     elif kind == "js":

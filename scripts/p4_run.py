@@ -197,6 +197,7 @@ def run_library(out, m, edir, prefix=False):
         res["stop"] = stop
         res["rate_limit"] = L.RATE_LIMIT
         res["library_config_sha256"] = L.library_config_sha256()
+        res["order"] = list(L.ORDER)
         res["rate_observed"] = rate_observed(log)
         ex = [e for e in log if e["decision"] == "ok"]
         res["C_lib_actual"] = sum(e["actual"] for e in ex)
