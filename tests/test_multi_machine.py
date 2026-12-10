@@ -29,7 +29,7 @@ def test_round1_assignment_whole_variants_per_machine():
         for j in q["jobs"]:
             by_v.setdefault(j["variant"], []).append(j["policy"])
         assert all(sorted(p) == ["gt", "lib"] for p in by_v.values())
-    assert qs["azure"]["jobs"][0]["argv"] == ["scripts/p4_run.py", "lib", "t04:1"]
+    assert qs["azure"]["jobs"][0]["argv"] == ["scripts/p4_run.py", "lib", "--mode", "ceiling", "t04:1"]
 
 
 def test_shard_rejects_held_out_and_duplicates():
@@ -216,3 +216,14 @@ def test_local_image_digest_mismatch_stops():
     ok, why = VP.local_status(ref, run=lambda a: R("range/minio sha256:" + "2" * 64 + "\n"))
     assert not ok and "!= ghim" in why
     assert VP.local_status(ref, run=lambda a: R("")) == (False, "thieu")
+
+
+def test_round1_jobs_use_ceiling_mode():
+    import shard_jobs as SJ
+    for p in ("lib", "gt"):
+        j = SJ.jobs_for("t02", 1, [p])[0]
+        assert j["argv"] == ["scripts/p4_run.py", p, "--mode", "ceiling", "t02:1"]
+    import p4_run as P                                   # p4_run tach dung cap bien the khi co --mode o giua
+    argv = ["p4_run.py", "lib", "--mode", "ceiling", "t02:1"]
+    vals = {P._opt(argv, "--slot", None), P._opt(argv, "--mode", None)}
+    assert [a for a in argv[2:] if not a.startswith("--") and a not in vals] == ["t02:1"]

@@ -22,7 +22,8 @@ PLANS = {
                "oracle": [("t02", 1), ("t02", 2)]},
 }
 # chinh sach -> tham so p4_run (moi job = 1 tien trinh `python scripts/p4_run.py <mode> t:s [...]`)
-POLICIES = {"lib": ["lib"], "gt": ["gt"]}
+# do tran vong 1 = CUNG che do vong 0 (--mode ceiling: tat Suricata, nhu exports/p4 vong 0)
+POLICIES = {"lib": ["lib", "--mode", "ceiling"], "gt": ["gt", "--mode", "ceiling"]}
 
 
 def variant(t, s):
