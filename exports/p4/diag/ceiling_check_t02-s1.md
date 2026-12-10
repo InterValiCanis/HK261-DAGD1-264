@@ -26,9 +26,29 @@ ok = True
 - [x] exposure: tong = tim thay + truot (19 = 7 + 12)
 - [x] exposure: truot = tong nhan (12 = 12), khong muc thieu nhan
 - [x] exposure: moi muc nhan trong diag deu la muc truot that
-- [x] macro doc lap 0.6189 ~ lib 0.6189 (|d| <= 1e-4, do lam tron)
+- [x] macro doc lap (K_eff=6) 0.6189 ~ lib 0.6189 (|d| <= 1e-4)
+- [x] domain_dns: FP doc lap 2 == harness tinh lai 2; precision 0.7143 == 0.7143
+- [x] ip: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0
+- [x] service: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0
+- [x] technology: FP doc lap 3 == harness tinh lai 3; precision 0.5714 == 0.5714
+- [x] endpoint: FP doc lap 1731 == harness tinh lai 1731; precision 0.0193 == 0.0193
+- [x] exposure: FP doc lap 591 == harness tinh lai 591; precision 0.015 == 0.015
+- [x] K_eff 6 == harness tinh lai 6; micro 0.438 == 0.438
+- [x] U_alpha doc lap {'1': -8.2225, '2': -17.0639} == harness tinh lai {'1': -8.2225, '2': -17.0639}
+- [x] FP loai GT rong {} == harness tinh lai {}
 - [x] (i) doc lap 0.6189 ~ diag 0.6189 (|d| <= 1e-4)
 - [x] (ii) doc lap 0.6189 ~ diag 0.6189 (|d| <= 1e-4)
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 6 | 5 | 2 | 0.7143 | 0.8333 |
+| ip | 3 | 2 | 0 | 1.0 | 0.6667 |
+| service | 5 | 4 | 0 | 1.0 | 0.8 |
+| technology | 6 | 4 | 3 | 0.5714 | 0.6667 |
+| endpoint | 82 | 31 | 1731 | 0.0193 | 0.378 |
+| exposure | 19 | 7 | 591 | 0.015 | 0.3684 |
+
+macro (K_eff=6) = 0.6189; micro = 0.438; U_alpha = {'1': -8.2225, '2': -17.0639}; FP tren loai GT rong = {}
 
 ## domain_dns
 

@@ -366,10 +366,12 @@ def recall_adj(gt, hits, labels, drop):
         vals = [f["value"] for f in gt["facts"] if f["type"] == t and (t, f["value"]) not in dropped]
         got = sum(1 for v in vals if hits[t].get(v))
         per[t] = {"found": got, "total": len(vals), "recall": round(got / len(vals), 4) if vals else None}
-    rs = [x["recall"] for x in per.values() if x["recall"] is not None]
+    eff = [x for x in per.values() if x["total"]]                 # K_eff: loai GT rong khong vao mau so
     fo, to = sum(x["found"] for x in per.values()), sum(x["total"] for x in per.values())
-    return {"per_type": per, "macro": round(sum(rs) / len(rs), 4) if rs else None,
-            "pooled": round(fo / to, 4) if to else None, "dropped": len(dropped)}
+    return {"per_type": per, "K_eff": len(eff),
+            "macro": round(sum(x["found"] / x["total"] for x in eff) / len(eff), 4) if eff else None,
+            "pooled": round(fo / to, 4) if to else None, "micro": round(fo / to, 4) if to else None,
+            "dropped": len(dropped)}
 
 
 def main(tag, only=None):
@@ -383,7 +385,9 @@ def main(tag, only=None):
         d = load(v)
         d["restarts"] = vrows.get(v, {}).get("restarts") or {}
         summ, hits, _ = SC.recall(d["gt"], d["fdict"])
-        assert summ["macro"] == d["lr"]["recall_main"]["macro"], (v, summ["macro"], d["lr"]["recall_main"]["macro"])
+        # run cu luu macro = trung binh recall DA lam tron -> chenh <= 1e-4 la do lam tron
+        assert abs(summ["macro"] - d["lr"]["recall_main"]["macro"]) <= 1e-4, (v, summ["macro"],
+                                                                             d["lr"]["recall_main"]["macro"])
         labels = label_items(d, hits)
         apply_rules(d, labels)
         tab = defaultdict(Counter)
@@ -415,6 +419,9 @@ def render_md(res):
         p = res["variants"][v]["recall_main"]
         md.append(f"| {v} | " + " | ".join(f"{p['per_type'][t]['found']}/{p['per_type'][t]['total']}" for t in TYPES)
                   + f" | {p['macro']} | {p['pooled']} |")
+    md += ["", "### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha", ""]
+    for v in V:
+        md += [f"**{v}**", ""] + SC.type_table_md(res["variants"][v]["recall_main"]) + [""]
     md += ["", "## 3b Chi phi theo action (tong 8 bien the; n/muc tieu/don vi/fact moi/muc GT moi)", "",
            "| action | n | muc tieu | don vi | fact moi | GT moi | GT moi / 1k don vi |", "|---|---|---|---|---|---|---|"]
     agg = defaultdict(Counter)

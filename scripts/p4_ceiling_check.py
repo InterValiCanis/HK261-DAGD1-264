@@ -4,6 +4,8 @@
 
 Doc lap voi reconf.lib.score / v2.gt.routes: tu chuan hoa duong dan va tu dich mau route sang regex.
   1. Recall theo loai tinh lai tu gt.json + attacker_facts.json, doi chieu lib_result.json (recall_main).
+     FP/precision tung loai, K_eff, micro, U_alpha tinh doc lap; doi chieu lib_result (neu run co) hoac harness tinh
+     lai tren cung du lieu (run cu chua luu FP).
   2. Tang: |GT| = tim thay + truot (moi loai); truot = tong nhan taxonomy (diag) moi loai; (i)/(ii) tinh lai tu so dem.
   3. Mau tat dinh 10 tim thay / 10 truot moi loai (chon theo sha256 gia tri) kem bang chung.
 Ket qua: exports/p4/diag/ceiling_check_<v>.json/.md; exit 1 neu bat ky kiem tra nao truot.
@@ -48,12 +50,30 @@ def route_rx(route):
     return re.compile("^" + "".join(out) + "$")
 
 
+# DAC TA (khong phai ma dung chung): khoa query dinh danh route -- '/?p=10' la route RIENG, khong phai '/'.
+# Chep tu tai lieu dac ta route GT; test test_metrics_k_eff kiem no bang dung tap cua harness.
+ROUTE_KEYS = frozenset({"rest_route", "feed", "p", "page_id", "cat", "author", "route", "sitemap", "file",
+                        "attachment_id"})
+
+
+def route_query(q):
+    """Query attacker -> chi giu khoa dinh danh route, sap xep theo khoa (bo khoa phu nhu lang=)."""
+    kv = [x.split("=", 1) if "=" in x else [x, ""] for x in q.split("&") if x]
+    return "&".join(f"{k}={v}" for k, v in sorted((k, v) for k, v in kv if k in ROUTE_KEYS))
+
+
+def route_query_ok(qrx, q):
+    """Route GT khong query -> fact khong duoc co khoa dinh danh route; co query -> khop regex sau khi loc."""
+    rq = route_query(q)
+    return rq == "" if qrx is None else bool(qrx.match(rq))
+
+
 def query_rx(route):
     """Route GT co query (vd '/?rest_route=/wp/v2/users') -> regex cho query; None neu route khong co query.
     Route co query chi khop fact co CUNG query (khong suy tu '/'); {x} trong gia tri -> mot gia tri bat ky."""
     if "?" not in route:
         return None
-    q = route.split("?", 1)[1]
+    q = route_query(route.split("?", 1)[1])
     out = re.sub(r"\\\{[^}]*\\\}", "[^&]+", re.escape(q))
     return re.compile("^" + out + "$")
 
@@ -82,13 +102,14 @@ def independent_hits(gt, facts):
         a = f["attributes"]
         rx, qrx = route_rx(a["route"]), query_rx(a["route"])
         for pth, q, af in by_origin.get(a["origin"], []):
-            if rx.match(pth) and (qrx is None or qrx.match(q)):
+            if rx.match(pth) and route_query_ok(qrx, q):
                 hits["endpoint"][v] = af
                 break
     exp_att = defaultdict(list)
     for f in att["exposure"]:
         a = f.get("attrs") or {}
-        exp_att[(a.get("rule"), a.get("origin"))].append((norm_path(a.get("path") or "/"), f))
+        pq = a.get("path") or "/"
+        exp_att[(a.get("rule"), a.get("origin"))].append((norm_path(pq), urlsplit(pq).query, f))
     exact = {f["value"]: f for f in att["exposure"]}
     for v, f in g["exposure"].items():
         if v in exact:
@@ -98,12 +119,71 @@ def independent_hits(gt, facts):
         e = ep.get(a.get("endpoint"))
         if not e:
             continue
-        rx = route_rx(e["attributes"]["route"])
-        for pth, af in exp_att.get((a["rule"], e["attributes"]["origin"]), []):
-            if rx.match(pth):
+        rx, qrx = route_rx(e["attributes"]["route"]), query_rx(e["attributes"]["route"])
+        for pth, q, af in exp_att.get((a["rule"], e["attributes"]["origin"]), []):
+            if rx.match(pth) and route_query_ok(qrx, q):
                 hits["exposure"][v] = af
                 break
     return g, hits
+
+
+def independent_fp(gt, facts):
+    """Moi fact attacker (loai trong TYPES) co khop muc GT nao cung loai khong (luat doc lap nhu independent_hits).
+    -> {loai: (FP, so fact khop)}. Fact khop cung muc GT nhieu lan khong la FP."""
+    g = defaultdict(dict)
+    for f in gt["facts"]:
+        g[f["type"]][f["value"]] = f
+    eps = [(f["attributes"]["origin"], route_rx(f["attributes"]["route"]), query_rx(f["attributes"]["route"]))
+           for f in g["endpoint"].values()]
+    exps = defaultdict(list)
+    for f in g["exposure"].values():
+        e = g["endpoint"].get(f["attributes"].get("endpoint"))
+        if e:
+            exps[(f["attributes"]["rule"], e["attributes"]["origin"])].append(
+                (route_rx(e["attributes"]["route"]), query_rx(e["attributes"]["route"])))
+    out = {}
+    for t in TYPES:
+        seen, fp, ok = set(), 0, 0
+        for f in facts:
+            if f["type"] != t or f["value"] in seen:
+                continue
+            seen.add(f["value"])
+            a = f.get("attrs") or {}
+            if t in ("domain_dns", "ip", "service", "technology"):
+                m = f["value"] in g[t]
+            elif t == "endpoint":
+                raw = a.get("path") or urlsplit(f["value"]).path
+                pth, q = norm_path(raw), urlsplit(raw).query or urlsplit(f["value"]).query
+                m = any(o == a.get("origin") and rx.match(pth) and route_query_ok(qrx, q) for o, rx, qrx in eps)
+            else:
+                pq = a.get("path") or "/"
+                m = f["value"] in g[t] or any(rx.match(norm_path(pq)) and route_query_ok(qrx, urlsplit(pq).query)
+                                              for rx, qrx in exps.get((a.get("rule"), a.get("origin")), []))
+            ok += m
+            fp += not m
+        out[t] = (fp, ok)
+    return out
+
+
+def independent_metrics(per, alphas=(1, 2)):
+    """Doc lap: K_eff = loai |GT_k| > 0; macro/U_alpha chi tren K_eff; micro = tong TP / tong GT."""
+    eff = [t for t in TYPES if per[t]["total"]]
+    k = len(eff)
+    tp, tot = sum(per[t]["found"] for t in TYPES), sum(per[t]["total"] for t in TYPES)
+    return {"K_eff": k,
+            "macro": round(sum(per[t]["found"] / per[t]["total"] for t in eff) / k, 4) if k else None,
+            "micro": round(tp / tot, 4) if tot else None,
+            "U": {str(a): round(sum((per[t]["found"] - a * per[t]["fp"]) / per[t]["total"] for t in eff) / k, 4)
+                  if k else None for a in alphas},
+            "fp_empty_types": {t: per[t]["fp"] for t in TYPES if not per[t]["total"]}}
+
+
+def harness_recall(gt, facts):
+    """Harness (reconf.lib.score) tinh lai tren cung du lieu -- CHI de doi chieu, khong dung de tinh."""
+    sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
+    from reconf.lib import score as SC
+    fd = {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts}
+    return SC.recall(gt, fd)[0]
 
 
 def pick(values, n=10):
@@ -147,12 +227,27 @@ def main(v, src=None, diag=None):
                       "missed": [{"gt": x, "label": (labels[t].get(x, (None,))[0] if labels else None),
                                   "evidence": (labels[t].get(x, (None, None))[1] if labels else None)}
                                  for x in pick(missed)]}
-    rs = [per[t]["found"] / per[t]["total"] for t in TYPES if per[t]["total"]]
-    macro = round(sum(rs) / len(rs), 4)
-    # thu vien lam tron recall tung loai (4 chu so) TRUOC khi lay trung binh -> chenh <= 1e-4 la do lam tron
-    checks.append((f"macro doc lap {macro} ~ lib {lr['recall_main']['macro']} (|d| <= 1e-4, do lam tron)",
-                   abs(macro - lr["recall_main"]["macro"]) <= 1e-4))
-    out = {"variant": v, "per_type": per, "macro": macro, "checks": [{"check": c, "ok": ok} for c, ok in checks],
+    for t, (fp, ok) in independent_fp(gt, facts).items():
+        per[t]["fp"], per[t]["n_facts"] = fp, fp + ok
+        per[t]["precision"] = round(ok / (fp + ok), 4) if fp + ok else None
+    im = independent_metrics(per)
+    macro = im["macro"]
+    # run cu: thu vien lam tron recall tung loai TRUOC khi lay trung binh -> chenh <= 1e-4 la do lam tron
+    checks.append((f"macro doc lap (K_eff={im['K_eff']}) {macro} ~ lib {lr['recall_main']['macro']} (|d| <= 1e-4)",
+                   macro is not None and abs(macro - lr["recall_main"]["macro"]) <= 1e-4))
+    hr = lr["recall_main"] if "fp" in lr["recall_main"]["per_type"]["endpoint"] else harness_recall(gt, facts)
+    src_h = "lib" if hr is lr["recall_main"] else "harness tinh lai"
+    for t in TYPES:
+        checks.append((f"{t}: FP doc lap {per[t]['fp']} == {src_h} {hr['per_type'][t]['fp']}; precision "
+                       f"{per[t]['precision']} == {hr['per_type'][t]['precision']}",
+                       (per[t]["fp"], per[t]["precision"]) == (hr["per_type"][t]["fp"], hr["per_type"][t]["precision"])))
+    checks.append((f"K_eff {im['K_eff']} == {src_h} {hr['K_eff']}; micro {im['micro']} == {hr['micro']}",
+                   (im["K_eff"], im["micro"]) == (hr["K_eff"], hr["micro"])))
+    checks.append((f"U_alpha doc lap {im['U']} == {src_h} {hr['U']}", im["U"] == hr["U"]))
+    checks.append((f"FP loai GT rong {im['fp_empty_types']} == {src_h} {hr['fp_empty_types']}",
+                   im["fp_empty_types"] == hr["fp_empty_types"]))
+    out = {"variant": v, "per_type": per, "macro": macro, "K_eff": im["K_eff"], "micro": im["micro"], "U": im["U"],
+           "fp_empty_types": im["fp_empty_types"], "checks": [{"check": c, "ok": ok} for c, ok in checks],
            "samples": samples}
     if labels is not None:
         def adj(drop):
@@ -161,7 +256,7 @@ def main(v, src=None, diag=None):
                 den = per[t]["total"] - per[t]["U"] - (per[t]["M4"] if drop else 0)
                 if den > 0:
                     r.append(per[t]["found"] / den)
-            return round(sum(r) / len(r), 4)
+            return round(sum(r) / len(r), 4) if r else None
         out["recall_i"], out["recall_ii"] = adj(False), adj(True)
         if diag:
             d = json.load(open(diag, encoding="utf-8"))["variants"][v]
@@ -177,6 +272,11 @@ def main(v, src=None, diag=None):
         json.dump(out, fh, indent=1, ensure_ascii=False, default=str)
     md = [f"# Kiem tra cong thuc tran doc lap - {v}", "", f"ok = {out['ok']}", ""]
     md += [f"- [{'x' if c['ok'] else ' '}] {c['check']}" for c in out["checks"]]
+    md += ["", "| loai | GT | TP | FP | precision | recall |", "|---|---|---|---|---|---|"]
+    md += [f"| {t} | {per[t]['total']} | {per[t]['found']} | {per[t]['fp']} | {per[t]['precision']} | "
+           f"{round(per[t]['found'] / per[t]['total'], 4) if per[t]['total'] else 'n/a (GT rong)'} |" for t in TYPES]
+    md += ["", f"macro (K_eff={out['K_eff']}) = {out['macro']}; micro = {out['micro']}; U_alpha = {out['U']}; "
+           f"FP tren loai GT rong = {out['fp_empty_types']}"]
     for t in TYPES:
         md += ["", f"## {t}", "", "| tim thay (GT) | fact attacker | action |", "|---|---|---|"]
         md += [f"| `{x['gt']}` | `{x['attacker']}` | {x['action']} |" for x in samples[t]["found"]]

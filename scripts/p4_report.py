@@ -116,6 +116,17 @@ def p7_estimate(rows, grid, canaries=("t01-s1", "t04-s1"), variants=20, reps=2, 
     return out
 
 
+def type_metrics(v):
+    """Bang tung loai day du (FP, precision, K_eff, micro, U_alpha) cho bien the v tu file export; None neu thieu."""
+    e = os.path.join(EXP, v)
+    try:
+        gt = json.load(open(os.path.join(e, "gt.json"), encoding="utf-8"))
+        facts = json.load(open(os.path.join(e, "attacker_facts.json"), encoding="utf-8"))
+    except OSError:
+        return None
+    return SC.recall(gt, {(f["type"], f["value"]): {"attrs": f.get("attrs") or {}} for f in facts})[0]
+
+
 def main():
     rows = load(os.path.join(EXP, "variants.json"))
     out = {"variants": [], "jaccard": {}, "q": {}, "actions": {}, "lib": [], "ev": {}}
@@ -277,6 +288,16 @@ def main():
                       f"{row['wall_s']} | {row['worker_net_max_1s']} | {row['nuclei_net_max_1s']} | "
                       f"{row['rate_verified']} | {sum((row['restarts'] or {}).values())} |")
         md += [""] + notes
+        md += ["", "### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha", "",
+               "Tinh lai bang harness tu gt.json + attacker_facts.json cua tung bien the (run cu chua luu FP). FP = fact "
+               "attacker KHONG khop muc GT nao; GT khong liet ke moi duong dan co that nen FP endpoint gom ca duong dan "
+               "ton tai nhung ngoai GT.", ""]
+        for row in tab:
+            full = type_metrics(row["pair"])
+            if full:
+                row["metrics"] = {k: full[k] for k in ("K_eff", "macro", "micro", "U", "fp_empty_types")}
+                row["metrics"]["per_type"] = full["per_type"]
+                md += [f"**{row['pair']}**", ""] + SC.type_table_md(full) + [""]
         md += ["", "### Tran theo loai fact - GT relaxed", "",
                "| bien the | " + " | ".join(TYPES) + " |", "|" + "---|" * (len(TYPES) + 1)]
         for row in tab:

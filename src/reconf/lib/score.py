@@ -4,8 +4,14 @@ Khop:
   domain_dns / ip / service / technology : gia tri chinh tac bang nhau
   endpoint : cung origin (scheme://host:port) va normalize_route(path attacker) khop mau route GT (pattern_regex)
   exposure : cung quy tac + cung origin + route khop (version_disclosure header: gia tri bang nhau)
-Recall theo loai = muc GT khop / |GT| (GT chinh: KHONG gom tang waf_protected); macro = trung binh cac loai co GT;
-gop = tong khop / tong GT.
+Chi so (GT chinh: KHONG gom tang waf_protected):
+  TP_k = so muc GT loai k khop; FP_k = so fact attacker loai k KHONG khop muc GT nao (fact khop cung mot muc GT
+  nhieu lan -- vd /a va /a/ -- khong la FP); precision_k = fact khop / fact attacker loai k.
+  K_eff = so loai co |GT_k| > 0. Loai GT rong: KHONG vao mau so (recall = None, khong bao gio tu gan 1), FP cua no
+  bao rieng (fp_empty_types).
+  macro recall = (1/K_eff) * sum_{|GT_k|>0} TP_k/|GT_k|   (tinh tu gia tri chua lam tron)
+  micro recall (= "pooled") = sum TP_k / sum |GT_k|
+  U_alpha = (1/K_eff) * sum_{|GT_k|>0} (TP_k - alpha*FP_k)/|GT_k|   (alpha = muc phat FP; co the < 0)
 """
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
@@ -13,6 +19,7 @@ from urllib.parse import urlsplit
 from v2.gt.routes import normalize_route, pattern_regex
 
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
+ALPHAS = (1, 2)
 
 
 def _ep_index(gt_facts):
@@ -61,18 +68,53 @@ def match(gt, facts):
     return hits, by_type
 
 
-def recall(gt, facts):
-    hits, by_type = match(gt, facts)
-    per = {}
+def summarize(counts, alphas=ALPHAS):
+    """counts: {type: (|GT_k|, TP_k, FP_k, so fact attacker khop)} -> bang tung loai + macro/micro/U_alpha.
+    Ham thuan (dung chung cho harness va test); khong chia cho 0 khi moi loai rong."""
+    per, fp_empty = {}, {}
     for t in TYPES:
-        tot = len(by_type[t])
-        got = sum(1 for v in by_type[t] if hits[t].get(v))
-        per[t] = {"found": got, "total": tot, "recall": round(got / tot, 4) if tot else None}
-    rs = [x["recall"] for x in per.values() if x["recall"] is not None]
-    found = sum(x["found"] for x in per.values())
-    total = sum(x["total"] for x in per.values())
-    return {"per_type": per, "macro": round(sum(rs) / len(rs), 4) if rs else None,
-            "pooled": round(found / total, 4) if total else None}, hits, by_type
+        tot, got, fp, matched = counts.get(t, (0, 0, 0, 0))
+        n = matched + fp
+        per[t] = {"total": tot, "found": got, "fp": fp, "n_facts": n,
+                  "precision": round(matched / n, 4) if n else None,
+                  "recall": round(got / tot, 4) if tot else None}
+        if not tot:
+            fp_empty[t] = fp
+    eff = [t for t in TYPES if per[t]["total"]]
+    k = len(eff)
+    found = sum(per[t]["found"] for t in TYPES)
+    total = sum(per[t]["total"] for t in TYPES)
+    macro = sum(per[t]["found"] / per[t]["total"] for t in eff) / k if k else None
+    u = {str(a): (round(sum((per[t]["found"] - a * per[t]["fp"]) / per[t]["total"] for t in eff) / k, 4) if k else None)
+         for a in alphas}
+    return {"per_type": per, "K_eff": k, "macro": round(macro, 4) if macro is not None else None,
+            "pooled": round(found / total, 4) if total else None, "micro": round(found / total, 4) if total else None,
+            "fp_empty_types": fp_empty, "U": u}
+
+
+def recall(gt, facts, alphas=ALPHAS):
+    hits, by_type = match(gt, facts)
+    counts = {}
+    for t in TYPES:
+        matched = {a for vs in hits[t].values() for a in vs}
+        n = sum(1 for (ft, _) in facts if ft == t)
+        counts[t] = (len(by_type[t]), sum(1 for v in by_type[t] if hits[t].get(v)), n - len(matched), len(matched))
+    return summarize(counts, alphas), hits, by_type
+
+
+def type_table_md(r):
+    """Bang bao cao bat buoc: tung loai (|GT_k|, TP, FP, precision, recall) + macro (K_eff) + micro + U_alpha."""
+    md = ["| loai | GT | TP | FP | precision | recall |", "|---|---|---|---|---|---|"]
+    for t in TYPES:
+        p = r["per_type"][t]
+        md.append(f"| {t} | {p['total']} | {p['found']} | {p.get('fp', '-')} | {p.get('precision', '-')} | "
+                  f"{p['recall'] if p['recall'] is not None else 'n/a (GT rong)'} |")
+    md.append(f"\nmacro recall (K_eff = {r.get('K_eff')}) = {r['macro']}; micro recall = {r.get('micro', r['pooled'])}; "
+              + "; ".join(f"U_a={a}: {v}" for a, v in (r.get("U") or {}).items()))
+    if r.get("fp_empty_types"):
+        md.append("FP tren loai GT rong (khong vao mau so): "
+                  + ", ".join(f"{t}={n}" for t, n in r["fp_empty_types"].items()))
+    return md
 
 
 def unreachable(gt, facts, state):

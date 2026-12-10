@@ -11,7 +11,10 @@
     "M1": 2
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 2,
+   "n_facts": 7,
+   "precision": 0.7143
   },
   "ip": {
    "total": 4,
@@ -23,7 +26,10 @@
     "M3": 1
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 0,
+   "n_facts": 3,
+   "precision": 1.0
   },
   "service": {
    "total": 6,
@@ -35,7 +41,10 @@
     "M3": 2
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 0,
+   "n_facts": 4,
+   "precision": 1.0
   },
   "technology": {
    "total": 6,
@@ -48,7 +57,10 @@
     "unclassified": 1
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 1,
+   "n_facts": 5,
+   "precision": 0.8
   },
   "endpoint": {
    "total": 117,
@@ -61,7 +73,10 @@
     "M3": 8
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 3367,
+   "n_facts": 3438,
+   "precision": 0.0207
   },
   "exposure": {
    "total": 16,
@@ -74,10 +89,20 @@
     "M2": 5
    },
    "U": 0,
-   "M4": 0
+   "M4": 0,
+   "fp": 469,
+   "n_facts": 479,
+   "precision": 0.0209
   }
  },
  "macro": 0.6716,
+ "K_eff": 6,
+ "micro": 0.6218,
+ "U": {
+  "1": -9.0855,
+  "2": -18.8426
+ },
+ "fp_empty_types": {},
  "checks": [
   {
    "check": "domain_dns: doc lap 5/7 == lib 5/7",
@@ -176,7 +201,43 @@
    "ok": true
   },
   {
-   "check": "macro doc lap 0.6716 ~ lib 0.6716 (|d| <= 1e-4, do lam tron)",
+   "check": "macro doc lap (K_eff=6) 0.6716 ~ lib 0.6716 (|d| <= 1e-4)",
+   "ok": true
+  },
+  {
+   "check": "domain_dns: FP doc lap 2 == harness tinh lai 2; precision 0.7143 == 0.7143",
+   "ok": true
+  },
+  {
+   "check": "ip: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0",
+   "ok": true
+  },
+  {
+   "check": "service: FP doc lap 0 == harness tinh lai 0; precision 1.0 == 1.0",
+   "ok": true
+  },
+  {
+   "check": "technology: FP doc lap 1 == harness tinh lai 1; precision 0.8 == 0.8",
+   "ok": true
+  },
+  {
+   "check": "endpoint: FP doc lap 3367 == harness tinh lai 3367; precision 0.0207 == 0.0207",
+   "ok": true
+  },
+  {
+   "check": "exposure: FP doc lap 469 == harness tinh lai 469; precision 0.0209 == 0.0209",
+   "ok": true
+  },
+  {
+   "check": "K_eff 6 == harness tinh lai 6; micro 0.6218 == 0.6218",
+   "ok": true
+  },
+  {
+   "check": "U_alpha doc lap {'1': -9.0855, '2': -18.8426} == harness tinh lai {'1': -9.0855, '2': -18.8426}",
+   "ok": true
+  },
+  {
+   "check": "FP loai GT rong {} == harness tinh lai {}",
    "ok": true
   },
   {

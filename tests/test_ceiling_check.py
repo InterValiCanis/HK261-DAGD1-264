@@ -33,9 +33,13 @@ def test_query_route_other_query_not_matched():
 
 
 def test_query_placeholder():
-    assert c.query_rx("/x?id={id}").match("id=42")
-    assert not c.query_rx("/x?id={id}").match("other=1")
+    assert c.route_query_ok(c.query_rx("/x?p={id}"), "p=42")
+    assert c.route_query_ok(c.query_rx("/x?p={id}"), "p=42&lang=en")      # khoa phu bi bo
+    assert not c.route_query_ok(c.query_rx("/x?p={id}"), "other=1")
     assert c.query_rx("/x") is None
+    assert not c.route_query_ok(None, "p=10")                              # '/?p=10' khong phai route '/'
+    assert c.route_query_ok(None, "utm=1")
+    assert c.route_query(("id=42")) == ""                                  # id khong dinh danh route (nhu harness)
 
 
 def test_plain_route_unchanged():

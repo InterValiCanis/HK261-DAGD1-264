@@ -61,6 +61,115 @@ Nguong kiem toc do THUC (max cua so truot 1 s, phia mang, sniffer dau thoi gian 
 
 - **t04-s1**: đo trần hợp lệ, chờ đo lại tốc độ (rate_verified = false) - chạy trước khi có biểu đồ tốc độ theo giây (sniffer dấu thời gian cũ); action worker đo 42–44/s, nghi do sai số đo, không kiểm lại được. Ban luu tru: `exports/p4/archive/t04-s1_R40_pre-kernel-ts`.
 
+### Bang tung loai (|GT_k|, TP, FP, precision, recall), macro theo K_eff, micro, U_alpha
+
+Tinh lai bang harness tu gt.json + attacker_facts.json cua tung bien the (run cu chua luu FP). FP = fact attacker KHONG khop muc GT nao; GT khong liet ke moi duong dan co that nen FP endpoint gom ca duong dan ton tai nhung ngoai GT.
+
+**t01-s1**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 5 | 2 | 0.7143 | 0.7143 |
+| ip | 4 | 3 | 0 | 1.0 | 0.75 |
+| service | 6 | 4 | 0 | 1.0 | 0.6667 |
+| technology | 6 | 4 | 1 | 0.8 | 0.6667 |
+| endpoint | 117 | 71 | 3367 | 0.0207 | 0.6068 |
+| exposure | 16 | 10 | 469 | 0.0209 | 0.625 |
+
+macro recall (K_eff = 6) = 0.6716; micro recall = 0.6218; U_a=1: -9.0855; U_a=2: -18.8426
+
+**t01-s2**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0.75 | 0.8571 |
+| ip | 3 | 3 | 0 | 1.0 | 1.0 |
+| service | 7 | 7 | 0 | 1.0 | 1.0 |
+| technology | 6 | 5 | 1 | 0.8333 | 0.8333 |
+| endpoint | 132 | 62 | 49 | 0.5586 | 0.4697 |
+| exposure | 18 | 7 | 8 | 0.4667 | 0.3889 |
+
+macro recall (K_eff = 6) = 0.7582; micro recall = 0.5202; U_a=1: 0.5468; U_a=2: 0.3355
+
+**t02-s1**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 6 | 5 | 2 | 0.7143 | 0.8333 |
+| ip | 3 | 2 | 0 | 1.0 | 0.6667 |
+| service | 5 | 4 | 0 | 1.0 | 0.8 |
+| technology | 6 | 4 | 3 | 0.5714 | 0.6667 |
+| endpoint | 82 | 31 | 1731 | 0.0193 | 0.378 |
+| exposure | 19 | 7 | 591 | 0.015 | 0.3684 |
+
+macro recall (K_eff = 6) = 0.6189; micro recall = 0.438; U_a=1: -8.2225; U_a=2: -17.0639
+
+**t02-s2**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 6 | 6 | 2 | 0.75 | 1.0 |
+| ip | 3 | 3 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 1.0 | 1.0 |
+| technology | 7 | 6 | 2 | 0.75 | 0.8571 |
+| endpoint | 63 | 32 | 18326 | 0.002 | 0.5079 |
+| exposure | 13 | 9 | 18439 | 0.0006 | 0.6923 |
+
+macro recall (K_eff = 6) = 0.8429; micro recall = 0.6289; U_a=1: -284.1392; U_a=2: -569.1213
+
+**t03-s1**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0.75 | 0.8571 |
+| ip | 3 | 3 | 0 | 1.0 | 1.0 |
+| service | 6 | 6 | 0 | 1.0 | 1.0 |
+| technology | 5 | 5 | 1 | 0.8333 | 1.0 |
+| endpoint | 153 | 80 | 793 | 0.0916 | 0.5229 |
+| exposure | 19 | 7 | 58 | 0.1077 | 0.3684 |
+
+macro recall (K_eff = 6) = 0.7914; micro recall = 0.5544; U_a=1: -0.6622; U_a=2: -2.1157
+
+**t03-s2**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0.75 | 0.8571 |
+| ip | 4 | 4 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 1.0 | 1.0 |
+| technology | 5 | 4 | 1 | 0.8 | 0.8 |
+| endpoint | 154 | 66 | 115 | 0.3646 | 0.4286 |
+| exposure | 19 | 6 | 27 | 0.1818 | 0.3158 |
+
+macro recall (K_eff = 6) = 0.7336; micro recall = 0.4691; U_a=1: 0.2913; U_a=2: -0.1509
+
+**t04-s1**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0.75 | 0.8571 |
+| ip | 2 | 2 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 1.0 | 1.0 |
+| technology | 8 | 7 | 3 | 0.7 | 0.875 |
+| endpoint | 172 | 108 | 20472 | 0.0055 | 0.6279 |
+| exposure | 30 | 20 | 10877 | 0.0018 | 0.6667 |
+
+macro recall (K_eff = 6) = 0.8378; micro recall = 0.6607; U_a=1: -79.5373; U_a=2: -159.9124
+
+**t04-s2**
+
+| loai | GT | TP | FP | precision | recall |
+|---|---|---|---|---|---|
+| domain_dns | 7 | 6 | 2 | 0.75 | 0.8571 |
+| ip | 2 | 2 | 0 | 1.0 | 1.0 |
+| service | 5 | 5 | 0 | 1.0 | 1.0 |
+| technology | 7 | 6 | 3 | 0.6667 | 0.8571 |
+| endpoint | 208 | 125 | 5057 | 0.0253 | 0.601 |
+| exposure | 29 | 18 | 1423 | 0.0159 | 0.6207 |
+
+macro recall (K_eff = 6) = 0.8227; micro recall = 0.6279; U_a=1: -11.5266; U_a=2: -23.8759
+
+
 ### Tran theo loai fact - GT relaxed
 
 | bien the | domain_dns | ip | service | technology | endpoint | exposure |
