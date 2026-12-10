@@ -54,3 +54,17 @@ endpoint bổ sung: điểm vào PHP nhóm (a) liệt kê có đặc quyền t�
 (`range/catalog/gt/privileged_php.yaml`, sinh bởi `scripts/gt_php_enum.py`, quy tắc `range/gen/v2/gt/privileged_php.py`);
 nhóm (b), (c) và file tĩnh trung tính. Bộ chấm: `verified_unlisted` và `alias_origin` (bảng định tuyến có đặc quyền
 `gt["routing"]`) là trung tính, không bao giờ cộng TP.
+
+
+## Nguồn bất định đã khai (SV 11/12/2026, TASK 10) — vòng 1 giữ nguyên thư viện
+
+- Nuclei payload-concurrency: runner chạy `-c 1 -bs 1` nhưng không `-pc` (mặc định 25) → template có payloads +
+  `stop-at-first-match` (`exposure/swagger-api`, `tech/graphql-detect`) gửi payload song song; chênh ≤ 7 request/action
+  giữa máy, recall macro không đổi. Khai báo: `exports/p4/diag/nondeterministic_sources.{md,json}`.
+- Trang liệt kê bị cắt của Juice Shop (Content-Length > byte gửi): bất định PHÍA MỤC TIÊU, không sửa thư viện; cùng file khai báo.
+- `compare_runs --calib`: tiêu chí KHÔNG đổi (cost_equal, facts_equal tuyệt đối); chỉ gắn nhãn "lệch thuộc nguồn bất
+  định đã khai" khi mọi lệch fact/chi phí nằm trong danh sách (kết quả vẫn LECH).
+
+### ĐÃ LÊN LỊCH cho phiên bản thư viện kế tiếp (vòng 2 hoặc bản đóng băng)
+- `-pc 1` cho `nuclei_tech`, `nuclei_exposure_info`; sau đó chạy lại hiệu chuẩn 3 máy, yêu cầu `cost_equal` và
+  `facts_equal` tuyệt đối.

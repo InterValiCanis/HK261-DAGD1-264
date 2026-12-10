@@ -108,7 +108,50 @@ def load_calib(d):
             "lib": _j(d, "lib_result.json") or {}, "man": _j(d, "run_manifest.json") or {}}
 
 
-def compare_calib(items):
+NONDET_FILE = os.path.join(ROOT, "exports", "p4", "diag", "nondeterministic_sources.json")
+NONDET_LABEL = "lech thuoc nguon bat dinh da khai"
+
+
+def load_nondet(path=NONDET_FILE):
+    return json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {"sources": []}
+
+
+def _fact_path(value):
+    """('endpoint', 'https://h/p') / ('exposure', 'rule:https://h/p') -> '/p' (None neu khong co URL)."""
+    from urllib.parse import urlsplit
+    v = value.split(":", 1)[1] if value.split(":", 1)[0] not in ("http", "https") and ":" in value else value
+    if not v.startswith(("http://", "https://")):
+        return None
+    return urlsplit(v).path or "/"
+
+
+def explain_deviation(row, nondet):
+    """CHI GAN NHAN (khong doi ket qua): moi lech fact/chi phi deu thuoc nguon bat dinh da khai? -> (bool, ly do).
+    Chi xet khi cac kiem tra khac deu dat (chi facts_equal / cost_equal lech)."""
+    bad = [k for k, v in row["checks"].items() if not v]
+    if not bad or set(bad) - {"facts_equal", "cost_equal"}:
+        return False, "lech ngoai facts_equal/cost_equal" if bad else ""
+    src = nondet.get("sources") or []
+    pats = set()
+    prefixes = []
+    for x in src:
+        for ps in (x.get("templates") or {}).values():
+            pats |= set(ps)
+        prefixes += [pg["path"].rstrip("/") + "/" for pg in x.get("pages") or []]
+    why = []
+    for t, v in list(row.get("facts_extra") or []) + list(row.get("facts_missing") or []):
+        p = _fact_path(v)
+        if p is None or not (p in pats or any(p.startswith(pre) for pre in prefixes)):
+            return False, f"fact ngoai danh sach: {t} {v}"
+    for a, d in (row.get("cost_diff_by_action") or {}).items():
+        ok = [x for x in src if a in (x.get("actions") or []) and abs(d) <= x.get("max_cost_diff_per_action", 0)]
+        if not ok:
+            return False, f"chi phi ngoai danh sach: {a} {d:+d}"
+        why.append(f"{a} {d:+d} ({ok[0]['id']})")
+    return True, "; ".join(why)
+
+
+def compare_calib(items, nondet=None):
     """items: [(may, load_calib())]; may dau = tham chieu. -> bao cao {ok, rows}."""
     ref_name, ref = items[0]
     rows = []
@@ -141,8 +184,20 @@ def compare_calib(items):
                      "facts_missing": sorted(ref["facts"] - x["facts"])[:30], "gt_diff": gt_diff,
                      # bao RIENG, khong tinh la lech: trang liet ke bi cat (oracle -> backend; attacker -> front)
                      "truncated_oracle": [len(r) for r in c.get("oracle_listing_source") or []],
-                     "truncated_attacker": ce.get("listing_truncated")})
+                     "truncated_attacker": ce.get("listing_truncated"),
+                     "cost_diff_by_action": cost_diff(ref["lib"], x["lib"])})
+    nondet = load_nondet() if nondet is None else nondet
+    for r in rows:
+        if not r["ok"]:
+            r["nondet_ok"], r["nondet_why"] = explain_deviation(r, nondet)
     return {"reference": ref_name, "ok": all(r["ok"] for r in rows), "rows": rows}
+
+
+def cost_diff(ref_lib, lib):
+    """{action: chi phi thuc may nay - tham chieu} cho moi action co chenh (per_action.actual)."""
+    a = {k: (v or {}).get("actual") for k, v in (ref_lib.get("per_action") or {}).items()}
+    b = {k: (v or {}).get("actual") for k, v in (lib.get("per_action") or {}).items()}
+    return {k: (b.get(k) or 0) - (a.get(k) or 0) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
 
 
 def render_calib(rep):
@@ -151,19 +206,22 @@ def render_calib(rep):
     md = [f"# Hieu chuan nhieu may - goi calib (tham chieu: {rep['reference']})", "",
           f"KET QUA: {'DAT' if rep['ok'] else 'LECH'}", "",
           "| may | ket qua | " + " | ".join(cols) + " | chi phi thuc | fact | max worker 1 s | goi rot | "
-          "trang bi cat oracle (run1, run2) | trang bi cat attacker |",
-          "|---" * (len(cols) + 8) + "|"]
+          "trang bi cat oracle (run1, run2) | trang bi cat attacker | nguon bat dinh |",
+          "|---" * (len(cols) + 9) + "|"]
     for r in rep["rows"]:
         md.append(f"| {r['machine']} | {'DAT' if r['ok'] else 'LECH'} | "
                   + " | ".join("ok" if r["checks"][c] else "**LECH**" for c in cols)
                   + f" | {r['cost']} | {r['facts']} | {r['worker_max_1s']} | {r['kernel_drops']} | "
-                    f"{r['truncated_oracle']} | {r['truncated_attacker']} |")
+                    f"{r['truncated_oracle']} | {r['truncated_attacker']} | "
+                    f"{(NONDET_LABEL + ': ' + r.get('nondet_why', '')) if r.get('nondet_ok') else ('-' if r['ok'] else 'NGOAI danh sach: ' + r.get('nondet_why', ''))} |")
     for r in rep["rows"]:
         if not r["ok"]:
             md += ["", f"## {r['machine']}: chi tiet lech", "", "```",
-                   json.dumps({k: r[k] for k in ("checks", "facts_extra", "facts_missing", "gt_diff")},
+                   json.dumps({k: r.get(k) for k in ("checks", "facts_extra", "facts_missing", "gt_diff",
+                                                     "cost_diff_by_action", "nondet_ok", "nondet_why")},
                               ensure_ascii=False, indent=1, default=list)[:6000], "```"]
-    md += ["", "Trang liet ke bi cat (Content-Length lech cua Juice Shop): bao rieng, KHONG tinh la lech. Oracle lay lai "
+    md += ["", f"Nhan '{NONDET_LABEL}': moi fact/chi phi lech deu thuoc exports/p4/diag/nondeterministic_sources.md "
+           "(TASK 10); KET QUA van la LECH (tieu chi khong doi).", "Trang liet ke bi cat (Content-Length lech cua Juice Shop): bao rieng, KHONG tinh la lech. Oracle lay lai "
            "tu backend (audit listing_source); attacker chi co front (lib_result.listing_truncated)."]
     return "\n".join(md) + "\n"
 

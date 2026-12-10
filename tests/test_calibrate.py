@@ -178,3 +178,47 @@ def test_commit_branch_without_identity_reports_git_stderr(tmp_path, monkeypatch
     with pytest.raises(ER.GitError) as ei:
         ER.commit_branch(str(repo), "results/x-calib", lambda wt: open(os.path.join(wt, "a.txt"), "w").write("1"), "m")
     assert "commit" in str(ei.value) and ("user.email" in str(ei.value) or "identity" in str(ei.value).lower())
+
+
+def _row(checks_bad=("cost_equal",), extra=(), missing=(), cost=None):
+    ck = {k: True for k in ("commit", "config", "gt_stable_on_machine", "gt_equal", "ceiling_ok", "facts_equal",
+                            "cost_equal", "worker_rate", "drops_zero")}
+    for k in checks_bad:
+        ck[k] = False
+    return {"checks": ck, "ok": False, "facts_extra": list(extra), "facts_missing": list(missing),
+            "cost_diff_by_action": cost or {}}
+
+
+def test_nondet_label_only_when_all_deviations_declared():
+    nd = CR.load_nondet()                                   # file khai bao that (TASK 10)
+    ids = {x["id"] for x in nd["sources"]}
+    assert ids == {"nuclei_payload_concurrency", "juice_truncated_listing"}
+    azure = _row(("facts_equal", "cost_equal"),
+                 extra=[("endpoint", "https://store.example.lab/api-docs/swagger.yaml"),
+                        ("exposure", "api_docs:https://store.example.lab/api-docs/swagger.yaml")],
+                 missing=[("endpoint", "https://store.example.lab/api-docs/swagger.json")],
+                 cost={"crawl_deep": -4, "nuclei_exposure_info": -7, "nuclei_tech": 1})
+    ok, why = CR.explain_deviation(azure, nd)
+    assert ok and "nuclei_payload_concurrency" in why and "juice_truncated_listing" in why
+    assert CR.explain_deviation(_row(cost={"crawl_deep": -4}), nd)[0]
+    assert CR.explain_deviation(_row(extra=[("endpoint", "https://store.example.lab/ftp/quarantine/x.url")],
+                                     checks_bad=("facts_equal",)), nd)[0]
+    # ngoai danh sach -> khong gan nhan
+    assert not CR.explain_deviation(_row(cost={"nuclei_tech": 8}), nd)[0]              # vuot nguong 7
+    assert not CR.explain_deviation(_row(cost={"cd_api": 1}), nd)[0]                   # action khong khai
+    assert not CR.explain_deviation(_row(extra=[("endpoint", "https://store.example.lab/rest/x")],
+                                         checks_bad=("facts_equal",)), nd)[0]
+    assert not CR.explain_deviation(_row(checks_bad=("gt_equal", "cost_equal"), cost={"nuclei_tech": 1}), nd)[0]
+
+
+def test_nondet_label_does_not_change_verdict(tmp_path):
+    ref = {"calib": {"commit": "c", "gt_stable": True, "ceiling": {"status": "ok", "library_config_sha256": "h",
+                                                                    "rate_check": {"worker_net_max_1s": 40}}},
+           "gt": {"facts": [1], "counts": {}}, "facts": {("ip", "1")}, "man": {"sniffer": {"kernel_drops": 0}},
+           "lib": {"C_lib_actual": 10, "per_action": {"nuclei_tech": {"actual": 5}}}}
+    other = copy.deepcopy(ref)
+    other["lib"] = {"C_lib_actual": 11, "per_action": {"nuclei_tech": {"actual": 6}}}
+    rep = CR.compare_calib([("a", ref), ("b", other)])
+    b = rep["rows"][1]
+    assert not rep["ok"] and not b["ok"] and b["nondet_ok"] and b["cost_diff_by_action"] == {"nuclei_tech": 1}
+    assert "LECH" in CR.render_calib(rep) and CR.NONDET_LABEL in CR.render_calib(rep)
