@@ -1,9 +1,10 @@
-import hashlib, json
+import json
 
 import pytest
 
 from reconf.schema import Action
 from reconf.actions import _docker, http_probe, nuclei
+from reconf.actions import nuclei_guard as NG
 from reconf.actions._docker import assert_no_redirect, RedirectFlagError
 
 
@@ -22,7 +23,7 @@ def test_builder_guard_allows_plain_command():
 def _allow(tmp_path, tdir):
     """Allowlist chua dung cac file trong tdir (de test chot redirect, khong phai chot allowlist)."""
     p = tmp_path / "allow.json"
-    p.write_text(json.dumps({"templates": {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in tdir.iterdir()}}))
+    p.write_text(json.dumps({"templates": {f.name: NG.sha256_lf(str(f)) for f in tdir.iterdir()}}))
     return str(p)
 
 

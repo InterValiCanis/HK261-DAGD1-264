@@ -517,6 +517,9 @@ def render_static(m, out, host):
     _w(os.path.join(out, "www", f"{host['role']}.conf"), "\n".join(conf) + "\n")
 
 
+# ngay seed CO DINH (khai bao, khong doi): bai/trang WordPress -> route theo ngay bat bien theo dong ho
+WP_SEED_POST_DATE = "2025-01-15 10:00:00"
+
 WP_SEED = """#!/bin/sh
 # Seed WordPress bang wp-cli (chay 1 lan trong mang lab internal; khong tai gi tu Internet).
 set -e
@@ -529,7 +532,12 @@ until wp core is-installed >/dev/null 2>&1 || wp core install --url="$SEED_URL" 
 done
 if [ "$SEED_PERMALINKS" = "plain" ]; then wp rewrite structure ''; else wp rewrite structure "$SEED_PERMALINKS"; fi
 have=$(wp post list --post_type=post --format=count)
-if [ "$have" -lt "$SEED_POSTS" ]; then wp post generate --count=$((SEED_POSTS - have)); fi
+if [ "$have" -lt "$SEED_POSTS" ]; then wp post generate --count=$((SEED_POSTS - have)) --post_date="$SEED_POST_DATE"; fi
+# ngay CO DINH cho moi bai/trang (ke ca 'Hello world!' / 'Sample Page' tao luc cai): route theo ngay (/YYYY/MM/...,
+# luu tru thang) KHONG phu thuoc dong ho luc dung lab
+for id in $(wp post list --post_type=post,page --post_status=any --format=ids); do
+  wp post update "$id" --post_date="$SEED_POST_DATE" --post_date_gmt="$SEED_POST_DATE" >/dev/null
+done
 wp option update blog_public 0
 echo SEED_OK
 """
@@ -683,7 +691,8 @@ def render_compose(m, out, sec, et_open, mode="full"):
                                       "WORDPRESS_DB_NAME": "wp", "WORDPRESS_DB_PASSWORD": sec[f"{host['role']}_db_pw"],
                                       "SEED_URL": sd["url"], "SEED_TITLE": sd["site_title"], "SEED_DOMAIN": m["domain"],
                                       "SEED_ADMIN": "siteadmin", "SEED_ADMIN_PW": sec[f"{host['role']}_admin_pw"],
-                                      "SEED_PERMALINKS": sd["permalinks"], "SEED_POSTS": str(sd["post_count"])}})
+                                      "SEED_PERMALINKS": sd["permalinks"], "SEED_POSTS": str(sd["post_count"]),
+                                      "SEED_POST_DATE": WP_SEED_POST_DATE}})
         svcs[sc["container"]] = s
     for src in {s["container"]: s for s in m["passive_sources"]}.values():
         s = base(src["container"], cat["apps"]["nginx"]["image"], "front", src["ip"])

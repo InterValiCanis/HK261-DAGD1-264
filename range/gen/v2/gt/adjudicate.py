@@ -8,7 +8,8 @@ from reconf.classify import (  # noqa: F401  (tai xuat: oracle + test dung qua m
     LABELS, Label, classify, fingerprint, matches_fp, same_origin, origin_of, is_crs_block, is_relaxed,
     is_listing, listing_entries, header_versions, NX_TOKEN, RELAXED_STATUS, BEHAVIOR_MIN, behavior_sig, nx_suffixes,
     PREFIX_K, PREFIX_MAX, PREFIX_PROBES, dir_prefixes, prefix_candidates, prefix_probe_paths, prefix_fingerprint,
-    matches_prefix)
+    matches_prefix, SIBLING_K, SIBLING_MAX, SIBLING_PROBES, string_stems, sibling_candidates, sibling_probe_paths,
+    sibling_fingerprint, matches_sibling, SLASH_PROBES, slash_paths, slash_fingerprint, needs_slash)
 
 
 def wildcard_is_host(name, explicit_records, vhosts, resp_default, resp_name):

@@ -52,8 +52,13 @@ _DNS_OK = re.compile(r"^[a-z0-9][a-z0-9_-]*(\.[a-z0-9_-]+)*$")
 
 
 def _sha_file(p):
+    """sha256 cua NOI DUNG LF (CRLF -> LF): khong phu thuoc core.autocrlf / he dieu hanh checkout."""
+    return sha256_lf(p)
+
+
+def sha256_lf(p):
     with open(p, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _sha_lines(lines):
@@ -203,7 +208,9 @@ def build_nuclei_allowlist():
         raise SystemExit(f"nuclei-templates HEAD {head} != {NUCLEI_TEMPLATES_COMMIT}")
     sel = {"tech": [], "exposure": []}
     excluded = {"forbidden_tag": 0, "not_info": 0, "not_countable": 0}
-    for p in sorted(glob.glob(os.path.join(NUCLEI_TEMPLATES, "http", "**", "*.yaml"), recursive=True)):
+    found = glob.glob(os.path.join(NUCLEI_TEMPLATES, "http", "**", "*.yaml"), recursive=True)
+    # thu tu on dinh moi he dieu hanh: sap theo duong dan POSIX tuong doi (khong theo dau phan cach cua OS)
+    for p in sorted(found, key=lambda x: os.path.relpath(x, NUCLEI_TEMPLATES).replace("\\", "/")):
         try:
             with open(p, encoding="utf-8") as fh:
                 doc = yaml.safe_load(fh)

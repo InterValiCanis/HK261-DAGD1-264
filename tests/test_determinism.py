@@ -101,6 +101,7 @@ def site(tmp_path_factory):
     return str(d)
 
 
+@pytest.mark.slow
 def test_crawl_deep_same_url_sequence_across_hash_seeds(site):
     outs = {s: _run(CRAWL_SCRIPT, s, site) for s in SEEDS}
     base = json.loads(outs[0])

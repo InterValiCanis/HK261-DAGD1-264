@@ -14,13 +14,13 @@ from collections import Counter
 
 from reconf.schema.canonical import canon_service, canon_url
 
-from .routes import origins, origin_key, load_exposure_rules, mask_dates, normalize_route
+from .routes import origins, origin_key, load_exposure_rules, mask_dates, normalize_route, routing_table
 from .adjudicate import header_versions, is_relaxed, Label
 
 SCHEMA = "range-v2/gt/2"
 FACT_TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 # fp_adjudication: route bo sung vao manifest app qua phan xu FP vong 0 (kiem toan GT mot lan, co bang chung)
-SOURCES = {"construction", "catalog", "route_manifest", "exposure_rules", "fp_adjudication"}
+SOURCES = {"construction", "catalog", "route_manifest", "privileged_fs", "exposure_rules", "fp_adjudication"}
 
 
 def _fact(ftype, value, source, **attrs):
@@ -181,10 +181,10 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
     facts += [exposures[k] for k in sorted(exposures) if k not in u1_exp]
     counts = Counter(f["type"] for f in facts)
     u1f = [u1[k] for k in sorted(u1)] + [u1_exp[k] for k in sorted(u1_exp)]
-    u1_tier = {"counts": dict(Counter(f["type"] for f in u1f)), "reason": "indistinguishable_under_prefix",
-               "facts": u1f}
-    ip = [{"origin": o, "prefix": f["prefix"], "sig": f["sig"]} for o in sorted(prefix_fps or {})
-          for f in prefix_fps[o]]
+    u1_tier = {"counts": dict(Counter(f["type"] for f in u1f)),
+               "reason": "indistinguishable_under_prefix | indistinguishable_under_string_sibling", "facts": u1f}
+    ip = [{"origin": o, "kind": f.get("kind", "prefix"), "prefix": f.get("prefix") or f.get("stem"), "sig": f["sig"]}
+          for o in sorted(prefix_fps or {}) for f in prefix_fps[o]]
     wp = [waf_protected[k] for k in sorted(waf_protected)]
     gt = {"schema": SCHEMA, "tier": "main", "template": m["template"], "seed": m["seed"],
           "manifest_sha256": manifest_sha, "domain": m["domain"], "counts": {t: counts.get(t, 0) for t in FACT_TYPES},
@@ -192,7 +192,9 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
           # Q2: chi xac minh duoc qua duong backend (WAF/rate limit chan ke tan cong) -> KHONG vao mau so recall
           "waf_protected": {"counts": dict(Counter(f["type"] for f in wp)), "facts": wp},
           # U1: exists nhung KHONG phan biet duoc voi khong ton tai (van tay theo tien to) -> khong vao mau so
-          "u1": u1_tier, "indistinguishable_prefixes": ip}
+          "u1": u1_tier, "indistinguishable_prefixes": ip,
+          # dinh tuyen co dac quyen (manifest + cau hinh proxy tat dinh): chung minh "cung backend" cho origin bi danh
+          "routing": routing_table(m)}
     rel_facts = facts + [relaxed[k] for k in sorted(relaxed)]
     rc = Counter(f["type"] for f in rel_facts)
     rel = {"schema": SCHEMA, "tier": "relaxed", "template": m["template"], "seed": m["seed"],
@@ -200,7 +202,7 @@ def assemble(m, cat, verdicts, listing_added, origin_headers, oracle_meta, manif
            "relaxed_added": len(relaxed),
            "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
            "oracle": oracle_meta, "facts": rel_facts, "waf_protected": gt["waf_protected"], "u1": u1_tier,
-           "indistinguishable_prefixes": ip}
+           "indistinguishable_prefixes": ip, "routing": gt["routing"]}
     return gt, rel
 
 
@@ -280,7 +282,7 @@ def validate(gt):
         if f["type"] == "technology":
             assert f["source"] == "catalog" and f["attributes"]["services"]
         if f["type"] == "endpoint":
-            assert f["source"] in ("route_manifest", "fp_adjudication") and f["attributes"]["src"]
+            assert f["source"] in ("route_manifest", "privileged_fs", "fp_adjudication") and f["attributes"]["src"]
             if f["source"] == "fp_adjudication":
                 assert f["attributes"].get("evidence"), f          # muc them qua phan xu FP phai kem bang chung
         if f["type"] == "exposure":

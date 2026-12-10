@@ -25,7 +25,7 @@
     "juice-shop": {
      "url": "http://10.41.0.153:8000/support/logs",
      "polls": 1,
-     "s": 0.3
+     "s": 0.4
     }
    },
    "n_requests": 2
@@ -108,7 +108,7 @@
    }
   },
   "ok": true,
-  "seconds": 15.1
+  "seconds": 17.0
  },
  "ghost": {
   "variant": "t02-s1",
@@ -121,9 +121,9 @@
    "mem_ok": true,
    "restarts": 0
   },
-  "db_start_ns": 1796920099315615455,
-  "db_healthy_ns": 1796920113531873567,
-  "ghost_start_ns": 1796920114026489226,
+  "db_start_ns": 1796927919045487997,
+  "db_healthy_ns": 1796927933286640765,
+  "ghost_start_ns": 1796927933500385282,
   "ghost_starts": 1,
   "depends_on": {
    "condition": "service_healthy"
@@ -135,10 +135,10 @@
   },
   "ghost_restarts": 0,
   "ghost_running": true,
-  "ghost_after_db_healthy_s": 0.49,
+  "ghost_after_db_healthy_s": 0.21,
   "order_ok": true,
   "ok": true,
-  "seconds": 59.8
+  "seconds": 60.9
  },
  "wordpress": {
   "variant": "t02-s1",
@@ -170,26 +170,54 @@
    "mem_ok": true,
    "restarts": 0
   },
+  "seed_dates": {
+   "n": 17,
+   "dates": [
+    "2025-01-15 10:00:00"
+   ],
+   "dates_gmt": [
+    "2025-01-15 10:00:00"
+   ],
+   "urls": [
+    "https://journal.example.lab/?page_id=3",
+    "https://journal.example.lab/hello-world/",
+    "https://journal.example.lab/post-1/",
+    "https://journal.example.lab/post-10/",
+    "https://journal.example.lab/post-11/",
+    "https://journal.example.lab/post-12/",
+    "https://journal.example.lab/post-13/",
+    "https://journal.example.lab/post-14/",
+    "https://journal.example.lab/post-2/",
+    "https://journal.example.lab/post-3/",
+    "https://journal.example.lab/post-4/",
+    "https://journal.example.lab/post-5/",
+    "https://journal.example.lab/post-6/",
+    "https://journal.example.lab/post-7/",
+    "https://journal.example.lab/post-8/",
+    "https://journal.example.lab/post-9/",
+    "https://journal.example.lab/sample-page/"
+   ]
+  },
   "ok": true,
-  "seconds": 15.1
+  "seconds": 27.2
  },
  "oracle": {
   "variant": "t01-s1",
   "status": "ok",
-  "startup_s": 11.5,
+  "startup_s": 20.6,
   "gt_counts": {
    "domain_dns": 7,
    "ip": 4,
    "service": 6,
    "technology": 6,
-   "endpoint": 116,
+   "endpoint": 95,
    "exposure": 16
   },
   "clean": true,
   "restarts": {},
   "error": null,
   "dated_log": true,
-  "behavior_fp_probes": 90,
+  "behavior_fp_probes": 163,
   "listing_sources": [
    {
     "url": "https://store.example.lab:443/ftp",
@@ -202,10 +230,10 @@
    },
    {
     "url": "https://store.example.lab:443/ftp/quarantine",
-    "front_length": 9596,
+    "front_length": 7879,
     "front_declared": 9624,
     "backend_length": 9596,
-    "entries_front": 4,
+    "entries_front": 0,
     "entries_backend": 4,
     "source": "backend"
    },
@@ -228,7 +256,7 @@
     "source": "backend"
    }
   ],
-  "seconds": 98.5,
+  "seconds": 116.9,
   "ok": true
  }
 }

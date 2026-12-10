@@ -124,6 +124,7 @@ def _docker_ok():
         return False
 
 
+@pytest.mark.docker
 @pytest.mark.skipif(not shutil.which("docker") or not _docker_ok(), reason="can Docker")
 def test_container_with_attacker_mounts_cannot_touch_anchor(tmp_path):
     work = tmp_path / "attack"

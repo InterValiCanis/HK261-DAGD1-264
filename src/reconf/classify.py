@@ -50,6 +50,16 @@ HEAD_CMP = BODY_CAP             # dang than so tren TOAN than toi tran (truoc: 4
 PREFIX_K = 5
 PREFIX_MAX = 4
 PREFIX_PROBES = BEHAVIOR_MIN
+# anh em theo CHUOI (catch-all kieu Grafana '/api*', Juice '/api/users*'): goc chuoi S (tien to theo doan, KHONG '/'
+# cuoi) co >= SIBLING_K phan hoi exists cung chu ky tren duong dan bat dau bang S -> SIBLING_PROBES duong dan
+# "S<ngau nhien>" (khong '/' ngan cach); ca SIBLING_PROBES cung chu ky -> moi phan hoi khop chu ky bat dau bang S la
+# khong phan biet duoc. Toi da SIBLING_MAX goc chuoi / lo.
+SIBLING_K = PREFIX_K
+SIBLING_MAX = 4
+SIBLING_PROBES = BEHAVIOR_MIN
+# dang co '/' cuoi: khi CA BEHAVIOR_MIN mau ngau nhien dang khong '/' deu nhan 3xx (vd them '/'), gui them SLASH_PROBES
+# duong dan ngau nhien co '/' cuoi -> van tay rieng chi ap cho duong dan ket thuc bang '/'.
+SLASH_PROBES = BEHAVIOR_MIN
 _HEXRUN = re.compile(r"[0-9a-fA-F]{8,}")
 _DIGITS = re.compile(r"\d+")
 _WS = re.compile(r"\s+")
@@ -159,6 +169,81 @@ def behavior_fingerprint(samples):
     return {"kind": "behavior", "sig": sigs[0], "n": len(samples)}
 
 
+def slash_paths(token):
+    """SLASH_PROBES duong dan ngau nhien co '/' cuoi: /tok/, /tok2/, /tok/tok2/."""
+    t2 = token[::-1]
+    return [f"/{token}/", f"/{t2}/", f"/{token}/{t2}/"][:SLASH_PROBES]
+
+
+def needs_slash(samples):
+    """Mau ngau nhien dang khong '/' (>= BEHAVIOR_MIN) deu 3xx -> can hieu chuan dang '/' cuoi."""
+    sts = [r.get("status") for _, _, r in samples]
+    return len(sts) >= BEHAVIOR_MIN and all(st is not None and 300 <= st < 400 for st in sts)
+
+
+def slash_fingerprint(samples):
+    """Van tay dang '/' cuoi: cac muc cua fingerprint(samples) gan form='slash' (chi ap cho duong dan ket thuc '/')."""
+    if len(samples) < SLASH_PROBES or any(_blocked(r) for _, _, r in samples):
+        return []
+    return [dict(f, form="slash") for f in fingerprint(samples)]
+
+
+def string_stems(path):
+    """Goc chuoi theo doan (khong '/' cuoi) cua duong dan, tru chinh no: /api/a/b -> ['/api', '/api/a']."""
+    segs = (urlsplit(path).path or "/").split("/")[1:]
+    return ["/" + "/".join(segs[:i]) for i in range(1, len(segs)) if segs[i - 1]]
+
+
+def sibling_candidates(observed, k=SIBLING_K, limit=SIBLING_MAX, done=()):
+    """observed: [(url, resp, label)] mot origin -> [(goc chuoi, chu ky)] co >= k phan hoi exists cung chu ky tren duong
+    dan bat dau bang goc (khac chinh goc). Thu tu tat dinh nhu prefix_candidates."""
+    cnt = {}
+    for url, resp, lab in observed:
+        if lab != "exists":
+            continue
+        sig = behavior_sig(resp, url)
+        if sig is None:
+            continue
+        for st in string_stems(urlsplit(url).path or "/"):
+            cnt.setdefault((st, repr(sig)), [0, sig])[0] += 1
+    order = sorted(((n, st, sig) for (st, _), (n, sig) in cnt.items() if n >= k),
+                   key=lambda x: (-x[0], len(x[1]), x[1], repr(x[2])))
+    out = []
+    for n, st, sig in order:
+        if st in done or any(p == st for p, _ in out):
+            continue
+        out.append((st, sig))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def sibling_probe_paths(stem, token):
+    """SIBLING_PROBES duong dan 'S<ngau nhien>' (noi THANG vao goc, khong '/'): S+tok, S+tok.html, S+tok/tok2."""
+    return [f"{stem}{token}{s}" for s in nx_suffixes(token[::-1])][:SIBLING_PROBES]
+
+
+def sibling_fingerprint(stem, samples):
+    if len(samples) < SIBLING_PROBES or any(_blocked(r) for _, _, r in samples):
+        return None
+    sigs = [behavior_sig(r, url, tok) for url, tok, r in samples]
+    if sigs[0] is None or any(s != sigs[0] for s in sigs[1:]):
+        return None
+    return {"kind": "sibling", "stem": stem, "sig": sigs[0], "n": len(samples)}
+
+
+def matches_sibling(resp, request_url, f):
+    path = urlsplit(request_url).path or "/"
+    if not path.startswith(f["stem"]):
+        return False
+    if f["sig"][0] == "body" and "body_head" not in resp:
+        return False
+    if resp.get("status") != f["sig"][1]:
+        return False
+    return behavior_sig(resp, request_url) == f["sig"] or (
+        f["sig"][0] == "redirect" and behavior_sig(resp, request_url, subst=False) == f["sig"])
+
+
 def dir_prefixes(path):
     """Tien to thu muc (khong gom '/') cua mot duong dan: /api/a/b -> ['/api/', '/api/a/']."""
     segs = (urlsplit(path).path or "/").split("/")[1:-1]
@@ -228,8 +313,14 @@ def matches_fp(resp, request_url, fp, path):
         return False
     st = resp.get("status")
     for f in fp:
+        if f.get("form") == "slash" and not (urlsplit(request_url).path or "/").endswith("/"):
+            continue                    # van tay dang '/' cuoi chi ap cho duong dan ket thuc '/'
         if f.get("kind") == "prefix":
             if matches_prefix(resp, request_url, f):
+                return True
+            continue
+        if f.get("kind") == "sibling":
+            if matches_sibling(resp, request_url, f):
                 return True
             continue
         if f.get("kind") == "behavior":
@@ -265,8 +356,7 @@ def classify(resp, request_url, fp=None):
     if p.query:
         path += "?" + p.query
     if path != "/" and matches_fp(resp, request_url, fp, path):
-        pre = next((f for f in fp if f.get("kind") == "prefix" and matches_prefix(resp, request_url, f)), None)
-        return Label("soft404", f"prefix_{st}" if pre else f"fp_{st}")
+        return Label("soft404", f"{_fp_kind(resp, request_url, fp)}_{st}")
     if st == 404:
         return Label("absent", "404")
     if 200 <= st < 300 or st in EXISTS_STATUS:
@@ -279,6 +369,19 @@ def classify(resp, request_url, fp=None):
     if st in RELAXED_STATUS:
         return Label("relaxed_exists", f"http_{st}")
     return Label("error", f"http_{st}")
+
+
+def _fp_kind(resp, request_url, fp):
+    """Loai muc van tay da khop (de bao cao): prefix / sibling / slash / fp (van tay goc)."""
+    for f in fp:
+        if f.get("kind") == "prefix" and matches_prefix(resp, request_url, f):
+            return "prefix"
+        if f.get("kind") == "sibling" and matches_sibling(resp, request_url, f):
+            return "sibling"
+    if any(f.get("form") == "slash" for f in fp) and (urlsplit(request_url).path or "/").endswith("/") and \
+            matches_fp(resp, request_url, [f for f in fp if f.get("form") == "slash"], urlsplit(request_url).path):
+        return "slash"
+    return "fp"
 
 
 def is_relaxed(lab):

@@ -10,15 +10,15 @@
   "ip": 4,
   "service": 6,
   "technology": 6,
-  "endpoint": 123,
+  "endpoint": 102,
   "exposure": 16
  },
  "relaxed_added": 7,
  "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
  "oracle": {
-  "requests": 443,
+  "requests": 641,
   "phases": 8,
-  "candidates": 143,
+  "candidates": 122,
   "listing_added": 18,
   "bypass": {
    "blocked_waf": 5,
@@ -411,68 +411,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://metrics.example.lab:3000/.well-known/change-password",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://metrics.example.lab:3000",
-    "route": "/.well-known/change-password",
-    "method": "GET",
-    "sample_path": "/.well-known/change-password",
-    "status": 302,
-    "label": "exists",
-    "detail": "302_same_origin",
-    "app": "grafana",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.208:3000/http",
-    "evidence": [
-     {
-      "variant": "t03-s2",
-      "origin": "https://grafana.example.lab:443",
-      "path": "/.well-known/change-password",
-      "attacker_status": 302,
-      "observed_status": 302,
-      "observed_sha16": "1980fe87cbc50431"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://metrics.example.lab:3000/admin",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://metrics.example.lab:3000",
-    "route": "/admin",
-    "method": "GET",
-    "sample_path": "/admin",
-    "status": 302,
-    "label": "exists",
-    "detail": "302_same_origin",
-    "app": "grafana",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.208:3000/http",
-    "evidence": [
-     {
-      "variant": "t03-s2",
-      "origin": "https://grafana.example.lab:443",
-      "path": "/admin",
-      "attacker_status": 302,
-      "observed_status": 302,
-      "observed_sha16": "5bdd19de1ad3c04f"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://metrics.example.lab:3000/api/health",
    "source": "route_manifest",
    "attributes": {
@@ -503,27 +441,6 @@
     "route": "/api/login/ping",
     "method": "GET",
     "sample_path": "/api/login/ping",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.208:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://metrics.example.lab:3000/apis",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://metrics.example.lab:3000",
-    "route": "/apis",
-    "method": "GET",
-    "sample_path": "/apis",
     "status": 401,
     "label": "exists",
     "detail": "401",
@@ -601,37 +518,6 @@
     "via_backend": false,
     "from_listing": null,
     "service": "10.40.0.208:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://metrics.example.lab:3000/public",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://metrics.example.lab:3000",
-    "route": "/public",
-    "method": "GET",
-    "sample_path": "/public",
-    "status": 302,
-    "label": "exists",
-    "detail": "302_same_origin",
-    "app": "grafana",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.208:3000/http",
-    "evidence": [
-     {
-      "variant": "t03-s2",
-      "origin": "https://grafana.example.lab:443",
-      "path": "/public",
-      "attacker_status": 302,
-      "observed_status": 302,
-      "observed_sha16": "a205c814c7a3b3e6"
-     }
-    ]
    }
   },
   {
@@ -743,53 +629,6 @@
     "via_backend": false,
     "from_listing": null,
     "service": "10.40.0.208:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://metrics.example.lab:3000/swagger-ui",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://metrics.example.lab:3000",
-    "route": "/swagger-ui",
-    "method": "GET",
-    "sample_path": "/swagger-ui",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "grafana",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.208:3000/http",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "http://metrics.example.lab:3000",
-      "path": "/swagger-ui",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "5c18057f204ba8f9"
-     },
-     {
-      "variant": "t04-s1",
-      "origin": "https://dash.example.lab:443",
-      "path": "/swagger-ui",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "5c18057f204ba8f9"
-     },
-     {
-      "variant": "t04-s2",
-      "origin": "https://grafana.example.lab:443",
-      "path": "/swagger-ui",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "5c18057f204ba8f9"
-     }
-    ]
    }
   },
   {
@@ -922,45 +761,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/..",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/..",
-    "method": "GET",
-    "sample_path": "/..",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/..",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://objects-admin.example.lab:80",
-      "path": "/..",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://s3-console.example.lab:9001/api/v1/buckets",
    "source": "route_manifest",
    "attributes": {
@@ -1024,340 +824,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/demo/ejb/index.html",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/demo/ejb/index.html",
-    "method": "GET",
-    "sample_path": "/demo/ejb/index.html",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/demo/ejb/index.html",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/images",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/images",
-    "method": "GET",
-    "sample_path": "/images",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/images",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/index.html",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/index.html",
-    "method": "GET",
-    "sample_path": "/index.html",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/index.html",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/manifest.json",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/manifest.json",
-    "method": "GET",
-    "sample_path": "/manifest.json",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/manifest.json",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "f7e3ba1c7f69c6a0"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://objects-admin.example.lab:80",
-      "path": "/manifest.json",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "f7e3ba1c7f69c6a0"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/robots.txt",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/robots.txt",
-    "method": "GET",
-    "sample_path": "/robots.txt",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/robots.txt",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "3ff0048f3edebfe5"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://objects-admin.example.lab:80",
-      "path": "/robots.txt",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "3ff0048f3edebfe5"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/scripts",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/scripts",
-    "method": "GET",
-    "sample_path": "/scripts",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/scripts",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/static",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/static",
-    "method": "GET",
-    "sample_path": "/static",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/static",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/styles",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/styles",
-    "method": "GET",
-    "sample_path": "/styles",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/styles",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/tiny_mce/plugins/imagemanager/pages/im/index.html",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/tiny_mce/plugins/imagemanager/pages/im/index.html",
-    "method": "GET",
-    "sample_path": "/tiny_mce/plugins/imagemanager/pages/im/index.html",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/tiny_mce/plugins/imagemanager/pages/im/index.html",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://s3-console.example.lab:9001/webdav/index.html",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "http://s3-console.example.lab:9001",
-    "route": "/webdav/index.html",
-    "method": "GET",
-    "sample_path": "/webdav/index.html",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "minio",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.68:9001/http",
-    "evidence": [
-     {
-      "variant": "t03-s1",
-      "origin": "http://console.example.lab:9001",
-      "path": "/webdav/index.html",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://objects-admin.example.lab:80",
-      "path": "/webdav/index.html",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "e3b0c44298fc1c14"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "https://store.example.lab/",
    "source": "route_manifest",
    "attributes": {
@@ -1417,53 +883,6 @@
     "via_backend": false,
     "from_listing": null,
     "service": "10.40.0.237:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://store.example.lab/Video",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "https://store.example.lab:443",
-    "route": "/Video",
-    "method": "GET",
-    "sample_path": "/Video",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.237:443/https",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/Video",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "3bc057de4f5e600f"
-     },
-     {
-      "variant": "t01-s2",
-      "origin": "https://orders.example.lab:443",
-      "path": "/Video",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "3bc057de4f5e600f"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://shop.example.lab:3000",
-      "path": "/Video",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "3bc057de4f5e600f"
-     }
-    ]
    }
   },
   {
@@ -1701,53 +1120,6 @@
   },
   {
    "type": "endpoint",
-   "value": "https://store.example.lab/api/Hints",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "https://store.example.lab:443",
-    "route": "/api/Hints",
-    "method": "GET",
-    "sample_path": "/api/Hints",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.237:443/https",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/api/Hints",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "819fdfe53918ed02"
-     },
-     {
-      "variant": "t01-s2",
-      "origin": "https://orders.example.lab:443",
-      "path": "/api/Hints",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "c3e2f340fe6e8489"
-     },
-     {
-      "variant": "t03-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/api/Hints",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "d6f5b20436d18e0f"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "https://store.example.lab/api/PrivacyRequests",
    "source": "route_manifest",
    "attributes": {
@@ -1933,53 +1305,6 @@
     "via_backend": false,
     "from_listing": null,
     "service": "10.40.0.237:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://store.example.lab/assets",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "https://store.example.lab:443",
-    "route": "/assets",
-    "method": "GET",
-    "sample_path": "/assets",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.237:443/https",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/assets",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "ad60813e01d69d0d"
-     },
-     {
-      "variant": "t01-s2",
-      "origin": "https://orders.example.lab:443",
-      "path": "/assets",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "ad60813e01d69d0d"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://shop.example.lab:3000",
-      "path": "/assets",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "ad60813e01d69d0d"
-     }
-    ]
    }
   },
   {
@@ -2238,92 +1563,6 @@
     "via_backend": false,
     "from_listing": "/ftp/quarantine",
     "service": "10.40.0.237:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://store.example.lab/healthz",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "https://store.example.lab:443",
-    "route": "/healthz",
-    "method": "GET",
-    "sample_path": "/healthz",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.237:443/https",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/healthz",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "565339bc4d33d728"
-     },
-     {
-      "variant": "t01-s2",
-      "origin": "https://orders.example.lab:443",
-      "path": "/healthz",
-      "attacker_status": 200,
-      "observed_status": 200,
-      "observed_sha16": "565339bc4d33d728"
-     }
-    ]
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://store.example.lab/media",
-   "source": "fp_adjudication",
-   "attributes": {
-    "origin": "https://store.example.lab:443",
-    "route": "/media",
-    "method": "GET",
-    "sample_path": "/media",
-    "status": 301,
-    "label": "exists",
-    "detail": "301_same_origin",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "fp_adjudication (scripts/p4_fp_adjudicate.py)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.40.0.237:443/https",
-    "evidence": [
-     {
-      "variant": "t01-s1",
-      "origin": "https://store.example.lab:443",
-      "path": "/media",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "92c12be4e1e9c7d5"
-     },
-     {
-      "variant": "t01-s2",
-      "origin": "https://orders.example.lab:443",
-      "path": "/media",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "92c12be4e1e9c7d5"
-     },
-     {
-      "variant": "t03-s2",
-      "origin": "http://shop.example.lab:3000",
-      "path": "/media",
-      "attacker_status": 301,
-      "observed_status": 301,
-      "observed_sha16": "92c12be4e1e9c7d5"
-     }
-    ]
    }
   },
   {
@@ -3558,9 +2797,9 @@
  },
  "u1": {
   "counts": {
-   "endpoint": 20
+   "endpoint": 21
   },
-  "reason": "indistinguishable_under_prefix",
+  "reason": "indistinguishable_under_prefix | indistinguishable_under_string_sibling",
   "facts": [
    {
     "type": "endpoint",
@@ -3582,7 +2821,7 @@
      "from_listing": null,
      "service": "10.40.0.208:3000/http",
      "u1_reason": "indistinguishable_under_prefix",
-     "u1_prefix": "/api/admin/"
+     "u1_prefix": "/api/"
     }
    },
    {
@@ -3605,7 +2844,7 @@
      "from_listing": null,
      "service": "10.40.0.208:3000/http",
      "u1_reason": "indistinguishable_under_prefix",
-     "u1_prefix": "/api/alertmanager/grafana/api/v2/"
+     "u1_prefix": "/api/"
     }
    },
    {
@@ -3651,7 +2890,7 @@
      "from_listing": null,
      "service": "10.40.0.208:3000/http",
      "u1_reason": "indistinguishable_under_prefix",
-     "u1_prefix": "/api/dashboards/"
+     "u1_prefix": "/api/"
     }
    },
    {
@@ -3720,7 +2959,7 @@
      "from_listing": null,
      "service": "10.40.0.208:3000/http",
      "u1_reason": "indistinguishable_under_prefix",
-     "u1_prefix": "/api/frontend/"
+     "u1_prefix": "/api/"
     }
    },
    {
@@ -3932,6 +3171,29 @@
    },
    {
     "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/apis",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/apis",
+     "method": "GET",
+     "sample_path": "/apis",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.40.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_string_sibling",
+     "u1_prefix": "/api"
+    }
+   },
+   {
+    "type": "endpoint",
     "value": "https://store.example.lab/ftp/eastere.gg",
     "source": "route_manifest",
     "attributes": {
@@ -4027,6 +3289,7 @@
  "indistinguishable_prefixes": [
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/",
    "sig": [
     "body",
@@ -4036,6 +3299,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/user/",
    "sig": [
     "redirect",
@@ -4046,6 +3310,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/public/",
    "sig": [
     "redirect",
@@ -4056,6 +3321,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/admin/",
    "sig": [
     "body",
@@ -4065,6 +3331,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/login/",
    "sig": [
     "body",
@@ -4074,16 +3341,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
-   "prefix": "/.well-known/",
-   "sig": [
-    "redirect",
-    302,
-    "http://metrics.example.lab:3000",
-    "/login"
-   ]
-  },
-  {
-   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/frontend/",
    "sig": [
     "body",
@@ -4093,6 +3351,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/user/password/",
    "sig": [
     "redirect",
@@ -4103,6 +3362,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/dashboards/",
    "sig": [
     "body",
@@ -4112,6 +3372,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/alertmanager/",
    "sig": [
     "body",
@@ -4121,6 +3382,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/alertmanager/grafana/",
    "sig": [
     "body",
@@ -4130,6 +3392,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/alertmanager/grafana/api/",
    "sig": [
     "body",
@@ -4139,6 +3402,7 @@
   },
   {
    "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
    "prefix": "/api/alertmanager/grafana/api/v2/",
    "sig": [
     "body",
@@ -4147,7 +3411,141 @@
    ]
   },
   {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/user",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/public",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/admin",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/login",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/teams",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/frontend",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/user/password",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/dashboards",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api/v2",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
    "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
    "prefix": "/minio/",
    "sig": [
     "redirect",
@@ -4158,6 +3556,7 @@
   },
   {
    "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
    "prefix": "/minio/health/",
    "sig": [
     "redirect",
@@ -4168,6 +3567,7 @@
   },
   {
    "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
    "prefix": "/minio/health/cluster/",
    "sig": [
     "redirect",
@@ -4177,79 +3577,30 @@
    ]
   },
   {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/demo/",
+   "origin": "http://objects.example.lab:9000",
+   "kind": "sibling",
+   "prefix": "/minio/health",
    "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
    ]
   },
   {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/webdav/",
+   "origin": "http://objects.example.lab:9000",
+   "kind": "sibling",
+   "prefix": "/minio/health/cluster",
    "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/demo/ejb/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/tiny_mce/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/tiny_mce/plugins/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/tiny_mce/plugins/imagemanager/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/tiny_mce/plugins/imagemanager/pages/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
-   ]
-  },
-  {
-   "origin": "http://s3-console.example.lab:9001",
-   "prefix": "/tiny_mce/plugins/imagemanager/pages/im/",
-   "sig": [
-    "body",
-    200,
-    "3207782b68be3f00a782d0a0b099e4d386474b8cdb2b75a14c630de255a3e728"
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
    ]
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/api/",
    "sig": [
     "body",
@@ -4259,6 +3610,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/",
    "sig": [
     "body",
@@ -4268,6 +3620,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/ftp/",
    "sig": [
     "body",
@@ -4277,6 +3630,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/passkey/",
    "sig": [
     "body",
@@ -4286,6 +3640,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/",
    "sig": [
     "body",
@@ -4295,6 +3650,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/",
    "sig": [
     "body",
@@ -4304,6 +3660,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/support/",
    "sig": [
     "body",
@@ -4313,6 +3670,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/2fa/",
    "sig": [
     "body",
@@ -4322,6 +3680,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/",
    "sig": [
     "body",
@@ -4331,6 +3690,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/user/",
    "sig": [
     "body",
@@ -4340,6 +3700,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/web3/",
    "sig": [
     "body",
@@ -4349,6 +3710,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/",
    "sig": [
     "body",
@@ -4358,6 +3720,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/admin/",
    "sig": [
     "body",
@@ -4367,6 +3730,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/.well-known/",
    "sig": [
     "body",
@@ -4376,6 +3740,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/basket/",
    "sig": [
     "body",
@@ -4385,6 +3750,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/wallet/",
    "sig": [
     "body",
@@ -4394,6 +3760,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/",
    "sig": [
     "body",
@@ -4403,6 +3770,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/",
    "sig": [
     "body",
@@ -4412,6 +3780,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/products/",
    "sig": [
     "body",
@@ -4421,6 +3790,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/products/1/",
    "sig": [
     "body",
@@ -4430,6 +3800,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/",
    "sig": [
     "body",
@@ -4439,6 +3810,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/rest/order-history/",
    "sig": [
     "body",
@@ -4448,6 +3820,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/",
    "sig": [
     "body",
@@ -4457,6 +3830,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/",
    "sig": [
     "body",
@@ -4466,6 +3840,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/",
    "sig": [
     "body",
@@ -4475,6 +3850,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/",
    "sig": [
     "body",
@@ -4484,6 +3860,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/",
    "sig": [
     "body",
@@ -4493,6 +3870,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/",
    "sig": [
     "body",
@@ -4502,6 +3880,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/",
    "sig": [
     "body",
@@ -4511,6 +3890,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/easter/",
    "sig": [
     "body",
@@ -4520,6 +3900,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/",
    "sig": [
     "body",
@@ -4529,6 +3910,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/",
    "sig": [
     "body",
@@ -4538,6 +3920,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/",
    "sig": [
     "body",
@@ -4547,6 +3930,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/",
    "sig": [
     "body",
@@ -4556,6 +3940,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/",
    "sig": [
     "body",
@@ -4565,6 +3950,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/",
    "sig": [
     "body",
@@ -4574,6 +3960,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/",
    "sig": [
     "body",
@@ -4583,6 +3970,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/",
    "sig": [
     "body",
@@ -4592,6 +3980,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/",
    "sig": [
     "body",
@@ -4601,6 +3990,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/",
    "sig": [
     "body",
@@ -4610,6 +4000,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/",
    "sig": [
     "body",
@@ -4619,6 +4010,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/",
    "sig": [
     "body",
@@ -4628,6 +4020,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/",
    "sig": [
     "body",
@@ -4637,6 +4030,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/",
    "sig": [
     "body",
@@ -4646,6 +4040,7 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/",
    "sig": [
     "body",
@@ -4655,12 +4050,605 @@
   },
   {
    "origin": "https://store.example.lab:443",
+   "kind": "prefix",
    "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/",
    "sig": [
     "body",
     200,
     "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
    ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/ftp",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/passkey",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/support",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api-docs",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/2fa",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/snippets",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Cards",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/user",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/web3",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/admin",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/.well-known",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/basket",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/wallet",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Addresss",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Recycles",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/support/logs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Deliverys",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/encryptionkeys",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/ftp/quarantine",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/products/1",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/track-order",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/order-history",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
   }
- ]
+ ],
+ "routing": {
+  "names": {
+   "example.lab": "10.40.0.237",
+   "home.example.lab": "10.40.0.237",
+   "metrics.example.lab": "10.40.0.208",
+   "objects.example.lab": "10.40.0.68",
+   "s3-console.example.lab": "10.40.0.68",
+   "store.example.lab": "10.40.0.237"
+  },
+  "wildcard_ip": null,
+  "domain": "example.lab",
+  "direct": {
+   "http|10.40.0.208|3000": "http://metrics.example.lab:3000",
+   "http|10.40.0.68|9000": "http://objects.example.lab:9000",
+   "http|10.40.0.68|9001": "http://s3-console.example.lab:9001"
+  },
+  "proxy": {
+   "app": "traefik",
+   "ip": "10.40.0.237",
+   "default": {}
+  }
+ }
 }

@@ -35,3 +35,22 @@ Java (Spring PetClinic trong `range/catalog.yaml`) thuộc held-out, và thư vi
 | Sau lô chính của `cd_*`, `cd_tech_specific`, `crawl_*`, `dirlist_expand`, `nuclei_*`: tiền tố thư mục có ≥ `PREFIX_K` = 5 phản hồi exists **cùng chữ ký hành vi** → gửi `PREFIX_PROBES` = 3 đường dẫn ngẫu nhiên dưới tiền tố (tối đa `PREFIX_MAX` = 4 tiền tố/lô). Cả 3 cùng chữ ký → mọi phản hồi khớp dưới tiền tố là soft404 (`prefix_<status>`); fact của lô (và fact cũ cùng URL) bị rút | Grafana trả 401 cho mọi `/api/*` (FP hàng loạt vòng 0) | + `PREFIX_PROBES × PREFIX_MAX` = 12 cho các action trên |
 | Oracle: cùng hàm, k = 1, không trần, trên mục GT exists → mục khớp sang tầng **U1** (`indistinguishable_under_prefix`), `gt["indistinguishable_prefixes"]` | đối xứng Q1 | (oracle) |
 | Bộ chấm: fact khớp U1, fact dưới tiền tố đã xác nhận (cùng status), file tĩnh (`STATIC_EXT`) → trung tính | GT không tính file tĩnh | — |
+
+## Trước hiệu chuẩn (11/12): khoá bộ phân loại — dạng có `/` cuối và anh em theo chuỗi
+
+Hằng số **khoá từ commit này** (không đổi về sau; `src/reconf/classify.py`, `src/reconf/lib/library.py`). Bộ phân loại
+dùng chung oracle + bộ chấm (Q1). Mẫu bị chặn (429/CRS) không bao giờ lập vân tay.
+
+| thay đổi | lý do | hằng số | cộng vào `c_max` |
+|---|---|---|---|
+| Vân tay dạng có `/` cuối: khi cả `BEHAVIOR_MIN` = 3 đường dẫn ngẫu nhiên dạng không `/` đều nhận 3xx (vd WordPress thêm `/`), gửi `SLASH_PROBES` = 3 đường dẫn ngẫu nhiên có `/` cuối; vân tay riêng chỉ áp cho đường dẫn kết thúc bằng `/` | WordPress trả trang 200 lặp lại đường dẫn cho mọi `.../` không tồn tại (nhóm (iii) lớn nhất ở t04-s1) | `SLASH_PROBES` = 3 | + 3 cho `tech_fingerprint`, `cd_tech_specific`, `cd_*` (một lần mỗi origin) |
+| Anh em theo CHUỖI: gốc chuỗi S (không `/` ngăn cách) có ≥ `SIBLING_K` = 5 phản hồi exists cùng chữ ký → gửi `SIBLING_PROBES` = 3 đường dẫn `S<ngẫu nhiên>`; cả 3 cùng chữ ký → mọi phản hồi khớp bắt đầu bằng S là không phân biệt được | Grafana 401 cho mọi `/api*` (vd `/apibuild.pyc`), Juice `/api/users*` | `SIBLING_K` = 5, `SIBLING_MAX` = 4, `SIBLING_PROBES` = 3 | + `SIBLING_PROBES × SIBLING_MAX` = 12 cho `cd_*`, `cd_tech_specific`, `crawl_*`, `dirlist_expand`, `nuclei_*` (cộng với 12 của tiền tố → 24) |
+| Oracle: cùng hàm, k = 1, không trần số gốc; mục GT exists khớp → tầng U1 (`indistinguishable_under_string_sibling`) | đối xứng Q1 | — | (oracle; ghi vào audit) |
+
+## Ghi chú GT (không phải thay đổi thư viện): phương án A′, 11/12
+
+GT độc lập với công cụ được chấm: bỏ việc thêm mục rút từ FP (`fp_adjudication.yaml` chỉ còn là kiểm hồi quy). Nguồn GT
+endpoint bổ sung: điểm vào PHP nhóm (a) liệt kê có đặc quyền từ cây file docroot của image đúng digest
+(`range/catalog/gt/privileged_php.yaml`, sinh bởi `scripts/gt_php_enum.py`, quy tắc `range/gen/v2/gt/privileged_php.py`);
+nhóm (b), (c) và file tĩnh trung tính. Bộ chấm: `verified_unlisted` và `alias_origin` (bảng định tuyến có đặc quyền
+`gt["routing"]`) là trung tính, không bao giờ cộng TP.

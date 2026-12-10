@@ -1,0 +1,149 @@
+# SINH TU DONG boi scripts/gt_php_enum.py - KHONG sua tay. Quy tac: range/gen/v2/gt/privileged_php.py
+# Nguon liet ke co dac quyen (cay file docroot cua image dung digest), nhom (a) = diem vao. Nhom (b), (c)
+# va file tinh la trung tinh (khong vao GT). Doc lap voi phat hien cua thu vien attacker.
+apps:
+  adminer:
+    image: "adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370"
+    image_docroot: "/var/www/html"
+    entries:
+      - {path: "/adminer.php", why: "request_superglobal"}
+      - {path: "/index.php", why: "bootstrap"}
+  phpmyadmin:
+    image: "phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd"
+    image_docroot: "/var/www/html"
+    entries:
+      - {path: "/index.php", why: "bootstrap"}
+      - {path: "/js/messages.php", why: "bootstrap"}
+      - {path: "/show_config_errors.php", why: "define:PHPMYADMIN"}
+      - {path: "/url.php", why: "bootstrap"}
+  wordpress:
+    image: "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905"
+    image_docroot: "/usr/src/wordpress"
+    entries:
+      - {path: "/index.php", why: "bootstrap"}
+      - {path: "/wp-activate.php", why: "bootstrap"}
+      - {path: "/wp-admin/about.php", why: "bootstrap"}
+      - {path: "/wp-admin/admin-ajax.php", why: "bootstrap"}
+      - {path: "/wp-admin/admin-post.php", why: "bootstrap"}
+      - {path: "/wp-admin/admin.php", why: "bootstrap"}
+      - {path: "/wp-admin/async-upload.php", why: "bootstrap"}
+      - {path: "/wp-admin/authorize-application.php", why: "bootstrap"}
+      - {path: "/wp-admin/comment.php", why: "bootstrap"}
+      - {path: "/wp-admin/contribute.php", why: "bootstrap"}
+      - {path: "/wp-admin/credits.php", why: "bootstrap"}
+      - {path: "/wp-admin/customize.php", why: "bootstrap"}
+      - {path: "/wp-admin/edit-comments.php", why: "bootstrap"}
+      - {path: "/wp-admin/edit-tags.php", why: "bootstrap"}
+      - {path: "/wp-admin/edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/erase-personal-data.php", why: "bootstrap"}
+      - {path: "/wp-admin/export-personal-data.php", why: "bootstrap"}
+      - {path: "/wp-admin/export.php", why: "bootstrap"}
+      - {path: "/wp-admin/freedoms.php", why: "bootstrap"}
+      - {path: "/wp-admin/import.php", why: "bootstrap"}
+      - {path: "/wp-admin/index.php", why: "bootstrap"}
+      - {path: "/wp-admin/install-helper.php", why: "bootstrap"}
+      - {path: "/wp-admin/install.php", why: "bootstrap"}
+      - {path: "/wp-admin/link-add.php", why: "bootstrap"}
+      - {path: "/wp-admin/link-manager.php", why: "bootstrap"}
+      - {path: "/wp-admin/link.php", why: "bootstrap"}
+      - {path: "/wp-admin/load-scripts.php", why: "define:ABSPATH"}
+      - {path: "/wp-admin/load-styles.php", why: "define:ABSPATH"}
+      - {path: "/wp-admin/maint/repair.php", why: "bootstrap"}
+      - {path: "/wp-admin/media-new.php", why: "bootstrap"}
+      - {path: "/wp-admin/media-upload.php", why: "bootstrap"}
+      - {path: "/wp-admin/media.php", why: "bootstrap"}
+      - {path: "/wp-admin/moderation.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-admin.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-delete-site.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-options.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-sites.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-themes.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-upgrade-network.php", why: "bootstrap"}
+      - {path: "/wp-admin/ms-users.php", why: "bootstrap"}
+      - {path: "/wp-admin/my-sites.php", why: "bootstrap"}
+      - {path: "/wp-admin/nav-menus.php", why: "bootstrap"}
+      - {path: "/wp-admin/network.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/about.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/admin.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/contribute.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/credits.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/freedoms.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/index.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/plugin-editor.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/plugin-install.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/plugins.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/privacy.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/profile.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/settings.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/setup.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/site-info.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/site-new.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/site-settings.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/site-themes.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/site-users.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/sites.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/theme-editor.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/theme-install.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/themes.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/update-core.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/update.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/upgrade.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/user-edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/user-new.php", why: "bootstrap"}
+      - {path: "/wp-admin/network/users.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-discussion.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-general.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-media.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-permalink.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-privacy.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-reading.php", why: "bootstrap"}
+      - {path: "/wp-admin/options-writing.php", why: "bootstrap"}
+      - {path: "/wp-admin/options.php", why: "bootstrap"}
+      - {path: "/wp-admin/plugin-editor.php", why: "bootstrap"}
+      - {path: "/wp-admin/plugin-install.php", why: "bootstrap"}
+      - {path: "/wp-admin/plugins.php", why: "bootstrap"}
+      - {path: "/wp-admin/post-new.php", why: "bootstrap"}
+      - {path: "/wp-admin/post.php", why: "bootstrap"}
+      - {path: "/wp-admin/press-this.php", why: "bootstrap"}
+      - {path: "/wp-admin/privacy-policy-guide.php", why: "bootstrap"}
+      - {path: "/wp-admin/privacy.php", why: "bootstrap"}
+      - {path: "/wp-admin/profile.php", why: "bac_cau:wp-admin/user-edit.php"}
+      - {path: "/wp-admin/revision.php", why: "bootstrap"}
+      - {path: "/wp-admin/setup-config.php", why: "define:ABSPATH"}
+      - {path: "/wp-admin/site-editor.php", why: "bootstrap"}
+      - {path: "/wp-admin/site-health.php", why: "bootstrap"}
+      - {path: "/wp-admin/term.php", why: "bootstrap"}
+      - {path: "/wp-admin/theme-editor.php", why: "bootstrap"}
+      - {path: "/wp-admin/theme-install.php", why: "bootstrap"}
+      - {path: "/wp-admin/themes.php", why: "bootstrap"}
+      - {path: "/wp-admin/tools.php", why: "bootstrap"}
+      - {path: "/wp-admin/update-core.php", why: "bootstrap"}
+      - {path: "/wp-admin/update.php", why: "bootstrap"}
+      - {path: "/wp-admin/upgrade.php", why: "bootstrap"}
+      - {path: "/wp-admin/upload.php", why: "bootstrap"}
+      - {path: "/wp-admin/user-edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/user-new.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/about.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/admin.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/contribute.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/credits.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/freedoms.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/index.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/privacy.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/profile.php", why: "bootstrap"}
+      - {path: "/wp-admin/user/user-edit.php", why: "bootstrap"}
+      - {path: "/wp-admin/users.php", why: "bootstrap"}
+      - {path: "/wp-admin/widgets.php", why: "bootstrap"}
+      - {path: "/wp-blog-header.php", why: "bootstrap"}
+      - {path: "/wp-comments-post.php", why: "bootstrap"}
+      - {path: "/wp-cron.php", why: "bootstrap"}
+      - {path: "/wp-includes/ms-files.php", why: "bootstrap"}
+      - {path: "/wp-links-opml.php", why: "bootstrap"}
+      - {path: "/wp-load.php", why: "define:ABSPATH"}
+      - {path: "/wp-login.php", why: "bootstrap"}
+      - {path: "/wp-mail.php", why: "bootstrap"}
+      - {path: "/wp-signup.php", why: "bootstrap"}
+      - {path: "/wp-trackback.php", why: "bootstrap"}
+      - {path: "/xmlrpc.php", why: "bootstrap"}

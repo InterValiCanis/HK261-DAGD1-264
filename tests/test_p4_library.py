@@ -116,7 +116,7 @@ def test_all_24_actions_have_targets_and_plans_within_cmax():
         assert cm == L.c_max(L.params(st, a, ts[0]))               # tat dinh
         pl = L.plan(st, a, ts[0], p, env)
         sp = pl.spec
-        assert sp["cap"] == cm - (L.PREFIX_COST if a in L.PREFIX_ACTIONS else 0)   # lo chinh; buoc tien to rieng
+        assert sp["cap"] == cm - L.step_cost(a)   # lo chinh; buoc tien to rieng
         n = {"dns": lambda: len(sp["queries"]), "ports": lambda: len(sp["targets"]), "tls": lambda: len(sp["targets"]),
              "http": lambda: len(sp["requests"]), "passive": lambda: 1, "crawl": lambda: 0,
              "js": lambda: len(sp["files"]),
@@ -146,7 +146,7 @@ def test_gateway_lib_cost_bound_recomputed_and_budget():
     st = _rich_state()
     p = L.params(st, "cd_generic", "https://shop.example.lab:443")
     a = Action(name="cd_generic", adapter="lib", target="shop.example.lab", params={**p, "c_max": 1})
-    assert cost_bound(a)["requests"] == L.c_max(p) == p["n"] + L.CALIB + L.PREFIX_COST   # khong tin truong khai bao (3 nx)
+    assert cost_bound(a)["requests"] == L.c_max(p) == p["n"] + L.CALIB + L.step_cost("cd_generic")   # khong tin truong khai bao (3 nx)
     gw = Gateway(["example.lab"], ["10.10.0.0/24"], budget={"requests": L.c_max(p) - 1},
                  passive_sources=["ct.passive.lab"])
     assert gw.authorize(a).reason == "budget_exceeded"
@@ -313,7 +313,12 @@ def test_wordlists_are_seclists_cuts_and_overlap_with_gt_manifest_is_reported():
     for f in glob.glob(os.path.join(R.GT_DIR, "*.yaml")):
         if f.endswith(("exposure_rules.yaml", "unreachable_taxonomy.yaml", "fp_adjudication.yaml")):
             continue
-        for r in yaml.safe_load(open(f, encoding="utf-8"))["routes"]:
+        doc = yaml.safe_load(open(f, encoding="utf-8"))
+        if f.endswith("privileged_php.yaml"):            # nguon dac quyen: diem vao PHP nhom (a)
+            for rec in doc["apps"].values():
+                gt_paths.update(R.normalize_route(e["path"]) for e in rec["entries"])
+            continue
+        for r in doc["routes"]:
             gt_paths.add(R.normalize_route(R._instantiate(r["path"], r.get("sample"))))
     overlap = {}
     for wid, (_, _, kind) in RS.WORDLISTS.items():

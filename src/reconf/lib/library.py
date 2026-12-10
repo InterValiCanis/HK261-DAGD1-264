@@ -10,7 +10,9 @@ from urllib.parse import urljoin, urlsplit
 from reconf.classify import BODY_CAP  # noqa: F401  (tran chung)
 from reconf.classify import (classify, fingerprint, is_listing, listing_entries, header_versions, NX_TOKEN, policy_label,
                              nx_suffixes, PREFIX_K, PREFIX_MAX, PREFIX_PROBES, prefix_candidates, prefix_probe_paths,
-                             prefix_fingerprint)
+                             prefix_fingerprint, SIBLING_K, SIBLING_MAX, SIBLING_PROBES, sibling_candidates,
+                             sibling_probe_paths, sibling_fingerprint, SLASH_PROBES, slash_paths, slash_fingerprint,
+                             needs_slash)
 from reconf.schema.canonical import canon_service, canon_url
 from reconf.lib import resources as RS
 
@@ -91,6 +93,16 @@ NUCLEI_RATE_ACTIONS = ("nuclei_tech", "nuclei_exposure_info")
 # tien to x PREFIX_PROBES duong dan ngau nhien, gui SAU lo chinh, chi phi cong vao c_max cua chinh action.
 PREFIX_ACTIONS = frozenset(set(CD_LIST) | {"cd_tech_specific", "dirlist_expand"} | set(CRAWL) | set(NUCLEI_RATE_ACTIONS))
 PREFIX_COST = PREFIX_PROBES * PREFIX_MAX
+SIBLING_COST = SIBLING_PROBES * SIBLING_MAX
+# action lap van tay goc cua origin -> them buoc dang '/' cuoi (SLASH_PROBES) khi mau ngau nhien dang khong '/' deu 3xx
+SLASH_ACTIONS = frozenset({"tech_fingerprint", "cd_tech_specific"} | set(CD_LIST))
+SLASH_COST = SLASH_PROBES
+
+
+def step_cost(action):
+    """Chi phi CO DINH cua buoc hieu chuan sau lo chinh (cong vao c_max): tien to + anh em chuoi + dang '/' cuoi."""
+    return ((PREFIX_COST + SIBLING_COST) if action in PREFIX_ACTIONS else 0) + \
+        (SLASH_COST if action in SLASH_ACTIONS else 0)
 
 
 def rate_threshold(action, rate=None):
@@ -107,6 +119,9 @@ def library_config():
     return {"order": ORDER, "num": NUM, "group": GROUP, "crawl": CRAWL, "js_max": JS_MAX, "calib": CALIB,
             "dirlist": DIRLIST, "prefix": {"k": PREFIX_K, "max": PREFIX_MAX, "probes": PREFIX_PROBES,
                                           "actions": sorted(PREFIX_ACTIONS)},
+            "sibling": {"k": SIBLING_K, "max": SIBLING_MAX, "probes": SIBLING_PROBES},
+            "slash": {"probes": SLASH_PROBES, "actions": sorted(SLASH_ACTIONS)},
+            "step_cost": {a: step_cost(a) for a in ORDER if step_cost(a)},
             "rate_limit": RATE_LIMIT, "wordlists": {k: v["sha256"] for k, v in sorted(wl.items())},
             "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())}}
 
@@ -157,7 +172,10 @@ class State:
         self.tech = {}                  # okey -> set(product)
         self.fps = {}                   # okey -> van tay soft-404
         self.prefix_fps = {}            # okey -> [muc van tay theo tien to {'kind': 'prefix', ...}] (da xac nhan)
-        self.prefix_done = {}           # okey -> set(tien to da hieu chuan, xac nhan hay khong)
+        self.prefix_done = {}           # okey -> set(tien to / goc chuoi da hieu chuan, xac nhan hay khong)
+        self.needs_slash = {}           # okey -> True neu mau ngau nhien dang khong '/' deu 3xx (can dang '/' cuoi)
+        self.slash_fps = {}             # okey -> [muc van tay dang '/' cuoi] (form='slash')
+        self.slash_done = set()
         self.cands = {}                 # okey -> set(path) ung vien chua kiem
         self.js = {}                    # okey -> set(path)
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
@@ -329,7 +347,7 @@ def params(state, action, target):
 
 
 def c_max(p):
-    return _c_max(p) + (PREFIX_COST if p["action"] in PREFIX_ACTIONS else 0)
+    return _c_max(p) + step_cost(p["action"])
 
 
 def _c_max(p):
@@ -491,7 +509,8 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
 
 def origin_fp(state, k):
     """Van tay dung khi phan loai tai origin k: van tay soft-404 cua origin + van tay theo tien to da xac nhan."""
-    return list(state.fps.get(k) or []) + list(state.prefix_fps.get(k) or [])
+    return (list(state.fps.get(k) or []) + list(state.slash_fps.get(k) or []) +
+            list(state.prefix_fps.get(k) or []))
 
 
 def batch_responses(kind, res):
@@ -509,49 +528,70 @@ def batch_responses(kind, res):
     return []
 
 
-def prefix_step(state, action, k, kind, res):
-    """Buoc van tay theo tien to sau lo chinh. Tra (spec, finish) hoac (None, None) neu khong tien to nao du dieu kien.
-    finish(res2): lap van tay tien to; muc van tay xac nhan -> rut lai fact endpoint/exposure cua cac phan hoi khop
-    (ke ca fact cu cung URL) va danh dau seen = soft404 -> phan hoi sau do tai origin cung bi loai qua record_http."""
+def calib_step(state, action, k, kind, res):
+    """Buoc hieu chuan sau lo chinh (MOT lo worker, <= step_cost(action) request):
+      - dang '/' cuoi (SLASH_ACTIONS): origin co mau ngau nhien dang khong '/' deu 3xx, chua hieu chuan -> SLASH_PROBES;
+      - tien to thu muc + goc chuoi anh em (PREFIX_ACTIONS): ung vien tu lo (k, tran co dinh) -> PROBES moi ung vien.
+    Tra (spec, finish) hoac (None, None). finish(res2): lap van tay; phan hoi cua lo khop muc moi -> rut fact
+    endpoint/exposure (ke ca fact cu cung URL), seen = soft404; phan hoi sau do tai origin bi loai qua record_http."""
     ip = origin_ip(state, k)
     if not ip:
         return None, None
     resps = batch_responses(kind, res)
-    fp = origin_fp(state, k)
-    obs = [(f"{k}{pth}", r, classify(r, f"{k}{pth}", fp).label) for pth, r in resps if r.get("status") is not None]
-    cands = prefix_candidates(obs, done=state.prefix_done.get(k, set()))
-    if not cands:
+    plan_ = []                                   # (khoa, loai, tham so, token, [duong dan])
+    if action in SLASH_ACTIONS and state.needs_slash.get(k) and k not in state.slash_done:
+        tok = NX_TOKEN + hashlib.sha1(f"{k}|{action}|{state.step}|slash".encode()).hexdigest()[:10]
+        plan_.append(("sl", "slash", None, tok, slash_paths(tok)))
+    if action in PREFIX_ACTIONS:
+        fp = origin_fp(state, k)
+        obs = [(f"{k}{pth}", r, classify(r, f"{k}{pth}", fp).label) for pth, r in resps if r.get("status") is not None]
+        done = state.prefix_done.get(k, set())
+        for pre, _ in prefix_candidates(obs, done=done):
+            tok = NX_TOKEN + hashlib.sha1(f"{k}|{action}|{state.step}|{pre}".encode()).hexdigest()[:10]
+            plan_.append((f"px|{pre}", "prefix", pre, tok, prefix_probe_paths(pre, tok)))
+        for st, _ in sibling_candidates(obs, done=done):
+            tok = NX_TOKEN + hashlib.sha1(f"{k}|{action}|{state.step}|~{st}".encode()).hexdigest()[:10]
+            plan_.append((f"sb|{st}", "sibling", st, tok, sibling_probe_paths(st, tok)))
+    if not plan_:
         return None, None
-    probes = {}
-    for pre, _ in cands:
-        tok = NX_TOKEN + hashlib.sha1(f"{k}|{action}|{state.step}|{pre}".encode()).hexdigest()[:10]
-        probes[pre] = (tok, prefix_probe_paths(pre, tok))
-    reqs = [_origin_req(k, pth, ip, rid=f"px|{pre}|{i}") for pre, (_, ps) in probes.items() for i, pth in enumerate(ps)]
+    reqs = [_origin_req(k, pth, ip, rid=f"{key}|{i}") for key, _, _, _, ps in plan_ for i, pth in enumerate(ps)]
     spec = {"kind": "http", "cap": len(reqs), "requests": reqs}
 
     def finish(res2):
         byrid = {r["rid"]: r["resp"] for r in res2 or []}
-        out = []
-        for pre, (tok, ps) in probes.items():
-            state.prefix_done.setdefault(k, set()).add(pre)
-            samples = [(f"{k}{pth}", tok, byrid[f"px|{pre}|{i}"]) for i, pth in enumerate(ps) if f"px|{pre}|{i}" in byrid]
-            f = prefix_fingerprint(pre, samples)
-            out.append({"prefix": pre, "confirmed": bool(f), "sig": f["sig"] if f else None})
-            if not f:
+        out, new = [], []
+        for key, typ, arg, tok, ps in plan_:
+            samples = [(f"{k}{pth}", tok if typ != "slash" else pth.strip("/").split("/")[0], byrid[f"{key}|{i}"])
+                       for i, pth in enumerate(ps) if f"{key}|{i}" in byrid]
+            if typ == "slash":
+                state.slash_done.add(k)
+                fs = slash_fingerprint(samples)
+                if fs:
+                    state.slash_fps[k] = fs
+                    new += fs
+                out.append({"kind": "slash", "confirmed": bool(fs)})
                 continue
-            state.prefix_fps.setdefault(k, []).append(f)
+            state.prefix_done.setdefault(k, set()).add(arg)
+            f = (prefix_fingerprint if typ == "prefix" else sibling_fingerprint)(arg, samples)
+            out.append({"kind": typ, "prefix": arg, "confirmed": bool(f), "sig": f["sig"] if f else None})
+            if f:
+                state.prefix_fps.setdefault(k, []).append(f)
+                new.append(f)
+        if new:
             for pth, r in resps:
                 url = f"{k}{pth}"
-                if classify(r, url, [f]).label != "soft404":
+                if pth.split("?")[0] == "/" or classify(r, url, new).label != "soft404":
                     continue
                 state.seen[(k, pth)] = "soft404"
-                cu = canon_url(url)
-                state.facts.pop(("endpoint", cu), None)
+                state.facts.pop(("endpoint", canon_url(url)), None)
                 for key in [x for x, v in state.facts.items() if x[0] == "exposure" and
                             (v.get("attrs") or {}).get("origin") == k and (v.get("attrs") or {}).get("path") == pth]:
                     state.facts.pop(key)
         return out
     return spec, finish
+
+
+prefix_step = calib_step                         # ten cu (test/ban d970cb2)
 
 
 def _origin_req(k, path, ip, rid=None, host=None):
@@ -583,11 +623,11 @@ class Plan:
 
 
 def plan(state, action, target, p, env):
-    """env: {'passive': {fqdn: {'ip':..,'path':..}}}. Tra Plan; cap = c_max(p) (lo chinh: c_max - PREFIX_COST)."""
+    """env: {'passive': {fqdn: {'ip':..,'path':..}}}. Tra Plan; cap lo chinh = c_max(p) - step_cost(action)."""
     pl = _plan(state, action, target, p, env)
-    if action in PREFIX_ACTIONS:
+    if action in PREFIX_ACTIONS or action in SLASH_ACTIONS:
         kind = "nuclei" if pl.kind == "nuclei" else pl.spec.get("kind")
-        pl.followup = lambda res: prefix_step(state, action, target, kind, res)
+        pl.followup = lambda res: calib_step(state, action, target, kind, res)
     return pl
 
 
@@ -747,6 +787,7 @@ def _plan(state, action, target, p, env):
             samples = nx_samples(k, paths[1:], byp)
             if len(samples) == len(paths) - 1:
                 state.fps[k] = fingerprint(samples)
+                state.needs_slash[k] = needs_slash(samples)
             for pth, resp in byp.items():
                 for t in detect_tech(resp):
                     state.tech.setdefault(k, set()).add(t)
@@ -841,6 +882,7 @@ def _plan(state, action, target, p, env):
                 samples = nx_samples(k, nx, byp)
                 if len(samples) == len(nx):
                     state.fps[k] = fingerprint(samples)
+                    state.needs_slash[k] = needs_slash(samples)
             for r in res:
                 if r["rid"].startswith("nx/"):
                     continue

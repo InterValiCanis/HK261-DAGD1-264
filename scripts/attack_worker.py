@@ -238,7 +238,8 @@ def do_tls(spec, meter):
 # ---------------------------------------------------------------- HTTP
 def _get(meter, r, head=BODY_CAP):
     meter.take()
-    res = fetch(r["scheme"], r["connect"], int(r["port"]), r["path"], r.get("host"), headers={"User-Agent": UA},
+    path = r["path"].rstrip("\r\n")         # khong bao gio gui \r/\n cuoi dong (wordlist CRLF lot vao)
+    res = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
                 head=head)
     meter.outcome(res.get("status") is not None)
     return res

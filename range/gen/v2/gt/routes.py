@@ -7,6 +7,8 @@ Juice Shop: GT khong phu thuoc ngay chay oracle); query chi giu cac khoa mang ng
 import hashlib, os, re
 from urllib.parse import parse_qsl, urlsplit
 
+import copy
+
 import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -90,19 +92,26 @@ def pattern_regex(pattern):
     return re.compile("^" + "".join(out) + "$")
 
 
+_YAML_CACHE = {}
+
+
+def _load_yaml(path):
+    """YAML theo (duong dan, mtime, kich thuoc) -> ban sao sau (manifest doc nhieu lan / lan sinh GT)."""
+    st = os.stat(path)
+    key = (path, st.st_mtime_ns, st.st_size)
+    if key not in _YAML_CACHE:
+        with open(path, encoding="utf-8") as fh:
+            _YAML_CACHE[key] = yaml.load(fh, Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
+    return copy.deepcopy(_YAML_CACHE[key])
+
+
 def load_app_manifest(app):
+    """Manifest route cua app. GT DOC LAP voi cong cu duoc cham: KHONG doc fp_adjudication.yaml (file do chi la kiem
+    hoi quy cua bo sinh GT, scripts/p4_fp_adjudicate.py)."""
     name = MANIFEST_FOR_APP.get(app, app)
     path = os.path.join(GT_DIR, name + ".yaml")
-    with open(path, encoding="utf-8") as fh:
-        doc = yaml.safe_load(fh)
+    doc = _load_yaml(path)
     doc["_file"] = os.path.relpath(path, os.path.dirname(RANGE)).replace("\\", "/")
-    apps = load_fp_adjudication().get("apps") or {}
-    extra = apps.get(app) or apps.get(name) or []
-    dp = PRIMARY_PORT.get(app, "http")
-    have = {(normalize_route(r["path"]), r.get("port", dp)) for r in doc.get("routes") or []}
-    for r in extra:              # kiem toan GT (phan xu FP vong 0): route co that nhung manifest thieu
-        if (normalize_route(r["path"]), r.get("port", dp)) not in have:
-            doc.setdefault("routes", []).append(dict(r))
     return doc
 
 
@@ -110,15 +119,32 @@ FP_ADJ_FILE = os.path.join(GT_DIR, "fp_adjudication.yaml")
 
 
 def load_fp_adjudication():
+    """Chi cho KIEM HOI QUY (do phu 496 route) - khong bao gio dung de sinh GT."""
     if not os.path.exists(FP_ADJ_FILE):
         return {}
-    with open(FP_ADJ_FILE, encoding="utf-8") as fh:
-        return yaml.safe_load(fh) or {}
+    return _load_yaml(FP_ADJ_FILE) or {}
+
+
+PRIV_PHP_FILE = os.path.join(GT_DIR, "privileged_php.yaml")
+
+
+def load_privileged_entries(app, image=None):
+    """Diem vao PHP (nhom (a)) tu liet ke co dac quyen cay file docroot cua image (scripts/gt_php_enum.py ->
+    privileged_php.yaml). Doc lap voi cong cu duoc cham. image (digest trong catalog.yaml) phai khop digest da liet ke:
+    lech -> loi (phai chay lai gt_php_enum.py), khong am tham dung danh sach cu."""
+    if not os.path.exists(PRIV_PHP_FILE):
+        return []
+    rec = ((_load_yaml(PRIV_PHP_FILE) or {}).get("apps") or {}).get(app)
+    if not rec:
+        return []
+    if image is not None and rec["image"] != image:
+        raise ValueError(f"privileged_php.yaml: {app} liet ke tren {rec['image']} nhung catalog ghim {image}; "
+                         f"chay lai scripts/gt_php_enum.py")
+    return [dict(e, image=rec["image"]) for e in rec.get("entries") or []]
 
 
 def load_exposure_rules():
-    with open(os.path.join(GT_DIR, "exposure_rules.yaml"), encoding="utf-8") as fh:
-        return yaml.safe_load(fh)["rules"]
+    return _load_yaml(os.path.join(GT_DIR, "exposure_rules.yaml"))["rules"]
 
 
 def _instantiate(path, sample):
@@ -169,7 +195,54 @@ def origin_key(o):
     return f"{o['scheme']}://{o['host']}:{o['port']}"
 
 
-def candidates(m):
+_IPV4 = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}$")
+
+
+def routing_table(m):
+    """Bang dinh tuyen CO DAC QUYEN (tu manifest + cau hinh proxy do bo sinh tao, tat dinh) de chung minh "cung backend"
+    cho origin bi danh: ten -> IP (DNS lab, wildcard), origin direct theo (ip, cong, scheme), va voi nginx: khoi server
+    MAC DINH cua tung cong nghe = khoi DAU TIEN tren cong do theo thu tu cau hinh (hanh vi tai lieu cua nginx khi khong
+    khai default_server). Traefik/Caddy: Host khong khop router -> khong toi app nao -> khong co bi danh qua proxy."""
+    from v2 import generate as gen
+    dns = m.get("dns") or {}
+    names = {r["name"]: r["ip"] for r in dns.get("records") or []}
+    decl = {origin_key(o): o for o in origins(m)}
+    direct = {}
+    for k, o in sorted(decl.items()):
+        if o["via"] == "direct":
+            ip = names.get(o["host"], o["host"])
+            direct.setdefault(f"{o['scheme']}|{ip}|{o['port']}", k)
+    proxy = {"app": m["proxy"]["app"], "ip": m["proxy"]["ip"], "default": {}}
+    if m["proxy"]["app"] == "nginx":
+        for host, vh, _ in gen.proxy_routes(m):
+            scheme = "https" if host["tls"] else "http"
+            proxy["default"].setdefault(str(vh["listen"]), f"{scheme}://{vh['fqdn']}:{vh['listen']}")
+        proxy["default"].pop("80", None)               # cong 80: default_server la trang tinh cua nginx, khong la app
+    return {"names": names, "wildcard_ip": dns.get("wildcard_target") if dns.get("wildcard") else None,
+            "domain": m.get("domain"), "direct": direct, "proxy": proxy}
+
+
+def alias_of(rt, okey):
+    """Origin attacker -> origin KHAI BAO cung backend (theo routing_table), hoac None. Origin da khai bao -> None."""
+    try:
+        scheme, rest = okey.split("://", 1)
+        host, port = rest.rsplit(":", 1)
+    except ValueError:
+        return None
+    ip = host if _IPV4.match(host) else rt["names"].get(host)
+    if ip is None and rt.get("wildcard_ip") and rt.get("domain") and host.endswith("." + rt["domain"]):
+        ip = rt["wildcard_ip"]
+    if ip is None:
+        return None
+    tgt = rt["direct"].get(f"{scheme}|{ip}|{port}")
+    if tgt is None and ip == rt["proxy"]["ip"]:
+        d = rt["proxy"]["default"].get(str(port))
+        if d and d.split("://", 1)[0] == scheme:       # nghe ssl ma gui http (hoac nguoc lai) -> loi, khong toi app
+            tgt = d
+    return None if tgt in (None, okey) else tgt
+
+
+def candidates(m, image_of=None):
     """Ung vien endpoint (moi muc manifest route x origin phu hop). Muc khong GET -> khong sinh (oracle chi GET)."""
     hosts = {h["role"]: h for h in m["hosts"]}
     out = []
@@ -192,6 +265,20 @@ def candidates(m):
                         "manifest": man["_file"],
                         **({"source": "fp_adjudication", "evidence": r.get("evidence")}
                            if r.get("source") == "fp_adjudication" else {})})
+        if o["port_name"] != default_port:
+            continue
+        have = {normalize_route(r["path"]) for r in man["routes"] if r.get("port", default_port) == o["port_name"]}
+        for e in load_privileged_entries(o["app"], (image_of or {}).get(o["app"])):
+            route = normalize_route(e["path"])
+            if route in have:
+                continue                      # manifest tai lieu da co: giu nguon route_manifest
+            have.add(route)
+            cid = hashlib.sha1(f"{origin_key(o)}{e['path']}".encode()).hexdigest()[:12]
+            out.append({"id": cid, "origin": origin_key(o), "path": e["path"], "route": route,
+                        "app": o["app"], "role": o["role"], "tags": [], "listing": False,
+                        "src": f"image:{e['image']}{e['path']} (nhom a: {e['why']})",
+                        "manifest": os.path.relpath(PRIV_PHP_FILE, os.path.dirname(RANGE)).replace("\\", "/"),
+                        "source": "privileged_fs"})
     return out
 
 

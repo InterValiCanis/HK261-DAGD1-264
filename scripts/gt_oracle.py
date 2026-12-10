@@ -113,6 +113,7 @@ def _req(rid, origin, path, want_body=False, backend=None):  # noqa: D401
 # moi tien to attacker co the ket luan "khong phan biet duoc" deu da duoc oracle kiem (doi xung Q1).
 ORACLE_PREFIX_K = 1
 U1_REASON = "indistinguishable_under_prefix"
+U1_SIBLING = "indistinguishable_under_string_sibling"
 
 
 def prefix_phase(items, run, audit=None, k=ORACLE_PREFIX_K):
@@ -125,29 +126,36 @@ def prefix_phase(items, run, audit=None, k=ORACLE_PREFIX_K):
     reqs, plan = [], {}
     for ok, vs in sorted(by_origin.items()):
         obs = [(_url(ok, v["cand"]["path"]), v.get("front_resp") or v["resp"], "exists") for v in vs]
-        for pre, _ in A.prefix_candidates(obs, k=k, limit=10 ** 6):
-            tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
-            paths = A.prefix_probe_paths(pre, tok)
-            plan[(ok, pre)] = (tok, paths)
-            reqs += [_req(f"px{i}|{ok}|{pre}", ok, pth) for i, pth in enumerate(paths)]
+        for typ, cands, probe in (("prefix", A.prefix_candidates(obs, k=k, limit=10 ** 6), A.prefix_probe_paths),
+                                  ("sibling", A.sibling_candidates(obs, k=k, limit=10 ** 6), A.sibling_probe_paths)):
+            for pre, _ in cands:
+                tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
+                paths = probe(pre, tok)
+                plan[(ok, typ, pre)] = (tok, paths)
+                reqs += [_req(f"{typ[:2]}{i}|{ok}|{pre}", ok, pth) for i, pth in enumerate(paths)]
     res = run(reqs) if reqs else {}
     out = {}
-    for (ok, pre), (tok, paths) in plan.items():
-        samples = [(_url(ok, pth), tok, res[f"px{i}|{ok}|{pre}"]) for i, pth in enumerate(paths)
-                   if f"px{i}|{ok}|{pre}" in res]
-        f = A.prefix_fingerprint(pre, samples)
+    for (ok, typ, pre), (tok, paths) in plan.items():
+        samples = [(_url(ok, pth), tok, res[f"{typ[:2]}{i}|{ok}|{pre}"]) for i, pth in enumerate(paths)
+                   if f"{typ[:2]}{i}|{ok}|{pre}" in res]
+        f = (A.prefix_fingerprint if typ == "prefix" else A.sibling_fingerprint)(pre, samples)
+        match = A.matches_prefix if typ == "prefix" else A.matches_sibling
         hit = []
         if f:
             out.setdefault(ok, []).append(f)
             for v in by_origin[ok]:
                 url = _url(ok, v["cand"]["path"])
-                if A.matches_prefix(v.get("front_resp") or v["resp"], url, f):
-                    v["u1"] = {"reason": U1_REASON, "prefix": pre}
+                if not v.get("u1") and match(v.get("front_resp") or v["resp"], url, f):
+                    v["u1"] = {"reason": U1_REASON if typ == "prefix" else U1_SIBLING, "prefix": pre}
                     hit.append(url)
         if audit:
-            audit(kind="prefix_fingerprint", origin=ok, prefix=pre, confirmed=bool(f), sig=f["sig"] if f else None,
+            audit(kind=f"{typ}_fingerprint", origin=ok, prefix=pre, confirmed=bool(f), sig=f["sig"] if f else None,
                   probes=[{"url": s[0], "status": s[2].get("status"), "sig": A.behavior_sig(s[2], s[0], s[1])}
                           for s in samples], u1=sorted(hit))
+    if audit:
+        audit(kind="calibration_cost", phase="prefix_sibling", requests=len(reqs),
+              prefix=sum(len(v[1]) for kk, v in plan.items() if kk[1] == "prefix"),
+              sibling=sum(len(v[1]) for kk, v in plan.items() if kk[1] == "sibling"))
     return out
 
 
@@ -165,7 +173,7 @@ def run(build_dir):
     msha = (m.get("slot") or {}).get("logical_sha256") or gen.manifest_hash(m)   # hash LOGIC (bat bien theo khe)
     cat = gen.catalog()
     orgs = {R.origin_key(o): o for o in R.origins(m)}
-    cands = R.candidates(m)
+    cands = R.candidates(m, image_of={a: v.get("image") for a, v in cat["apps"].items()})
     need_body = {"dir_listing", "metrics_unauth"}
     audit_path = os.path.join(build_dir, "gt_audit.jsonl")
     stats = {"blocked_waf": 0, "rate_limited": 0}
@@ -178,6 +186,11 @@ def run(build_dir):
                 tok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
                 tokens[f"fp{i}|{ok}"] = (tok, suffix)
                 reqs.append(_req(f"fp{i}|{ok}", ok, "/" + tok + suffix))
+            # dang '/' cuoi: oracle (khong bi tran chi phi) LUON gui SLASH_PROBES, chi DUNG khi 3 mau tren deu 3xx
+            stok = "oracle-" + A.NX_TOKEN + secrets.token_hex(6)
+            for i, pth in enumerate(A.slash_paths(stok)):
+                tokens[f"sl{i}|{ok}"] = (pth, None)
+                reqs.append(_req(f"sl{i}|{ok}", ok, pth))
         for c in cands:
             reqs.append(_req(c["id"], c["origin"], c["path"], want_body=c["listing"] or bool(set(c["tags"]) & need_body)))
         wild = []
@@ -193,6 +206,14 @@ def run(build_dir):
             samples = [(_url(ok, "/" + tokens[k][0] + tokens[k][1]), tokens[k][0], r1[k])
                        for k in (f"fp{i}|{ok}" for i in range(A.BEHAVIOR_MIN))]
             fps[ok] = A.fingerprint(samples)
+            ssamples = [(_url(ok, tokens[k][0]), tokens[k][0].strip("/").split("/")[0], r1[k])
+                        for k in (f"sl{i}|{ok}" for i in range(A.SLASH_PROBES))]
+            used = A.needs_slash(samples)
+            sfp = A.slash_fingerprint(ssamples) if used else []
+            fps[ok] = fps[ok] + sfp
+            _audit(af, kind="slash_fingerprint", origin=ok, used=used, fingerprint=sfp,
+                   probes=[{"url": x[0], "status": x[2].get("status"), "sig": A.behavior_sig(x[2], x[0], x[1])}
+                           for x in ssamples])
             _audit(af, kind="soft404_fingerprint", origin=ok, fingerprint=fps[ok],
                    probes=[{"url": s[0], "status": s[2].get("status"), "body_sha256": s[2].get("body_sha256"),
                             "location": s[2].get("location"), "length": s[2].get("length"),

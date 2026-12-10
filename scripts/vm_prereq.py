@@ -216,15 +216,31 @@ def ensure_repo(url, d, commit, sparse=None):
     """Clone (sparse neu can) roi checkout DUNG commit; HEAD lech -> RuntimeError."""
     if not os.path.isdir(os.path.join(d, ".git")):
         os.makedirs(os.path.dirname(d), exist_ok=True)
-        args = ["git", "clone", "-q", "--filter=blob:none", "--no-checkout", url, d]
+        args = ["git", "-c", "core.autocrlf=false", "-c", "core.eol=lf", "clone", "-q", "--filter=blob:none",
+                "--no-checkout", "--config", "core.autocrlf=false", "--config", "core.eol=lf", url, d]
         sh(args, check=True, capture_output=False)
         if sparse:
             sh(["git", "-C", d, "sparse-checkout", "set"] + sparse, check=True)
         sh(["git", "-C", d, "checkout", "-q", commit], check=True)
+    else:
+        lf_checkout(d)
     head = git_head(d)
     if head != commit:
         raise RuntimeError(f"{d}: HEAD {head} != commit ghim {commit}")
     return head
+
+
+def lf_checkout(d):
+    """Ban clone cu (vd Windows core.autocrlf=true): dat autocrlf=false va checkout lai cay lam viec dang LF.
+    Hash (resources.sha256_lf) da khong phu thuoc xuong dong; buoc nay de file tren dia giong nhau moi may."""
+    cur = sh(["git", "-C", d, "config", "--get", "core.autocrlf"], check=False).stdout.strip()
+    if cur == "false":
+        return False
+    sh(["git", "-C", d, "config", "core.autocrlf", "false"], check=True)
+    sh(["git", "-C", d, "config", "core.eol", "lf"], check=True)
+    sh(["git", "-C", d, "rm", "-q", "-r", "--cached", "."], check=True)
+    sh(["git", "-C", d, "reset", "-q", "--hard"], check=True)
+    return True
 
 
 def tracked_diff(paths=TRACKED):

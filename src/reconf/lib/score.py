@@ -21,6 +21,7 @@ Fact TRUNG TINH (khong TP, khong FP, khong vao n_facts/precision; dem rieng "neu
       static_asset : duong dan la file tinh theo phan mo rong (v2.gt.routes.STATIC_EXT; GT khong tinh file tinh);
       prefix       : nam DUOI tien to trong gt["indistinguishable_prefixes"] cua cung origin, cung status chu ky
                      (fact attacker khong luu than -> so status; than da duoc oracle so khi xac nhan tien to).
+      verified_unlisted / alias_origin : xem origin_rule (bang dinh tuyen co dac quyen gt["routing"]; tap verified).
 Hai che do (Q3, doi xung):
   strict  : GT = gt.json (chinh); fact = fact 'exists' cua attacker; relaxed_exists TRUNG TINH.
   relaxed : GT = gt_relaxed.json (chinh + tang relaxed); fact = fact 'exists' + relaxed_exists (deu duoc tinh).
@@ -28,7 +29,7 @@ Hai che do (Q3, doi xung):
 from collections import Counter, defaultdict
 from urllib.parse import urlsplit
 
-from v2.gt.routes import normalize_route, pattern_regex, is_static
+from v2.gt.routes import normalize_route, pattern_regex, is_static, alias_of
 
 TYPES = ("domain_dns", "ip", "service", "technology", "endpoint", "exposure")
 ALPHAS = (1, 2)
@@ -123,9 +124,39 @@ def neutral_rule(gt, t, info):
         return "static_asset"
     if t == "endpoint":
         for e in gt.get("indistinguishable_prefixes") or []:
-            if (e["origin"] == a.get("origin") and path.startswith(e["prefix"]) and path != e["prefix"]
-                    and a.get("status") == e["sig"][1]):
+            if e["origin"] != a.get("origin") or a.get("status") != e["sig"][1] or not path.startswith(e["prefix"]):
+                continue
+            if e.get("kind") == "sibling":                     # goc chuoi: moi duong dan bat dau bang goc
+                return "sibling"
+            if path != e["prefix"]:
                 return "prefix"
+    return None
+
+
+def origin_rule(gt, t, info, verified=None, nitems=()):
+    """Trung tinh theo ORIGIN (sau neutral_rule), chi cho endpoint/exposure:
+      verified_unlisted : (origin, path) nam trong `verified` - duong dan CO THAT tu vi tri attacker, origin khai bao,
+                          ngoai moi nguon liet ke co dac quyen (xac minh rieng sau run, cung bo phan loai Q1);
+      alias_origin      : origin KHONG khai bao nhung bang dinh tuyen co dac quyen gt["routing"] chung minh cung backend
+                          voi origin khai bao D (IP literal / vhost mac dinh nginx), VA cung duong dan tren D khop muc GT,
+                          tang bi loai, quy tac trung tinh hoac `verified`. KHONG BAO GIO cong TP (tranh dem doi).
+    Duong dan tren D khong co bang chung ton tai -> van la FP."""
+    if t not in ("endpoint", "exposure"):
+        return None
+    a = info.get("attrs") or {}
+    o, path = a.get("origin"), a.get("path") or "/"
+    if verified and (o, path) in verified:
+        return "verified_unlisted"
+    rt = gt.get("routing")
+    d = alias_of(rt, o) if rt and o else None
+    if not d:
+        return None
+    alt = {"attrs": dict(a, origin=d)}
+    probe = {(t, f"{d}{path}"): alt}
+    if any(match(gt, probe)[0][t].values()) or (nitems and any(match({"facts": nitems}, probe)[0][t].values())):
+        return "alias_origin"
+    if neutral_rule(gt, t, alt) or (verified and (d, path) in verified):
+        return "alias_origin"
     return None
 
 
@@ -139,10 +170,12 @@ def scored_facts(facts, relaxed_facts=None, mode="strict"):
     return out
 
 
-def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=None, rules=True):
+def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=None, rules=True, verified=None):
     """gt: gt.json (strict) / gt_relaxed.json (relaxed). facts / relaxed_facts: {(type, value): {"attrs"}}.
     neutral: muc GT bi loai them (ngoai waf_protected). rules=False: tat quy tac trung tinh theo fact (file tinh /
-    tien to) - chi de tai hien so lieu cham truoc khi co quy tac. Tra (tom tat, hits, by_type)."""
+    tien to / origin) - chi de tai hien so lieu cham truoc khi co quy tac. verified: tap (origin, path) verified_unlisted
+    cua bien the (xem origin_rule). Tra (tom tat, hits, by_type)."""
+    verified = set(map(tuple, verified or ()))
     fs = scored_facts(facts, relaxed_facts, mode)
     hits, by_type = match(gt, fs)
     nitems = neutral_items(gt, neutral)
@@ -151,7 +184,7 @@ def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=
     ep_rule = {}
     for (t, v), info in fs.items():
         if t == "endpoint" and rules:
-            rr = neutral_rule(gt, t, info)
+            rr = neutral_rule(gt, t, info) or origin_rule(gt, t, info, verified, nitems)
             if rr:
                 a = info.get("attrs") or {}
                 ep_rule[(a.get("origin"), a.get("path"))] = rr
@@ -163,7 +196,8 @@ def recall(gt, facts, alphas=ALPHAS, relaxed_facts=None, mode="strict", neutral=
             if not rules or ft != t or v in matched or v in neu:
                 continue
             a = info.get("attrs") or {}
-            rr = neutral_rule(gt, t, info) or (ep_rule.get((a.get("origin"), a.get("path"))) if t == "exposure" else None)
+            rr = (neutral_rule(gt, t, info) or (ep_rule.get((a.get("origin"), a.get("path"))) if t == "exposure" else None)
+                  or origin_rule(gt, t, info, verified, nitems))
             if rr:
                 neu.add(v)
                 by_rule[f"{t}:{rr}"] += 1

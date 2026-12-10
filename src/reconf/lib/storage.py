@@ -31,7 +31,7 @@ def write_json_atomic(path, obj, **kw):
     kw.setdefault("indent", 1)
     kw.setdefault("default", list)
     tmp = f"{path}.tmp-{os.getpid()}"
-    with open(tmp, "w", encoding="utf-8") as fh:
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:      # LF moi he dieu hanh (hash/diff on dinh)
         json.dump(obj, fh, **kw)
         fh.flush()
         os.fsync(fh.fileno())

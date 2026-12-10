@@ -88,6 +88,7 @@ def canon(tmp_path):
     _rmi(repo)
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_tar_with_pinned_id_loads_and_skips_build(canon):
     repo, ref, iid, out, _ = canon
@@ -100,6 +101,7 @@ def test_tar_with_pinned_id_loads_and_skips_build(canon):
     assert VP.local_status(ref) == (True, "khop")
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_present_with_pinned_id_skips_build_even_without_tar(canon):
     _, ref, _, _, _ = canon
@@ -107,6 +109,7 @@ def test_present_with_pinned_id_skips_build_even_without_tar(canon):
     assert VP.cmd_local(images=[("fx", ref)], build=built.append, log=logs.append) == 0 and built == []
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_no_tar_builds_and_reproducible_build_passes(canon):
     repo, ref, iid, out, _ = canon
@@ -120,6 +123,7 @@ def test_no_tar_builds_and_reproducible_build_passes(canon):
     assert built == ["fx"] and "fx: built (ID khop ghim)" in logs
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_no_tar_build_with_other_id_stops(canon):
     repo, ref, iid, _, tmp = canon
@@ -129,6 +133,7 @@ def test_no_tar_build_with_other_id_stops(canon):
     assert rc == 1 and any(x.startswith("DUNG: fx: build xong nhung ID") for x in logs)
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_tar_with_other_id_stops_without_building(canon):
     repo, ref, iid, out, tmp = canon
@@ -144,6 +149,7 @@ def test_tar_with_other_id_stops_without_building(canon):
     assert rc == 1 and built == [] and any("!= ghim" in x and x.startswith("DUNG: fx") for x in logs)
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_tampered_tar_sha_stops_before_loading(canon):
     _, ref, _, out, _ = canon
@@ -154,6 +160,7 @@ def test_tampered_tar_sha_stops_before_loading(canon):
     assert any("sha256 fx.tar lech" in x for x in logs) and not any(x.startswith("loaded") for x in logs)
 
 
+@pytest.mark.docker
 @pytestmark_docker
 def test_export_stops_when_pinned_id_missing(canon, tmp_path):
     repo, _, _, _, _ = canon
@@ -171,6 +178,7 @@ def _has_image(ref):
         return False
 
 
+@pytest.mark.docker
 @pytest.mark.skipif(not _has_image(SHELLCHECK), reason="chua co image shellcheck ghim (khong tu keo trong test)")
 def test_bootstrap_passes_shellcheck():
     src = open(os.path.join(ROOT, "scripts", "bootstrap_vm.sh"), "rb").read().replace(b"\r\n", b"\n")

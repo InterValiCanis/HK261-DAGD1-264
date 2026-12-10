@@ -1,6 +1,6 @@
 """Kiem thanh phan voi CONTAINER THAT (moi muc <= 2 phut, mang --internal rieng cua khe COMPONENT_SLOT).
 
-    python scripts/component_check.py [juice] [ghost] [wordpress]
+    python scripts/component_check.py [--only juice,ghost,wordpress,oracle]   (mac dinh: moi muc)
     -> exports/p4/diag/component_check.{md,json}; ma thoat 0 = moi muc dat
 
 Dung CHINH compose do generator sinh cho bien the (digest, mem_limit, env, depends_on/healthcheck nhu harness), chi bat
@@ -10,7 +10,8 @@ reconf.classify.is_listing / listing_entries (bo phan loai dung chung oracle + b
   juice     (t01-s1): khoe -> lam nong -> /support/logs co access.log.{date}; /ftp liet ke DU tep trong image.
   ghost     (t02-s1): MySQL healthy TRUOC khi Ghost khoi dong (depends_on service_healthy), Ghost khong restart,
                       trang chu 200.
-  wordpress (t02-s1): seed wp-cli exit 0 -> /wp-json/ tra JSON co "routes" (than <= tran chung hoac co truncated).
+  wordpress (t02-s1): seed wp-cli exit 0 -> /wp-json/ tra JSON co "routes" (than <= tran chung hoac co truncated);
+                      moi bai/trang seed co post_date = gen.WP_SEED_POST_DATE (route theo ngay bat bien dong ho).
   oracle    (t01-s1): p4_run.one (GT-only, ceiling) dau-cuoi: GT lap duoc, co access.log.{date}, go sach.
 Quy tac: moi loi lo ra tren lab phai co mot kiem thanh phan (hoac test offline) tai hien TRUOC khi chay lai lab.
 """
@@ -252,9 +253,24 @@ def check_wordpress():
                           "parsed_whole": parsed, "routes": len((doc or {}).get("routes") or {}),
                           "json_links": len(links), "sample": links[:5]}
         res["deploy"] = deploy_facts(env, h, "wordpress")
+        # ngay seed CO DINH (D): moi bai/trang mang gen.WP_SEED_POST_DATE -> route theo ngay khong phu thuoc dong ho
+        svc = next(k for k, v in __import__("yaml").safe_load(open(env.cf, encoding="utf-8"))["services"].items()
+                   if v.get("container_name", k) == seed or k == seed)
+        r = sh(["docker", "compose", "-f", env.cf, "run", "--rm", "--no-deps", "--entrypoint", "wp", svc, "post", "list",
+                "--post_type=post,page", "--post_status=any", "--fields=post_date,post_date_gmt,url", "--format=json"],
+               check=False)
+        try:
+            posts = json.loads(r.stdout[r.stdout.index("["):])
+        except ValueError:
+            posts = []
+        res["seed_dates"] = {"n": len(posts), "dates": sorted({p["post_date"] for p in posts}),
+                             "dates_gmt": sorted({p["post_date_gmt"] for p in posts}),
+                             "urls": sorted(p["url"] for p in posts)}
     w = res["wp_json"]
+    sdt = res["seed_dates"]
     res["ok"] = (res["seed"] == ["exited", "0"] and w["status"] == 200 and w["parsed_whole"] and w["routes"] > 0
-                 and w["json_links"] > 0 and not w["truncated"] and res["deploy"]["image_ok"])
+                 and w["json_links"] > 0 and not w["truncated"] and res["deploy"]["image_ok"]
+                 and sdt["n"] > 0 and sdt["dates"] == [gen.WP_SEED_POST_DATE] == sdt["dates_gmt"])
     res["seconds"] = b.used()
     return res
 
@@ -326,9 +342,31 @@ def render(out):
     return "\n".join(md) + "\n"
 
 
+def parse_only(argv):
+    """`--only juice,oracle` / `--only juice --only oracle` / ten tran (cu). Ten la -> ValueError."""
+    names, args, i = [], argv[1:], 0
+    while i < len(args):
+        a = args[i]
+        if a == "--only":
+            i += 1
+            names += [x for x in (args[i] if i < len(args) else "").split(",") if x]
+        elif a.startswith("--only="):
+            names += [x for x in a.split("=", 1)[1].split(",") if x]
+        else:
+            names.append(a)
+        i += 1
+    bad = [x for x in names if x not in CHECKS]
+    if bad:
+        raise ValueError(f"muc kiem khong co: {bad} (co: {list(CHECKS)})")
+    return names or list(CHECKS)
+
+
 def main(argv):
-    only = [a for a in argv[1:] if a in CHECKS] or list(CHECKS)
+    only = parse_only(argv)
     out = {}
+    if len(only) < len(CHECKS) and os.path.exists(OUT + ".json"):     # chay mot phan: giu ket qua cu cua muc khac
+        with open(OUT + ".json", encoding="utf-8") as fh:
+            out = {k: dict(v, stale=True) for k, v in json.load(fh).items() if k in CHECKS and k not in only}
     for k in only:
         t0 = time.monotonic()
         try:

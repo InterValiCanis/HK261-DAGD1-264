@@ -38,6 +38,11 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def sha256_lf(path):
+    with open(path, "rb") as fh:
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
+
+
 def verify_templates(tdir, allowed):
     """allowed: {ten file: sha256}. Moi muc trong tdir phai la file thuong co ten trong allowed va sha256 khop.
     Tra danh sach ten file da kiem (sap xep). Thu muc rong -> tu choi (Nuclei se nap mac dinh)."""
@@ -50,7 +55,7 @@ def verify_templates(tdir, allowed):
             raise NucleiSafetyError(f"muc khong phai file thuong trong thu muc template: {n}")
         if n not in allowed:
             raise NucleiSafetyError(f"template ngoai allowlist: {n}")
-        got = sha256_file(p)
+        got = sha256_lf(p)              # noi dung LF: cung hash tren checkout CRLF (Windows) va LF (Linux)
         if got != allowed[n]:
             raise NucleiSafetyError(f"template lech sha256 allowlist: {n} {got[:12]} != {allowed[n][:12]}")
     return names

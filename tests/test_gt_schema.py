@@ -61,7 +61,7 @@ def test_schema_valid_and_sources(tid):
         src.setdefault(f["type"], set()).add(f["source"])
     assert src == {"domain_dns": {"construction"}, "ip": {"construction"}, "service": {"construction"},
                    "technology": {"catalog"}, "exposure": {"exposure_rules"},
-                   "endpoint": src["endpoint"] & {"route_manifest", "fp_adjudication"}}
+                   "endpoint": src["endpoint"] & {"route_manifest", "privileged_fs"}}
     assert "route_manifest" in src["endpoint"]                 # fp_adjudication: kiem toan GT (kem bang chung)
     for f in gt["facts"]:
         if f["type"] == "endpoint":

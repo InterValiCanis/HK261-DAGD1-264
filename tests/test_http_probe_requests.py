@@ -78,6 +78,8 @@ def _log_lines(name):
     return [ln for ln in out.splitlines() if ln.strip()]
 
 
+@pytest.mark.docker
+@pytest.mark.serial
 def test_http_probe_sends_exactly_one_request(lab_nginx):
     before = len(_log_lines(lab_nginx["name"]))
     a = Action(name="http_probe", adapter="httpx", target=lab_nginx["ip"], timeout_s=60,
@@ -90,6 +92,8 @@ def test_http_probe_sends_exactly_one_request(lab_nginx):
     assert '"GET / HTTP/1.1"' in lines[0]
 
 
+@pytest.mark.docker
+@pytest.mark.serial
 def test_content_discovery_one_request_per_url(lab_nginx):
     before = len(_log_lines(lab_nginx["name"]))
     wl = ["index.html", "admin", "robots.txt"]
