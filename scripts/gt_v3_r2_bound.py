@@ -124,8 +124,9 @@ def emitted_by_app(aw, assets):
     return out, nfiles
 
 
-def bound(v, rec, gt, m, emitted, sweep_ports, extra=None):
-    """extra: {app: set(duong dan chuan hoa)} them boi 25b/25c (A5/A6) cho bien the nay."""
+def bound(v, rec, gt, m, emitted, sweep_ports, extra=None, gain26=None):
+    """extra: {app: set(duong dan chuan hoa)} them boi 25b/25c (A5/A6) cho bien the nay.
+    gain26: {(loai, gia tri): nhom} thu them do sua TASK 26 (A7-A9)."""
     extra = extra or {}
     miss = rec["miss_v3_round1"]
     facts = {(f["type"], f["value"]): f for f in gt["facts"]}
@@ -178,6 +179,10 @@ def bound(v, rec, gt, m, emitted, sweep_ports, extra=None):
             groups[f"rest_index_25b:{x['app']}"] += 1
         else:
             groups[f"not_emitted:{x['app']}"] += 1
+    for key, grp in sorted((gain26 or {}).items()):
+        if key not in gained:
+            gained.add(key)
+            groups[grp] += 1
     # A4 exposure
     found_ep = {f["value"] for f in gt["facts"] if f["type"] == "endpoint"} - {x["value"] for x in miss
                                                                              if x["type"] == "endpoint"}
@@ -254,6 +259,26 @@ def cost_estimate(v, src, emitted, extra_v, sweep_ports, m, r1):
             "wall_s_r2_est": round(w1 + (d_js + d_ver) / 40 + hosts * 1.0 + 5.8 * 60)}
 
 
+def task26_gains(v, rec, m, sig):
+    """A7 ten goc NOERROR -> domain_dns; A8 api_docs cho chi muc REST khi endpoint da co o vong 1 (signal_audit:
+    endpoint_found_rule_not_applied); A9 technology: header tren phan hoi khong-2xx (signal_audit: server_header_on_non2xx)
+    va Traefik qua chung chi mac dinh theo IP khi proxy la traefik co cong TLS (kiem thanh phan traefik_cert)."""
+    out = {}
+    causes = {(r["type"], r["value"]): r["cause"] for r in (sig or {}).get("rows", [])}
+    for x in rec["miss_v3_round1"]:
+        t, val = x["type"], x["value"]
+        if t == "domain_dns" and val == m["domain"]:
+            out[(t, val)] = "apex_noerror_26"
+        elif t == "exposure" and val.startswith("api_docs:") and causes.get((t, val)) == "endpoint_found_rule_not_applied":
+            out[(t, val)] = "api_docs_rest_index_26"
+        elif t == "technology" and causes.get((t, val)) == "server_header_on_non2xx":
+            out[(t, val)] = "header_any_status_26"
+        elif t == "technology" and val == "traefik" and (m.get("proxy") or {}).get("app") == "traefik" and \
+                (m["proxy"].get("tls_listen") or []):
+            out[(t, val)] = "tls_default_cert_26"
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--assets", required=True)
@@ -262,8 +287,10 @@ def main(argv=None):
     ap.add_argument("--specs", help="thu muc spec trich tu image ghim (<app>_<ten file>) -> A5/A6 (TASK 25)")
     ap.add_argument("--round1-src", default="D:/round1_src", help="log vong 1 (lib_log/attacker_facts) -> uoc luong chi phi")
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--signal", help="exports/gt_v3/signal_audit.json -> A7-A9 (TASK 26)")
     a = ap.parse_args(argv)
     aw, sweep = load_r2(a.r2)
+    sig = json.load(open(a.signal, encoding="utf-8")) if a.signal else None
     lib = load_r2_lib(a.r2) if a.specs else None
     emitted, nfiles = emitted_by_app(aw, a.assets)
     rec = json.load(open(os.path.join(ROOT, "exports", "gt_v3", "recompute.json"), encoding="utf-8"))
@@ -277,7 +304,7 @@ def main(argv=None):
     res = {"r2_commit": os.popen(f'git -C "{a.r2}" rev-parse --short HEAD').read().strip(), "sweep_ports": sweep,
            "corpus_files": nfiles, "emitted_counts": {k: {"paths": len(v["paths"]), "params": len(v["params"]),
                                                          "js_files": v["js_files"]} for k, v in emitted.items()},
-           "task25": bool(lib), "docs_used": docs_used,
+           "task25": bool(lib), "task26": bool(sig), "docs_used": docs_used,
            "spec_paths": {k: len(v) for k, v in spec_by_app.items()}, "variants": {}}
     if lib:
         res["library_config_sha256"] = lib.library_config_sha256()
@@ -294,7 +321,9 @@ def main(argv=None):
                     root, rp = rest_paths(lib, dump)
                     extra.setdefault("wordpress", {}).setdefault("rest", set()).update(R.normalize_route(p) for p in rp)
                     rest_info = {"root": root, "get_paths": len(rp)}
-        res["variants"][v] = dict(bound(v, rec[v], gt, m, emitted, sweep, extra), valid=v in VALID, rest_index=rest_info)
+        g26 = task26_gains(v, rec[v], m, sig.get(v)) if sig else None
+        res["variants"][v] = dict(bound(v, rec[v], gt, m, emitted, sweep, extra, g26), valid=v in VALID,
+                                  rest_index=rest_info)
         if rest_info and rest_info["root"].startswith("/?"):
             # DO NHAY (KHONG doi luat): chi muc dang ?rest_route= ma GT v3 cham dang /wp-json/ -> neu coi tuong duong
             alt = {k_: dict(v_) for k_, v_ in extra.items()}
@@ -303,7 +332,8 @@ def main(argv=None):
                 if key.endswith("_wp_routes.json"):
                     alt["wordpress"]["rest"].update(R.normalize_route(p) for p in
                                                     rest_paths(lib, dict(dump, permalink_structure="/%postname%/"))[1])
-            res["variants"][v]["sensitivity_rest_route_equiv"] = bound(v, rec[v], gt, m, emitted, sweep, alt)["upper_r2_v3"]
+            res["variants"][v]["sensitivity_rest_route_equiv"] = bound(v, rec[v], gt, m, emitted, sweep, alt,
+                                                                       g26)["upper_r2_v3"]
         if lib and a.round1_src and os.path.isdir(os.path.join(a.round1_src, v)):
             res["variants"][v]["cost"] = cost_estimate(v, a.round1_src, emitted, {
                 app: {"spec": spec_by_app.get(app, ()), "rest": rp if app == "wordpress" and rest_info else ()}
@@ -320,7 +350,11 @@ def _f(x):
 
 def render(res):
     L = ["# Cận trên vòng 2 theo GT v3 (OFFLINE, lạc quan) — QUYẾT ĐỊNH RESULT 21 mục 4"
-         + (" + TASK 25 (25a–c)" if res.get("task25") else ""), "",
+         + (" + TASK 25 (25a–c)" if res.get("task25") else "") + (" + TASK 26" if res.get("task26") else ""), "",
+         *(["Thêm TASK 26 (A7–A9): A7 tên gốc NOERROR → domain_dns; A8 api_docs cho chỉ mục REST khi endpoint đã có ở "
+            "vòng 1; A9 technology từ header trên phản hồi không-2xx (signal_audit) và Traefik qua chứng chỉ mặc định "
+            "theo IP (kiểm thành phần traefik_cert). Mục 26 chẩn đoán: exports/gt_v3/signal_audit.md.", ""]
+           if res.get("task26") else []),
          f"Bộ trích vòng 2: round2-prep {res['r2_commit']} (`attack_worker.js_extract`; ip_sweep trên SWEEP_PORTS "
          f"{res['sweep_ports']}). Kho tài nguyên trích từ image ghim (như RESULT 19): "
          + ", ".join(f"{k} {n} file" for k, n in res["corpus_files"].items()) + ".", "",
