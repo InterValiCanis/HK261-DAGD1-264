@@ -33,6 +33,22 @@ def run_meta(edir):
     return m.get("commit"), m.get("library_config_sha256")
 
 
+def variant_source(exp, v, started=None):
+    """Thu muc ket qua CUA RUN NAY: bien the co ban luu tru (exports/p4/archive/<v>_*) -> p4_run ghi vao
+    exports/p4/reruns/<v>_<YYYYmmddTHHMMSS> (exports/p4/<v> la du lieu vong 0) -> lay ban rerun MOI NHAT bat dau tu
+    luc job chay (started, gio may). Bien the thuong -> exports/p4/<v>."""
+    import glob
+    if not glob.glob(os.path.join(exp, "archive", f"{v}_*", "ARCHIVE.md")):
+        return os.path.join(exp, v)
+    runs = sorted(glob.glob(os.path.join(exp, "reruns", f"{v}_*")))
+    if started:
+        key = started.replace("-", "").replace(":", "")[:15]             # 2026-12-10T23:15:21 -> 20261210T231521
+        runs = [r for r in runs if os.path.basename(r)[len(v) + 1:] >= key[:13]]
+    if not runs:
+        raise ValueError(f"{v}: bien the co ban luu tru nhung khong co exports/p4/reruns/{v}_* cua run nay")
+    return runs[-1]
+
+
 def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False):
     """Chep ket qua vao dest/results/<may>/ ; -> meta. Thieu job done ma khong allow_partial -> ValueError."""
     m = q["machine"]
@@ -45,8 +61,9 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
         if os.path.exists(os.path.join(exp, "variants.json")) else []
     variants = sorted({j["variant"] for j in q["jobs"] if state["jobs"].get(j["id"], {}).get("status") == "done"})
     runs = {}
+    started = {j["variant"]: (state["jobs"].get(j["id"]) or {}).get("started") for j in q["jobs"]}
     for v in variants:
-        src = os.path.join(exp, v)
+        src = variant_source(exp, v, started.get(v))
         if not os.path.isdir(src):
             raise ValueError(f"{v}: job done nhung khong co {src}")
         dst = os.path.join(base, "variants", v)

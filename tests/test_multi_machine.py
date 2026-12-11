@@ -281,3 +281,17 @@ def test_withdraw_pending_job_is_skipped_safely(tmp_path):
     assert rc == 0 and ran == ["t04-s1/lib"] and st["jobs"]["t04-s2/lib"]["status"] == "withdrawn"
     with pytest.raises(ValueError):                         # job da xong/dang chay: khong rut duoc
         RQ.withdraw(sp, "t04-s1/lib", "oracle")
+
+
+def test_export_uses_rerun_dir_for_archived_variant(tmp_path):
+    exp = tmp_path / "p4"
+    (exp / "archive" / "t04-s1_R40_pre-kernel-ts").mkdir(parents=True)
+    (exp / "archive" / "t04-s1_R40_pre-kernel-ts" / "ARCHIVE.md").write_text("x")
+    (exp / "t04-s1").mkdir()                                              # du lieu VONG 0 (git theo doi)
+    (exp / "reruns" / "t04-s1_20261201T000000").mkdir(parents=True)       # rerun cu (truoc job)
+    (exp / "reruns" / "t04-s1_20261210T231523").mkdir(parents=True)       # run cua job nay
+    (exp / "t04-s2").mkdir()
+    assert ER.variant_source(str(exp), "t04-s1", "2026-12-10T23:15:21") == str(exp / "reruns" / "t04-s1_20261210T231523")
+    assert ER.variant_source(str(exp), "t04-s2", "2026-12-11T01:00:00") == str(exp / "t04-s2")
+    with pytest.raises(ValueError):
+        ER.variant_source(str(exp), "t04-s1", "2026-12-11T05:00:00")      # khong co rerun sau khi job bat dau
