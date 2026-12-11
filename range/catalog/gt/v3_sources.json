@@ -1,0 +1,560 @@
+{
+ "apps": {
+  "minio": [
+   {
+    "pattern": "/minio/health/cluster",
+    "port": "api",
+    "ref": "cmd/healthcheck-router.go:41"
+   },
+   {
+    "pattern": "/minio/health/cluster/read",
+    "port": "api",
+    "ref": "cmd/healthcheck-router.go:43"
+   },
+   {
+    "pattern": "/minio/health/live",
+    "port": "api",
+    "ref": "cmd/healthcheck-router.go:47"
+   },
+   {
+    "pattern": "/minio/health/ready",
+    "port": "api",
+    "ref": "cmd/healthcheck-router.go:51"
+   },
+   {
+    "pattern": "/minio/prometheus/metrics",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:63"
+   },
+   {
+    "pattern": "/minio/v2/metrics/cluster",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:64"
+   },
+   {
+    "pattern": "/minio/v2/metrics/bucket",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:65"
+   },
+   {
+    "pattern": "/minio/v2/metrics/node",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:66"
+   },
+   {
+    "pattern": "/minio/v2/metrics/resource",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:67"
+   },
+   {
+    "pattern": "/minio/metrics/v3",
+    "port": "api",
+    "ref": "cmd/metrics-router.go:74"
+   },
+   {
+    "pattern": "/",
+    "port": "api",
+    "ref": "cmd/api-router.go (ListBuckets, GET /)"
+   },
+   {
+    "pattern": "/api/v1/admin/info",
+    "port": "console",
+    "ref": "console swagger.yml:604"
+   },
+   {
+    "pattern": "/api/v1/buckets",
+    "port": "console",
+    "ref": "console swagger.yml:114"
+   },
+   {
+    "pattern": "/api/v1/buckets/max-share-exp",
+    "port": "console",
+    "ref": "console swagger.yml:589"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/objects",
+    "port": "console",
+    "ref": "console swagger.yml:169"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/objects/download",
+    "port": "console",
+    "ref": "console swagger.yml:340"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/objects/metadata",
+    "port": "console",
+    "ref": "console swagger.yml:472"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/objects/share",
+    "port": "console",
+    "ref": "console swagger.yml:383"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/rewind/{date}",
+    "port": "console",
+    "ref": "console swagger.yml:561"
+   },
+   {
+    "pattern": "/api/v1/buckets/{bucket_name}/versioning",
+    "port": "console",
+    "ref": "console swagger.yml:519"
+   },
+   {
+    "pattern": "/api/v1/buckets/{name}",
+    "port": "console",
+    "ref": "console swagger.yml:149"
+   },
+   {
+    "pattern": "/api/v1/buckets/{name}/quota",
+    "port": "console",
+    "ref": "console swagger.yml:499"
+   },
+   {
+    "pattern": "/api/v1/download-shared-object/{url}",
+    "port": "console",
+    "ref": "console swagger.yml:640"
+   },
+   {
+    "pattern": "/api/v1/license/acknowledge",
+    "port": "console",
+    "ref": "console swagger.yml:626"
+   },
+   {
+    "pattern": "/api/v1/login",
+    "port": "console",
+    "ref": "console swagger.yml:43"
+   },
+   {
+    "pattern": "/api/v1/session",
+    "port": "console",
+    "ref": "console swagger.yml:99"
+   },
+   {
+    "pattern": "/",
+    "port": "console",
+    "ref": "console web-app (SPA goc)"
+   }
+  ],
+  "prometheus": [
+   {
+    "pattern": "/",
+    "port": null,
+    "ref": "web/web.go:474"
+   },
+   {
+    "pattern": "/graph",
+    "port": null,
+    "ref": "web/web.go:495"
+   },
+   {
+    "pattern": "/version",
+    "port": null,
+    "ref": "web/web.go:505"
+   },
+   {
+    "pattern": "/metrics",
+    "port": null,
+    "ref": "web/web.go:506"
+   },
+   {
+    "pattern": "/federate",
+    "port": null,
+    "ref": "web/web.go:508"
+   },
+   {
+    "pattern": "/-/quit",
+    "port": null,
+    "ref": "web/web.go:600"
+   },
+   {
+    "pattern": "/-/reload",
+    "port": null,
+    "ref": "web/web.go:604"
+   },
+   {
+    "pattern": "/-/healthy",
+    "port": null,
+    "ref": "web/web.go:612"
+   },
+   {
+    "pattern": "/-/ready",
+    "port": null,
+    "ref": "web/web.go:619"
+   },
+   {
+    "pattern": "/config",
+    "port": null,
+    "ref": "web/web.go:81 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/flags",
+    "port": null,
+    "ref": "web/web.go:82 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/service-discovery",
+    "port": null,
+    "ref": "web/web.go:83 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/alertmanager-discovery",
+    "port": null,
+    "ref": "web/web.go:84 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/status",
+    "port": null,
+    "ref": "web/web.go:85 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/targets",
+    "port": null,
+    "ref": "web/web.go:86 (newUIReactRouterPaths)"
+   },
+   {
+    "pattern": "/alerts",
+    "port": null,
+    "ref": "web/web.go:103 (newUIReactRouterServerPaths)"
+   },
+   {
+    "pattern": "/query",
+    "port": null,
+    "ref": "web/web.go:104 (newUIReactRouterServerPaths)"
+   },
+   {
+    "pattern": "/rules",
+    "port": null,
+    "ref": "web/web.go:105 (newUIReactRouterServerPaths)"
+   },
+   {
+    "pattern": "/tsdb-status",
+    "port": null,
+    "ref": "web/web.go:106 (newUIReactRouterServerPaths)"
+   },
+   {
+    "pattern": "/api/v1/query",
+    "port": null,
+    "ref": "web/api/v1/api.go:478"
+   },
+   {
+    "pattern": "/api/v1/query_range",
+    "port": null,
+    "ref": "web/api/v1/api.go:480"
+   },
+   {
+    "pattern": "/api/v1/query_exemplars",
+    "port": null,
+    "ref": "web/api/v1/api.go:482"
+   },
+   {
+    "pattern": "/api/v1/query_cost",
+    "port": null,
+    "ref": "web/api/v1/api.go:489"
+   },
+   {
+    "pattern": "/api/v1/query_range_cost",
+    "port": null,
+    "ref": "web/api/v1/api.go:491"
+   },
+   {
+    "pattern": "/api/v1/format_query",
+    "port": null,
+    "ref": "web/api/v1/api.go:495"
+   },
+   {
+    "pattern": "/api/v1/parse_query",
+    "port": null,
+    "ref": "web/api/v1/api.go:498"
+   },
+   {
+    "pattern": "/api/v1/labels",
+    "port": null,
+    "ref": "web/api/v1/api.go:501"
+   },
+   {
+    "pattern": "/api/v1/label/{name}/values",
+    "port": null,
+    "ref": "web/api/v1/api.go:503"
+   },
+   {
+    "pattern": "/api/v1/series",
+    "port": null,
+    "ref": "web/api/v1/api.go:505"
+   },
+   {
+    "pattern": "/api/v1/scrape_pools",
+    "port": null,
+    "ref": "web/api/v1/api.go:508"
+   },
+   {
+    "pattern": "/api/v1/scrape_pools/config",
+    "port": null,
+    "ref": "web/api/v1/api.go:509"
+   },
+   {
+    "pattern": "/api/v1/targets",
+    "port": null,
+    "ref": "web/api/v1/api.go:510"
+   },
+   {
+    "pattern": "/api/v1/targets/metadata",
+    "port": null,
+    "ref": "web/api/v1/api.go:511"
+   },
+   {
+    "pattern": "/api/v1/targets/relabel_steps",
+    "port": null,
+    "ref": "web/api/v1/api.go:512"
+   },
+   {
+    "pattern": "/api/v1/alertmanagers",
+    "port": null,
+    "ref": "web/api/v1/api.go:513"
+   },
+   {
+    "pattern": "/api/v1/metadata",
+    "port": null,
+    "ref": "web/api/v1/api.go:515"
+   },
+   {
+    "pattern": "/api/v1/status/config",
+    "port": null,
+    "ref": "web/api/v1/api.go:517"
+   },
+   {
+    "pattern": "/api/v1/status/runtimeinfo",
+    "port": null,
+    "ref": "web/api/v1/api.go:518"
+   },
+   {
+    "pattern": "/api/v1/status/buildinfo",
+    "port": null,
+    "ref": "web/api/v1/api.go:519"
+   },
+   {
+    "pattern": "/api/v1/status/flags",
+    "port": null,
+    "ref": "web/api/v1/api.go:520"
+   },
+   {
+    "pattern": "/api/v1/status/tsdb",
+    "port": null,
+    "ref": "web/api/v1/api.go:521"
+   },
+   {
+    "pattern": "/api/v1/status/tsdb/blocks",
+    "port": null,
+    "ref": "web/api/v1/api.go:522"
+   },
+   {
+    "pattern": "/api/v1/status/self_metrics",
+    "port": null,
+    "ref": "web/api/v1/api.go:523"
+   },
+   {
+    "pattern": "/api/v1/features",
+    "port": null,
+    "ref": "web/api/v1/api.go:524"
+   },
+   {
+    "pattern": "/api/v1/status/walreplay",
+    "port": null,
+    "ref": "web/api/v1/api.go:525"
+   },
+   {
+    "pattern": "/api/v1/notifications",
+    "port": null,
+    "ref": "web/api/v1/api.go:526"
+   },
+   {
+    "pattern": "/api/v1/notifications/live",
+    "port": null,
+    "ref": "web/api/v1/api.go:527"
+   },
+   {
+    "pattern": "/api/v1/search/metric_names",
+    "port": null,
+    "ref": "web/api/v1/api.go:533"
+   },
+   {
+    "pattern": "/api/v1/search/label_names",
+    "port": null,
+    "ref": "web/api/v1/api.go:535"
+   },
+   {
+    "pattern": "/api/v1/search/label_values",
+    "port": null,
+    "ref": "web/api/v1/api.go:537"
+   },
+   {
+    "pattern": "/api/v1/alerts",
+    "port": null,
+    "ref": "web/api/v1/api.go:540"
+   },
+   {
+    "pattern": "/api/v1/rules",
+    "port": null,
+    "ref": "web/api/v1/api.go:541"
+   },
+   {
+    "pattern": "/api/v1/openapi.yaml",
+    "port": null,
+    "ref": "web/api/v1/api.go:553"
+   }
+  ],
+  "traefik": [
+   {
+    "pattern": "/api/rawdata",
+    "port": null,
+    "ref": "pkg/api/handler.go:103"
+   },
+   {
+    "pattern": "/api/overview",
+    "port": null,
+    "ref": "pkg/api/handler.go:106"
+   },
+   {
+    "pattern": "/api/support-dump",
+    "port": null,
+    "ref": "pkg/api/handler.go:108"
+   },
+   {
+    "pattern": "/api/entrypoints",
+    "port": null,
+    "ref": "pkg/api/handler.go:110"
+   },
+   {
+    "pattern": "/api/entrypoints/{entryPointID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:111"
+   },
+   {
+    "pattern": "/api/http/routers",
+    "port": null,
+    "ref": "pkg/api/handler.go:113"
+   },
+   {
+    "pattern": "/api/http/routers/{routerID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:114"
+   },
+   {
+    "pattern": "/api/http/services",
+    "port": null,
+    "ref": "pkg/api/handler.go:115"
+   },
+   {
+    "pattern": "/api/http/services/{serviceID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:116"
+   },
+   {
+    "pattern": "/api/http/middlewares",
+    "port": null,
+    "ref": "pkg/api/handler.go:117"
+   },
+   {
+    "pattern": "/api/http/middlewares/{middlewareID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:118"
+   },
+   {
+    "pattern": "/api/tcp/routers",
+    "port": null,
+    "ref": "pkg/api/handler.go:120"
+   },
+   {
+    "pattern": "/api/tcp/routers/{routerID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:121"
+   },
+   {
+    "pattern": "/api/tcp/services",
+    "port": null,
+    "ref": "pkg/api/handler.go:122"
+   },
+   {
+    "pattern": "/api/tcp/services/{serviceID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:123"
+   },
+   {
+    "pattern": "/api/tcp/middlewares",
+    "port": null,
+    "ref": "pkg/api/handler.go:124"
+   },
+   {
+    "pattern": "/api/tcp/middlewares/{middlewareID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:125"
+   },
+   {
+    "pattern": "/api/udp/routers",
+    "port": null,
+    "ref": "pkg/api/handler.go:127"
+   },
+   {
+    "pattern": "/api/udp/routers/{routerID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:128"
+   },
+   {
+    "pattern": "/api/udp/services",
+    "port": null,
+    "ref": "pkg/api/handler.go:129"
+   },
+   {
+    "pattern": "/api/udp/services/{serviceID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:130"
+   },
+   {
+    "pattern": "/api/certificates",
+    "port": null,
+    "ref": "pkg/api/handler.go:132"
+   },
+   {
+    "pattern": "/api/certificates/{certificateID}",
+    "port": null,
+    "ref": "pkg/api/handler.go:133"
+   },
+   {
+    "pattern": "/dashboard/",
+    "port": null,
+    "ref": "pkg/api/dashboard/dashboard.go:77"
+   }
+  ]
+ },
+ "pins": {
+  "minio": {
+   "archive": null,
+   "image_version": "RELEASE.2025-10-15T17-29-55Z",
+   "revision": "9e49d5e7a648f00e26f2246f4dc28e6b07f8c84a",
+   "url": "git clone (scripts/build_apps.py, SHA da kiem)"
+  },
+  "minio-console": {
+   "archive": "minio-console.zip",
+   "go_sum_h1": "h1:jOW1ggtITn8sreTzUjcdYE/ZffxeVmWstXNlBLOE6j4=",
+   "module": "github.com/minio/console v1.7.7-0.20250905210349-2017f33b26e1",
+   "sha256": "bf83d208e34239c92c2839b92afd9bcc4b607945786ddb4a2d2319be6139790b",
+   "url": "https://proxy.golang.org/github.com/minio/console/@v/v1.7.7-0.20250905210349-2017f33b26e1.zip"
+  },
+  "prometheus": {
+   "archive": "prometheus.tar.gz",
+   "image_version": "3.16.0",
+   "revision": "e2e28adeee2c5883d000fc82aca6008cfbf7e96d",
+   "sha256": "5691de55569c79ac40b5ddef0336cfd13f8b50ae85e541f401af16be45b9a270",
+   "url": "https://codeload.github.com/prometheus/prometheus/tar.gz/e2e28adeee2c5883d000fc82aca6008cfbf7e96d"
+  },
+  "traefik": {
+   "archive": "traefik.tar.gz",
+   "image_version": "3.8.1",
+   "revision": "v3.8.1",
+   "sha256": "ae8a509818dccf1ba2beadbb2d794bc2686dc942890a152bd019b771961938d6",
+   "url": "https://codeload.github.com/traefik/traefik/tar.gz/v3.8.1"
+  }
+ },
+ "schema": "range-v2/gt3-sources/1"
+}

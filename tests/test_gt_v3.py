@@ -162,3 +162,13 @@ def test_param_map_rows_have_source_and_min_pk_sql():
             assert re.search(r"ORDER BY \S+ LIMIT 1$", r["sql"]) and r["db"] in ("juice_sqlite", "ghost_mysql", "wp_mariadb")
         for q in v.get("query_vars", []):
             assert re.search(r"ORDER BY \S+ LIMIT 1$", q["sql"])
+
+
+def test_v3_sources_pinned_and_referenced():
+    import json
+    d = json.load(open(os.path.join(ROOT, "range", "catalog", "gt", "v3_sources.json"), encoding="utf-8"))
+    assert d["pins"]["minio-console"]["go_sum_h1"].startswith("h1:")
+    assert all(len(d["pins"][k]["sha256"]) == 64 for k in ("prometheus", "traefik", "minio-console"))
+    for app, items in d["apps"].items():
+        assert items and all(x["pattern"].startswith("/") and "*" not in x["pattern"] and re.search(r":\d+|\(|\[", x["ref"])
+                             for x in items), app
