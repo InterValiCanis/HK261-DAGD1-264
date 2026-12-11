@@ -90,7 +90,7 @@ def test_queue_resumes_interrupted_job(tmp_path):
 def test_queue_stops_on_low_resources(tmp_path, probe, why):
     msgs, calls = [], []
     rc = RQ.run_queue(_q(1), str(tmp_path / "st.json"), runner=lambda j, lp: calls.append(1) or 0, probe=probe,
-                      commit=C, machine="azure", log=msgs.append)
+                      commit=C, machine="azure", log=msgs.append, sleep=lambda s: None)   # cho 10 phut (gia)
     assert rc == 3 and not calls and why in msgs[-1]
 
 
@@ -295,3 +295,20 @@ def test_export_uses_rerun_dir_for_archived_variant(tmp_path):
     assert ER.variant_source(str(exp), "t04-s2", "2026-12-11T01:00:00") == str(exp / "t04-s2")
     with pytest.raises(ValueError):
         ER.variant_source(str(exp), "t04-s1", "2026-12-11T05:00:00")      # khong co rerun sau khi job bat dau
+
+
+def test_ram_gate_waits_then_passes_or_stops(tmp_path):
+    q = {"round": "r", "machine": "may-nha", "commit": "c" * 40, "jobs": [{"id": "t03-s2/lib", "argv": ["x"]}]}
+    ram = iter([2.6, 2.7, 3.97])                               # RAM giai phong dan sau khi lab truoc ha
+    slept, ran = [], []
+    rc = RQ.run_queue(q, str(tmp_path / "r" / "may-nha.state.json"), runner=lambda j, lp: ran.append(j["id"]) or 0,
+                      probe={"disk": lambda: 100, "ram": lambda: next(ram)}, commit="c" * 40, machine="may-nha",
+                      log=lambda *a: None, sleep=slept.append)
+    assert rc == 0 and ran == ["t03-s2/lib"] and slept == [RQ.GATE_POLL_S] * 2
+    st = json.load(open(tmp_path / "r" / "may-nha.state.json", encoding="utf-8"))
+    assert st["events"][0]["event"] == "gate_wait" and st["events"][0]["passed"] is True
+    slept2 = []
+    rc = RQ.run_queue(dict(q, jobs=[{"id": "t03-s3/lib", "argv": ["x"]}]), str(tmp_path / "r2" / "may-nha.state.json"),
+                      runner=lambda j, lp: 0, probe={"disk": lambda: 100, "ram": lambda: 2.0}, commit="c" * 40,
+                      machine="may-nha", log=lambda *a: None, sleep=slept2.append)
+    assert rc == 3 and sum(slept2) == RQ.GATE_WAIT_S == 600 and RQ.GATE_POLL_S == 30   # het 10 phut -> dung ma 3

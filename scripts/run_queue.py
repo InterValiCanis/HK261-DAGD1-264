@@ -8,7 +8,8 @@ Trang thai: exports/queue/<round>/<may>.state.json (ghi nguyen tu sau MOI buoc).
   running  -> bi ngat giua chung (Ctrl-C, mat dien) -> chay LAI tu dau (p4_run tu don lab cu khi khoi dong);
   failed   -> DUNG, khong tu lap; chay lai chi khi --retry-failed (sau khi da sua offline).
 Chot truoc MOI job: commit HEAD == commit cua hang doi; ten may khop; dia trong (hostenv) >= MIN_DISK_GB;
-RAM kha dung >= MIN_RAM_GB. Khong dat -> DUNG (ma 3/4), khong cho.
+RAM kha dung >= MIN_RAM_GB. Tai nguyen khong dat -> CHO toi da GATE_WAIT_S (kiem moi GATE_POLL_S) roi DUNG ma 3;
+sai commit/may -> DUNG ma 4 ngay.
 Ma thoat: 0 xong het; 1 job loi (fail-fast); 3 tai nguyen thap; 4 sai commit/may.
 """
 import json, os, subprocess, sys, time
@@ -21,6 +22,8 @@ from reconf.lib import hostenv as HE, storage as ST  # noqa: E402
 
 MIN_DISK_GB = 6
 MIN_RAM_GB = 3.0
+GATE_WAIT_S = 600       # chot tai nguyen: CHO toi da 10 phut (RAM/dia vua giai phong sau khi lab truoc ha) roi moi dung ma 3
+GATE_POLL_S = 30
 QDIR = os.path.join(ROOT, "exports", "queue")
 
 
@@ -92,6 +95,20 @@ def gates(probe=None):
     return 0, ""
 
 
+def wait_gates(probe=None, sleep=time.sleep, max_wait=GATE_WAIT_S, poll=GATE_POLL_S, on_wait=None):
+    """Kiem chot tai nguyen; khong dat -> cho tung `poll` giay, toi da `max_wait` giay. -> (ma, ly do, giay da cho).
+    Van hanh, KHONG doi tieu chi run: het thoi gian van dung ma 3 nhu truoc."""
+    waited = 0
+    while True:
+        code, why = gates(probe)
+        if not code or waited >= max_wait:
+            return code, why, waited
+        if on_wait:
+            on_wait(why, waited)
+        sleep(poll)
+        waited += poll
+
+
 def run_job(job, log_path):
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as fh:
@@ -100,7 +117,8 @@ def run_job(job, log_path):
         return subprocess.run([sys.executable, *job["argv"]], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT).returncode
 
 
-def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, retry_failed=False, log=print):
+def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, retry_failed=False, log=print,
+              sleep=time.sleep):
     if (commit or head()) != q["commit"]:
         log(f"DUNG: HEAD {commit or head()} != commit hang doi {q['commit']}")
         return 4
@@ -125,7 +143,11 @@ def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, r
             return 1
         if js["status"] == "running":
             st["events"].append({"t": now(), "job": job["id"], "event": "resume_after_interrupt"})
-        code, why = gates(probe)
+        code, why, waited = wait_gates(probe, sleep, on_wait=lambda w, t: log(f"cho tai nguyen ({t} s): {w}"))
+        if waited:
+            st["events"].append({"t": now(), "job": job["id"], "event": "gate_wait", "waited_s": waited,
+                                 "passed": not code, "why": why})
+            save()
         if code:
             st["events"].append({"t": now(), "job": job["id"], "event": "gate", "why": why})
             save()
