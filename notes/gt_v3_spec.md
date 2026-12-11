@@ -83,3 +83,17 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
   - (§2.3, MinIO) Ở chế độ build gt3 bật log audit/trace của CHÍNH MinIO (mỗi lệnh API + status) làm log phía máy chủ;
     build thường không đổi (test). Không bật được → mục MinIO = trung tính, ghi lý do.
   - (§2.1 S, Grafana) Thêm route giao diện từ mã nguồn Grafana đúng tag ghim (nơi đăng ký route), ghi hash nguồn như G4.
+
+- 11/12/2026 (SV duyệt trong chat ~21:08, "Duyệt tất cả"; CHƯA xem recall v3 — 21c chỉ dựng GT, chưa chấm).
+  Lý do: thử t01-s1 bản 7469006 (RESULT 21c giữa chừng): route UI Grafana trả 302 → /login nhưng log router Grafana
+  không có Location; §3 chưa nói nguồn "được đánh dấu"; metrics_unauth và luật header chưa suy được.
+  - A (§2.3, Grafana): auth_only suy từ MIDDLEWARE XÁC THỰC gắn với route trong `pkg/api/api.go` đúng tag ghim
+    (vd reqSignedIn, reqGrafanaAdmin, reqOrgAdmin, authorize…; như đọc middleware Express). Location oracle thấy (3xx →
+    /login) CHỈ để kiểm chéo: báo tỉ lệ khớp hai cách, liệt kê mục lệch.
+  - B (§3): "được tài liệu/mã của app đánh dấu" = route_tag của manifest catalog A′ CHỈ khi tag có nguồn tài liệu (src);
+    tag không nguồn → không dùng; luật tương ứng "chưa áp dụng được" cho route đó.
+  - C (§3, metrics_unauth): route metrics (route_tag có nguồn) là GT chính (không xác thực) → exposure; không cần thân.
+  - D (§3, version_disclosure theo header): BẢNG MẶC ĐỊNH theo server/framework ở phiên bản ghim (nginx server_tokens,
+    Express X-Powered-By, PHP expose_php, Caddy/Traefik/…); mỗi dòng có nguồn tài liệu chính thức + cấu hình thực của
+    range; bảng commit TRƯỚC khi dùng.
+  - E (§2.3, MinIO console): không có log máy chủ → mục = TRUNG TÍNH, ghi lý do (theo quyết định 21c mục 2).
