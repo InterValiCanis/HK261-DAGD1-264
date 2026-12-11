@@ -323,9 +323,8 @@ class Lab:
                 fh.write(f"{sorted(v['ips'])[0]} {n}\n")
         cmd = ["docker", "run", "--rm", "--network", "container:" + ATTACKER, "-v", tdir + ":/templates:ro",
                "-v", hosts + ":/etc/hosts:ro", NUCLEI_IMAGE, "-u", spec["url"], "-t", "/templates/", "-dr", "-ni",
-               "-retries", "0", "-duc", "-jsonl", "-silent", "-nc", "-timeout", "5", "-no-mhe",
-               "-rl", str(L.nuclei_rl(spec.get("rate", L.RATE_LIMIT))), "-c", "1", "-bs", "1",
-               "-pc", "1"]   # ROE vong 2: -rl 19 (2 cum + DNS <= 40/s), payload tuan tu (tat dinh giua may)
+               "-duc", "-jsonl", "-silent", "-nc", "-no-mhe"] + \
+            [x for k_, v_ in L.nuclei_flags(spec.get("rate", L.RATE_LIMIT)).items() for x in ("-" + k_, str(v_))]   # ROE vong 2: -rl 19 (2 cum + DNS <= 40/s), payload tuan tu (tat dinh giua may)
         NG.assert_nuclei_safe(cmd)
         t0 = time.monotonic()
         r = sh(cmd, check=False, timeout=1800)
@@ -429,7 +428,7 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
                 act = Action(name=a, adapter="lib", target=scope_target(a, t, m), params=p)
                 d = gw.authorize(act)
                 if not d.allow:
-                    state.done.add((a, t))
+                    L.mark_done(state, a, t)
                     log.append({"i": len(log), "action": a, "num": L.NUM[a], "target": t, "decision": d.reason,
                                 "c_max": L.c_max(p), "spent_before": gw.spent["requests"]})
                     _audit(log[-1])
@@ -672,7 +671,7 @@ def execute(lab, state, a, t, p, gw, i):
         state.observed = None
     apply_s = round(time.monotonic() - t_ap, 4)
     prefix = run_prefix_step(lab, pl, out, a, i, meas)
-    state.done.add((a, t))
+    state.done.add((a, t))                                # sau apply: js_pending do apply dat duoc GIU (chunk moi)
     actual = 1 if a in L.PASSIVE else meas["units"]       # thu dong: 1 request toi nguon thu dong (0 phia muc tieu)
     gw.charge({"requests": actual})
     new = sorted(set(state.facts) - before)

@@ -75,3 +75,24 @@ nhóm (b), (c) và file tĩnh trung tính. Bộ chấm: `verified_unlisted` và 
   vòng 1 (7 run: nuclei_tech 54 994, nuclei_exposure_info 32 766 đơn vị) ≈ +2 424 s tổng (≈ +40 phút / 7 run,
   ≈ +5,8 phút/run). Bằng chứng t02-s1: `exports/p4/diag/t02s1_invalid_rate.md`. Code chuẩn bị ở nhánh `round2-prep`
   (KHÔNG áp dụng vào range-v2 trước khi bắt đầu vòng 2).
+
+## Vòng mở rộng 2 (CUỐI CÙNG) — TASK 22, nhánh `round2-prep` (chưa áp dụng vào range-v2, chưa chạy lab)
+Không thêm wordlist; mọi kỹ thuật là regex/luật chung (kiểu LinkFinder/jsluice); test `tests/test_round2_js.py` cấm hằng
+chuỗi route của ứng dụng trong mã mới. Nhãn trượt nhắm tới theo `exports/p4/round1/r2_diagnosis.md` (TASK 19).
+1. `js_link_extract` nhận route đứng sau `}` (template literal) và trước `${`. Nhắm: `js_template` (34). c_max không đổi.
+2. Ghép tiền tố + đoạn: tiền tố rút từ phép gán trong chính file JS (tên biến chứa prefix/base/api/host/root/url/endpoint,
+   giá trị bắt đầu `/`), lấy phép gán GẦN NHẤT trước vị trí dùng; ghép với `X + "/..."` và `${X}/...`. ≤ JS_COMBO_MAX = 200
+   tổ hợp/file. Nhắm: `js_concat` (133). Chỉ là ỨNG VIÊN: được kiểm bằng crawl (c_max của crawl), js_link_extract không
+   gửi thêm request. Hạn chế đã biết: tiền tố gán qua IIFE/biến toàn cục từ HTML (Traefik `window.APIUrl`) không bắt được.
+3. Đường dẫn tương đối không `/` đầu (hoặc `./`) đuôi .json/.yaml/.yml → ứng viên gốc origin. Nhắm: `js_relative` (20).
+4. Chunk JS import tương đối (`./x.js`, `../x.mjs`) được tải ở một lượt js_link_extract thêm cho origin (chỉ khi lượt
+   trước sinh chunk MỚI); tổng file/origin ≤ JS_MAX + JS_CHUNK_MAX = 100 + 100. c_max mỗi lượt vẫn = JS_MAX. Nhắm:
+   `lazy_chunk` (8).
+5. Route tham số `${base}/${id}...` / `base + "/" + id`: 1 thể hiện/mẫu, id = khoá `id` của phần tử đầu trong phản hồi
+   JSON dạng danh sách đã quan sát ở `base` (hoặc `{"data": [...]}`), không có thì `1`. ≤ JS_PARAM_MAX = 50 mẫu/file.
+   Nhắm: `js_param_route` (55). Kiểm bằng crawl như mục 2.
+6. DAG MinIO: KHÔNG có lỗi DAG (mọi cổng mở đã http_probe theo IP và theo tên đã biết). M3 đến từ origin GT dưới tên
+   miền chưa phát hiện (miss domain_dns). Không sửa — cần quyết định (xem RESULT 22).
+7. Nuclei `-rl 19 -pc 1 -c 1 -bs 1 -retries 0 -timeout 5` (một nguồn `L.nuclei_flags`, runner dựng lệnh từ đó).
+8. `library_config` băm thêm `nuclei_run` (cờ chạy Nuclei) và `js_v2` (các trần mới + sha256 đoạn mã trích JS của
+   worker). Ngưỡng kiểm (R+1) vẫn KHÔNG nằm trong băm. Test: đổi -rl/-pc → hash đổi.

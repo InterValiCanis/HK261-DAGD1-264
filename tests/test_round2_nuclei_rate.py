@@ -31,4 +31,6 @@ def test_no_2r_exception():
 
 def test_runner_nuclei_command_flags():
     src = open(os.path.join(ROOT, "src", "reconf", "lib", "runner.py"), encoding="utf-8").read()
-    assert '"-rl", str(L.nuclei_rl(' in src and '"-pc", "1"' in src
+    assert "L.nuclei_flags(" in src                      # lenh Nuclei dung CHUNG bo co da bam vao library_config
+    f = L.nuclei_flags()
+    assert f["rl"] == 19 and f["pc"] == 1 and f["c"] == 1 and f["bs"] == 1

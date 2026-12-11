@@ -77,6 +77,7 @@ ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "p
 CD_LIST = {"cd_generic": "cd_generic", "cd_api": "cd_api", "cd_admin": "cd_admin", "cd_backup_config": "cd_backup_config"}
 CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100), "crawl_deep_large": (5, 500)}
 JS_MAX = 100                            # vong 1: 30 -> 100 file JS / origin
+JS_CHUNK_MAX = 100                      # vong 2: them toi da 100 chunk JS import tuong doi / origin (ngoai JS_MAX ban dau)
 # dirlist_expand: GET moi muc cua trang liet ke (<= max_entries / thu muc), de quy <= max_depth cap
 # (cap 1 = muc cua thu muc da biet, cap 2 = muc cua thu muc con la trang liet ke, toi da max_subdirs thu muc con).
 DIRLIST = {"max_dirs": 10, "max_entries": 200, "max_depth": 2, "max_subdirs": 10}
@@ -110,6 +111,29 @@ def step_cost(action):
 NUCLEI_DNS_MAX = 2
 
 
+# tham so chay Nuclei (runner dung DUNG ham nay; vao library_config). -rl tinh tu toc do cua lan goi.
+NUCLEI_FIXED = {"c": 1, "bs": 1, "pc": 1, "retries": 0, "timeout": 5}
+JS_COMBO_MAX, JS_PARAM_MAX = 200, 50     # = scripts/attack_worker.JS_COMBO_MAX / JS_PARAM_MAX (test dong nhat)
+
+
+def nuclei_flags(rate=None):
+    return {"rl": nuclei_rl(rate), **NUCLEI_FIXED}
+
+
+def _js_extract_sha256():
+    """Bam ma nguon bo trich JS cua worker (regex + js_extract) - doi cach trich -> library_config doi."""
+    p = os.path.join(os.path.dirname(__file__), "..", "..", "..", "scripts", "attack_worker.py")
+    try:
+        src = open(p, encoding="utf-8").read().replace("\r\n", "\n")
+    except OSError:
+        return None
+    a, b = src.find("# ---- trich duong dan tu JS"), src.find("def do_js(")
+    return hashlib.sha256(src[a:b].encode()).hexdigest() if a >= 0 and b > a else None
+
+
+JS_EXTRACT_SHA256 = _js_extract_sha256()
+
+
 def nuclei_rl(rate=None):
     r = int(rate if rate is not None else RATE_LIMIT)
     return (r - NUCLEI_DNS_MAX) // 2
@@ -133,7 +157,11 @@ def library_config():
             "slash": {"probes": SLASH_PROBES, "actions": sorted(SLASH_ACTIONS)},
             "step_cost": {a: step_cost(a) for a in ORDER if step_cost(a)},
             "rate_limit": RATE_LIMIT, "wordlists": {k: v["sha256"] for k, v in sorted(wl.items())},
-            "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())}}
+            "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())},
+            # vong 2 (TASK 22 muc 8): tham so CHAY Nuclei + trich JS vong 2 vao bam (doi -rl/-pc/... -> hash doi)
+            "nuclei_run": nuclei_flags(),
+            "js_v2": {"chunk_max": JS_CHUNK_MAX, "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
+                      "extract_sha256": JS_EXTRACT_SHA256}}
 
 
 def library_config_sha256():
@@ -188,6 +216,9 @@ class State:
         self.slash_done = set()
         self.cands = {}                 # okey -> set(path) ung vien chua kiem
         self.js = {}                    # okey -> set(path)
+        self.js_seen = {}               # okey -> set(path) da xep hang (vong 2: chunk import khong lap / gioi han)
+        self.json_ids = {}              # (okey, path) -> id dau tien trong phan hoi JSON dang danh sach (vong 2)
+        self.js_pending = set()         # okey co chunk JS MOI (sau lan js_link_extract truoc) -> duoc chay them 1 luot
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
         self.seen = {}                  # (okey, path) -> nhan
         self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
@@ -298,7 +329,16 @@ def targets(state, action):
         out = [k for k in state.live_origins() if tech_list_for(state, k)]
     elif GROUP[action] in ("http", "crawl", "cd", "nuclei"):
         out = state.live_origins()
+    if action == "js_link_extract":                  # vong 2: chunk moi them sau lan chay truoc -> them 1 luot / dot chunk
+        return [t for t in out if (action, t) not in state.done or t in state.js_pending]
     return [t for t in out if (action, t) not in state.done]
+
+
+def mark_done(state, action, target):
+    """(action, target) da chay HOAC bi tu choi -> khong de xuat lai (tru khi apply sinh viec moi, vd chunk JS)."""
+    state.done.add((action, target))
+    if action == "js_link_extract":
+        state.js_pending.discard(target)
 
 
 # San pham da nhan dien -> ngon ngu/nen tang (kien thuc cong khai ve san pham, KHONG doc GT): cho phep
@@ -468,6 +508,30 @@ def exposures_of(path, resp):
 
 
 # ---------------------------------------------------------------- ghi nhan phan hoi HTTP (CHI qua classify)
+def note_json_id(state, k, path, resp):
+    """Vong 2 (TASK 22 muc 5): phan hoi JSON dang danh sach doi tuong co khoa 'id' (hoac {"data": [...]}) -> ghi id
+    dau tien cho (origin, duong dan) - dung de tao 1 the hien cho route tham so cung goc."""
+    key = (k, path.split("?")[0].rstrip("/"))
+    if (resp or {}).get("status") != 200 or key in state.json_ids:
+        return
+    txt = (resp.get("body_head") or "").strip()
+    if not txt or txt[0] not in "[{":
+        return
+    try:
+        doc = json.loads(txt)
+    except ValueError:
+        return
+    if isinstance(doc, dict):
+        doc = doc.get("data")
+    if isinstance(doc, list) and doc and isinstance(doc[0], dict) and isinstance(doc[0].get("id"), (int, str)):
+        state.json_ids[key] = str(doc[0]["id"])
+
+
+def param_instance(state, k, base, suffix):
+    """Route tham so `goc/{id}duoi` -> DUNG 1 the hien: id tu phan hoi danh sach da quan sat cua goc, khong co thi '1'."""
+    return f"{base}/{state.json_ids.get((k, base), '1')}{suffix}"
+
+
 def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     """Phan hoi cua mot request toi origin k -> nhan (Q1) -> fact. Tra Label."""
     scheme, host, port = split_okey(k)
@@ -851,6 +915,7 @@ def _plan(state, action, target, p, env):
             for pg in res["pages"]:
                 record_http(state, action, k, pg["path"], pg["resp"])
                 state.cands.get(k, set()).discard(pg["path"])
+                note_json_id(state, k, pg["path"], pg["resp"])
             for j in res["js"]:
                 state.js.setdefault(k, set()).add(j)
             for u in res["ext"]:
@@ -863,11 +928,18 @@ def _plan(state, action, target, p, env):
                            "connect": ip}}
 
         def apply(res):
+            seen = state.js_seen.setdefault(k, set())
+            state.js_pending.discard(k)                     # luot nay da chay; chi dat lai neu sinh chunk MOI
             for f in res or []:
                 state.js.get(k, set()).discard(f["path"])
-                for pth in f["paths"]:
+                seen.add(f["path"])
+                for pth in list(f["paths"]) + [param_instance(state, k, b, suf) for b, suf in f.get("params") or []]:
                     if (k, pth) not in state.seen:
                         state.cands.setdefault(k, set()).add(pth)
+                for j in f.get("js") or []:          # vong 2: chunk import tuong doi, tong <= JS_CHUNK_MAX / origin
+                    if j not in seen and len(seen) + len(state.js.get(k, ())) < JS_MAX + JS_CHUNK_MAX:
+                        state.js.setdefault(k, set()).add(j)
+                        state.js_pending.add(k)
         return Plan("worker", spec, apply)
 
     if action == "dirlist_expand":

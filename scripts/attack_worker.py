@@ -6,7 +6,7 @@ Moi lan goi = MOT action nguyen tu. spec: {"kind": dns|ports|tls|http|crawl|js|p
 Worker dem don vi gui ra (1 HTTP request = 1 truy van DNS = 1 probe cong = 1 bat tay TLS = 1 don vi; KHONG retry)
 va KHONG BAO GIO gui qua 'cap' -> chi phi thuc <= c_max ngay tu phia client. HTTP KHONG theo redirect.
 """
-import json, os, random, re, socket, ssl, struct, sys, tempfile, time
+import json, os, posixpath, random, re, socket, ssl, struct, sys, tempfile, time
 from urllib.parse import urljoin, urlsplit
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -349,7 +349,70 @@ def do_crawl(spec, meter):
     return {"pages": pages, "js": sorted(js), "ext": sorted(ext)}
 
 
-_JS_PATH = re.compile(r'''["'`](/[A-Za-z0-9_\-./]{2,120})["'`?]''')
+# ---- trich duong dan tu JS (vong 2, TASK 22; ky thuat chung nhu LinkFinder/jsluice - KHONG chuoi dac thu ung dung)
+# (1) chuoi "/x" sau dau nhay HOAC sau '}' cua template literal (`${host}/rest/x`); ket thuc o nhay / '?' / '${'
+_JS_PATH = re.compile(r'''(?:["'`]|\})(/[A-Za-z0-9_\-./]{2,120})(?=["'`?]|\$\{)''')
+# (2) tien to: bien/thuoc tinh co ten kieu base/prefix/api/host/root/url/endpoint gan chuoi bat dau '/'
+#     (co the sau "<bieu thuc>+"); doan: chuoi "/x" ngay sau "<dinh danh>+" hoac "${<dinh danh>}"
+_BASE_NAME = re.compile(r"(prefix|base|api|host|root|url|endpoint)", re.I)
+_BASE_ASSIGN = re.compile(r'''([A-Za-z_$][\w$]*)\s*[=:]\s*(?:[\w$.]{1,60}\s*\+\s*)?["'`]((?:\\?/)[A-Za-z0-9_\-.\\/]{1,80})["'`]''')
+_FRAG_PLUS = re.compile(r'''([\w$.]{1,60})\s*\+\s*["'`](/[A-Za-z0-9_\-./]{1,120})["'`?]''')
+_FRAG_TPL = re.compile(r"\$\{([\w$.]{1,60})\}(/[A-Za-z0-9_\-./]{1,120})(?=[\"'`?]|\$\{)")
+# (5) route tham so: `${base}/${id}[/duoi]` hoac base+"/"+id
+_PARAM_TPL = re.compile(r"\$\{([\w$.]{1,60})\}/\$\{[\w$.]{1,60}\}((?:/[A-Za-z0-9_\-]+)*)(?=[\"'`?])")
+_PARAM_PLUS = re.compile(r'''([\w$.]{1,60})\s*\+\s*["'`]/["'`]\s*\+\s*[\w$.]{1,60}''')
+# (3) duong dan tuong doi khong '/' dau, duoi .json/.yaml/.yml
+_REL_DOC = re.compile(r'''["'`]((?:\./)?[A-Za-z0-9_\-][A-Za-z0-9_\-./]{0,118}\.(?:json|ya?ml))["'`]''')
+# (4) chunk JS import tuong doi (webpack/vite): "./x.js" / "../x.mjs"
+_REL_JS = re.compile(r'''["'`](\.{1,2}/[A-Za-z0-9_\-./]{1,160}\.m?js)["'`]''')
+JS_COMBO_MAX = 200          # to hop tien to + doan / file (ung vien; chi phi kiem nam o crawl - c_max cua crawl)
+JS_PARAM_MAX = 50           # mau tham so / file (1 the hien / mau)
+
+
+def _ok_path(m):
+    return not m.startswith("//") and not m.lower().endswith(STATIC_EXT + (".js", ".mjs"))
+
+
+def _last(ident):
+    return ident.rsplit(".", 1)[-1]
+
+
+def js_extract(body, file_path="/"):
+    """Than JS -> {"paths": [...], "params": [(goc, duoi)], "js": [chunk tuyet doi]}. Thuan, tat dinh."""
+    body = body or ""
+    paths = {m for m in _JS_PATH.findall(body) if _ok_path(m)}
+    bases = {}                                              # ten -> [(vi tri, tien to)]
+    for mo in _BASE_ASSIGN.finditer(body):
+        name, lit = mo.group(1), mo.group(2).replace("\\/", "/").rstrip("/")
+        if _BASE_NAME.search(name) and lit.startswith("/") and len(lit) > 1 and "//" not in lit:
+            bases.setdefault(name, []).append((mo.start(), lit))
+
+    def base_of(ident, pos):
+        cands = bases.get(_last(ident)) or []
+        before = [b for p, b in cands if p < pos]
+        return before[-1] if before else (cands[0][1] if cands else None)
+    combos = []
+    for rx in (_FRAG_PLUS, _FRAG_TPL):
+        for mo in rx.finditer(body):
+            b = base_of(mo.group(1), mo.start())
+            if b and _ok_path(mo.group(2)) and not mo.group(2).startswith(b + "/"):
+                combos.append(b + mo.group(2))
+    paths |= set(sorted(set(combos))[:JS_COMBO_MAX])
+    params = set()
+    for mo in _PARAM_TPL.finditer(body):
+        b = base_of(mo.group(1), mo.start())
+        if b:
+            params.add((b, mo.group(2) or ""))
+    for mo in _PARAM_PLUS.finditer(body):
+        b = base_of(mo.group(1), mo.start())
+        if b:
+            params.add((b, ""))
+    for m in _REL_DOC.findall(body):
+        if "://" not in m and "//" not in m:
+            paths.add("/" + m.lstrip("./"))
+    d = posixpath.dirname(file_path.split("?")[0]) or "/"
+    chunks = sorted({posixpath.normpath(posixpath.join(d, m)) for m in _REL_JS.findall(body)})
+    return {"paths": sorted(paths), "params": sorted(params)[:JS_PARAM_MAX], "js": chunks}
 
 
 def do_js(spec, meter):
@@ -359,10 +422,9 @@ def do_js(spec, meter):
         for path in spec["files"]:
             resp = _get(meter, {"scheme": o["scheme"], "connect": o["connect"], "port": o["port"], "path": path,
                                 "host": o["host"]}, head=DOC_CAP)
-            paths = sorted({m for m in _JS_PATH.findall(resp.get("body_head") or "")
-                            if not m.startswith("//") and not m.lower().endswith(STATIC_EXT + (".js", ".mjs"))})
+            ex = js_extract(resp.get("body_head"), path)        # nhu vong 1: moi than nhan duoc
             resp.pop("body_head", None)
-            out.append({"path": path, "resp": resp, "paths": paths})
+            out.append({"path": path, "resp": resp, "paths": ex["paths"], "params": ex["params"], "js": ex["js"]})
     except Cap:
         pass
     return out
