@@ -1,7 +1,7 @@
 """P6/EV7 (TASK 16): smoke HA TANG cho topology held-out t05, t06 + niem phong bang bam. KHONG trinh sat:
 khong p4_run, khong thu vien, khong oracle/GT recall, khong in recall.
 
-    python scripts/p6_heldout_smoke.py [--seed 1] [--slot 3]   -> exports/ev/ev7_heldout.{md,json} (chi trang thai + bam)
+    python scripts/p6_heldout_smoke.py [--seed 1] [--slot 3] [--only t06]   -> exports/ev/ev7_heldout.{md,json} (chi trang thai + bam)
 
 Moi topology (seed khoa = 1):
   - EV7 cau truc (v2.generate.ev7) tren manifest;
@@ -48,20 +48,23 @@ def main(argv):
     import canary_check as CC
     E.SMOKE_SLOT = slot
     rep = {"seed": seed, "no_recon": True, "variants": []}
-    for t in HELDOUT:
+    only = opt("--only", None)
+    for t in [x for x in HELDOUT if not only or x == only]:
         r = seal(t, seed)
         if "--no-lab" not in argv:
             s = E.smoke(t, seed)
             r["smoke"] = {k: s.get(k) for k in ("healthy", "no_default_route", "clean", "seconds", "error", "ok")}
             c = CC.run(t, seed, slot)
-            r["canary"] = {"ok": c.get("ok"), "clean": c.get("clean"), "checks": c.get("checks")}
+            r["canary"] = {"ok": c.get("ok"), "clean": c.get("clean"), "checks": c.get("checks"),
+                           "detail": {k: v for k, v in c.items() if k not in ("ok", "clean", "checks")}}
         r["ok"] = bool(r["ev7"] and (r.get("smoke") or {}).get("ok") and (r.get("canary") or {}).get("ok")
                        and (r.get("canary") or {}).get("clean"))
         rep["variants"].append(r)
         print(json.dumps({"variant": r["variant"], "ok": r["ok"]}), flush=True)
     rep["ok"] = all(v["ok"] for v in rep["variants"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    ST.write_json_atomic(OUT + ".json", rep)
+    out = OUT + (f"_{only}" if only else "")
+    ST.write_json_atomic(out + ".json", rep)
     md = ["# P6/EV7 held-out — smoke hạ tầng + niêm phong (KHÔNG trinh sát, KHÔNG recall)", "",
           "| biến thể | EV7 | khỏe | không route mặc định | dọn sạch | canary ok/sạch | manifest sha256 | GT |",
           "|---|---|---|---|---|---|---|---|"]
@@ -72,7 +75,7 @@ def main(argv):
     md += ["", f"template sha256: " + ", ".join(f"{v['variant']} `{v['template_sha256'][:16]}`" for v in rep["variants"]),
            f"catalog_heldout sha256: `{rep['variants'][0]['catalog_heldout_sha256'][:16]}`", "",
            f"Hạ tầng held-out: **{'ĐẠT' if rep['ok'] else 'KHÔNG ĐẠT'}**. GT held-out chưa dựng (thiếu manifest route)."]
-    ST.write_text_atomic(OUT + ".md", "\n".join(md) + "\n")
+    ST.write_text_atomic(out + ".md", "\n".join(md) + "\n")
     return rep
 
 
