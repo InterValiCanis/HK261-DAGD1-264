@@ -1,0 +1,2431 @@
+{
+ "n": 231,
+ "by_app_group": {
+  "grafana": {
+   "in_code_missing_in_v3": 46,
+   "static_middleware": 10
+  },
+  "juice-shop": {
+   "static_middleware": 112,
+   "in_code_missing_in_v3": 12
+  },
+  "traefik": {
+   "in_code_missing_in_v3": 1
+  },
+  "prometheus": {
+   "other": 5,
+   "in_code_missing_in_v3": 5
+  },
+  "ghost": {
+   "in_code_missing_in_v3": 10
+  },
+  "wordpress": {
+   "other": 11,
+   "static_middleware": 6,
+   "in_code_missing_in_v3": 13
+  }
+ },
+ "by_group": {
+  "in_code_missing_in_v3": 87,
+  "static_middleware": 128,
+  "other": 16
+ },
+ "rules": [
+  [
+   "juice-shop",
+   "^/$",
+   "static_middleware",
+   "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  ],
+  [
+   "juice-shop",
+   "^/(ftp|encryptionkeys|support/logs)(/.*)?$",
+   "static_middleware",
+   "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  ],
+  [
+   "juice-shop",
+   "^/(\\.well-known/)?security\\.txt$",
+   "in_code_missing_in_v3",
+   "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  ],
+  [
+   "grafana",
+   "^/public/(api-merged|openapi3)\\.json$",
+   "static_middleware",
+   "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  ],
+  [
+   "grafana",
+   "^/(robots\\.txt|healthz|livez|readyz|metrics|swagger|apis)$",
+   "in_code_missing_in_v3",
+   "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  ],
+  [
+   "grafana",
+   "^/api/",
+   "in_code_missing_in_v3",
+   "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  ],
+  [
+   "prometheus",
+   "^/debug/pprof$",
+   "in_code_missing_in_v3",
+   "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  ],
+  [
+   "prometheus",
+   "^/api/v1/label/__name__/values$",
+   "other",
+   "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  ],
+  [
+   "traefik",
+   "^/api/version$",
+   "in_code_missing_in_v3",
+   "dang ky o pkg/version/version.go:39 - sources.py chi doc pkg/api/handler.go"
+  ],
+  [
+   "ghost",
+   "^/sitemap-[a-z]+\\.xml$",
+   "in_code_missing_in_v3",
+   "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  ],
+  [
+   "ghost",
+   "^/members/api/",
+   "in_code_missing_in_v3",
+   "(CHUA kiem ma) app con members - runtime dump khong co mount/route nay"
+  ],
+  [
+   "wordpress",
+   "^/(license\\.txt|readme\\.html|wp-content(/plugins|/themes)?|wp-includes)$",
+   "static_middleware",
+   "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  ],
+  [
+   "wordpress",
+   "^/(wp-[a-z\\-]+\\.php|xmlrpc\\.php|wp-admin(/[a-z\\-]+\\.php)?)$",
+   "in_code_missing_in_v3",
+   "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  ],
+  [
+   "wordpress",
+   "^/(\\?feed=rss2|\\?rest_route=/.*)?$",
+   "other",
+   "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  ]
+ ],
+ "items": [
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/api/alertmanager/grafana/api/v2/status",
+   "route": "/api/alertmanager/grafana/api/v2/status",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/api/frontend/settings",
+   "route": "/api/frontend/settings",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/api/plugins",
+   "route": "/api/plugins",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/api/snapshots",
+   "route": "/api/snapshots",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/apis",
+   "route": "/apis",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/healthz",
+   "route": "/healthz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/metrics",
+   "route": "/metrics",
+   "a2_src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/public/api-merged.json",
+   "route": "/public/api-merged.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/public/openapi3.json",
+   "route": "/public/openapi3.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/robots.txt",
+   "route": "/robots.txt",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "grafana",
+   "value": "http://metrics.example.lab:3000/swagger",
+   "route": "/swagger",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "traefik",
+   "value": "http://10.10.0.165:8080/api/version",
+   "route": "/api/version",
+   "a2_src": "https://doc.traefik.io/traefik/operations/api/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "dang ky o pkg/version/version.go:39 - sources.py chi doc pkg/api/handler.go"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "juice-shop",
+   "value": "https://orders.example.lab/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "prometheus",
+   "value": "https://scrape.example.lab:8443/api/v1/label/__name__/values",
+   "route": "/api/v1/label/__name__/values",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "other",
+   "why": "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  },
+  {
+   "variant": "t01-s2",
+   "app": "prometheus",
+   "value": "https://scrape.example.lab:8443/debug/pprof",
+   "route": "/debug/pprof",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "ghost",
+   "value": "http://digest.example.lab:8080/sitemap-authors.xml",
+   "route": "/sitemap-authors.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "ghost",
+   "value": "http://digest.example.lab:8080/sitemap-pages.xml",
+   "route": "/sitemap-pages.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "ghost",
+   "value": "http://digest.example.lab:8080/sitemap-posts.xml",
+   "route": "/sitemap-posts.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "ghost",
+   "value": "http://digest.example.lab:8080/sitemap-tags.xml",
+   "route": "/sitemap-tags.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "wordpress",
+   "value": "https://journal.example.lab/",
+   "route": "/",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t02-s1",
+   "app": "wordpress",
+   "value": "https://journal.example.lab/?feed=rss2",
+   "route": "/?feed=rss2",
+   "a2_src": "https://developer.wordpress.org/advanced-administration/wordpress/feeds/",
+   "a2_status": 301,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "wordpress",
+   "value": "http://blog.example.lab/",
+   "route": "/",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "wordpress",
+   "value": "http://blog.example.lab/?feed=rss2",
+   "route": "/?feed=rss2",
+   "a2_src": "https://developer.wordpress.org/advanced-administration/wordpress/feeds/",
+   "a2_status": 301,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/members/api/member",
+   "route": "/members/api/member",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 204,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) app con members - runtime dump khong co mount/route nay"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/members/api/site",
+   "route": "/members/api/site",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) app con members - runtime dump khong co mount/route nay"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/sitemap-authors.xml",
+   "route": "/sitemap-authors.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/sitemap-pages.xml",
+   "route": "/sitemap-pages.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/sitemap-posts.xml",
+   "route": "/sitemap-posts.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t02-s2",
+   "app": "ghost",
+   "value": "https://digest.example.lab:8443/sitemap-tags.xml",
+   "route": "/sitemap-tags.xml",
+   "a2_src": "https://github.com/TryGhost/Ghost/tree/v6.81.2/ghost/core/core/frontend/web; https://ghost.org/docs/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "(CHUA kiem ma) sitemap do frontend Ghost phuc vu ngoai route literal cua runtime dump"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/api/alertmanager/grafana/api/v2/status",
+   "route": "/api/alertmanager/grafana/api/v2/status",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/api/frontend/settings",
+   "route": "/api/frontend/settings",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/api/plugins",
+   "route": "/api/plugins",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/api/snapshots",
+   "route": "/api/snapshots",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/apis",
+   "route": "/apis",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/healthz",
+   "route": "/healthz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/metrics",
+   "route": "/metrics",
+   "a2_src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/public/api-merged.json",
+   "route": "/public/api-merged.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/public/openapi3.json",
+   "route": "/public/openapi3.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/robots.txt",
+   "route": "/robots.txt",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "grafana",
+   "value": "http://grafana.example.lab:8080/swagger",
+   "route": "/swagger",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/encryptionkeys/premium.key",
+   "route": "/encryptionkeys/premium.key",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/coupons_2013.md.bak",
+   "route": "/ftp/coupons_2013.md.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/package-lock.json.bak",
+   "route": "/ftp/package-lock.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/package.json.bak",
+   "route": "/ftp/package.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "juice-shop",
+   "value": "https://store.example.lab/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "prometheus",
+   "value": "https://tsdb.example.lab/api/v1/label/__name__/values",
+   "route": "/api/v1/label/__name__/values",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "other",
+   "why": "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  },
+  {
+   "variant": "t03-s1",
+   "app": "prometheus",
+   "value": "https://tsdb.example.lab/debug/pprof",
+   "route": "/debug/pprof",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/encryptionkeys/premium.key",
+   "route": "/encryptionkeys/premium.key",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/coupons_2013.md.bak",
+   "route": "/ftp/coupons_2013.md.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/package-lock.json.bak",
+   "route": "/ftp/package-lock.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/package.json.bak",
+   "route": "/ftp/package.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "juice-shop",
+   "value": "http://shop.example.lab:3000/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "prometheus",
+   "value": "http://tsdb.example.lab:9090/api/v1/label/__name__/values",
+   "route": "/api/v1/label/__name__/values",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "other",
+   "why": "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "prometheus",
+   "value": "http://tsdb.example.lab:9090/debug/pprof",
+   "route": "/debug/pprof",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/alertmanager/grafana/api/v2/status",
+   "route": "/api/alertmanager/grafana/api/v2/status",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 403,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/frontend/settings",
+   "route": "/api/frontend/settings",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/plugins",
+   "route": "/api/plugins",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/apis",
+   "route": "/apis",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/healthz",
+   "route": "/healthz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/livez",
+   "route": "/livez",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/metrics",
+   "route": "/metrics",
+   "a2_src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/public/api-merged.json",
+   "route": "/public/api-merged.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/public/openapi3.json",
+   "route": "/public/openapi3.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/readyz",
+   "route": "/readyz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/robots.txt",
+   "route": "/robots.txt",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t03-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/swagger",
+   "route": "/swagger",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/encryptionkeys/premium.key",
+   "route": "/encryptionkeys/premium.key",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/coupons_2013.md.bak",
+   "route": "/ftp/coupons_2013.md.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/package-lock.json.bak",
+   "route": "/ftp/package-lock.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/package.json.bak",
+   "route": "/ftp/package.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:8000/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/",
+   "route": "/",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/?feed=rss2",
+   "route": "/?feed=rss2",
+   "a2_src": "https://developer.wordpress.org/advanced-administration/wordpress/feeds/",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/?rest_route=/",
+   "route": "/?rest_route=/",
+   "a2_src": "https://developer.wordpress.org/rest-api/key-concepts/#routes-endpoints",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/?rest_route=/wp/v2/posts",
+   "route": "/?rest_route=/wp/v2/posts",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/?rest_route=/wp/v2/users",
+   "route": "/?rest_route=/wp/v2/users",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/license.txt",
+   "route": "/license.txt",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/readme.html",
+   "route": "/readme.html",
+   "a2_src": "https://github.com/WordPress/WordPress/blob/6.9.4/readme.html",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-activate.php",
+   "route": "/wp-activate.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 302,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-admin",
+   "route": "/wp-admin",
+   "a2_src": "https://github.com/WordPress/WordPress/blob/6.9.4/wp-admin/index.php",
+   "a2_status": 302,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-admin/admin-post.php",
+   "route": "/wp-admin/admin-post.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-admin/install.php",
+   "route": "/wp-admin/install.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-admin/upgrade.php",
+   "route": "/wp-admin/upgrade.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-comments-post.php",
+   "route": "/wp-comments-post.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 405,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-content",
+   "route": "/wp-content",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-content/plugins",
+   "route": "/wp-content/plugins",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-content/themes",
+   "route": "/wp-content/themes",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-cron.php",
+   "route": "/wp-cron.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-includes",
+   "route": "/wp-includes",
+   "a2_src": "image:/etc/apache2/apache2.conf (Options Indexes) + wp-includes khong co index.php",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file/thu muc trong docroot Apache (/var/www/html) - v3 R WordPress chi REST + rewrite"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-links-opml.php",
+   "route": "/wp-links-opml.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-login.php",
+   "route": "/wp-login.php",
+   "a2_src": "https://github.com/WordPress/WordPress/blob/6.9.4/wp-login.php",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-mail.php",
+   "route": "/wp-mail.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 403,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-signup.php",
+   "route": "/wp-signup.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 302,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/wp-trackback.php",
+   "route": "/wp-trackback.php",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "wordpress",
+   "value": "http://press.example.lab/xmlrpc.php",
+   "route": "/xmlrpc.php",
+   "a2_src": "https://github.com/WordPress/WordPress/blob/6.9.4/xmlrpc.php",
+   "a2_status": 405,
+   "group": "in_code_missing_in_v3",
+   "why": "diem vao PHP la FILE trong docroot (Apache) - v3 R WordPress chi REST + rewrite, khong liet ke file PHP"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/api/alertmanager/grafana/api/v2/status",
+   "route": "/api/alertmanager/grafana/api/v2/status",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/api/frontend/settings",
+   "route": "/api/frontend/settings",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/api/plugins",
+   "route": "/api/plugins",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/api/snapshots",
+   "route": "/api/snapshots",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/apis",
+   "route": "/apis",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/healthz",
+   "route": "/healthz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/metrics",
+   "route": "/metrics",
+   "a2_src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/public/api-merged.json",
+   "route": "/public/api-merged.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/public/openapi3.json",
+   "route": "/public/openapi3.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/robots.txt",
+   "route": "/robots.txt",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "grafana",
+   "value": "https://dash.example.lab/swagger",
+   "route": "/swagger",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "prometheus",
+   "value": "https://prometheus.example.lab:8443/api/v1/label/__name__/values",
+   "route": "/api/v1/label/__name__/values",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "other",
+   "why": "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  },
+  {
+   "variant": "t04-s1",
+   "app": "prometheus",
+   "value": "https://prometheus.example.lab:8443/debug/pprof",
+   "route": "/debug/pprof",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/",
+   "route": "/",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "express.static(frontend/dist) o '/' (server.ts) - v3 R chi lay route/mount co duong dan cua router"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/.well-known/security.txt",
+   "route": "/.well-known/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/encryptionkeys/jwt.pub",
+   "route": "/encryptionkeys/jwt.pub",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/encryptionkeys/premium.key",
+   "route": "/encryptionkeys/premium.key",
+   "a2_src": "directory listing /encryptionkeys (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/acquisitions.md",
+   "route": "/ftp/acquisitions.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/announcement_encrypted.md",
+   "route": "/ftp/announcement_encrypted.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/coupons_2013.md.bak",
+   "route": "/ftp/coupons_2013.md.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/eastere.gg",
+   "route": "/ftp/eastere.gg",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/encrypt.pyc",
+   "route": "/ftp/encrypt.pyc",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/incident-support.kdbx",
+   "route": "/ftp/incident-support.kdbx",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/legal.md",
+   "route": "/ftp/legal.md",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/package-lock.json.bak",
+   "route": "/ftp/package-lock.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/package.json.bak",
+   "route": "/ftp/package.json.bak",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/quarantine",
+   "route": "/ftp/quarantine",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/quarantine/juicy_malware_macos_64.url",
+   "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "a2_src": "directory listing /ftp/quarantine (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/ftp/suspicious_errors.yml",
+   "route": "/ftp/suspicious_errors.yml",
+   "a2_src": "directory listing /ftp (oracle)",
+   "a2_status": 403,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/security.txt",
+   "route": "/security.txt",
+   "a2_src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "app.get/app.use voi MANG duong dan ['/.well-known/security.txt','/security.txt'] (build/server.js:234-235) - bo doc runtime v3 coi mang la khong literal"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/support/logs/access.log.{date}",
+   "route": "/support/logs/access.log.{date}",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "juice-shop",
+   "value": "http://orders.example.lab:3000/support/logs/audit.json",
+   "route": "/support/logs/audit.json",
+   "a2_src": "directory listing /support/logs (oracle)",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file trong thu muc do serve-index + express.static phuc vu (A' lay tu trang liet ke qua oracle); v3 R co mount, khong liet ke file"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "prometheus",
+   "value": "https://alerting.example.lab/api/v1/label/__name__/values",
+   "route": "/api/v1/label/__name__/values",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "other",
+   "why": "mau v3 /api/v1/label/{name}/values CO nhung trung tinh (tham so ngoai bang G1); A' la the hien cu the"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "prometheus",
+   "value": "https://alerting.example.lab/debug/pprof",
+   "route": "/debug/pprof",
+   "a2_src": "https://github.com/prometheus/prometheus/blob/v3.16.0/web/web.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "web.go dang ky /debug/* (wildcard) - sources.py bo mau co '*'"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "wordpress",
+   "value": "https://blog.example.lab/",
+   "route": "/",
+   "a2_src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
+   "a2_status": 200,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "wordpress",
+   "value": "https://blog.example.lab/?feed=rss2",
+   "route": "/?feed=rss2",
+   "a2_src": "https://developer.wordpress.org/advanced-administration/wordpress/feeds/",
+   "a2_status": 301,
+   "group": "other",
+   "why": "dang truy van tuong duong (?feed / ?rest_route) hoac trang chu: v3 co rewrite/REST nhung dang khac, khong khop mau"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/alertmanager/grafana/api/v2/status",
+   "route": "/api/alertmanager/grafana/api/v2/status",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/frontend/settings",
+   "route": "/api/frontend/settings",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/plugins",
+   "route": "/api/plugins",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/api/snapshots",
+   "route": "/api/snapshots",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "route trong r.Group(\"/api\") cua api.go khong co trong openapi3.json cua image - S v3 khong doc route nhom"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/apis",
+   "route": "/apis",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 401,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/healthz",
+   "route": "/healthz",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/metrics",
+   "route": "/metrics",
+   "a2_src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/public/api-merged.json",
+   "route": "/public/api-merged.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/public/openapi3.json",
+   "route": "/public/openapi3.json",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+   "a2_status": 200,
+   "group": "static_middleware",
+   "why": "file tinh duoi /public (middleware static cua Grafana) - S chi co route dang ky"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/robots.txt",
+   "route": "/robots.txt",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  },
+  {
+   "variant": "t04-s2",
+   "app": "grafana",
+   "value": "https://grafana.example.lab/swagger",
+   "route": "/swagger",
+   "a2_src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+   "a2_status": 200,
+   "group": "in_code_missing_in_v3",
+   "why": "KHONG co trong api.go (da grep); noi dang ky khac CHUA kiem - S v3 chi doc r.Get goc api.go + openapi3.json"
+  }
+ ]
+}
