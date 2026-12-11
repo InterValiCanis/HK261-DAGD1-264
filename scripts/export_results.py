@@ -2,6 +2,7 @@
 
     python scripts/export_results.py queues/round1/azure.yaml [--push] [--date 20261210] [--allow-partial]
                                      [--include-failed]   # goi run hong vao results/<may>/invalid/<v> + INVALID.json
+                                     [--replace]          # ghi de (force) nhanh ket qua cua chinh may nay
 
 Noi dung nhanh (thu muc results/<may>/):
   meta.json            may, vong, commit, library_config_sha256 (phai giong nhau giua cac run), bien the, trang thai
@@ -50,6 +51,25 @@ def variant_source(exp, v, started=None):
     return runs[-1]
 
 
+def job_status(qdir, job_id):
+    """'status' trong dong JSON cuoi cua log job (queue/logs/<job>.log) - nguon dung cho nhan run hong; variants.json
+    KHONG dung (run hong khong ghi dong moi, dong cu co the la 'ok' cua vong truoc)."""
+    if not qdir:
+        return None
+    p = os.path.join(qdir, "logs", job_id.replace("/", "__") + ".log")
+    if not os.path.exists(p):
+        return None
+    st = None
+    for ln in open(p, encoding="utf-8", errors="replace"):
+        ln = ln.strip()
+        if ln.startswith("{") and '"status"' in ln:
+            try:
+                st = json.loads(ln).get("status") or st
+            except ValueError:
+                continue
+    return st
+
+
 def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False, include_failed=False):
     """Chep ket qua vao dest/results/<may>/ ; -> meta. Thieu job done ma khong allow_partial -> ValueError."""
     m = q["machine"]
@@ -84,8 +104,7 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
                 continue
             dst = os.path.join(base, "invalid", v)
             shutil.copytree(src, dst, dirs_exist_ok=True)
-            row = [r for r in rows if f"{r['template']}-s{r['seed']}" == v]
-            label = (row[-1] if row else {}).get("status") or "failed"
+            label = job_status(qdir, j["id"]) or "failed"     # status p4_run in ra cho CHINH job nay (vd invalid_rate)
             invalid[v] = {"job": j["id"], "label": label, "rc": (state["jobs"].get(j["id"]) or {}).get("rc")}
             ST.write_json_atomic(os.path.join(dst, "INVALID.json"), invalid[v])
     if qdir and os.path.isdir(qdir):
@@ -156,8 +175,10 @@ def main(argv):
                            qdir=os.path.dirname(sp), allow_partial="--allow-partial" in argv,
                            include_failed="--include-failed" in argv))
 
+    if "--replace" in argv:                        # ghi de nhanh ket qua CUA CHINH may nay (sua goi da day)
+        subprocess.run(["git", "-C", ROOT, "branch", "-D", br], capture_output=True)
     sha = commit_branch(ROOT, br, fill, f"results({q['round']}): {q['machine']} {date} @ {q['commit'][:12]}",
-                        push="--push" in argv)
+                        push="--push" in argv, force="--replace" in argv)
     print(json.dumps({"branch": br, "sha": sha, "variants": meta.get("variants"), "partial": meta.get("partial")}))
     return 0
 
