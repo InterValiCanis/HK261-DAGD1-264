@@ -376,8 +376,10 @@ def _site_url(scheme, fqdn, port):
 
 
 def _sha(path):
+    """sha256 cua NOI DUNG LF (CRLF -> LF): hash catalog/template/manifest KHONG phu thuoc core.autocrlf (Windows CRLF
+    vs VM LF cho ra cung gia tri) - cung quy tac voi resources.sha256_lf."""
     with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def manifest_bytes(m):

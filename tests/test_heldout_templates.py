@@ -10,8 +10,9 @@ sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen")]
 from v2 import generate as gen  # noqa: E402
 
 # hash manifest dev da dung o vong 0/1 (GT, hieu chuan): them held-out KHONG duoc lam doi
-DEV_HASH10 = {("t01", 1): "ee641b7091", ("t02", 1): "c3db1d4d9d", ("t03", 1): "0159ffc47b", ("t04", 1): "b4579a50fd",
-              ("t01", 2): "4ef4d8bede", ("t02", 2): "4974c6c31c", ("t03", 2): "e849b8e6f1", ("t04", 2): "0b90b8162c"}
+DEV_HASH10 = {("t01", 1): "e824979153", ("t02", 1): "555a08350a", ("t03", 1): "59c2b5fbbc", ("t04", 1): "684a067faa",
+              ("t01", 2): "10e81be98e", ("t02", 2): "daf88154bf", ("t03", 2): "244984f507", ("t04", 2): "f621732839"}
+# (gia tri LF = VM Linux; truoc khi _sha chuan hoa LF, Windows CRLF cho hash khac: vd t01-s1 ee641b7091)
 
 
 @pytest.mark.parametrize("pair", sorted(DEV_HASH10))
