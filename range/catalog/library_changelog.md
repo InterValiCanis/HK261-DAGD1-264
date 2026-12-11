@@ -68,6 +68,10 @@ nhóm (b), (c) và file tĩnh trung tính. Bộ chấm: `verified_unlisted` và 
 ### ĐÃ LÊN LỊCH cho phiên bản thư viện kế tiếp (vòng 2 hoặc bản đóng băng)
 - `-pc 1` cho `nuclei_tech`, `nuclei_exposure_info`; sau đó chạy lại hiệu chuẩn 3 máy, yêu cầu `cost_equal` và
   `facts_equal` tuyệt đối.
-- Tránh DNS của Nuclei rơi vào cửa sổ cụm (t02-s1 vòng 1: 2 cụm 40 HTTP + 2 DNS = 82 > 81): phân giải tên trước và cho
-  Nuclei dùng hosts tĩnh (đã mount /etc/hosts nhưng Nuclei vẫn gửi 2 DNS), hoặc -rl thấp hơn. Ngưỡng 2R+1 = 81 KHÔNG đổi.
-  Bằng chứng: `exports/p4/diag/t02s1_invalid_rate.md`, `tests/test_t02s1_invalid_rate.py`.
+- (THAY mục "tránh DNS của Nuclei..." của 11d - quyết định SV 11/12 13:55, TASK 14) Nuclei `nuclei_tech`,
+  `nuclei_exposure_info` chạy `-rl 19`: cửa sổ cố định 19/s -> 2 cụm ≤ 38 + DNS ≤ 2 -> ≤ 40 trong MỌI cửa sổ trượt 1 s.
+  BỎ ngoại lệ 2R: ngưỡng kiểm tốc độ của Nuclei = R + WORKER_BURST = 41 như mọi action (không còn ngưỡng riêng 81).
+  Giữ `-pc 1` (mục trên). c_max của 2 action KHÔNG đổi (số request theo allowlist); thời lượng tăng: theo chi phí thực
+  vòng 1 (7 run: nuclei_tech 54 994, nuclei_exposure_info 32 766 đơn vị) ≈ +2 424 s tổng (≈ +40 phút / 7 run,
+  ≈ +5,8 phút/run). Bằng chứng t02-s1: `exports/p4/diag/t02s1_invalid_rate.md`. Code chuẩn bị ở nhánh `round2-prep`
+  (KHÔNG áp dụng vào range-v2 trước khi bắt đầu vòng 2).
