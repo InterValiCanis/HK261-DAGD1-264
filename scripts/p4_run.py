@@ -182,6 +182,64 @@ def rate_observed(log):
     return out
 
 
+def summarize_log(log, res, stop=None):
+    """Tom tat log mot run (thu vien hoac chinh sach): chi phi, so lan goi, kiem c_max / toc do theo action."""
+    res["stop"] = stop
+    res["rate_limit"] = L.RATE_LIMIT
+    res["library_config_sha256"] = L.library_config_sha256()
+    res["nuclei_allowlist_sha256"] = RS.nuclei_allowlist_sha256()
+    res["order"] = list(L.ORDER)
+    res["rate_observed"] = rate_observed(log)
+    ex = [e for e in log if e["decision"] == "ok"]
+    res["C_lib_actual"] = sum(e["actual"] for e in ex)
+    res["C_lib_cmax"] = sum(e["c_max"] for e in ex)
+    res["n_invocations"] = len(ex)
+    per = defaultdict(lambda: {"n": 0, "actual": 0, "c_max": 0, "max_ratio": 0.0, "violations": 0,
+                               "wall": [], "first": None})
+    for e in ex:
+        p = per[e["action"]]
+        p["n"] += 1
+        p["actual"] += e["actual"]
+        p["c_max"] += e["c_max"]
+        p["max_ratio"] = max(p["max_ratio"], e["target_units"] / e["c_max"] if e["c_max"] else 0)
+        p["violations"] += int(e["target_units"] > e["c_max"])
+        p["wall"].append(e["wall_s"])
+        nm = (e.get("rate") or {}).get("net_max_1s")
+        if nm is not None:
+            p["rate_net_max_1s"] = max(p.get("rate_net_max_1s") or 0, nm)
+            p["rate_threshold"] = L.rate_threshold(e["action"], (e.get("rate") or {}).get("limit"))
+        if p["first"] is None:
+            p["first"] = {"target": e["target"], "c_max": e["c_max"], "target_units": e["target_units"],
+                          "measure": e["measure"], "client_sent": e["client_sent"]}
+    for p in per.values():
+        w = sorted(p.pop("wall"))
+        p["wall_median_s"] = w[len(w) // 2]
+        p["wall_total_s"] = round(sum(w), 1)
+    res["per_action"] = {a: per[a] for a in L.ORDER if a in per}
+    res["not_run"] = [a for a in L.ORDER if a not in per]
+    return res
+
+
+def score_state(out, st, edir, res):
+    """Cham recall (strict / relaxed, Q3 doi xung) trang thai attacker + ghi attacker_facts/attacker_relaxed."""
+    gt = json.load(open(os.path.join(out, "gt.json"), encoding="utf-8"))
+    rel = json.load(open(os.path.join(out, "gt_relaxed.json"), encoding="utf-8"))
+    # Q3 doi xung: strict (relaxed_exists trung tinh) / relaxed (GT relaxed + fact relaxed_exists)
+    res["recall_main"], _, _ = SC.recall(gt, st.facts, relaxed_facts=st.relaxed_facts, mode="strict")
+    res["recall_relaxed"], _, _ = SC.recall(rel, st.facts, relaxed_facts=st.relaxed_facts, mode="relaxed")
+    res["relaxed_found"] = SC.relaxed_found(rel, gt, st.facts, st.relaxed_facts)
+    res["unreachable_main"] = SC.unreachable(gt, st.facts, st)
+    res["listing_truncated"] = listing_truncated_report(st)
+    res["attacker_facts"] = dict(Counter(t for t, _ in st.facts))
+    ST.write_json_atomic(os.path.join(edir, "attacker_facts.json"),
+                         [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
+                           "attrs": v["attrs"]} for k, v in sorted(st.facts.items())], indent=None)
+    ST.write_json_atomic(os.path.join(edir, "attacker_relaxed.json"),
+                         [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
+                           "attrs": v["attrs"]} for k, v in sorted(st.relaxed_facts.items())], indent=None)
+    return res
+
+
 def run_library(out, m, edir, prefix=False):
     roe = m["roe"]
     res = {}
@@ -205,54 +263,8 @@ def run_library(out, m, edir, prefix=False):
             raise RuntimeError(stop)
         res["wall_s"] = round(time.monotonic() - t0, 1)
         res["timing"] = RN.timing_summary(log, res["wall_s"])
-        res["stop"] = stop
-        res["rate_limit"] = L.RATE_LIMIT
-        res["library_config_sha256"] = L.library_config_sha256()
-        res["nuclei_allowlist_sha256"] = RS.nuclei_allowlist_sha256()
-        res["order"] = list(L.ORDER)
-        res["rate_observed"] = rate_observed(log)
-        ex = [e for e in log if e["decision"] == "ok"]
-        res["C_lib_actual"] = sum(e["actual"] for e in ex)
-        res["C_lib_cmax"] = sum(e["c_max"] for e in ex)
-        res["n_invocations"] = len(ex)
-        per = defaultdict(lambda: {"n": 0, "actual": 0, "c_max": 0, "max_ratio": 0.0, "violations": 0,
-                                   "wall": [], "first": None})
-        for e in ex:
-            p = per[e["action"]]
-            p["n"] += 1
-            p["actual"] += e["actual"]
-            p["c_max"] += e["c_max"]
-            p["max_ratio"] = max(p["max_ratio"], e["target_units"] / e["c_max"] if e["c_max"] else 0)
-            p["violations"] += int(e["target_units"] > e["c_max"])
-            p["wall"].append(e["wall_s"])
-            nm = (e.get("rate") or {}).get("net_max_1s")
-            if nm is not None:
-                p["rate_net_max_1s"] = max(p.get("rate_net_max_1s") or 0, nm)
-                p["rate_threshold"] = L.rate_threshold(e["action"], (e.get("rate") or {}).get("limit"))
-            if p["first"] is None:
-                p["first"] = {"target": e["target"], "c_max": e["c_max"], "target_units": e["target_units"],
-                              "measure": e["measure"], "client_sent": e["client_sent"]}
-        for p in per.values():
-            w = sorted(p.pop("wall"))
-            p["wall_median_s"] = w[len(w) // 2]
-            p["wall_total_s"] = round(sum(w), 1)
-        res["per_action"] = {a: per[a] for a in L.ORDER if a in per}
-        res["not_run"] = [a for a in L.ORDER if a not in per]
-        gt = json.load(open(os.path.join(out, "gt.json"), encoding="utf-8"))
-        rel = json.load(open(os.path.join(out, "gt_relaxed.json"), encoding="utf-8"))
-        # Q3 doi xung: strict (relaxed_exists trung tinh) / relaxed (GT relaxed + fact relaxed_exists)
-        res["recall_main"], _, _ = SC.recall(gt, st.facts, relaxed_facts=st.relaxed_facts, mode="strict")
-        res["recall_relaxed"], _, _ = SC.recall(rel, st.facts, relaxed_facts=st.relaxed_facts, mode="relaxed")
-        res["relaxed_found"] = SC.relaxed_found(rel, gt, st.facts, st.relaxed_facts)
-        res["unreachable_main"] = SC.unreachable(gt, st.facts, st)
-        res["listing_truncated"] = listing_truncated_report(st)
-        res["attacker_facts"] = dict(Counter(t for t, _ in st.facts))
-        ST.write_json_atomic(os.path.join(edir, "attacker_facts.json"),
-                             [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
-                               "attrs": v["attrs"]} for k, v in sorted(st.facts.items())], indent=None)
-        ST.write_json_atomic(os.path.join(edir, "attacker_relaxed.json"),
-                             [{"type": k[0], "value": k[1], "step": v["step"], "action": v["action"],
-                               "attrs": v["attrs"]} for k, v in sorted(st.relaxed_facts.items())], indent=None)
+        summarize_log(log, res, stop)
+        score_state(out, st, edir, res)
         if prefix:
             res["prefix"] = prefix_test(lab, m, log, edir)
         res["tool_containers"] = container_states([RN.ATTACKER, RN.HEALTH, RN.SINK, RN.SNIFFER])
@@ -408,20 +420,22 @@ def manifest_extra(res):
                                 for a, p in (lb.get("per_action") or {}).items()}}
 
 
-def one(tid, seed, lib=False, prefix=False, mode="full"):
+def one(tid, seed, lib=False, prefix=False, mode="full", work=None, export_dir=None):
+    """work(out, m, edir) -> dict: thay chay het thu vien bang viec khac tren CUNG lab (vd. chinh sach p7_run);
+    ket qua vao res["library"] (cung khoa tom tat -> manifest/kiem toc do nhu thu vien). export_dir: thu muc ket qua."""
     sl = SLOT
     res = {"template": tid, "seed": seed, "free_c_gb_before": PV.free_c_gb(), "slot": sl.k, "mode": mode}
     if res["free_c_gb_before"] < MIN_FREE_C_GB:
         res["status"] = f"DUNG: C: con {res['free_c_gb_before']} GB"
         return res
-    if lib:                                    # fail-fast: allowlist Nuclei phai khop hash TRUOC khi dung lab
+    if lib or work:                            # fail-fast: allowlist Nuclei phai khop hash TRUOC khi dung lab
         res["nuclei_templates"] = nuclei_preflight()
     out, m, h = gen.build(tid, seed, slot=sl, mode=mode)
     res["manifest_sha256"] = h
     res["variant"] = variant_row(m)
     res["sensors"] = gen.sensors_for(m, mode)
-    edir = sl.export_dir(EXP, f"{tid}-s{seed}")
-    arch = archived(f"{tid}-s{seed}")
+    edir = export_dir or sl.export_dir(EXP, f"{tid}-s{seed}")
+    arch = None if export_dir else archived(f"{tid}-s{seed}")
     if arch:                                   # bien the co ban luu tru: chay lai ghi thu muc RIENG, khong de ban cu
         edir = os.path.join(EXP, "reruns", f"{tid}-s{seed}_{time.strftime('%Y%m%dT%H%M%S')}")
         res["rerun_of_archive"] = os.path.relpath(arch, ROOT).replace(os.sep, "/")
@@ -459,12 +473,16 @@ def one(tid, seed, lib=False, prefix=False, mode="full"):
         for f in ("gt.json", "gt_relaxed.json", "gt_audit.jsonl"):
             shutil.copy(os.path.join(out, f), edir)
         ST.write_json_atomic(os.path.join(edir, "coverage_oracle.json"), cov)
-        if lib:
+        if work is not None:
+            r = work(out, m, edir)
+            res["library"] = r
+            ST.write_json_atomic(os.path.join(edir, "policy_result.json"), r)
+        elif lib:
             r = run_library(out, m, edir, prefix=prefix)
             res["library"] = r
             ST.write_json_atomic(os.path.join(edir, "lib_result.json"), r)
         res["status"] = "ok"
-        if lib:
+        if lib or work is not None:
             res["status"] = lib_verdict(res["library"])
     except Exception as ex:  # noqa: BLE001
         import traceback
