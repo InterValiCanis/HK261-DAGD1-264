@@ -1,0 +1,51 @@
+# t06 (HELD-OUT): Nginx + Gitea + Petstore3 + WordPress/MariaDB + Prometheus; wildcard DNS; cong thay the.
+#            Tron ung dung da thay (WordPress, Prometheus) va chua thay (Gitea, Petstore). Host TLS CO DINH: 'git'.
+#            HELD-OUT: chi smoke ha tang; KHONG trinh sat, KHONG in recall (P6).
+id: t06
+split: heldout
+domain: example.lab
+network: 10.10.0.0/16
+target_cidr: 10.10.0.0/24
+dns: {wildcard: true}
+proxy:
+  app: nginx
+  options:
+    server_tokens: {choice: ["on", "off"]}
+passive_sources: [ct, pdns]
+hosts:
+  - role: git
+    app: gitea
+    expose: proxy
+    tls: true                  # host TLS co dinh
+    options:
+      http_port: {choice: [3000, 3080]}
+      api_swagger: {choice: [true, false]}
+  - role: pets
+    app: petstore3
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+  - role: blog
+    app: wordpress
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    options:
+      post_count: {range: [3, 25]}
+      permalinks: {choice: ["plain", "/%postname%/", "/%year%/%monthnum%/%postname%/"]}
+  - role: prom
+    app: prometheus
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    options:
+      listen_address: {choice: [9090]}
+  - role: www                  # site tinh (www + apex) nhu t02 - dat EV7 >= 5 host/vhost
+    app: nginx
+    expose: proxy
+    tls: {choice: [true, false]}
+    names_by_port:
+      - {names: www, ports: [http]}
+      - {names: "@", ports: [http]}
+    options:
+      server_tokens: {choice: ["on", "off"]}

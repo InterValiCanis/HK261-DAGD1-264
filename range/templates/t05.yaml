@@ -1,0 +1,45 @@
+# t05 (HELD-OUT): Traefik + PetClinic (Spring, TLS CO DINH) + Petstore3 (OpenAPI) + Gitea + MinIO (API+console).
+#            Ho Java chua thay o dev. Bien the vi tri: Petstore / Gitea / MinIO sau proxy HAY mo thang cong thay the;
+#            TLS bat/tat o host khong co dinh. HELD-OUT: chi smoke ha tang; KHONG trinh sat, KHONG in recall (P6).
+id: t05
+split: heldout
+domain: example.lab
+network: 10.10.0.0/16
+target_cidr: 10.10.0.0/24
+dns: {wildcard: false}
+proxy:
+  app: traefik
+  options:
+    dashboard: {choice: [false, true]}
+passive_sources: [ct, pdns]
+hosts:
+  - role: clinic
+    app: petclinic
+    expose: proxy
+    tls: true                  # host TLS co dinh
+    options:
+      server_port: {choice: [8080, 9966]}
+      actuator_exposure: {choice: ["health", "health,info"]}
+  - role: pets
+    app: petstore3
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+  - role: git
+    app: gitea
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    options:
+      http_port: {choice: [3000, 3080]}
+      api_swagger: {choice: [true, false]}
+  - role: storage
+    app: minio
+    expose: {choice: [proxy, direct]}
+    tls: {choice: [true, false]}
+    listen: {choice: [default, alt]}
+    names_by_port:
+      - {names: storage, ports: [api]}
+      - {names: console, ports: [console]}
+    options:
+      console: {choice: [true]}

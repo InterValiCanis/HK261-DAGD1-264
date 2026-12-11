@@ -114,7 +114,8 @@ def app_ports(app_id, opts):
 PRIMARY = {"minio": "api"}
 NEEDS_DB = {"wordpress": "mariadb", "ghost": "mysql"}     # app -> DB nen (sidecar o range_backend)
 NAME_CAT = {"juice-shop": "shop", "wordpress": "blog", "ghost": "news", "phpmyadmin": "dbadmin", "adminer": "dbtool",
-            "grafana": "metrics", "prometheus": "prom", "nginx": "www"}
+            "grafana": "metrics", "prometheus": "prom", "nginx": "www",
+            "petclinic": "clinic", "petstore3": "pets", "gitea": "git"}       # 3 app cuoi: chi held-out (heldout_set)
 ALT_LISTEN = {"http": 8080, "https": 8443}               # proxy nghe o cong thay the (listen: alt)
 TLS_LISTEN = (443, 8443, 9443)
 MAX_DRAWS = 500
@@ -123,6 +124,15 @@ MAX_DRAWS = 500
 def dev_set():
     d = catalog()["dev_set"]
     return set(d["apps"]), {k: list(v) for k, v in d["slots"].items()}
+
+
+def allowed_apps(tpl):
+    """Template dev: CHI app DEV (chot chan). Template khai `split: heldout`: them app cua heldout_set (P6)."""
+    dev, _ = dev_set()
+    if tpl.get("split") == "heldout":
+        doc = load_yaml(os.path.join(RANGE, "catalog_heldout.yaml"))     # tach khoi catalog.yaml (hash dev khong doi)
+        return dev | set(doc["heldout_set"]["apps"])
+    return dev
 
 
 def _host_app(rng, h, used_apps, slots):
@@ -138,8 +148,12 @@ def _host_app(rng, h, used_apps, slots):
 def _resolve_once(tpl, seed, draw):
     cat = catalog()
     apps = cat["apps"]
-    dev_apps, slots = dev_set()
+    _, slots = dev_set()
+    dev_apps = allowed_apps(tpl)
     words = load_yaml(HOSTNAMES)
+    if tpl.get("split") == "heldout":           # ten app held-out: file rieng (khong doi phep rut cua bien the dev)
+        extra = load_yaml(os.path.join(HERE, "hostnames_heldout.yaml"))["names"]
+        words = {**words, "names": {**words["names"], **extra}}
     rng = random.Random(f"{tpl['id']}:{seed}" if draw == 0 else f"{tpl['id']}:{seed}:d{draw}")
     domain = tpl["domain"]
     tnet = ipaddress.ip_network(tpl["target_cidr"])
@@ -173,7 +187,8 @@ def _resolve_once(tpl, seed, draw):
     for h in tpl["hosts"]:
         app_id = _host_app(rng, h, used_apps, slots)
         if app_id not in dev_apps:
-            raise ValueError(f"{app_id} khong thuoc tap DEV")
+            raise ValueError(f"{app_id} khong thuoc tap DEV" if tpl.get("split") != "heldout"
+                             else f"{app_id} khong thuoc heldout_set")
         used_apps.add(app_id)
         opt_spec = (h.get("options_by_app") or {}).get(app_id, h.get("options"))
         opts = resolve_options(rng, apps, app_id, opt_spec)
