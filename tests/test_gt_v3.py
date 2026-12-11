@@ -106,6 +106,9 @@ def test_gt3_mode_only_attaches_readers_to_gt3_apps(tmp_path):
             sb = b["services"][name]
             img = sa["image"]
             attached = any(G.catalog()["apps"][x]["image"] == img for x in G.GT3_APPS)
+            if sa["image"] in _proxy_images():                 # Traefik/Caddy: chi khac co log (nginx: xem test duoi)
+                _assert_proxy_only_logs(sa, sb, tmp_path, t)
+                continue
             if attached:
                 assert "/gtout:mode=1777" in sb["tmpfs"] and "./gt3:/gt:ro" in sb["volumes"]
                 assert sb["environment"]["GT_OUT"] == "/gtout"
@@ -116,3 +119,34 @@ def test_gt3_mode_only_attaches_readers_to_gt3_apps(tmp_path):
 def json_dump(o):
     import json
     return json.dumps(o)
+
+
+def _proxy_images():
+    from v2 import generate as G
+    a = G.catalog()["apps"]
+    return {a[x]["image"] for x in ("traefik", "caddy")}     # nginx proxy dung chung image voi site tinh
+
+
+def _assert_proxy_only_logs(sa, sb, tmp_path, t):
+    """G5: proxy build gt3 CHI khac build thuong o cau hinh log (Traefik: giu header X-Gt-Rid)."""
+    ca, cb = list(sa.get("command") or []), list(sb.get("command") or [])
+    extra = [x for x in cb if x not in ca]
+    assert [x for x in ca if x not in cb] == [] and all(x.startswith("--accesslog.") for x in extra)
+
+
+def test_gt3_manifest_identical_and_nginx_conf_differs_only_in_log(tmp_path):
+    from v2 import generate as G
+    for t in ("t02", "t01", "t03"):
+        oa, ob = str(tmp_path / f"{t}a"), str(tmp_path / f"{t}b")
+        _, ma, ha = G.build(t, 1, out=oa, certs=False)
+        _, mb, hb = G.build(t, 1, out=ob, certs=False, gt3=True)
+        assert ha == hb and open(os.path.join(oa, "resolved_manifest.json"), "rb").read() == \
+            open(os.path.join(ob, "resolved_manifest.json"), "rb").read()
+        pa, pb = os.path.join(oa, "proxy"), os.path.join(ob, "proxy")
+        for f in sorted(os.listdir(pa)):
+            la = open(os.path.join(pa, f), encoding="utf-8").read().splitlines()
+            lb = open(os.path.join(pb, f), encoding="utf-8").read().splitlines()
+            diff = [(x, y) for x, y in zip(la, lb) if x != y]
+            assert len(la) == len(lb) and all(x.startswith("log_format") and "upstream_status" in y for x, y in diff), (t, f)
+            if ma["proxy"]["app"] == "nginx":
+                assert len(diff) == 1

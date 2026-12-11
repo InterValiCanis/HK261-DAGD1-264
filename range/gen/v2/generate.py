@@ -429,7 +429,7 @@ def _ep_name(port):
     return {80: "web", 443: "websecure"}.get(port, f"p{port}")
 
 
-def render_traefik(m, out):
+def render_traefik(m, out, gt3=False):
     routers, services, certs = {}, {}, []
     for i, (host, vh, url) in enumerate(proxy_routes(m)):
         rule = f"Host(`{vh['fqdn']}`)"
@@ -451,6 +451,8 @@ def render_traefik(m, out):
             "--global.sendanonymoususage=false", "--log.level=INFO",
             "--accesslog=true", "--accesslog.format=json", "--accesslog.filepath=/logs/access.log",
             "--accesslog.addinternals=true"]  # ghi ca request toi api@internal (dashboard :8080) - can cho do chi phi + Q6
+    if gt3:                                   # GT v3 (G5): giu header id request oracle trong access log - CHI ghi log
+        args.append("--accesslog.fields.headers.names.X-Gt-Rid=keep")
     for p in m["proxy"]["listen"]:
         args.append(f"--entrypoints.{_ep_name(p)}.address=:{p}")
     if m["proxy"]["options"].get("dashboard"):
@@ -462,11 +464,14 @@ def render_traefik(m, out):
 NGINX_LOG = ("log_format range_json escape=json '{\"time\":\"$time_iso8601\",\"client\":\"$remote_addr\","
              "\"host\":\"$host\",\"port\":\"$server_port\",\"scheme\":\"$scheme\",\"method\":\"$request_method\","
              "\"uri\":\"$request_uri\",\"status\":$status}';\naccess_log /logs/access.log range_json;")
+# GT v3 (G5, chi che do build gt3): them upstream (status + dia chi) va id request oracle - CHI ghi log
+NGINX_LOG_GT3 = NGINX_LOG.replace('"status":$status}', '"status":$status,"upstream_status":"$upstream_status",'
+                                  '"upstream_addr":"$upstream_addr","gt_rid":"$http_x_gt_rid"}')
 
 
-def render_nginx_proxy(m, out):
+def render_nginx_proxy(m, out, gt3=False):
     tokens = m["proxy"]["options"].get("server_tokens", "on")
-    lines = [f"server_tokens {tokens};", NGINX_LOG, "",
+    lines = [f"server_tokens {tokens};", NGINX_LOG_GT3 if gt3 else NGINX_LOG, "",
              "server {", "    listen 80 default_server;", "    server_name _;",
              "    root /usr/share/nginx/html;", "}"]
     if m.get("negative"):                       # doi chung am: Host la / theo IP -> CUNG noi dung voi ten duy nhat
@@ -650,7 +655,8 @@ def render_compose(m, out, sec, et_open, mode="full", gt3=False):
     vols = {}
     p = m["proxy"]
     psvc = base(p["container"], p["image"], "front", p["ip"], p["backend_ip"])
-    psvc.update({"traefik": render_traefik, "nginx": render_nginx_proxy, "caddy": render_caddy}[p["app"]](m, out))
+    psvc.update(render_nginx_proxy(m, out, gt3=gt3) if p["app"] == "nginx" else
+                render_traefik(m, out, gt3=gt3) if p["app"] == "traefik" else render_caddy(m, out))
     os.makedirs(os.path.join(out, "logs", "proxy"), exist_ok=True)
     svcs[p["container"]] = psvc
     for h in m["hosts"]:
