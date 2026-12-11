@@ -13,12 +13,22 @@ GIẢ ĐỊNH LẠC QUAN (cận trên, không tính chi phí/ngân sách/c_max):
      sửa DAG (mục 6) -> cổng mở được http_probe: technology có service thu thêm -> thu được; exposure header của origin
      trên service thu thêm -> thu được;
   A4 exposure theo endpoint: thu được khi endpoint chủ thu được (vòng 1 hoặc thêm).
+  (TASK 25, --specs) A5 chỉ mục REST WordPress (25b): attacker thấy Link/<link> rel api.w.org (mặc định WordPress) và
+     chỉ mục liệt kê MỌI route đã đăng ký (= danh sách route REST trong dump PHP của GT; show_in_index mặc định); sinh
+     bằng ĐÚNG `library.rest_index_paths` của round2-prep (GET, 1 thể hiện/mẫu, id '1'); gốc `/wp-json/`, permalink
+     trống -> `/?rest_route=/`;
+  A6 spec OpenAPI/Swagger (25c): tài liệu .json/.yaml mà bộ trích JS phát ra và CÓ trong image ghim (Grafana
+     public/openapi3.json, public/api-merged.json — `docker cp` từ digest ghim, không chạy container) được tải và
+     sinh đường dẫn bằng ĐÚNG `library.openapi_paths` (GET, servers/basePath, example/default, không có -> '1').
+  Ước lượng chi phí (--round1-src): mỗi origin có js_link_extract ở vòng 1 -> app theo technology của origin; Δ JS =
+  số file JS trong kho - c_max JS vòng 1 của origin; Δ extracted_verify = số đường dẫn phát ra (JS + spec + REST).
   Kho: juice (/), prom (/assets/), tr + tr_html (/dashboard/), grafana_build (/public/build/), wp_includes
   (/wp-includes/), ghost_frontend. KHÔNG dùng wp_admin (sau đăng nhập). minio/phpmyadmin/adminer: không có kho.
 GT v3 chỉ dùng để CHẤM (không vào bộ trích).
 """
 import argparse
 import importlib.util
+import posixpath
 import ipaddress
 import json
 import os
@@ -53,6 +63,44 @@ def load_r2(r2):
     return aw, ns["SWEEP_PORTS"]
 
 
+def load_r2_lib(r2):
+    """library.py cua round2-prep (ten module rieng; phu thuoc reconf.* lay tu range-v2 - da merge, giong nhau)."""
+    spec = importlib.util.spec_from_file_location("library_r2", os.path.join(r2, "src", "reconf", "lib", "library.py"))
+    lib = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lib)
+    return lib
+
+
+K0 = "http://app.example.lab:80"
+
+
+def spec_paths(lib, raw_paths, app, specs):
+    """A6: tai lieu .json/.yaml trong raw_paths co ban trich tu image (specs/<app>_<ten file>) -> duong dan GET."""
+    out, used = set(), []
+    for d in sorted(p for p in raw_paths if p.lower().endswith(lib.DOC_EXT)):
+        f = os.path.join(specs, f"{app}_{posixpath.basename(d)}")
+        if not os.path.exists(f):
+            continue
+        doc = lib.parse_doc(d, {"body_head": open(f, encoding="utf-8").read()})
+        if doc is None:
+            continue
+        st = lib.State("example.lab", None, [])
+        got = [p for _, p in lib.openapi_paths(st, K0, d, doc)]
+        used.append({"doc": d, "file": os.path.basename(f), "get_paths": len(got)})
+        out.update(got)
+    return out, used
+
+
+def rest_paths(lib, dump):
+    """A5: chi muc REST dung tu dump route WordPress cua GT (cung tap route ma /wp-json/ liet ke)."""
+    idx = {"namespaces": sorted({r["route"].split("/")[1] for r in dump["rest"] if r["route"].count("/") > 1}),
+           "routes": {r["route"]: {"methods": r["methods"]} for r in dump["rest"]}}
+    root = "/" + (dump.get("rest_prefix") or "wp-json").strip("/") + "/" if dump.get("permalink_structure") \
+        else "/?rest_route=/"
+    st = lib.State("example.lab", None, [])
+    return root, [p for _, p in lib.rest_index_paths(st, K0, root, idx)]
+
+
 def emitted_by_app(aw, assets):
     out, nfiles = {}, {}
     for app, dirs in CORPUS.items():
@@ -68,13 +116,17 @@ def emitted_by_app(aw, assets):
                     ex = aw.js_extract(open(os.path.join(dp, f), encoding="utf-8", errors="replace").read(), rel)
                     paths.update(ex["paths"])
                     params.update(tuple(p) for p in ex["params"])
-        out[app] = {"paths": {R.normalize_route(p) for p in paths},
+        out[app] = {"raw": paths, "js_files": sum(1 for d in dirs for dp, _, fs in os.walk(os.path.join(assets, d))
+                                                    for f in fs if f.endswith((".js", ".mjs"))),
+                    "paths": {R.normalize_route(p) for p in paths},
                     "params": {R.normalize_route(b + "/1" + t) for b, t in params}}
         nfiles[app] = n
     return out, nfiles
 
 
-def bound(v, rec, gt, m, emitted, sweep_ports):
+def bound(v, rec, gt, m, emitted, sweep_ports, extra=None):
+    """extra: {app: set(duong dan chuan hoa)} them boi 25b/25c (A5/A6) cho bien the nay."""
+    extra = extra or {}
     miss = rec["miss_v3_round1"]
     facts = {(f["type"], f["value"]): f for f in gt["facts"]}
     cidrs = [ipaddress.ip_network(c) for c in m["roe"]["allow_cidrs"]]
@@ -107,9 +159,10 @@ def bound(v, rec, gt, m, emitted, sweep_ports):
         if x["type"] != "endpoint":
             continue
         e = emitted.get(x["app"])
-        if not e:
+        if not e and not extra.get(x["app"]):
             groups[f"no_corpus:{x['app']}"] += 1
             continue
+        e = e or {"paths": set(), "params": set()}
         rx = R.pattern_regex(x["route"])
         if any(rx.match(p) for p in e["paths"]):
             gained.add(("endpoint", x["value"]))
@@ -117,6 +170,12 @@ def bound(v, rec, gt, m, emitted, sweep_ports):
         elif "{" in x["route"] and any(rx.match(p) for p in e["params"]):
             gained.add(("endpoint", x["value"]))
             groups[f"js_v2_param:{x['app']}"] += 1
+        elif any(rx.match(p) for p in extra.get(x["app"], {}).get("spec", ())):
+            gained.add(("endpoint", x["value"]))
+            groups[f"openapi_25c:{x['app']}"] += 1
+        elif any(rx.match(p) for p in extra.get(x["app"], {}).get("rest", ())):
+            gained.add(("endpoint", x["value"]))
+            groups[f"rest_index_25b:{x['app']}"] += 1
         else:
             groups[f"not_emitted:{x['app']}"] += 1
     # A4 exposure
@@ -152,27 +211,107 @@ def bound(v, rec, gt, m, emitted, sweep_ports):
             "gained_items": sorted(f"{t}|{v_}" for t, v_ in gained)}
 
 
+APPS = tuple(CORPUS)
+
+
+def cost_estimate(v, src, emitted, extra_v, sweep_ports, m, r1):
+    """Uoc luong Δ chi phi vong 2 (TASK 25) tren cac origin co js_link_extract o vong 1."""
+    rows = [json.loads(x) for x in open(os.path.join(src, v, "export", "lib_log.jsonl"), encoding="utf-8")]
+    facts = json.load(open(os.path.join(src, v, "export", "attacker_facts.json"), encoding="utf-8"))
+    tech = {}
+    for f in facts:
+        if f["type"] == "technology" and f["value"] in APPS and (f.get("attrs") or {}).get("origin"):
+            tech.setdefault(f["attrs"]["origin"], f["value"])
+    per, d_js, d_ver, unknown = [], 0, 0, 0
+    for r in rows:
+        if r["action"] != "js_link_extract" or r.get("decision") != "ok":
+            continue
+        app = tech.get(r["target"])
+        if app is None:
+            unknown += 1
+            continue
+        e = emitted.get(app) or {"raw": set(), "params": set(), "js_files": 0}
+        dj = max(0, e["js_files"] - (r.get("c_max") or 0))
+        dv = len(e["raw"]) + len(e["params"]) + len(extra_v.get(app, {}).get("spec", ())) + \
+            len(extra_v.get(app, {}).get("rest", ()))
+        per.append({"origin": r["target"], "app": app, "d_js": dj, "d_verify": dv})
+        d_js += dj
+        d_ver += dv
+    wp = [o for o, a in tech.items() if a == "wordpress"] if "wordpress" in extra_v else []
+    for o in wp:                                              # origin WordPress khong co js_link_extract vong 1
+        if not any(p["origin"] == o for p in per):
+            n = len(extra_v["wordpress"]["rest"])
+            per.append({"origin": o, "app": "wordpress", "d_js": 0, "d_verify": n})
+            d_ver += n
+    hosts = sum(ipaddress.ip_network(c).num_addresses - 2 for c in m["roe"]["allow_cidrs"])
+    sweep = hosts * len(sweep_ports)
+    c1, w1 = r1["run"]["C_lib"], r1["run"]["wall_s"]
+    d = d_js + d_ver + sweep
+    return {"origins": per, "unknown_app_origins": unknown, "d_js": d_js, "d_verify": d_ver, "ip_sweep_cmax": sweep,
+            "C_lib_round1": c1, "C_lib_r2_est": c1 + d, "wall_s_round1": w1,
+            # Δ thoi gian: extracted/JS ~ 1 request / (1/40 s); ip_sweep ~ 1 s / IP vang (het gio connect, changelog 9);
+            # Nuclei -rl 19 ~ +5,8 phut/run (changelog TASK 14)
+            "wall_s_r2_est": round(w1 + (d_js + d_ver) / 40 + hosts * 1.0 + 5.8 * 60)}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--assets", required=True)
     ap.add_argument("--r2", default="D:/wt_round2_prep")
     ap.add_argument("--v3", default=os.path.join(ROOT, "exports", "gt_v3", "may-nha"))
+    ap.add_argument("--specs", help="thu muc spec trich tu image ghim (<app>_<ten file>) -> A5/A6 (TASK 25)")
+    ap.add_argument("--round1-src", default="D:/round1_src", help="log vong 1 (lib_log/attacker_facts) -> uoc luong chi phi")
+    ap.add_argument("--out", default=OUT)
     a = ap.parse_args(argv)
     aw, sweep = load_r2(a.r2)
+    lib = load_r2_lib(a.r2) if a.specs else None
     emitted, nfiles = emitted_by_app(aw, a.assets)
     rec = json.load(open(os.path.join(ROOT, "exports", "gt_v3", "recompute.json"), encoding="utf-8"))
+    r1sum = json.load(open(os.path.join(ROOT, "exports", "p4", "round1", "summary.json"), encoding="utf-8"))["variants"]
+    spec_by_app, docs_used = {}, {}
+    if lib:
+        for app, e in emitted.items():
+            sp, used = spec_paths(lib, e["raw"], app, a.specs)
+            if sp:
+                spec_by_app[app], docs_used[app] = sp, used
     res = {"r2_commit": os.popen(f'git -C "{a.r2}" rev-parse --short HEAD').read().strip(), "sweep_ports": sweep,
-           "corpus_files": nfiles, "emitted_counts": {k: {"paths": len(v["paths"]), "params": len(v["params"])}
-                                                     for k, v in emitted.items()}, "variants": {}}
+           "corpus_files": nfiles, "emitted_counts": {k: {"paths": len(v["paths"]), "params": len(v["params"]),
+                                                         "js_files": v["js_files"]} for k, v in emitted.items()},
+           "task25": bool(lib), "docs_used": docs_used,
+           "spec_paths": {k: len(v) for k, v in spec_by_app.items()}, "variants": {}}
+    if lib:
+        res["library_config_sha256"] = lib.library_config_sha256()
     for v in VALID + REF:
         tid, seed = v.split("-s")
         m = gen.resolve(tid, int(seed))
         gt = json.load(open(os.path.join(a.v3, v, "run1", "gt_v3_final.json"), encoding="utf-8"))
-        res["variants"][v] = dict(bound(v, rec[v], gt, m, emitted, sweep), valid=v in VALID)
+        extra = {app: {"spec": {R.normalize_route(p) for p in sp}} for app, sp in spec_by_app.items()}
+        rest_info = None
+        if lib:
+            dumps = json.load(open(os.path.join(a.v3, v, "run1", "raw_dumps.json"), encoding="utf-8"))
+            for key, dump in sorted(dumps.items()):
+                if key.endswith("_wp_routes.json"):
+                    root, rp = rest_paths(lib, dump)
+                    extra.setdefault("wordpress", {}).setdefault("rest", set()).update(R.normalize_route(p) for p in rp)
+                    rest_info = {"root": root, "get_paths": len(rp)}
+        res["variants"][v] = dict(bound(v, rec[v], gt, m, emitted, sweep, extra), valid=v in VALID, rest_index=rest_info)
+        if rest_info and rest_info["root"].startswith("/?"):
+            # DO NHAY (KHONG doi luat): chi muc dang ?rest_route= ma GT v3 cham dang /wp-json/ -> neu coi tuong duong
+            alt = {k_: dict(v_) for k_, v_ in extra.items()}
+            alt["wordpress"]["rest"] = set()
+            for key, dump in sorted(dumps.items()):
+                if key.endswith("_wp_routes.json"):
+                    alt["wordpress"]["rest"].update(R.normalize_route(p) for p in
+                                                    rest_paths(lib, dict(dump, permalink_structure="/%postname%/"))[1])
+            res["variants"][v]["sensitivity_rest_route_equiv"] = bound(v, rec[v], gt, m, emitted, sweep, alt)["upper_r2_v3"]
+        if lib and a.round1_src and os.path.isdir(os.path.join(a.round1_src, v)):
+            res["variants"][v]["cost"] = cost_estimate(v, a.round1_src, emitted, {
+                app: {"spec": spec_by_app.get(app, ()), "rest": rp if app == "wordpress" and rest_info else ()}
+                for app in APPS}, sweep, m, r1sum[v])
         x = res["variants"][v]
         print(v, x["round1_v3"], "->", x["upper_r2_v3"], "gained", x["gained"], flush=True)
-    ST.write_json_atomic(OUT + ".json", res)
-    ST.write_text_atomic(OUT + ".md", render(res))
+    ST.write_json_atomic(a.out + ".json", res)
+    ST.write_text_atomic(a.out + ".md", render(res))
 
 
 def _f(x):
@@ -180,7 +319,8 @@ def _f(x):
 
 
 def render(res):
-    L = ["# Cận trên vòng 2 theo GT v3 (OFFLINE, lạc quan) — QUYẾT ĐỊNH RESULT 21 mục 4", "",
+    L = ["# Cận trên vòng 2 theo GT v3 (OFFLINE, lạc quan) — QUYẾT ĐỊNH RESULT 21 mục 4"
+         + (" + TASK 25 (25a–c)" if res.get("task25") else ""), "",
          f"Bộ trích vòng 2: round2-prep {res['r2_commit']} (`attack_worker.js_extract`; ip_sweep trên SWEEP_PORTS "
          f"{res['sweep_ports']}). Kho tài nguyên trích từ image ghim (như RESULT 19): "
          + ", ".join(f"{k} {n} file" for k, n in res["corpus_files"].items()) + ".", "",
@@ -207,6 +347,30 @@ def render(res):
         if x["valid"]:
             c.update(x["still_missed"])
     L += [f"| {k.replace('|', '\\|')} | {n} |" for k, n in c.most_common()]
+    if res.get("task25"):
+        L += ["", "## TASK 25: tài liệu API dùng (A5/A6) và ước lượng chi phí", "",
+              f"library_config_sha256 (round2-prep): `{res.get('library_config_sha256')}`", "",
+              "Spec (A6): " + "; ".join(f"{app}: " + ", ".join(f"{u['doc']} ({u['get_paths']} GET)" for u in us)
+                                       for app, us in res["docs_used"].items()), "",
+              "| biến thể | gốc REST (A5) | GET REST | origin JS v1 | Δ JS | Δ extracted_verify | c_max ip_sweep | "
+              "C_lib v1 | C_lib v2 (ước lượng) | giờ v1 | giờ v2 (ước lượng) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for v, x in res["variants"].items():
+            c, ri = x.get("cost") or {}, x.get("rest_index") or {}
+            L.append(f"| {v} | {ri.get('root', '-')} | {ri.get('get_paths', '-')} | {len(c.get('origins', []))} | "
+                     f"{c.get('d_js', '-')} | {c.get('d_verify', '-')} | {c.get('ip_sweep_cmax', '-')} | "
+                     f"{c.get('C_lib_round1', '-')} | {c.get('C_lib_r2_est', '-')} | "
+                     f"{round(c['wall_s_round1'] / 3600, 2) if c else '-'} | "
+                     f"{round(c['wall_s_r2_est'] / 3600, 2) if c else '-'} |")
+        sens = {v: x["sensitivity_rest_route_equiv"] for v, x in res["variants"].items()
+                if "sensitivity_rest_route_equiv" in x}
+        if sens:
+            L += ["", "**Độ nhạy (không đổi luật, CẦN SV quyết):** biến thể permalink trống — attacker thấy chỉ mục REST dạng "
+                  "`/?rest_route=/` (Link của WordPress), GT v3 chấm dạng `/wp-json/…`; nếu coi hai dạng tương đương "
+                  "(cùng handler REST): " + "; ".join(f"{v} {_f(res['variants'][v]['upper_r2_v3'])}"
+                                                     f" → {_f(u)}" for v, u in sens.items()) + "."]
+        L += ["", "Δ JS = file JS trong kho − c_max JS vòng 1 của origin (trần 100 bỏ); Δ extracted_verify = đường dẫn trích "
+              "(JS + tham số + spec + REST) / origin; giờ v2 = giờ v1 + (Δ JS + Δ extracted)/40 + 1 s × IP trong dải "
+              "(ip_sweep) + 5,8 phút (Nuclei -rl 19). Lạc quan về số file JS tìm được (A1) -> chi phí là cận TRÊN."]
     L += ["", "Chi tiết mục: r2_bound_v3.json (gained_items)."]
     return "\n".join(L) + "\n"
 
