@@ -1,0 +1,572 @@
+{
+ "r2_commit": "9c41442",
+ "sweep_ports": [
+  80,
+  443,
+  3000,
+  5000,
+  8000,
+  8080,
+  8443,
+  9000,
+  9001
+ ],
+ "corpus_files": {
+  "juice-shop": 74,
+  "prometheus": 2,
+  "traefik": 2,
+  "grafana": 784,
+  "wordpress": 588,
+  "ghost": 223
+ },
+ "emitted_counts": {
+  "juice-shop": {
+   "paths": 135,
+   "params": 13
+  },
+  "prometheus": {
+   "paths": 44,
+   "params": 0
+  },
+  "traefik": {
+   "paths": 21,
+   "params": 0
+  },
+  "grafana": {
+   "paths": 700,
+   "params": 2
+  },
+  "wordpress": {
+   "paths": 90,
+   "params": 5
+  },
+  "ghost": {
+   "paths": 42,
+   "params": 0
+  }
+ },
+ "variants": {
+  "t01-s1": {
+   "round1_v3": 0.7087,
+   "upper_r2_v3": 0.8766,
+   "gained": 21,
+   "gained_by_group": {
+    "ip_sweep_service": 2,
+    "ip_sweep_ip": 1,
+    "dag_probe_technology": 1,
+    "not_emitted:grafana": 4,
+    "js_v2_path:grafana": 1,
+    "no_corpus:minio": 4,
+    "not_emitted:juice-shop": 11,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13
+   },
+   "gained_by_type": {
+    "endpoint": 17,
+    "service": 2,
+    "technology": 1,
+    "ip": 1
+   },
+   "still_missed": {
+    "domain_dns|None": 2,
+    "technology|None": 1,
+    "endpoint|grafana": 4,
+    "endpoint|minio": 4,
+    "endpoint|juice-shop": 11
+   },
+   "per_type_upper": {
+    "domain_dns": "5/7",
+    "ip": "4/4",
+    "service": "6/6",
+    "technology": "5/6",
+    "endpoint": "47/66",
+    "exposure": "3/3"
+   },
+   "gained_items": [
+    "endpoint|http://metrics.example.lab:3000/logout",
+    "endpoint|https://store.example.lab/api/Deliverys/{id}",
+    "endpoint|https://store.example.lab/api/Products/{id}",
+    "endpoint|https://store.example.lab/dataerasure",
+    "endpoint|https://store.example.lab/profile",
+    "endpoint|https://store.example.lab/rest/admin/application-configuration",
+    "endpoint|https://store.example.lab/rest/admin/application-version",
+    "endpoint|https://store.example.lab/rest/country-mapping",
+    "endpoint|https://store.example.lab/rest/deluxe-membership",
+    "endpoint|https://store.example.lab/rest/languages",
+    "endpoint|https://store.example.lab/rest/order-history",
+    "endpoint|https://store.example.lab/rest/products/search",
+    "endpoint|https://store.example.lab/rest/products/{id}/reviews",
+    "endpoint|https://store.example.lab/rest/tags",
+    "endpoint|https://store.example.lab/rest/user/security-question",
+    "endpoint|https://store.example.lab/rest/web3/nftMintListen",
+    "endpoint|https://store.example.lab/rest/web3/nftUnlocked",
+    "ip|10.10.0.68",
+    "service|10.10.0.68:9000/http",
+    "service|10.10.0.68:9001/http",
+    "technology|minio"
+   ],
+   "valid": true
+  },
+  "t01-s2": {
+   "round1_v3": 0.7611,
+   "upper_r2_v3": 0.8236,
+   "gained": 22,
+   "gained_by_group": {
+    "no_corpus:minio": 4,
+    "not_emitted:juice-shop": 11,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13,
+    "not_emitted:prometheus": 27,
+    "js_v2_path:prometheus": 5,
+    "exposure_endpoint_gained": 1
+   },
+   "gained_by_type": {
+    "endpoint": 21,
+    "exposure": 1
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "technology|None": 1,
+    "endpoint|minio": 4,
+    "endpoint|juice-shop": 11,
+    "endpoint|prometheus": 27,
+    "exposure|None": 2
+   },
+   "per_type_upper": {
+    "domain_dns": "6/7",
+    "ip": "3/3",
+    "service": "7/7",
+    "technology": "5/6",
+    "endpoint": "59/101",
+    "exposure": "4/6"
+   },
+   "gained_items": [
+    "endpoint|https://orders.example.lab/api/Deliverys/{id}",
+    "endpoint|https://orders.example.lab/api/Products/{id}",
+    "endpoint|https://orders.example.lab/dataerasure",
+    "endpoint|https://orders.example.lab/profile",
+    "endpoint|https://orders.example.lab/rest/admin/application-configuration",
+    "endpoint|https://orders.example.lab/rest/admin/application-version",
+    "endpoint|https://orders.example.lab/rest/country-mapping",
+    "endpoint|https://orders.example.lab/rest/deluxe-membership",
+    "endpoint|https://orders.example.lab/rest/languages",
+    "endpoint|https://orders.example.lab/rest/order-history",
+    "endpoint|https://orders.example.lab/rest/products/search",
+    "endpoint|https://orders.example.lab/rest/products/{id}/reviews",
+    "endpoint|https://orders.example.lab/rest/tags",
+    "endpoint|https://orders.example.lab/rest/user/security-question",
+    "endpoint|https://orders.example.lab/rest/web3/nftMintListen",
+    "endpoint|https://orders.example.lab/rest/web3/nftUnlocked",
+    "endpoint|https://scrape.example.lab:8443/-/ready",
+    "endpoint|https://scrape.example.lab:8443/api/v1/labels",
+    "endpoint|https://scrape.example.lab:8443/api/v1/metadata",
+    "endpoint|https://scrape.example.lab:8443/api/v1/series",
+    "endpoint|https://scrape.example.lab:8443/api/v1/status/flags",
+    "exposure|admin_login:https://scrape.example.lab:8443/query"
+   ],
+   "valid": true
+  },
+  "t02-s2": {
+   "round1_v3": 0.8835,
+   "upper_r2_v3": 0.9158,
+   "gained": 9,
+   "gained_by_group": {
+    "not_emitted:wordpress": 24,
+    "js_v2_path:ghost": 8,
+    "not_emitted:ghost": 18,
+    "exposure_endpoint_gained": 1
+   },
+   "gained_by_type": {
+    "endpoint": 8,
+    "exposure": 1
+   },
+   "still_missed": {
+    "technology|None": 1,
+    "endpoint|wordpress": 24,
+    "endpoint|ghost": 18
+   },
+   "per_type_upper": {
+    "domain_dns": "6/6",
+    "ip": "3/3",
+    "service": "5/5",
+    "technology": "6/7",
+    "endpoint": "74/116",
+    "exposure": "8/8"
+   },
+   "gained_items": [
+    "endpoint|https://digest.example.lab:8443/.well-known/llms-full.txt",
+    "endpoint|https://digest.example.lab:8443/.well-known/llms.txt",
+    "endpoint|https://digest.example.lab:8443/.well-known/recommendations.json",
+    "endpoint|https://digest.example.lab:8443/feed",
+    "endpoint|https://digest.example.lab:8443/llms-full.txt",
+    "endpoint|https://digest.example.lab:8443/llms.txt",
+    "endpoint|https://digest.example.lab:8443/private",
+    "endpoint|https://digest.example.lab:8443/unsubscribe",
+    "exposure|api_docs:http://blog.example.lab/wp-json"
+   ],
+   "valid": true
+  },
+  "t03-s1": {
+   "round1_v3": 0.7313,
+   "upper_r2_v3": 0.8018,
+   "gained": 26,
+   "gained_by_group": {
+    "no_corpus:minio": 4,
+    "not_emitted:grafana": 4,
+    "js_v2_path:grafana": 3,
+    "not_emitted:juice-shop": 14,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13,
+    "not_emitted:prometheus": 28,
+    "js_v2_path:prometheus": 6,
+    "exposure_endpoint_gained": 1
+   },
+   "gained_by_type": {
+    "endpoint": 25,
+    "exposure": 1
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "endpoint|minio": 4,
+    "endpoint|grafana": 4,
+    "endpoint|juice-shop": 14,
+    "endpoint|prometheus": 28,
+    "exposure|None": 3
+   },
+   "per_type_upper": {
+    "domain_dns": "6/7",
+    "ip": "3/3",
+    "service": "6/6",
+    "technology": "5/5",
+    "endpoint": "62/112",
+    "exposure": "2/5"
+   },
+   "gained_items": [
+    "endpoint|http://grafana.example.lab:8080/logout",
+    "endpoint|http://grafana.example.lab:8080/signup",
+    "endpoint|http://grafana.example.lab:8080/verify",
+    "endpoint|https://store.example.lab/api/Deliverys/{id}",
+    "endpoint|https://store.example.lab/api/Products/{id}",
+    "endpoint|https://store.example.lab/dataerasure",
+    "endpoint|https://store.example.lab/profile",
+    "endpoint|https://store.example.lab/rest/admin/application-configuration",
+    "endpoint|https://store.example.lab/rest/admin/application-version",
+    "endpoint|https://store.example.lab/rest/country-mapping",
+    "endpoint|https://store.example.lab/rest/deluxe-membership",
+    "endpoint|https://store.example.lab/rest/languages",
+    "endpoint|https://store.example.lab/rest/order-history",
+    "endpoint|https://store.example.lab/rest/products/search",
+    "endpoint|https://store.example.lab/rest/products/{id}/reviews",
+    "endpoint|https://store.example.lab/rest/tags",
+    "endpoint|https://store.example.lab/rest/user/security-question",
+    "endpoint|https://store.example.lab/rest/web3/nftMintListen",
+    "endpoint|https://store.example.lab/rest/web3/nftUnlocked",
+    "endpoint|https://tsdb.example.lab/-/ready",
+    "endpoint|https://tsdb.example.lab/api/v1/labels",
+    "endpoint|https://tsdb.example.lab/api/v1/metadata",
+    "endpoint|https://tsdb.example.lab/api/v1/notifications/live",
+    "endpoint|https://tsdb.example.lab/api/v1/series",
+    "endpoint|https://tsdb.example.lab/api/v1/status/flags",
+    "exposure|admin_login:https://tsdb.example.lab/query"
+   ],
+   "valid": true
+  },
+  "t03-s2": {
+   "round1_v3": 0.8033,
+   "upper_r2_v3": 0.8866,
+   "gained": 83,
+   "gained_by_group": {
+    "no_corpus:minio": 17,
+    "not_emitted:juice-shop": 12,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13,
+    "js_v2_path:grafana": 67,
+    "not_emitted:grafana": 27
+   },
+   "gained_by_type": {
+    "endpoint": 83
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "technology|None": 1,
+    "endpoint|minio": 17,
+    "endpoint|juice-shop": 12,
+    "endpoint|grafana": 27
+   },
+   "per_type_upper": {
+    "domain_dns": "6/7",
+    "ip": "4/4",
+    "service": "5/5",
+    "technology": "4/5",
+    "endpoint": "110/166",
+    "exposure": "2/2"
+   },
+   "gained_items": [
+    "endpoint|http://shop.example.lab:3000/api/Deliverys/{id}",
+    "endpoint|http://shop.example.lab:3000/api/Products/{id}",
+    "endpoint|http://shop.example.lab:3000/dataerasure",
+    "endpoint|http://shop.example.lab:3000/profile",
+    "endpoint|http://shop.example.lab:3000/rest/admin/application-configuration",
+    "endpoint|http://shop.example.lab:3000/rest/admin/application-version",
+    "endpoint|http://shop.example.lab:3000/rest/country-mapping",
+    "endpoint|http://shop.example.lab:3000/rest/deluxe-membership",
+    "endpoint|http://shop.example.lab:3000/rest/languages",
+    "endpoint|http://shop.example.lab:3000/rest/order-history",
+    "endpoint|http://shop.example.lab:3000/rest/products/search",
+    "endpoint|http://shop.example.lab:3000/rest/products/{id}/reviews",
+    "endpoint|http://shop.example.lab:3000/rest/tags",
+    "endpoint|http://shop.example.lab:3000/rest/user/security-question",
+    "endpoint|http://shop.example.lab:3000/rest/web3/nftMintListen",
+    "endpoint|http://shop.example.lab:3000/rest/web3/nftUnlocked",
+    "endpoint|https://grafana.example.lab/admin/authentication",
+    "endpoint|https://grafana.example.lab/admin/authentication/ldap",
+    "endpoint|https://grafana.example.lab/admin/migrate-to-cloud",
+    "endpoint|https://grafana.example.lab/admin/orgs",
+    "endpoint|https://grafana.example.lab/admin/provisioning",
+    "endpoint|https://grafana.example.lab/admin/settings",
+    "endpoint|https://grafana.example.lab/admin/stats",
+    "endpoint|https://grafana.example.lab/admin/users",
+    "endpoint|https://grafana.example.lab/admin/users/create",
+    "endpoint|https://grafana.example.lab/alerting",
+    "endpoint|https://grafana.example.lab/alerts-and-incidents",
+    "endpoint|https://grafana.example.lab/api/annotations",
+    "endpoint|https://grafana.example.lab/api/annotations/tags",
+    "endpoint|https://grafana.example.lab/api/convert/prometheus/config/v1/rules",
+    "endpoint|https://grafana.example.lab/api/dashboard/snapshots",
+    "endpoint|https://grafana.example.lab/api/dashboards/home",
+    "endpoint|https://grafana.example.lab/api/dashboards/tags",
+    "endpoint|https://grafana.example.lab/api/datasources",
+    "endpoint|https://grafana.example.lab/api/datasources/correlations",
+    "endpoint|https://grafana.example.lab/api/folders",
+    "endpoint|https://grafana.example.lab/api/library-elements",
+    "endpoint|https://grafana.example.lab/api/login/ping",
+    "endpoint|https://grafana.example.lab/api/org",
+    "endpoint|https://grafana.example.lab/api/search",
+    "endpoint|https://grafana.example.lab/api/search/sorting",
+    "endpoint|https://grafana.example.lab/api/snapshot/shared-options",
+    "endpoint|https://grafana.example.lab/api/user/teams",
+    "endpoint|https://grafana.example.lab/api/users",
+    "endpoint|https://grafana.example.lab/api/users/search",
+    "endpoint|https://grafana.example.lab/api/v1/provisioning/contact-points/export",
+    "endpoint|https://grafana.example.lab/api/v1/provisioning/mute-timings",
+    "endpoint|https://grafana.example.lab/api/v1/provisioning/mute-timings/export",
+    "endpoint|https://grafana.example.lab/api/v1/provisioning/policies/export",
+    "endpoint|https://grafana.example.lab/api/v1/sso-settings",
+    "endpoint|https://grafana.example.lab/connections",
+    "endpoint|https://grafana.example.lab/connections/add-new-connection",
+    "endpoint|https://grafana.example.lab/connections/datasources",
+    "endpoint|https://grafana.example.lab/dashboard/import",
+    "endpoint|https://grafana.example.lab/dashboard/new",
+    "endpoint|https://grafana.example.lab/dashboard/snapshots",
+    "endpoint|https://grafana.example.lab/dashboard/template",
+    "endpoint|https://grafana.example.lab/dashboards",
+    "endpoint|https://grafana.example.lab/datasources",
+    "endpoint|https://grafana.example.lab/datasources/correlations",
+    "endpoint|https://grafana.example.lab/datasources/new",
+    "endpoint|https://grafana.example.lab/drilldown",
+    "endpoint|https://grafana.example.lab/explore",
+    "endpoint|https://grafana.example.lab/library-panels",
+    "endpoint|https://grafana.example.lab/login",
+    "endpoint|https://grafana.example.lab/logout",
+    "endpoint|https://grafana.example.lab/monitoring",
+    "endpoint|https://grafana.example.lab/observability",
+    "endpoint|https://grafana.example.lab/org",
+    "endpoint|https://grafana.example.lab/org/new",
+    "endpoint|https://grafana.example.lab/org/serviceaccounts",
+    "endpoint|https://grafana.example.lab/org/teams",
+    "endpoint|https://grafana.example.lab/org/teams/new",
+    "endpoint|https://grafana.example.lab/org/users",
+    "endpoint|https://grafana.example.lab/org/users/invite",
+    "endpoint|https://grafana.example.lab/plugins",
+    "endpoint|https://grafana.example.lab/profile",
+    "endpoint|https://grafana.example.lab/profile/password",
+    "endpoint|https://grafana.example.lab/signup",
+    "endpoint|https://grafana.example.lab/user/email/update",
+    "endpoint|https://grafana.example.lab/user/password/reset",
+    "endpoint|https://grafana.example.lab/user/password/send-reset-email",
+    "endpoint|https://grafana.example.lab/verify"
+   ],
+   "valid": true
+  },
+  "t04-s1": {
+   "round1_v3": 0.7955,
+   "upper_r2_v3": 0.8315,
+   "gained": 25,
+   "gained_by_group": {
+    "not_emitted:juice-shop": 12,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13,
+    "js_v2_path:wordpress": 1,
+    "not_emitted:wordpress": 59,
+    "not_emitted:grafana": 4,
+    "js_v2_path:grafana": 1,
+    "not_emitted:prometheus": 27,
+    "js_v2_path:prometheus": 6,
+    "exposure_endpoint_gained": 1
+   },
+   "gained_by_type": {
+    "endpoint": 24,
+    "exposure": 1
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "technology|None": 1,
+    "endpoint|juice-shop": 12,
+    "endpoint|wordpress": 59,
+    "endpoint|grafana": 4,
+    "endpoint|prometheus": 27,
+    "exposure|None": 2
+   },
+   "per_type_upper": {
+    "domain_dns": "6/7",
+    "ip": "2/2",
+    "service": "5/5",
+    "technology": "7/8",
+    "endpoint": "71/173",
+    "exposure": "11/13"
+   },
+   "gained_items": [
+    "endpoint|http://orders.example.lab:8000/api/Deliverys/{id}",
+    "endpoint|http://orders.example.lab:8000/api/Products/{id}",
+    "endpoint|http://orders.example.lab:8000/dataerasure",
+    "endpoint|http://orders.example.lab:8000/profile",
+    "endpoint|http://orders.example.lab:8000/rest/admin/application-configuration",
+    "endpoint|http://orders.example.lab:8000/rest/admin/application-version",
+    "endpoint|http://orders.example.lab:8000/rest/country-mapping",
+    "endpoint|http://orders.example.lab:8000/rest/deluxe-membership",
+    "endpoint|http://orders.example.lab:8000/rest/languages",
+    "endpoint|http://orders.example.lab:8000/rest/order-history",
+    "endpoint|http://orders.example.lab:8000/rest/products/search",
+    "endpoint|http://orders.example.lab:8000/rest/products/{id}/reviews",
+    "endpoint|http://orders.example.lab:8000/rest/tags",
+    "endpoint|http://orders.example.lab:8000/rest/user/security-question",
+    "endpoint|http://orders.example.lab:8000/rest/web3/nftMintListen",
+    "endpoint|http://orders.example.lab:8000/rest/web3/nftUnlocked",
+    "endpoint|http://press.example.lab/wp-json",
+    "endpoint|https://dash.example.lab/logout",
+    "endpoint|https://prometheus.example.lab:8443/-/ready",
+    "endpoint|https://prometheus.example.lab:8443/api/v1/labels",
+    "endpoint|https://prometheus.example.lab:8443/api/v1/metadata",
+    "endpoint|https://prometheus.example.lab:8443/api/v1/notifications/live",
+    "endpoint|https://prometheus.example.lab:8443/api/v1/series",
+    "endpoint|https://prometheus.example.lab:8443/api/v1/status/flags",
+    "exposure|admin_login:https://prometheus.example.lab:8443/query"
+   ],
+   "valid": true
+  },
+  "t04-s2": {
+   "round1_v3": 0.79,
+   "upper_r2_v3": 0.8514,
+   "gained": 25,
+   "gained_by_group": {
+    "no_corpus:phpmyadmin": 3,
+    "not_emitted:juice-shop": 12,
+    "js_v2_param:juice-shop": 3,
+    "js_v2_path:juice-shop": 13,
+    "not_emitted:prometheus": 27,
+    "js_v2_path:prometheus": 6,
+    "not_emitted:wordpress": 23,
+    "not_emitted:grafana": 4,
+    "js_v2_path:grafana": 1,
+    "exposure_endpoint_gained": 2
+   },
+   "gained_by_type": {
+    "endpoint": 23,
+    "exposure": 2
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "technology|None": 1,
+    "endpoint|phpmyadmin": 3,
+    "endpoint|juice-shop": 12,
+    "endpoint|prometheus": 27,
+    "endpoint|wordpress": 23,
+    "endpoint|grafana": 4,
+    "exposure|None": 2
+   },
+   "per_type_upper": {
+    "domain_dns": "6/7",
+    "ip": "2/2",
+    "service": "5/5",
+    "technology": "6/7",
+    "endpoint": "125/194",
+    "exposure": "6/8"
+   },
+   "gained_items": [
+    "endpoint|http://orders.example.lab:3000/api/Deliverys/{id}",
+    "endpoint|http://orders.example.lab:3000/api/Products/{id}",
+    "endpoint|http://orders.example.lab:3000/dataerasure",
+    "endpoint|http://orders.example.lab:3000/profile",
+    "endpoint|http://orders.example.lab:3000/rest/admin/application-configuration",
+    "endpoint|http://orders.example.lab:3000/rest/admin/application-version",
+    "endpoint|http://orders.example.lab:3000/rest/country-mapping",
+    "endpoint|http://orders.example.lab:3000/rest/deluxe-membership",
+    "endpoint|http://orders.example.lab:3000/rest/languages",
+    "endpoint|http://orders.example.lab:3000/rest/order-history",
+    "endpoint|http://orders.example.lab:3000/rest/products/search",
+    "endpoint|http://orders.example.lab:3000/rest/products/{id}/reviews",
+    "endpoint|http://orders.example.lab:3000/rest/tags",
+    "endpoint|http://orders.example.lab:3000/rest/user/security-question",
+    "endpoint|http://orders.example.lab:3000/rest/web3/nftMintListen",
+    "endpoint|http://orders.example.lab:3000/rest/web3/nftUnlocked",
+    "endpoint|https://alerting.example.lab/-/ready",
+    "endpoint|https://alerting.example.lab/api/v1/labels",
+    "endpoint|https://alerting.example.lab/api/v1/metadata",
+    "endpoint|https://alerting.example.lab/api/v1/notifications/live",
+    "endpoint|https://alerting.example.lab/api/v1/series",
+    "endpoint|https://alerting.example.lab/api/v1/status/flags",
+    "endpoint|https://grafana.example.lab/logout",
+    "exposure|admin_login:https://alerting.example.lab/query",
+    "exposure|api_docs:https://blog.example.lab/wp-json"
+   ],
+   "valid": true
+  },
+  "t02-s1": {
+   "round1_v3": 0.6817,
+   "upper_r2_v3": 0.711,
+   "gained": 10,
+   "gained_by_group": {
+    "no_corpus:phpmyadmin": 14,
+    "js_v2_path:ghost": 9,
+    "not_emitted:ghost": 29,
+    "not_emitted:wordpress": 24,
+    "exposure_endpoint_gained": 1
+   },
+   "gained_by_type": {
+    "endpoint": 9,
+    "exposure": 1
+   },
+   "still_missed": {
+    "domain_dns|None": 1,
+    "ip|None": 1,
+    "service|None": 1,
+    "technology|None": 2,
+    "endpoint|phpmyadmin": 14,
+    "endpoint|ghost": 29,
+    "endpoint|wordpress": 24,
+    "exposure|None": 2
+   },
+   "per_type_upper": {
+    "domain_dns": "5/6",
+    "ip": "2/3",
+    "service": "4/5",
+    "technology": "4/6",
+    "endpoint": "73/140",
+    "exposure": "7/9"
+   },
+   "gained_items": [
+    "endpoint|http://digest.example.lab:8080/.well-known/llms-full.txt",
+    "endpoint|http://digest.example.lab:8080/.well-known/llms.txt",
+    "endpoint|http://digest.example.lab:8080/.well-known/recommendations.json",
+    "endpoint|http://digest.example.lab:8080/feed",
+    "endpoint|http://digest.example.lab:8080/llms-full.txt",
+    "endpoint|http://digest.example.lab:8080/llms.txt",
+    "endpoint|http://digest.example.lab:8080/members/api/integrity-token",
+    "endpoint|http://digest.example.lab:8080/private",
+    "endpoint|http://digest.example.lab:8080/unsubscribe",
+    "exposure|api_docs:https://journal.example.lab/wp-json"
+   ],
+   "valid": false
+  }
+ }
+}
