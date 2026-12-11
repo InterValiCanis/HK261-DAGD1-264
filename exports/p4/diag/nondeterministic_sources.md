@@ -22,3 +22,14 @@ Juice Shop (serve-index) khai `Content-Length` lớn hơn số byte gửi thật
 | /support/logs | 8923 | 8893 | 2 |
 
 - Action ảnh hưởng: `crawl_shallow`, `crawl_deep`, `crawl_deep_large`, `dirlist_expand`. Ngưỡng gắn nhãn: |chênh chi phí| ≤ 19 mỗi action (tổng số mục của 4 trang); fact lệch nằm dưới một trong 4 trang. Bằng chứng: `calib_crawl_divergence.md` (Azure thiếu 4 trang `/ftp/quarantine/*.url` ở crawl_deep).
+
+## SỬA GIAO THỨC HIỆU CHUẨN (SV quyết chat 12/12 02:44, TRƯỚC khi có kết quả hiệu chuẩn lần 3 @ba2dbea)
+
+- `compare_runs --calib`: lệch thuộc nguồn bất định **phía mục tiêu** đã khai — mục 2 (4 trang liệt kê Juice Shop
+  `/ftp`, `/ftp/quarantine`, `/encryptionkeys`, `/support/logs`, serve-index khai Content-Length > byte gửi) — và fact /
+  chi phí suy TRỰC TIẾP từ các trang này (mục con của chúng; chi phí các lần gọi đọc/tải chúng: crawl_shallow, crawl_deep,
+  crawl_deep_large, dirlist_expand, extracted_verify, ≤ 19 đơn vị / action) được **MIỄN** khỏi cost_equal / facts_equal.
+- MỌI lệch khác vẫn phải = 0 tuyệt đối (kể cả nguồn 1 Nuclei — đã sửa bằng `-pc 1`, không miễn).
+- Kết quả in hai phần: "đạt tuyệt đối ngoài nguồn đã khai" + bảng lệch thuộc nguồn đã khai (số request, fact) theo máy.
+- Giữ bản sửa đọc lại thân ngắn (round2-prep ba2dbea). KHÔNG áp ngược cho các lần hiệu chuẩn trước.
+- Bản máy đọc: `nondeterministic_sources.json` (`exempt_calib: true` ở nguồn `juice_truncated_listing`).

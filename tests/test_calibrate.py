@@ -222,3 +222,35 @@ def test_nondet_label_does_not_change_verdict(tmp_path):
     b = rep["rows"][1]
     assert not rep["ok"] and not b["ok"] and b["nondet_ok"] and b["cost_diff_by_action"] == {"nuclei_tech": 1}
     assert "LECH" in CR.render_calib(rep) and CR.NONDET_LABEL in CR.render_calib(rep)
+
+
+def _pkg_dev(root, mid, slot, facts_missing=(), per_action=None, cost=100):
+    d = _pkg(root, mid, slot=slot, cost=cost)
+    if facts_missing or per_action is not None:
+        lr = json.load(open(os.path.join(d, "lib_result.json")))
+        lr["per_action"] = {a: {"actual": v} for a, v in (per_action or {}).items()}
+        json.dump(lr, open(os.path.join(d, "lib_result.json"), "w"))
+    return d
+
+
+def test_calib_exempts_only_target_side_declared_source(tmp_path):
+    """SUA GIAO THUC (SV 12/12 02:44): lech CHI thuoc 4 trang liet ke Juice (exempt_calib) -> DAT; moi lech khac LECH."""
+    ref = _pkg_dev(str(tmp_path / "a"), "may-nha", 1, per_action={"crawl_deep": 10, "nuclei_tech": 5})
+    ok = _pkg_dev(str(tmp_path / "b"), "oracle", 2, per_action={"crawl_deep": 6, "nuclei_tech": 5}, cost=96)
+    items = [("may-nha", CR.load_calib(ref)), ("oracle", CR.load_calib(ok))]
+    items[1][1]["facts"] = set(items[0][1]["facts"]) - set()
+    items[0][1]["facts"] = set(items[0][1]["facts"]) | {("endpoint", "https://store.example.lab/ftp/quarantine/a.url")}
+    rep = CR.compare_calib(items)
+    r = rep["rows"][1]
+    assert rep["ok"] and not rep["ok_strict"] and r["exempt"] == {"facts": 1, "requests": 4, "by_action": {"crawl_deep": -4}}
+    md = CR.render_calib(rep)
+    assert "dat tuyet doi NGOAI nguon da khai" in md and "| oracle | 4 | 1 |" in md
+    # lech ngoai 4 trang -> LECH
+    items[0][1]["facts"] |= {("endpoint", "https://store.example.lab/other")}
+    assert not CR.compare_calib(items)["ok"]
+    # chi phi Nuclei (nguon cong cu, KHONG mien) -> LECH
+    bad = _pkg_dev(str(tmp_path / "c"), "azure", 2, per_action={"crawl_deep": 10, "nuclei_tech": 3}, cost=98)
+    assert not CR.compare_calib([("may-nha", CR.load_calib(ref)), ("azure", CR.load_calib(bad))])["ok"]
+    # chenh tong khong quy ve action -> LECH
+    tot = _pkg_dev(str(tmp_path / "d"), "azure", 2, per_action={"crawl_deep": 10, "nuclei_tech": 5}, cost=101)
+    assert not CR.compare_calib([("may-nha", CR.load_calib(ref)), ("azure", CR.load_calib(tot))])["ok"]

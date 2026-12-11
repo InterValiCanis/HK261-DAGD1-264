@@ -188,9 +188,22 @@ def compare_calib(items, nondet=None):
                      "cost_diff_by_action": cost_diff(ref["lib"], x["lib"])})
     nondet = load_nondet() if nondet is None else nondet
     for r in rows:
+        r["ok_strict"] = r["ok"]                         # tuyet doi (tieu chi cu)
         if not r["ok"]:
             r["nondet_ok"], r["nondet_why"] = explain_deviation(r, nondet)
-    return {"reference": ref_name, "ok": all(r["ok"] for r in rows), "rows": rows}
+            # SUA GIAO THUC (SV 12/12 02:44): lech CHI thuoc nguon PHIA MUC TIEU co exempt_calib -> MIEN; con lai = 0
+            ex = {"sources": [x for x in nondet.get("sources") or [] if x.get("exempt_calib")]}
+            r["exempt_ok"], r["exempt_why"] = explain_deviation(r, ex) if ex["sources"] else (False, "")
+            ref_cost = rows[0]["cost"]
+            if r["exempt_ok"] and (r["cost"] or 0) - (ref_cost or 0) != sum((r.get("cost_diff_by_action") or {}).values()):
+                r["exempt_ok"], r["exempt_why"] = False, "chenh chi phi tong khong quy het ve action"
+            if r["exempt_ok"]:
+                r["exempt"] = {"facts": len(r["facts_extra"]) + len(r["facts_missing"]),
+                               "requests": sum(abs(v) for v in (r.get("cost_diff_by_action") or {}).values()),
+                               "by_action": r.get("cost_diff_by_action") or {}}
+                r["ok"] = True
+    return {"reference": ref_name, "ok": all(r["ok"] for r in rows), "ok_strict": all(r["ok_strict"] for r in rows),
+            "rows": rows}
 
 
 def cost_diff(ref_lib, lib):
@@ -204,7 +217,12 @@ def render_calib(rep):
     cols = ["commit", "config", "gt_stable_on_machine", "gt_equal", "ceiling_ok", "facts_equal", "cost_equal",
             "worker_rate", "drops_zero"]
     md = [f"# Hieu chuan nhieu may - goi calib (tham chieu: {rep['reference']})", "",
-          f"KET QUA: {'DAT' if rep['ok'] else 'LECH'}", "",
+          f"KET QUA: {'DAT' if rep['ok'] else 'LECH'} — dat tuyet doi NGOAI nguon da khai (phia muc tieu, exempt_calib): "
+          f"{'CO' if rep['ok'] else 'KHONG'}; tuyet doi ca nguon da khai: {'CO' if rep.get('ok_strict') else 'KHONG'}", "",
+          "## Lech thuoc nguon da khai (mien, SV 12/12 02:44)", "", "| may | so request lech | fact lech | theo action |",
+          "|---|---|---|---|"] + [
+          f"| {r['machine']} | {r['exempt']['requests']} | {r['exempt']['facts']} | {r['exempt']['by_action']} |"
+          for r in rep["rows"] if r.get("exempt")] + ["",
           "| may | ket qua | " + " | ".join(cols) + " | chi phi thuc | fact | max worker 1 s | goi rot | "
           "trang bi cat oracle (run1, run2) | trang bi cat attacker | nguon bat dinh |",
           "|---" * (len(cols) + 9) + "|"]
