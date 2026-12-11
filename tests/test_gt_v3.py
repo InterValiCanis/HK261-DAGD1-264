@@ -150,3 +150,15 @@ def test_gt3_manifest_identical_and_nginx_conf_differs_only_in_log(tmp_path):
             assert len(la) == len(lb) and all(x.startswith("log_format") and "upstream_status" in y for x, y in diff), (t, f)
             if ma["proxy"]["app"] == "nginx":
                 assert len(diff) == 1
+
+
+def test_param_map_rows_have_source_and_min_pk_sql():
+    import yaml
+    d = yaml.safe_load(open(os.path.join(ROOT, "range", "catalog", "gt", "v3_params.yaml"), encoding="utf-8"))
+    for app, v in d.items():
+        assert "@sha256:" in v["image"]
+        for r in v.get("rows", []):
+            assert r["pattern"].startswith("/") and "{" + r["param"] + "}" in r["pattern"] and re.search(r":\d+", r["ref"])
+            assert re.search(r"ORDER BY \S+ LIMIT 1$", r["sql"]) and r["db"] in ("juice_sqlite", "ghost_mysql", "wp_mariadb")
+        for q in v.get("query_vars", []):
+            assert re.search(r"ORDER BY \S+ LIMIT 1$", q["sql"])

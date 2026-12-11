@@ -1,0 +1,85 @@
+# GT v3 - BANG ANH XA THAM SO -> DU LIEU MOI (notes/gt_v3_spec.md, Nhat ky G1/G2; SV duyet 11/12 ~17:03).
+# Viet tay theo tung app, commit TRUOC khi dung GT v3. G2: gia tri o hang co KHOA CHINH nho nhat (ORDER BY khoa chinh).
+# Mau KHONG co o day -> TRUNG TINH. Cac cot: pattern (dang {x} sau chuan hoa v3), param, db (noi chay SQL trong lab gt3:
+# juice_sqlite = data/juiceshop.sqlite trong container app; ghost_mysql / wp_mariadb = sidecar CSDL), sql (1 cot, <=1 hang),
+# ref (nguon trong ma app o image ghim, file:dong). Rewrite WordPress: theo query var (WP::public_query_vars).
+juice-shop:
+  image: "bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f (20.5.0)"
+  rows:
+    - {pattern: "/api/Users/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Users ORDER BY id LIMIT 1",
+       ref: "build/server.js:509,527 (finale endpoints /api/${name}s/:id); build/models/user.js:131 tableName"}
+    - {pattern: "/api/Products/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Products ORDER BY id LIMIT 1",
+       ref: "build/server.js:510,527 (finale endpoints /api/${name}s/:id); build/models/product.js:76 tableName"}
+    - {pattern: "/api/Feedbacks/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Feedbacks ORDER BY id LIMIT 1",
+       ref: "build/server.js:511,527 (finale endpoints /api/${name}s/:id); build/models/feedback.js:86 tableName"}
+    - {pattern: "/api/BasketItems/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM BasketItems ORDER BY id LIMIT 1",
+       ref: "build/server.js:512,527 (finale endpoints /api/${name}s/:id); build/models/basketitem.js:27 tableName"}
+    - {pattern: "/api/Challenges/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Challenges ORDER BY id LIMIT 1",
+       ref: "build/server.js:513,527 (finale endpoints /api/${name}s/:id); build/models/challenge.js:155 tableName"}
+    - {pattern: "/api/Complaints/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Complaints ORDER BY id LIMIT 1",
+       ref: "build/server.js:514,527 (finale endpoints /api/${name}s/:id); build/models/complaint.js:25 tableName"}
+    - {pattern: "/api/Recycles/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Recycles ORDER BY id LIMIT 1",
+       ref: "build/server.js:515,527 (finale endpoints /api/${name}s/:id); build/models/recycle.js:29 tableName"}
+    - {pattern: "/api/SecurityQuestions/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM SecurityQuestions ORDER BY id LIMIT 1",
+       ref: "build/server.js:516,527 (finale endpoints /api/${name}s/:id); build/models/securityQuestion.js:23 tableName"}
+    - {pattern: "/api/SecurityAnswers/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM SecurityAnswers ORDER BY id LIMIT 1",
+       ref: "build/server.js:517,527 (finale endpoints /api/${name}s/:id); build/models/securityAnswer.js:67 tableName"}
+    - {pattern: "/api/Addresss/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Addresses ORDER BY id LIMIT 1",
+       ref: "build/server.js:518,527 (finale endpoints /api/${name}s/:id); build/models/address.js:49 tableName"}
+    - {pattern: "/api/PrivacyRequests/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM PrivacyRequests ORDER BY id LIMIT 1",
+       ref: "build/server.js:519,527 (finale endpoints /api/${name}s/:id); build/models/privacyRequests.js:27 tableName"}
+    - {pattern: "/api/Cards/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Cards ORDER BY id LIMIT 1",
+       ref: "build/server.js:520,527 (finale endpoints /api/${name}s/:id); build/models/card.js:48 tableName"}
+    - {pattern: "/api/Quantitys/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Quantities ORDER BY id LIMIT 1",
+       ref: "build/server.js:521,527 (finale endpoints /api/${name}s/:id); build/models/quantity.js:36 tableName"}
+    - {pattern: "/api/Hints/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Hints ORDER BY id LIMIT 1",
+       ref: "build/server.js:522,527 (finale endpoints /api/${name}s/:id); build/models/hint.js:34 tableName"}
+    - {pattern: "/api/Deliverys/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Deliveries ORDER BY id LIMIT 1", ref: "build/server.js:486; build/models/delivery.js:25 tableName"}
+    - {pattern: "/rest/basket/{id}", param: id, db: juice_sqlite, sql: "SELECT id FROM Baskets ORDER BY id LIMIT 1", ref: "build/server.js:621; build/models/basket.js:24 tableName"}
+    - {pattern: "/rest/products/{id}/reviews", param: id, db: juice_sqlite, sql: "SELECT id FROM Products ORDER BY id LIMIT 1", ref: "build/server.js:651 (reviews theo product id); build/models/product.js:76"}
+    - {pattern: "/snippets/{challenge}", param: challenge, db: juice_sqlite, sql: "SELECT key FROM Challenges ORDER BY id LIMIT 1", ref: "build/server.js:680 (serveCodeSnippet theo khoa challenge); build/models/challenge.js:155"}
+    - {pattern: "/snippets/fixes/{key}", param: key, db: juice_sqlite, sql: "SELECT key FROM Challenges ORDER BY id LIMIT 1", ref: "build/server.js:682 (serveCodeFixes theo khoa challenge); build/models/challenge.js:155"}
+  # /rest/track-order/{id}: don hang trong MarsDB (khong phai bang SQL) -> KHONG co -> trung tinh
+ghost:
+  image: "ghost@sha256:f95d7870fe68a6f3724f63d54358323501e0a733b408b6980d354025dfe5fff3 (6.81.2)"
+  rows:
+    - {pattern: "/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM posts WHERE type='post' AND status='published' ORDER BY id LIMIT 1", ref: "core/server/services/route-settings/default-routes.yaml:5 (permalink /{slug}/); core/server/models/post.js:95"}
+    - {pattern: "/{slug}.md", param: slug, db: ghost_mysql, sql: "SELECT slug FROM posts WHERE type='page' AND status='published' ORDER BY id LIMIT 1", ref: "core/frontend/services/routing/static-pages-router.js:52; core/server/models/post.js:95"}
+    - {pattern: "/tag/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM tags ORDER BY id LIMIT 1", ref: "core/server/services/route-settings/default-routes.yaml:9; core/server/models/tag.js:12"}
+    - {pattern: "/author/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM users ORDER BY id LIMIT 1", ref: "core/server/services/route-settings/default-routes.yaml:10; core/server/models/user.js:87"}
+    - {pattern: "/ghost/api/content/posts/{id}", param: id, db: ghost_mysql, sql: "SELECT id FROM posts WHERE type='post' AND status='published' ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:18; core/server/models/post.js:95"}
+    - {pattern: "/ghost/api/content/posts/slug/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM posts WHERE type='post' AND status='published' ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:19"}
+    - {pattern: "/ghost/api/content/pages/{id}", param: id, db: ghost_mysql, sql: "SELECT id FROM posts WHERE type='page' AND status='published' ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:23"}
+    - {pattern: "/ghost/api/content/pages/slug/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM posts WHERE type='page' AND status='published' ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:24"}
+    - {pattern: "/ghost/api/content/authors/{id}", param: id, db: ghost_mysql, sql: "SELECT id FROM users ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:28; core/server/models/user.js:87"}
+    - {pattern: "/ghost/api/content/authors/slug/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM users ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:29"}
+    - {pattern: "/ghost/api/content/tags/{id}", param: id, db: ghost_mysql, sql: "SELECT id FROM tags ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:33; core/server/models/tag.js:12"}
+    - {pattern: "/ghost/api/content/tags/slug/{slug}", param: slug, db: ghost_mysql, sql: "SELECT slug FROM tags ORDER BY id LIMIT 1", ref: "core/server/web/api/endpoints/content/routes.js:34"}
+  # admin API (/ghost/api/admin/...:id), /p/{uuid}, /email/{uuid}, /sitemap-{resource}.xml, /page/{page}: KHONG co -> trung tinh
+wordpress:
+  image: "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905 (6.9.4)"
+  rows:
+    - {pattern: "/wp-json/wp/v2/posts/{id}", param: id, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php:114 (rest_base posts)"}
+    - {pattern: "/wp-json/wp/v2/pages/{id}", param: id, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='page' AND post_status='publish' ORDER BY ID LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php:114 (rest_base pages)"}
+    - {pattern: "/wp-json/wp/v2/media/{id}", param: id, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='attachment' AND post_status='inherit' ORDER BY ID LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-posts-controller.php:114 (lop con attachments, rest_base media)"}
+    - {pattern: "/wp-json/wp/v2/categories/{id}", param: id, db: wp_mariadb, sql: "SELECT t.term_id FROM wp_terms t JOIN wp_term_taxonomy x ON x.term_id=t.term_id WHERE x.taxonomy='category' ORDER BY t.term_id LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php:107"}
+    - {pattern: "/wp-json/wp/v2/tags/{id}", param: id, db: wp_mariadb, sql: "SELECT t.term_id FROM wp_terms t JOIN wp_term_taxonomy x ON x.term_id=t.term_id WHERE x.taxonomy='post_tag' ORDER BY t.term_id LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-terms-controller.php:107"}
+    - {pattern: "/wp-json/wp/v2/users/{id}", param: id, db: wp_mariadb, sql: "SELECT ID FROM wp_users ORDER BY ID LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php:79"}
+    - {pattern: "/wp-json/wp/v2/comments/{id}", param: id, db: wp_mariadb, sql: "SELECT comment_ID FROM wp_comments WHERE comment_approved='1' ORDER BY comment_ID LIMIT 1", ref: "wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php:70"}
+  # rewrite rules: query var -> gia tri (cung MOT hang khoa chinh nho nhat cho name/year/monthnum/day). ref chung:
+  # wp-includes/class-wp.php:18 (public_query_vars). paged/page/cpage/s/m/w...: khong phai du lieu -> trung tinh.
+  query_vars:
+    - {var: name, db: wp_mariadb, sql: "SELECT post_name FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: p, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: year, db: wp_mariadb, sql: "SELECT YEAR(post_date) FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: monthnum, db: wp_mariadb, sql: "SELECT LPAD(MONTH(post_date),2,'0') FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: day, db: wp_mariadb, sql: "SELECT LPAD(DAY(post_date),2,'0') FROM wp_posts WHERE post_type='post' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: pagename, db: wp_mariadb, sql: "SELECT post_name FROM wp_posts WHERE post_type='page' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: page_id, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='page' AND post_status='publish' ORDER BY ID LIMIT 1"}
+    - {var: attachment, db: wp_mariadb, sql: "SELECT post_name FROM wp_posts WHERE post_type='attachment' AND post_status='inherit' ORDER BY ID LIMIT 1"}
+    - {var: attachment_id, db: wp_mariadb, sql: "SELECT ID FROM wp_posts WHERE post_type='attachment' AND post_status='inherit' ORDER BY ID LIMIT 1"}
+    - {var: category_name, db: wp_mariadb, sql: "SELECT t.slug FROM wp_terms t JOIN wp_term_taxonomy x ON x.term_id=t.term_id WHERE x.taxonomy='category' ORDER BY t.term_id LIMIT 1"}
+    - {var: cat, db: wp_mariadb, sql: "SELECT t.term_id FROM wp_terms t JOIN wp_term_taxonomy x ON x.term_id=t.term_id WHERE x.taxonomy='category' ORDER BY t.term_id LIMIT 1"}
+    - {var: tag, db: wp_mariadb, sql: "SELECT t.slug FROM wp_terms t JOIN wp_term_taxonomy x ON x.term_id=t.term_id WHERE x.taxonomy='post_tag' ORDER BY t.term_id LIMIT 1"}
+    - {var: author_name, db: wp_mariadb, sql: "SELECT user_nicename FROM wp_users ORDER BY ID LIMIT 1"}
+    - {var: author, db: wp_mariadb, sql: "SELECT ID FROM wp_users ORDER BY ID LIMIT 1"}
