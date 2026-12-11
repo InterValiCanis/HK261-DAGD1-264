@@ -124,19 +124,21 @@ def cuts(log, st, gt, rel, grid):
     return out
 
 
-def run_spec(lab, st, m, b, spec, logp, audit):
+def run_spec(lab, st, m, b, spec, logp, audit, rate=None):
+    """rate: toc do chinh sach (don vi/giay), None = tran ROE (EV6 chay them 5 req/s)."""
     if spec["kind"] == "fixed":
         return RN.run_policy(lab, st, m, b, spec["policy"], log_path=logp, order=spec["order"], guard=P4.disk_guard,
-                             audit=audit)
-    return RN.run_chooser(lab, st, m, b, spec["chooser"], log_path=logp, guard=P4.disk_guard, audit=audit)
+                             audit=audit, rate=rate)
+    return RN.run_chooser(lab, st, m, b, spec["chooser"], log_path=logp, guard=P4.disk_guard, audit=audit, rate=rate)
 
 
-def policy_work(name, variant, b, tables, lab_cls=None):
-    """work(out, m, edir) cho p4_run.one: chay chinh sach tren lab, tom tat + cham (+ cat tien to)."""
+def policy_work(name, variant, b, tables, lab_cls=None, rate=None, after=None):
+    """work(out, m, edir) cho p4_run.one: chay chinh sach tren lab, tom tat + cham (+ cat tien to).
+    after(lab, m, edir, res): goi khi lab CON song (vd. lay log WAF truoc khi ha lab - EV6)."""
     lab_cls = lab_cls or RN.Lab
 
     def work(out, m, edir):
-        res = {"policy": name, "B": b, "behavior": P.REGISTRY[name][1], "B_grid": list(B_GRID)}
+        res = {"policy": name, "B": b, "behavior": P.REGISTRY[name][1], "B_grid": list(B_GRID), "rate": rate}
         spec = make_policy(name, variant, b, tables)
         res["policy_describe"] = spec["describe"]
         res["tables_sha256"] = tables.get("_sha256")
@@ -152,7 +154,9 @@ def policy_work(name, variant, b, tables, lab_cls=None):
                     os.remove(f)
             audit = AuditLog(ap, anchor_path=P4.ANCHORS, read_anchor_paths=HE.anchor_read_paths())
             t0 = time.monotonic()
-            log, spent, stop = run_spec(lab, st, m, b, spec, logp, audit)
+            res["attack_start_wall"] = time.time()
+            log, spent, stop = run_spec(lab, st, m, b, spec, logp, audit, rate=rate)
+            res["attack_end_wall"] = time.time()
             res["audit_anchor"] = audit.anchor(f"p7:{variant}:{os.path.basename(edir)}")
             res["audit_anchor"]["path"] = relpath(ap)
             if stop and stop.startswith("DUNG"):
@@ -170,6 +174,8 @@ def policy_work(name, variant, b, tables, lab_cls=None):
                 gt = json.load(open(os.path.join(out, "gt.json"), encoding="utf-8"))
                 rel = json.load(open(os.path.join(out, "gt_relaxed.json"), encoding="utf-8"))
                 res["cuts"] = cuts(log, st, gt, rel, B_GRID)
+            if after is not None:
+                after(lab, m, edir, res)
             if hasattr(lab, "routes"):
                 res["tool_containers"] = P4.container_states([RN.ATTACKER, RN.HEALTH, RN.SINK, RN.SNIFFER])
         return res

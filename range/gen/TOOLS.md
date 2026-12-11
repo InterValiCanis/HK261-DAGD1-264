@@ -12,7 +12,7 @@ Mọi image dùng theo digest `@sha256` để cố định bản dựng range + 
 | owasp/modsecurity-crs (apache) | apache | `owasp/modsecurity-crs@sha256:e387db49158de654328b5cc5eff9588ff03131d9b081ddfae29a953ecf92b66a` |
 | coredns/coredns | 1.11.3 | `coredns/coredns@sha256:9caabbf6238b189a65d0d6e6ac138de60d6a1c419e5a341fbbb7c78382559c6e` |
 | jasonish/suricata | 7.0.7 | `jasonish/suricata@sha256:b76d6bc42a572757d01b9289f1da250c6414ae69183505f694f75cd14025129f` |
-| zeek/zeek | latest | `zeek/zeek@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0` |
+| zeek/zeek | 6.0 (6.0.4) | `zeek/zeek@sha256:0e2627b9cdad9a3c6f130f67693f79da822cfff61d7c995b575d104454f0f070` |
 
 ## Adapter recon
 
