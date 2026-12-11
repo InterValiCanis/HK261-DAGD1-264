@@ -1,0 +1,67 @@
+# Đặc tả GT v3 — ground-truth từ bảng định tuyến lúc chạy và log máy chủ (BẢN NHÁP ĐĂNG KÝ TRƯỚC)
+
+Ngày: 11/12/2026. Quyết định: SV, trong chat 11/12 16:10 ("Đổi ngay làm GT chính") và 16:14 (bản đầy đủ).
+Trạng thái: NHÁP — phải được commit (một dòng) TRƯỚC khi tính bất kỳ recall nào bằng GT v3. Mọi thay đổi sau commit
+ghi vào mục "Nhật ký sửa đặc tả" kèm ngày, lý do, và ghi rõ đã/chưa xem recall v3 lúc sửa.
+
+## 0. Mục tiêu và nguyên tắc
+- Bỏ bộ phân loại phản hồi (Q1) khỏi việc DỰNG GT. GT chỉ dựa trên dữ liệu có đặc quyền: cấu hình triển khai, image
+  ghim digest, bảng định tuyến đọc từ bên trong ứng dụng đang chạy, spec/route list đóng gói trong image, cấu hình proxy
+  và log phía máy chủ.
+- Bộ phân loại vẫn là một phần của CÔNG CỤ được chấm (attacker tự quyết fact nào tồn tại); bộ chấm chỉ chuẩn hoá URL và
+  so khớp với GT v3. Lỗi phân loại của công cụ vì vậy hiện ra thành fact sai hoặc trượt, không bị GT "hấp thụ".
+- GT v3 không dùng bất kỳ đầu ra nào của thư viện action (kiểm bằng test, như A′).
+- Báo cáo song song GT A′ và GT v3 cho vòng 0, 1, 2. GT chính từ ngày commit đặc tả này: v3. Không chọn lại GT theo kết quả.
+
+## 1. Loại fact theo cấu tạo (không đổi so với A′)
+domain_dns, ip, service, technology: lấy từ manifest triển khai và catalog (đúng theo cấu tạo). Kiểm "dựng đúng cấu
+hình" bằng smoke test. Không đổi quy tắc hiện hành.
+
+## 2. Endpoint
+### 2.1 Tập ứng viên C (theo thứ tự ưu tiên nguồn, ghi nguồn cho từng mục)
+- (R) Bảng định tuyến lúc chạy, đọc từ bên trong container:
+  - Express (Juice Shop, Ghost): duyệt router stack của ứng dụng đang chạy (method GET, pattern, có middleware xác thực hay không).
+  - WordPress: option `rewrite_rules` + danh sách route REST (`rest_get_server()->get_routes()`) qua wp-cli/PHP trong container.
+- (S) Spec/route list đóng gói trong image đúng digest, cho ứng dụng không đọc được lúc chạy: Grafana (spec OpenAPI trong
+  image), Prometheus (danh sách route API ở mã nguồn đúng tag), MinIO, Traefik, phpMyAdmin/Adminer (cây file + điểm vào PHP
+  nhóm a như `privileged_fs`).
+- (F) `privileged_fs` (giữ như A′).
+Ứng dụng không có nguồn R hoặc S nào: giữ manifest A′ cho ứng dụng đó, ghi nguồn `manifest_a2`, báo cáo số mục loại này.
+
+### 2.2 Route dạng mẫu
+Mỗi mẫu (`/api/Products/{id}`) sinh đúng MỘT thể hiện: tham số lấy giá trị nhỏ nhất tồn tại trong dữ liệu mồi đọc từ
+cơ sở dữ liệu/fixture trong container. Không xác định được giá trị → mẫu thành mục TRUNG TÍNH (không vào GT chính).
+Bộ chấm: một fact của công cụ khớp mẫu nếu URL khớp pattern của mẫu (bất kỳ giá trị tham số nào).
+
+### 2.3 Quan sát được từ vị trí attacker (thay bộ phân loại)
+Với mỗi ứng viên, oracle gửi một GET không xác thực từ vị trí attacker (header như thư viện), rồi quyết định CHỈ bằng
+dữ liệu phía máy chủ:
+- proxy log: request có được chuyển tới upstream đúng ứng dụng không (status upstream);
+- WAF log: có bị CRS chặn không;
+- app log / bảng định tuyến: đường dẫn khớp route nào (route cụ thể, hay route bắt-tất-cả / SPA fallback / 404 handler).
+Phân tầng:
+- Khớp route cụ thể, không bị chặn, không bị middleware xác thực từ chối → GT chính.
+- Middleware xác thực từ chối (401/403 hoặc redirect đăng nhập do route xác thực) → U1 `auth_only` (trung tính).
+- WAF chặn → `waf_protected` (trung tính).
+- Chỉ khớp route bắt-tất-cả / fallback / 404 → KHÔNG phải endpoint.
+- Không xác định được bằng dữ liệu máy chủ → trung tính, ghi lý do; báo cáo tỉ lệ mục loại này (nếu > 10% ở một app thì
+  báo SV trước khi dùng).
+Bí danh origin: dùng bảng định tuyến có đặc quyền `gt["routing"]` như A′.
+
+## 3. Exposure
+Dùng đúng danh mục luật exposure đã khoá (`exposure_rules`), nhưng đánh giá trên dữ liệu có đặc quyền:
+- version_disclosure: từ cấu hình (vd `server_tokens on`, header mặc định của framework ở phiên bản ghim) và file trong docroot (README/ChangeLog/package.json…) có trong image VÀ là endpoint GT chính theo §2.3.
+- admin_login: route GT chính được tài liệu/mã của app đánh dấu là đăng nhập quản trị.
+- api_docs: file spec/trang tài liệu API là endpoint GT chính.
+- backup_config, directory_listing: file trong cây image khớp mẫu luật và là endpoint GT chính; listing từ cấu hình
+  autoindex/serve-index.
+Luật nào cần nội dung phản hồi mà không suy được từ dữ liệu đặc quyền → ghi "chưa áp dụng được", báo SV, không tự suy.
+
+## 4. Kiểm và bàn giao
+- Tính GT v3 hai lần trên mỗi biến thể dev seed 1–2 (ổn định), trên 3 máy (giống nhau).
+- Test: GT v3 không đọc đầu ra thư viện; route dạng mẫu; phân tầng §2.3 trên fixture.
+- Bảng so sánh A′ vs v3 theo biến thể × loại: số mục, mục chỉ ở A′, mục chỉ ở v3 (kèm lý do) — SAU khi commit đặc tả.
+- Tính lại recall vòng 0 và vòng 1 theo v3 (offline từ log), báo cả A′ và v3; nhãn trượt theo v3 cho thiết kế vòng 2.
+
+## Nhật ký sửa đặc tả
+(trống)
