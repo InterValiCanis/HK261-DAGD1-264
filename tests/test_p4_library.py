@@ -102,7 +102,7 @@ def _rich_state():
 
 @need_wl
 def test_all_24_actions_have_targets_and_plans_within_cmax():
-    assert len(L.SPEC) == 26 and sorted(L.NUM.values()) == list(range(1, 27)) and set(L.ORDER) == set(L.NUM)
+    assert len(L.SPEC) == 27 and sorted(L.NUM.values()) == list(range(1, 28)) and set(L.ORDER) == set(L.NUM)
     st = _rich_state()
     env = {"passive": {"ct": {"fqdn": "ct.passive.lab", "ip": "10.10.200.10", "path": "/c"},
                        "pdns": {"fqdn": "pdns.passive.lab", "ip": "10.10.200.10", "path": "/p"}}}
@@ -130,12 +130,12 @@ def test_preconditions_do_not_read_gt():
     st = L.State("example.lab", "10.10.0.53", ["10.10.0.0/24"])
     # trang thai rong: chi action khong can fact moi co muc tieu
     assert {a for a in L.ORDER if L.targets(st, a)} == {"ct_log_query", "passive_dns", "dns_brute_small",
-                                                         "dns_brute_large"}
+                                                         "dns_brute_large", "ip_sweep"}   # ip_sweep: dai trong ROE
 
 
 def test_dag_export():
     d = L.dag()
-    assert len(d["nodes"]) == 26 and all(n["precondition"] for n in d["nodes"])
+    assert len(d["nodes"]) == 27 and all(n["precondition"] for n in d["nodes"])
     assert {"from": "http_probe", "to": "crawl_shallow", "via": "live_origin"} in d["edges"]
     assert L.dag_dot(d).startswith("digraph")
 
@@ -192,6 +192,15 @@ class FakeLab:
         elif k == "ports":
             res = [{"ip": ip, "port": p, "state": "open" if p in self.open.get(ip, ()) else "closed"}
                    for ip, p in spec["targets"]]
+            n = len(res)
+        elif k == "sweep":                                    # = attack_worker.do_sweep: host vang -> 1 lan thu
+            res = []
+            for ip in spec["ips"]:
+                for i, p in enumerate(spec["ports"]):
+                    if ip not in self.open:
+                        res.append({"ip": ip, "port": p, "state": "filtered"})
+                        break
+                    res.append({"ip": ip, "port": p, "state": "open" if p in self.open[ip] else "closed"})
             n = len(res)
         elif k == "tls":
             res, n = [{"ip": t["ip"], "port": t["port"], "sans": [t["sni"]]} for t in spec["targets"]], 1

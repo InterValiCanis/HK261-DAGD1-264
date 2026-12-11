@@ -92,6 +92,12 @@ class Gateway:
             addr = None
         if addr is not None:
             return any(addr in net for net in self.allow_cidrs)
+        if "/" in target:                                  # dai IP (ip_sweep): phai nam TRON trong mot allow_cidr
+            try:
+                net = ipaddress.ip_network(target, strict=True)
+            except ValueError:
+                return False
+            return any(net.version == a.version and net.subnet_of(a) for a in self.allow_cidrs)
         return any(target == d or target.endswith("." + d) for d in self.allow_domains)
 
     def killed(self) -> bool:

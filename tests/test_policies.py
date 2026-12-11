@@ -80,7 +80,8 @@ def test_subset_runs_only_selected_items(env):
     full, _, _ = RN.run_policy(lab(), fresh(), m, 10 ** 9, "fixed")
     items = [(e["action"], e["target"]) for e in full if e["decision"] == "ok"][:6]
     log, _, _ = RN.run_policy(lab(), fresh(), m, 10 ** 9, chooser=P.Subset(items))
-    assert [(e["action"], e["target"]) for e in log if e["decision"] == "ok"] == items
+    # Subset chon theo so thu tu action (NUM), fixed theo ORDER -> ip_sweep (27) co the doi cho; chi kiem DUNG tap muc
+    assert sorted((e["action"], e["target"]) for e in log if e["decision"] == "ok") == sorted(items)
 
 
 def test_reward_is_observable_only():

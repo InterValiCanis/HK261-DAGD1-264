@@ -208,6 +208,19 @@ def do_ports(spec, meter):
     return out
 
 
+def do_sweep(spec, meter):
+    """Vong 2 (ip_sweep): TCP connect tung IP trong dai ROE; IP KHONG phan hoi o cong dau (het gio / khong toi duoc)
+    -> bo cac cong con lai cua IP do (kham pha host kieu TCP ping); co phan hoi (mo / RST) -> thu het danh sach cong."""
+    out = []
+    for ip in spec["ips"]:
+        for i, port in enumerate(spec["ports"]):
+            r = do_ports({"targets": [[ip, port]], "timeout": spec.get("timeout", 1.0)}, meter)[0]
+            out.append(r)
+            if i == 0 and r["state"] == "filtered":
+                break
+    return out
+
+
 # ---------------------------------------------------------------- TLS SAN (1 bat tay / host:port)
 def do_tls(spec, meter):
     out = []
@@ -486,7 +499,7 @@ def do_passive(spec, meter):
     return r
 
 
-KINDS = {"dns": do_dns, "ports": do_ports, "tls": do_tls, "http": do_http, "crawl": do_crawl, "js": do_js,
+KINDS = {"dns": do_dns, "ports": do_ports, "sweep": do_sweep, "tls": do_tls, "http": do_http, "crawl": do_crawl, "js": do_js,
          "passive": do_passive, "dirlist": do_dirlist}
 
 

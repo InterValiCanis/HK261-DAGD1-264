@@ -96,3 +96,13 @@ chuỗi route của ứng dụng trong mã mới. Nhãn trượt nhắm tới th
 7. Nuclei `-rl 19 -pc 1 -c 1 -bs 1 -retries 0 -timeout 5` (một nguồn `L.nuclei_flags`, runner dựng lệnh từ đó).
 8. `library_config` băm thêm `nuclei_run` (cờ chạy Nuclei) và `js_v2` (các trần mới + sha256 đoạn mã trích JS của
    worker). Ngưỡng kiểm (R+1) vẫn KHÔNG nằm trong băm. Test: đổi -rl/-pc → hash đổi.
+9. (SV duyệt 11/12 ~17:03, thay ghi chú mục 6 ở trên) Action mới `ip_sweep` (số 27, nhóm ports, đích = dải CIDR):
+   CHỈ quét dải IP được KHAI trong phạm vi uỷ quyền đưa cho công cụ (`roe.json` → `allow_cidrs`; đã kiểm: mọi biến thể
+   dev/held-out khai `allow_cidrs: [target_cidr]` cùng `allow_domains`). Gateway nhận đích CIDR chỉ khi dải nằm TRỌN
+   trong một allow_cidr (test). Kỹ thuật chung: TCP connect (kiểu host discovery TCP ping), tái dùng cổng
+   `ports_web` + `ports_web_alt` (9 cổng, không thêm wordlist); IP không phản hồi ở cổng đầu → bỏ các cổng còn lại;
+   IP có cổng mở → fact `ip` + trạng thái cổng → các action quét cổng / http_probe sẵn có chạy tiếp theo DAG.
+   Thứ tự: ngay sau dns_brute_large. c_max = (số địa chỉ host trong dải chưa biết) × 9 (dải ≤ SWEEP_MAX_ADDR = 1024
+   địa chỉ; /24 → ≤ 254 × 9 = 2 286). Chi phí thực ≈ 1 đơn vị / IP vắng + 9 / IP sống; thời gian ≈ 1 s / IP vắng (hết
+   giờ connect) → ≈ 4 phút / biến thể /24. Nhắm: M3 (origin dưới tên miền chưa phát hiện, vd t01-s1 10.10.0.68).
+   Luật chấm KHÔNG đổi (bí danh IP↔tên vẫn trung tính).

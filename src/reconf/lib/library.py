@@ -22,6 +22,9 @@ TLS_PORTS = (443, 8443, 9443)
 NON_HTTP = {22, 53, 3306, 5432, 6379}
 PORT_SETS = {"ports_web": [80, 443], "ports_web_alt": [3000, 5000, 8000, 8080, 8443, 9000, 9001],
              "ports_admin": [22, 3306, 5432, 6379, 9200]}
+# vong 2 (TASK 22 muc 6, SV duyet 11/12 ~17:03): quet dai IP KHAI TRONG ROE (allow_cidrs) - tai dung cong web + web_alt
+SWEEP_PORTS = sorted(set(PORT_SETS["ports_web"]) | set(PORT_SETS["ports_web_alt"]))
+SWEEP_MAX_ADDR = 1024                   # dai lon hon -> khong quet (c_max <= 1024 x len(SWEEP_PORTS))
 OPENAPI_PATHS = ["/openapi.json", "/openapi.yaml", "/swagger.json", "/v2/api-docs", "/v3/api-docs", "/api-docs"]
 STATIC_EXT = (".js", ".mjs", ".css", ".png", ".jpg", ".jpeg", ".gif", ".svg", ".ico", ".woff", ".woff2", ".ttf",
               ".eot", ".map", ".webp", ".avif", ".bmp")
@@ -62,6 +65,8 @@ SPEC = [
     (25, "crawl_deep_large", "crawl", "origin", "origin song", ["endpoint", "candidate_url", "js_url", "exposure"]),
     (26, "dirlist_expand", "dirlist", "origin", "origin co trang liet ke thu muc da nhan dien (Q1 is_listing)",
      ["endpoint", "exposure", "listing_dir"]),
+    # vong 2 (TASK 22 muc 6)
+    (27, "ip_sweep", "ports", "cidr", "dai IP khai trong ROE (allow_cidrs), <= SWEEP_MAX_ADDR dia chi", ["ip", "open_port"]),
 ]
 NUM = {s[1]: s[0] for s in SPEC}
 GROUP = {s[1]: s[2] for s in SPEC}
@@ -70,7 +75,7 @@ ROUND0_ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_lar
                 "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint",
                 "robots_sitemap", "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "cd_generic",
                 "cd_api", "cd_admin", "cd_backup_config", "cd_tech_specific", "nuclei_tech", "nuclei_exposure_info"]
-ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ports_web", "ports_web_alt",
+ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ip_sweep", "ports_web", "ports_web_alt",
          "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint", "robots_sitemap",
          "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "crawl_deep_large", "cd_generic", "cd_api",
          "cd_admin", "cd_backup_config", "cd_tech_specific", "dirlist_expand", "nuclei_tech", "nuclei_exposure_info"]
@@ -302,6 +307,8 @@ def targets(state, action):
         out = [state.domain]
     elif action in PORT_SETS or action == "ports_top1000":
         out = sorted(state.ips)
+    elif action == "ip_sweep":
+        out = [str(n) for n in state._nets if n.num_addresses <= SWEEP_MAX_ADDR]
     elif action == "http_probe":
         for ip in sorted(state.ports):
             names = sorted(n for n, v in state.resolved().items() if ip in v["ips"])
@@ -376,6 +383,10 @@ def params(state, action, target):
         p["ports"] = PORT_SETS[action]
     elif action == "ports_top1000":
         p["ports"] = [int(x) for x in RS.load_wordlist("ports_top1000")]
+    elif action == "ip_sweep":
+        import ipaddress
+        p["ips"] = [str(a) for a in ipaddress.ip_network(target).hosts() if str(a) not in state.ips]
+        p["ports"] = list(SWEEP_PORTS)
     elif action in CD_LIST or action == "cd_tech_specific":
         p["wordlist"] = CD_LIST.get(action) or tech_list_for(state, target)
         p["n"] = len(RS.load_wordlist(p["wordlist"]))
@@ -416,6 +427,8 @@ def _c_max(p):
         return 1
     if a in PORT_SETS or a == "ports_top1000":
         return len(p["ports"])
+    if a == "ip_sweep":
+        return len(p["ips"]) * len(p["ports"])
     if a == "http_probe":
         return 1
     if a == "tech_fingerprint":
@@ -787,6 +800,21 @@ def _plan(state, action, target, p, env):
                     state.add_fact("service", canon_service(r["ip"], 53, "dns"), action)
         return Plan("worker", spec, apply)
 
+    if action == "ip_sweep":
+        spec = {"kind": "sweep", "cap": cap, "ips": p["ips"], "ports": p["ports"], "timeout": 1.0}
+
+        def apply(res):
+            for r in res or []:
+                if r["state"] == "open" and state.in_scope_ip(r["ip"]):
+                    if r["ip"] not in state.ips:
+                        state.ips.add(r["ip"])
+                    state.add_fact("ip", r["ip"], action)
+                if r["state"] != "filtered" or r["ip"] in state.ports:
+                    prev = state.ports.setdefault(r["ip"], {}).get(r["port"])
+                    if prev != "open":
+                        state.ports[r["ip"]][r["port"]] = r["state"]
+        return Plan("worker", spec, apply)
+
     if action == "http_probe":
         scheme, host, port = split_okey(target)
         ip = host if state.in_scope_ip(host) else sorted(state.names[host]["ips"])[0]
@@ -1068,6 +1096,7 @@ def dag():
     consumes["crawl_deep"] = ["live_origin", "candidate_url"]
     consumes["crawl_deep_large"] = ["live_origin", "candidate_url"]
     consumes["dirlist_expand"] = ["live_origin", "listing_dir"]
+    consumes["ip_sweep"] = ["allow_cidrs (ROE)"]
     consumes["dns_brute_small"] = consumes["dns_brute_large"] = ["domain_dns (ten chua phan giai, tuy chon)"]
     edges = []
     for num, n, g, t, pre, prod in SPEC:

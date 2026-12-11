@@ -17,7 +17,7 @@ def test_spec_order_dag_and_config():
     o = L.ORDER
     assert o.index("crawl_deep") < o.index("crawl_deep_large") < o.index("cd_generic")
     assert o.index("cd_tech_specific") < o.index("dirlist_expand") < o.index("nuclei_tech")
-    assert [a for a in o if a not in ("crawl_deep_large", "dirlist_expand")] == L.ROUND0_ORDER
+    assert [a for a in o if a not in ("crawl_deep_large", "dirlist_expand", "ip_sweep")] == L.ROUND0_ORDER
     assert L.CRAWL["crawl_deep_large"] == (5, 500) and L.JS_MAX == 100
     assert L.DIRLIST == {"max_dirs": 10, "max_entries": 200, "max_depth": 2, "max_subdirs": 10}
     cfg = L.library_config()
