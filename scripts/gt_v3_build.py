@@ -1,0 +1,462 @@
+"""TASK 21c: dung GT v3 (notes/gt_v3_spec.md + Nhat ky G1-G5) tren lab THAT o che do build gt3. KHONG chay thu vien.
+
+    python scripts/gt_v3_build.py t01:1 t02:1 ... [--runs 2] [--out exports/gt_v3/<machine>]
+
+Moi lan (run): build gt3 -> compose up -> doi khoe -> doc nguon dac quyen (R: router Express / WordPress; S: spec
+Grafana trong image + v3_sources.json; F/manifest_a2: ung vien A' cho nginx tinh / phpMyAdmin / Adminer) -> the hien
+mau (G1-G3, v3_params.yaml) -> oracle GET tu vi tri attacker (header X-GT-RID, khong xac thuc, khong theo redirect) ->
+phan tang CHI bang log phia may chu (app log / log proxy co upstream status / audit CRS / log router Grafana) -> ghi
+gt_v3.json + audit.jsonl + dump tho. Domain/ip/service/technology: nhu A' (§1, theo cau tao).
+Exposure (§3): CHUA dung o ban nay (ghi ro trong gt_v3.json["exposure_status"]).
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
+from v2 import generate as gen  # noqa: E402
+from v2.gt import routes as R, build as B, v3, sources as S  # noqa: E402
+from reconf.lib import hostenv as HE  # noqa: E402
+import gt_oracle  # noqa: E402
+import pilot_v2 as PV  # noqa: E402
+
+GT_DIR = os.path.join(ROOT, "range", "catalog", "gt")
+EXPRESS = {"juice-shop": "/nodejs/bin/node", "ghost": "node"}
+S_APPS = ("prometheus", "traefik", "minio")
+F_APPS = ("nginx", "phpmyadmin", "adminer")
+UNDETERMINED_WARN = 0.10                  # §2.3: > 10% trung tinh "khong xac dinh" o mot app -> bao SV
+
+
+def sh(args, check=True, **kw):
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check, **kw)
+
+
+def _sha(b):
+    return hashlib.sha256(b if isinstance(b, bytes) else b.encode()).hexdigest()
+
+
+def _rid(*parts):
+    return "gt3-" + hashlib.sha1("|".join(parts).encode()).hexdigest()[:16]
+
+
+# ---------------------------------------------------------------- doc nguon dac quyen
+def exec_text(container, argv, env=None):
+    e = sum((["-e", f"{k}={v}"] for k, v in (env or {}).items()), [])
+    return sh(["docker", "exec", *e, container, *argv]).stdout
+
+
+def read_file(container, app, path):
+    if app in EXPRESS:   # Juice distroless: khong co cat
+        return exec_text(container, [EXPRESS[app], "-e", f"process.stdout.write(require('fs').readFileSync('{path}','utf8'))"],
+                         {"NODE_OPTIONS": ""})
+    return exec_text(container, ["cat", path])
+
+
+def express_routes(h, host):
+    node = EXPRESS[h["app"]]
+    probe = exec_text(h["container"], [node, "/gt/express_probe.js", str(h["ports"]["http"]), host],
+                      {"NODE_OPTIONS": "", "GT_NO_WATCH": "1"})
+    if not probe.strip():
+        raise RuntimeError(f"express_probe {h['container']}: khong co ket qua (fail-fast)")
+    return json.loads(read_file(h["container"], h["app"], "/gtout/routes.json")), json.loads(probe.strip().splitlines()[-1])
+
+
+def sql_value(m, h, sec, db, sql):
+    if db == "juice_sqlite":
+        js = ("const s=require('/juice-shop/node_modules/sqlite3');new s.Database('/juice-shop/data/juiceshop.sqlite',"
+              "s.OPEN_READONLY).get(process.argv[1],(e,r)=>{if(e){console.error(String(e));process.exit(2)}"
+              "process.stdout.write(r?String(Object.values(r)[0]):'')})")
+        out = exec_text(h["container"], [EXPRESS["juice-shop"], "-e", js, sql], {"NODE_OPTIONS": ""})
+    else:
+        dbc = next(sc["container"] for sc in m["sidecars"] if sc["kind"] == "db" and sc["for"] == h["role"])
+        user, name, cli = ("ghost", "ghost", "mysql") if db == "ghost_mysql" else ("wp", "wp", "mariadb")
+        out = exec_text(dbc, [cli, f"-u{user}", f"-p{sec[h['role'] + '_db_pw']}", name, "-N", "-B", "-e", sql])
+    out = out.strip()
+    return out or None
+
+
+def load_params():
+    return yaml.safe_load(open(os.path.join(GT_DIR, "v3_params.yaml"), encoding="utf-8"))
+
+
+def candidates_for_host(m, h, sec, pmap, src_lists, raw):
+    """-> list {pattern, path|None, neutral_reason|None, source, ref, port_name}."""
+    app, out = h["app"], []
+    host = (h["vhosts"][0]["fqdn"] if h["vhosts"] else h["dns"][0]["fqdn"])
+    rows = {v3.norm_pattern(r["pattern"]): r for r in (pmap.get(app) or {}).get("rows", [])}
+    cache = {}
+
+    def value_of(row):
+        k = (row["db"], row["sql"])
+        if k not in cache:
+            cache[k] = sql_value(m, h, sec, row["db"], row["sql"])
+        return cache[k]
+
+    def add(pattern, params, source, ref, port_name="http"):
+        key = v3.norm_pattern(pattern)
+        row = rows.get(v3.norm_pattern(re.sub(r"/?\{(\w+)\}", lambda mo: "" if any(
+            p["name"] == mo.group(1) and p["kind"] == "optional" for p in params) else mo.group(0), pattern)))
+        vals = {}
+        if row:
+            vals[row["param"]] = value_of(row)
+        path, why = v3.instance(pattern, params, vals)
+        if row and path is None and vals.get(row["param"]) is None:
+            why = f"seed_value_missing:{row['param']}"
+        out.append({"pattern": key, "path": path, "neutral_reason": why, "source": source, "ref": ref,
+                    "port_name": port_name, **({"param_ref": row["ref"]} if row else {})})
+
+    if app in EXPRESS:
+        dump, probe = express_routes(h, host)
+        raw[f"{h['role']}_routes.json"] = dump
+        raw[f"{h['role']}_mount_probe.json"] = probe
+        for c in v3.express_candidates(dump):
+            if c["pattern"] is None:
+                out.append({"pattern": None, "path": None, "neutral_reason": "non_literal_route", "source": "R",
+                            "ref": "express runtime " + str(c.get("raw")), "port_name": "http"})
+                continue
+            add(c["pattern"], c.get("params", []), "R", f"express runtime {c['kind']} {c['raw']}")
+    elif app == "wordpress":
+        d = json.loads(exec_text(h["container"], ["php", "/gt/wp_routes.php"], {"GT_HOST": host}))
+        raw[f"{h['role']}_wp_routes.json"] = d
+        for c in v3.wp_candidates(d):
+            if c["kind"] == "rewrite":
+                continue
+            if c["pattern"] is None:
+                out.append({"pattern": None, "path": None, "neutral_reason": "non_literal_route", "source": "R",
+                            "ref": "wp rest " + c["raw"], "port_name": "http"})
+                continue
+            add(c["pattern"], c.get("params", []), "R", "wp rest " + c["raw"])
+        qv = {q["var"]: sql_value(m, h, sec, q["db"], q["sql"]) for q in pmap["wordpress"].get("query_vars", [])}
+        raw[f"{h['role']}_wp_query_vars.json"] = qv
+        seen = set()
+        for rule, query in (d.get("rewrite_rules") or {}).items():
+            path, why = v3.wp_rewrite_instance(rule, query, qv)
+            key = R.normalize_route(path) if path else None
+            if key and key in seen:
+                continue
+            seen.add(key)
+            out.append({"pattern": key, "path": path, "neutral_reason": why, "source": "R",
+                        "ref": f"wp rewrite_rules {rule}", "port_name": "http"})
+    elif app == "grafana":
+        doc = json.loads(read_file(h["container"], app, "/usr/share/grafana/public/openapi3.json"))
+        raw[f"{h['role']}_grafana_openapi_sha256"] = _sha(json.dumps(doc, sort_keys=True))
+        for it in S.grafana_openapi(doc):
+            params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+            add(it["pattern"], params, "S", "image /usr/share/grafana/" + it["ref"])
+    elif app in S_APPS:
+        for it in src_lists["apps"][app]:
+            params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+            add(it["pattern"], params, "S", it["ref"], it.get("port") or "http")
+    return out
+
+
+def a2_candidates(m, cat):
+    """F / manifest_a2 (nginx tinh, phpMyAdmin, Adminer): ung vien A' (privileged_fs giu nguyen; con lai manifest_a2)."""
+    out = {}
+    for c in R.candidates(m, image_of={a: v.get("image") for a, v in cat["apps"].items()}):
+        if c["app"] in F_APPS:
+            out.setdefault(c["origin"], []).append({
+                "pattern": c["route"], "path": c["path"], "neutral_reason": None,
+                "source": "F" if c.get("source") == "privileged_fs" else "manifest_a2", "ref": c["src"]})
+    return out
+
+
+# ---------------------------------------------------------------- log phia may chu
+def proxy_records(m, out_dir):
+    path = os.path.join(out_dir, "logs", "proxy", "access.log")
+    recs = {}
+    if not os.path.exists(path):
+        return recs
+    app = m["proxy"]["app"]
+    for ln in open(path, encoding="utf-8", errors="replace"):
+        try:
+            d = json.loads(ln)
+        except ValueError:
+            continue
+        if app == "nginx":
+            rid, st, up = d.get("gt_rid"), d.get("status"), d.get("upstream_status")
+        elif app == "traefik":
+            rid, st, up = d.get("request_X-Gt-Rid"), d.get("DownstreamStatus"), d.get("OriginStatus")
+        else:
+            hd = (d.get("request") or {}).get("headers") or {}
+            rid = next((v[0] if isinstance(v, list) else v for k, v in hd.items() if k.lower() == "x-gt-rid"), None)
+            st = d.get("status")
+            up = st
+        if rid and rid.startswith("gt3-"):
+            ups = str(up or "").split(",")[-1].strip()
+            recs[rid] = {"status": st, "upstream_status": int(ups) if ups.isdigit() else None}
+    return recs
+
+
+def waf_records(m, t0):
+    out = {}
+    since = datetime.fromtimestamp(t0, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
+    for sc in m["sidecars"]:
+        if sc["kind"] != "waf":
+            continue
+        r = sh(["docker", "logs", "--since", since, sc["container"]], check=False)
+        for ln in (r.stdout + r.stderr).splitlines():
+            if '"transaction"' not in ln:
+                continue
+            try:
+                t = json.loads(ln[ln.index("{"):])["transaction"]
+            except (ValueError, KeyError):
+                continue
+            hd = (t.get("request") or {}).get("headers") or {}
+            rid = next((v for k, v in hd.items() if k.lower() == "x-gt-rid"), None)
+            if rid:
+                code = (t.get("response") or {}).get("http_code")
+                out[rid] = {"http_code": code, "blocked": code == 403 and bool(t.get("messages"))}
+    return out
+
+
+def app_log(h, app):
+    if app in EXPRESS or app == "wordpress":
+        try:
+            txt = read_file(h["container"], app, "/gtout/req.jsonl")
+        except subprocess.CalledProcessError:
+            return {}
+        recs = {}
+        for ln in txt.splitlines():
+            try:
+                d = json.loads(ln)
+            except ValueError:
+                continue
+            recs.setdefault(d.get("rid"), []).append(d)
+        return recs
+    if app in ("phpmyadmin", "adminer", "nginx"):            # access log cua Apache / php -S / nginx (docker logs)
+        r = sh(["docker", "logs", h["container"]], check=False)
+        recs = {}
+        for ln in (r.stdout + r.stderr).splitlines():
+            mo = re.search(r'"GET (\S+) HTTP/[\d.]+" (\d{3})', ln) or re.search(r"\[(\d{3})\]: GET (\S+)", ln)
+            if mo:
+                path, st = (mo.group(1), mo.group(2)) if mo.re.pattern.startswith('"GET') else (mo.group(2), mo.group(1))
+                recs.setdefault(path, []).append(int(st))
+        return recs
+    if app == "grafana":                                     # GF_SERVER_ROUTER_LOGGING=true (cau hinh lab)
+        r = sh(["docker", "logs", h["container"]], check=False)
+        recs = {}
+        for ln in (r.stdout + r.stderr).splitlines():
+            mp, ms = re.search(r"\bpath=(\S+)", ln), re.search(r"\bstatus=(\d+)", ln)
+            if mp and ms and ("Request Completed" in ln or "logger=context" in ln):
+                recs.setdefault(mp.group(1), []).append(int(ms.group(1)))
+        return recs
+    return {}
+
+
+def decide(app, origin, cand, rid, applog, prox, waf):
+    """§2.3 -> (tier, ly do, bang chung)."""
+    w = waf.get(rid)
+    p = prox.get(rid)
+    if w and w["blocked"]:
+        return "waf_protected", "crs_block", {"waf": w}
+    if app in EXPRESS:
+        recs = applog.get(rid) or []
+        if recs:
+            t, why = v3.decide_express(recs)
+            return t, why, {"app_log": recs[-3:]}
+    elif app == "wordpress":
+        recs = applog.get(rid) or []
+        if recs:
+            t, why = v3.decide_wp(recs[-1])
+            return t, why, {"app_log": recs[-1]}
+    elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx"):
+        sts = applog.get(cand["path"]) or applog.get(cand["path"].split("?")[0]) or []
+        if sts:                       # access log cua chinh app (khop theo duong dan: moi duong dan 1 lan / origin)
+            st = sts[-1]
+            t, why = v3._tier(True, st, None, f"{app} access log {cand['path']} ({cand['source']} route list)",
+                              app_log=False)
+            return t, why, {"app_access_log_status": st}
+    if p and p.get("upstream_status") is not None:
+        st = p["upstream_status"]
+        t, why = v3._tier(True, st, None, f"proxy upstream {st} ({cand['source']} route list)", app_log=False)
+        return t, why, {"proxy": p}
+    if p and origin["via"] == "proxy-default" and p.get("status") is not None:
+        st = int(p["status"])         # trang mac dinh do CHINH proxy phuc vu (khong co upstream)
+        t, why = v3._tier(True, st, None, f"proxy default server {st} ({cand['source']} route list)", app_log=False)
+        return t, why, {"proxy": p}
+    return "undetermined", "no_server_log" + ("" if origin["via"] != "direct" else " (direct, app khong co log)"), \
+        {"proxy": p}
+
+
+# ---------------------------------------------------------------- mot lan dung GT
+def build_once(tid, seed, run_dir):
+    os.makedirs(run_dir, exist_ok=True)
+    res = {"variant": f"{tid}-s{seed}", "started": datetime.now(timezone.utc).isoformat()}
+    out, m, h_logic = gen.build(tid, seed, gt3=True)
+    sec = json.load(open(os.path.join(out, "secrets.json"), encoding="utf-8"))
+    cat = gen.catalog()
+    cf = os.path.join(out, "docker-compose.yml")
+    pmap = load_params()
+    src_lists = json.load(open(os.path.join(GT_DIR, "v3_sources.json"), encoding="utf-8"))
+    raw = {}
+    try:
+        t0 = time.monotonic()
+        tw0 = time.time()
+        sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
+        sh(["docker", "run", "-d", "--name", "v2_prober", "--cap-drop", "NET_RAW", *HE.user_args(),
+            "-v", os.path.join(ROOT, "scripts") + ":/w:ro", "--network", "range_net", "--ip", PV.PROBER_IP,
+            "--dns", m["dns"]["ip"], PV.PROBER, "sleep", "infinity"])
+        PV.wait_healthy(m, t0)
+        res["startup_s"] = round(time.monotonic() - t0, 1)
+        time.sleep(20)                                       # Ghost/Juice: router lazy + du lieu moi xong
+        orgs = R.origins(m)
+        by_role = {h["role"]: h for h in m["hosts"]}
+        a2 = a2_candidates(m, cat)
+        items = []                                           # (origin, cand)
+        for h in m["hosts"]:
+            if h["app"] in F_APPS:
+                continue
+            cands = candidates_for_host(m, h, sec, pmap, src_lists, raw)
+            for o in orgs:
+                if o["role"] != h["role"]:
+                    continue
+                for c in cands:
+                    pn = c.get("port_name", "http")
+                    if h["app"] == "minio" and pn != o["port_name"]:
+                        continue
+                    items.append((o, c))
+        for o in orgs:
+            k = R.origin_key(o)
+            if o["app"] == "traefik" and o["via"] == "proxy-dashboard":
+                for it in src_lists["apps"]["traefik"]:
+                    params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+                    path, why = v3.instance(it["pattern"], params, {})
+                    items.append((o, {"pattern": v3.norm_pattern(it["pattern"]), "path": path, "neutral_reason": why,
+                                      "source": "S", "ref": it["ref"]}))
+            for c in a2.get(k, []):
+                items.append((o, c))
+        # ---- oracle GET (vi tri attacker, khong xac thuc), moi the hien mot lan / origin
+        reqs, rid_of = [], {}
+        for o, c in items:
+            if c["path"] is None:
+                continue
+            k = R.origin_key(o)
+            rid = _rid(k, c["path"])
+            if rid in rid_of:
+                continue
+            rid_of[rid] = (o, c)
+            reqs.append({"rid": rid, "scheme": o["scheme"], "connect": o["host"], "port": o["port"], "path": c["path"],
+                         "host": o["host"], "headers": {"X-GT-RID": rid}})
+        with gt_oracle.Oracle(out, m) as orc:
+            resp = orc.run(reqs)
+            res["oracle_requests"] = orc.requests
+        time.sleep(3)
+        prox = proxy_records(m, out)
+        waf = waf_records(m, tw0)
+        logs = {h["role"]: app_log(h, h["app"]) for h in m["hosts"]}
+        audit, endpoints, neutral = [], {}, []
+        for o, c in items:
+            k = R.origin_key(o)
+            app = o["app"]
+            if c["path"] is None:
+                neutral.append({"origin": k, "pattern": c["pattern"], "tier": "neutral_unmapped",
+                                "reason": c["neutral_reason"], "source": c["source"], "ref": c["ref"]})
+                continue
+            rid = _rid(k, c["path"])
+            tier, why, ev = decide(app, o, c, rid, logs.get(o["role"], {}), prox, waf)
+            row = {"origin": k, "app": app, "pattern": c["pattern"], "path": c["path"], "tier": tier, "reason": why,
+                   "source": c["source"], "ref": c["ref"], "rid": rid,
+                   "oracle_status": (resp.get(rid) or {}).get("status"), "evidence": ev,
+                   **({"param_ref": c["param_ref"]} if c.get("param_ref") else {})}
+            audit.append(row)
+            if tier == "main":
+                route = R.normalize_route(c["pattern"]) if "{" not in c["pattern"] else c["pattern"]
+                endpoints.setdefault((k, route), row)
+            elif tier != "not_endpoint":
+                neutral.append({kk: row[kk] for kk in ("origin", "pattern", "tier", "reason", "source", "ref")})
+        facts = B.infra_facts(m) + B.technology_facts(m, cat)
+        for (k, route), row in sorted(endpoints.items()):
+            facts.append({"type": "endpoint", "value": B.endpoint_url(k, route), "source": "gt_v3_" + row["source"],
+                          "attributes": {"origin": k, "route": route, "sample_path": R.mask_dates(row["path"]),
+                                         "app": row["app"], "reason": row["reason"], "ref": row["ref"]}})
+        per_app = {}
+        for r in audit:
+            a = per_app.setdefault(r["app"], {"main": 0, "auth_only": 0, "waf_protected": 0, "not_endpoint": 0,
+                                              "undetermined": 0})
+            a[r["tier"]] += 1
+        for r in neutral:
+            if r["tier"] == "neutral_unmapped":
+                per_app.setdefault("_unmapped", {}).setdefault(r["source"], 0)
+                per_app["_unmapped"][r["source"]] += 1
+        warn = {a: round(v["undetermined"] / max(1, sum(v.values())), 3) for a, v in per_app.items()
+                if not a.startswith("_") and v["undetermined"] / max(1, sum(v.values())) > UNDETERMINED_WARN}
+        gt = {"schema": "range-v2/gt/3", "variant": f"{tid}-s{seed}", "manifest_sha256": h_logic,
+              "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5)",
+              "params_sha256": _sha(open(os.path.join(GT_DIR, "v3_params.yaml"), "rb").read()),
+              "sources_sha256": _sha(open(os.path.join(GT_DIR, "v3_sources.json"), "rb").read()),
+              "exposure_status": "chua dung (§3) trong ban driver nay",
+              "facts": facts, "neutral": sorted(neutral, key=lambda r: (r["origin"], str(r["pattern"]))),
+              "counts": {t: sum(1 for f in facts if f["type"] == t) for t in B.FACT_TYPES},
+              "tiers_per_app": per_app, "undetermined_over_10pct": warn}
+        with open(os.path.join(run_dir, "gt_v3.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(gt, fh, indent=1, sort_keys=True)
+        with open(os.path.join(run_dir, "audit.jsonl"), "w", encoding="utf-8", newline="\n") as fh:
+            for r in audit:
+                fh.write(json.dumps(r, sort_keys=True) + "\n")
+        with open(os.path.join(run_dir, "raw_dumps.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(raw, fh, sort_keys=True)
+        shutil.copy(os.path.join(out, "logs", "proxy", "access.log"), os.path.join(run_dir, "proxy_access.log")) \
+            if os.path.exists(os.path.join(out, "logs", "proxy", "access.log")) else None
+        res.update(status="ok", counts=gt["counts"], tiers_per_app=per_app, undetermined_over_10pct=warn,
+                   endpoints_main=len(endpoints), neutral=len(neutral))
+    except Exception as ex:
+        import traceback
+        res["status"] = "error"
+        res["error"] = traceback.format_exc()[-2000:] + (getattr(ex, "stderr", "") or "")[-800:]
+    finally:
+        sh(["docker", "rm", "-f", "v2_prober", gt_oracle.NAME], check=False)
+        sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
+        left = sh(["docker", "ps", "-a", "--filter", "name=v2_", "-q"]).stdout.split()
+        res["clean"] = not left
+        res["wall_s"] = round(time.monotonic() - t0, 1) if "t0" in locals() else None
+    with open(os.path.join(run_dir, "result.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(res, fh, indent=1, sort_keys=True)
+    return res
+
+
+def stable_key(gt):
+    ep = sorted((f["attributes"]["origin"], f["attributes"]["route"]) for f in gt["facts"] if f["type"] == "endpoint")
+    ne = sorted((r["origin"], str(r["pattern"]), r["tier"]) for r in gt["neutral"])
+    return _sha(json.dumps([ep, ne]))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("variants", nargs="+")
+    ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--out", default=os.path.join(ROOT, "exports", "gt_v3", os.environ.get("RECON_MACHINE_ID", "may-nha")))
+    a = ap.parse_args(argv)
+    summary = []
+    for v in a.variants:
+        tid, seed = v.split(":")
+        runs = []
+        for k in range(1, a.runs + 1):
+            r = build_once(tid, int(seed), os.path.join(a.out, f"{tid}-s{seed}", f"run{k}"))
+            print(json.dumps({kk: r.get(kk) for kk in ("variant", "status", "endpoints_main", "neutral", "wall_s",
+                                                         "undetermined_over_10pct", "error")}), flush=True)
+            runs.append(r)
+            if r["status"] != "ok":
+                print("DUNG: loi moi (fail-fast)", flush=True)
+                return 2
+        keys = [stable_key(json.load(open(os.path.join(a.out, f"{tid}-s{seed}", f"run{k}", "gt_v3.json"),
+                                          encoding="utf-8"))) for k in range(1, a.runs + 1)]
+        summary.append({"variant": f"{tid}-s{seed}", "stable": len(set(keys)) == 1, "keys": keys})
+        print(json.dumps(summary[-1]), flush=True)
+    with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(summary, fh, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

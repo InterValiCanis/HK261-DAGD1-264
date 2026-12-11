@@ -55,7 +55,12 @@ def test_decide_express_tiers():
                                   {"name": "pageNotFound", "lpath": ""}, status=404))[0] == "not_endpoint"
     assert v3.decide_express(_rid({"route": "*", "base": "/ghost"}))[0] == "not_endpoint"
     assert v3.decide_express(_rid(route, status=302, location="/ghost/#/signin"))[0] == "auth_only"
-    assert v3.decide_express(_rid(route, status=500))[0] == "undetermined"
+    assert v3.decide_express(_rid(route, status=500))[0] == "main"          # §2.3: route cu the khop (log app)
+    # Ghost '/': route '/' khop, handler NOI BO cua route (collectionController, lpath null) xu ly -> van la route
+    assert v3.decide_express(_rid({"name": "jsonParser", "lpath": "", "base": ""}, {"route": "/", "base": ""},
+                                  {"name": "collectionController", "lpath": None, "route": None}))[0] == "main"
+    assert v3._tier(True, 502, None, "x", app_log=False)[0] == "undetermined"
+    assert v3._tier(True, 400, None, "x", app_log=False)[0] == "main"
     assert v3.decide_express([])[0] == "undetermined"
 
 
@@ -172,3 +177,19 @@ def test_v3_sources_pinned_and_referenced():
     for app, items in d["apps"].items():
         assert items and all(x["pattern"].startswith("/") and "*" not in x["pattern"] and re.search(r":\d+|\(|\[", x["ref"])
                              for x in items), app
+
+
+def test_instance_rules_g1_g3():
+    assert v3.instance("/{slug}/{options}/", [{"name": "slug", "kind": "data"}, {"name": "options", "kind": "optional"}],
+                       {"slug": "x"}) == ("/x/", None)
+    assert v3.instance("/a/{t}", [{"name": "t", "kind": "enum", "alts": ["edit", "x"]}], {}) == ("/a/edit", None)
+    assert v3.instance("/api/Products/{id}", [{"name": "id", "kind": "data"}], {}) == (None, "param_not_in_map:id")
+    q = {"category_name": "uncategorized", "name": "hello-world", "year": "2026", "monthnum": "12"}
+    w = v3.wp_rewrite_instance
+    assert w("category/(.+?)/feed/(feed|rdf|rss|rss2|atom)/?$", "index.php?category_name=$matches[1]&feed=$matches[2]",
+             q) == ("/category/uncategorized/feed/feed", None)
+    assert w("([^/]+)(?:/([0-9]+))?/?$", "index.php?name=$matches[1]&page=$matches[2]", q) == ("/hello-world", None)
+    assert w("([0-9]{4})/([0-9]{1,2})/([^/]+)(?:/([0-9]+))?/?$",
+             "index.php?year=$matches[1]&monthnum=$matches[2]&name=$matches[3]&page=$matches[4]", q)[0] == "/2026/12/hello-world"
+    assert w("page/?([0-9]{1,})/?$", "index.php?&paged=$matches[1]", q) == (None, "query_var_not_in_map:paged")
+    assert w("^wp-sitemap\\.xml$", "index.php?sitemap=index", q) == ("/wp-sitemap.xml", None)

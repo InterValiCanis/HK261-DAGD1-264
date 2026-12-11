@@ -1,7 +1,7 @@
 """Worker oracle (chay TRONG container lab): thuc hien ke hoach GET, KHONG theo redirect, ghi ket qua + so request.
 
     python gt_oracle_worker.py plan.json result.json
-plan: {"requests": [{"rid","scheme","connect","port","path","host","want_body"}]}
+plan: {"requests": [{"rid","scheme","connect","port","path","host","want_body", "headers" (tuy chon, GT v3)}]}
 """
 import json, sys, time
 
@@ -12,7 +12,7 @@ plan = json.load(open(sys.argv[1], encoding="utf-8"))
 out, n = {}, 0
 t0 = time.monotonic()
 for r in plan["requests"]:
-    res = fetch(r["scheme"], r["connect"], int(r["port"]), r["path"], r.get("host"),
+    res = fetch(r["scheme"], r["connect"], int(r["port"]), r["path"], r.get("host"), headers=r.get("headers"),
                 head=BODY_CAP)                 # MOI request cung tran (truoc: 4 KiB tru ung vien liet ke)
     n += 1
     out[r["rid"]] = res

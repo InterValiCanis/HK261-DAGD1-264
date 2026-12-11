@@ -6,10 +6,16 @@ const fs = require('fs'), http = require('http'), path = require('path');
 const [port, host, out = '/gtout'] = process.argv.slice(2);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 function get(p) {
+  // resolve MOT lan o bat ky su kien ket thuc nao (end / close / aborted / error): response bi dong khong 'end'
+  // (vd mount stream cua Juice) truoc day lam promise treo -> vong su kien rong -> node thoat 0 khong in gi
   return new Promise(res => {
+    let done = false;
+    const fin = v => { if (!done) { done = true; res(v); } };
     const rq = http.get({ host: '127.0.0.1', port: +port, path: p, headers: { host, 'x-gt-rid': 'mount' } }, r => {
-      r.resume(); r.on('end', () => res(r.statusCode)); });
-    rq.on('error', () => res(null)); rq.setTimeout(15000, () => { rq.destroy(); res(null); });
+      r.on('end', () => fin(r.statusCode)); r.on('close', () => fin(r.statusCode)); r.on('aborted', () => fin(r.statusCode));
+      r.on('error', () => fin(r.statusCode)); r.resume(); });
+    rq.on('error', () => fin(null)); rq.on('close', () => fin(null));
+    rq.setTimeout(15000, () => { rq.destroy(); fin(null); });
   });
 }
 async function dump() {
@@ -22,6 +28,7 @@ async function dump() {
   }
   throw new Error('dump timeout');
 }
+process.on('exit', c => process.stderr.write('probe exit ' + c + '\n'));
 (async () => {
   const asked = new Set(['/']);
   await get('/');
@@ -29,8 +36,11 @@ async function dump() {
   for (; rounds < 8; rounds++) {
     j = await dump();
     const mounts = [...new Set(j.layers.map(l => l.mount_full).filter(m => typeof m === 'string' && m && !asked.has(m)))].sort();
+    process.stderr.write('round ' + rounds + ' layers ' + j.layers.length + ' new mounts ' + mounts.length + '\n');
     if (!mounts.length) break;
     for (const m of mounts) { asked.add(m); await get(m.endsWith('/') ? m : m + '/'); }
   }
-  console.log(JSON.stringify({ rounds, mounts_requested: [...asked].sort(), layers: j.layers.length }));
+  const res = JSON.stringify({ rounds, mounts_requested: [...asked].sort(), layers: j.layers.length });
+  fs.writeFileSync(path.join(out, 'probe.json'), res);
+  console.log(res);
 })().catch(e => { console.error(String(e)); process.exit(2); });
