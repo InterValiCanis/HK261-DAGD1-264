@@ -420,7 +420,7 @@ def manifest_extra(res):
                                 for a, p in (lb.get("per_action") or {}).items()}}
 
 
-def one(tid, seed, lib=False, prefix=False, mode="full", work=None, export_dir=None):
+def one(tid, seed, lib=False, prefix=False, mode="full", work=None, export_dir=None, run_tag=None):
     """work(out, m, edir) -> dict: thay chay het thu vien bang viec khac tren CUNG lab (vd. chinh sach p7_run);
     ket qua vao res["library"] (cung khoa tom tat -> manifest/kiem toc do nhu thu vien). export_dir: thu muc ket qua."""
     sl = SLOT
@@ -430,7 +430,9 @@ def one(tid, seed, lib=False, prefix=False, mode="full", work=None, export_dir=N
         return res
     if lib or work:                            # fail-fast: allowlist Nuclei phai khop hash TRUOC khi dung lab
         res["nuclei_templates"] = nuclei_preflight()
-    out, m, h = gen.build(tid, seed, slot=sl, mode=mode)
+    # thu muc build RIENG moi lan chay (che do + thoi diem; hoac run_tag / RECON_RUN_TAG): khong de len log run khac
+    tag = run_tag or os.environ.get("RECON_RUN_TAG") or f"{mode}-{time.strftime('%Y%m%dT%H%M%S', time.gmtime())}"
+    out, m, h = gen.build(tid, seed, slot=sl, mode=mode, run_tag=tag)
     res["manifest_sha256"] = h
     res["variant"] = variant_row(m)
     res["sensors"] = gen.sensors_for(m, mode)

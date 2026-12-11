@@ -1,0 +1,56 @@
+# GT v3 §3, nhat ky dac ta D (SV duyet 11/12 ~21:08): version_disclosure theo HEADER suy tu bang mac dinh theo
+# server/framework o phien ban ghim + cau hinh THUC cua range. Commit TRUOC khi dung. Luat khoa (exposure_rules.yaml):
+# header server | x-powered-by khop regex "[A-Za-z][\w.-]*/\d+(\.\d+)+" -> chi dong co phien ban moi sinh exposure.
+# Gia tri fact giong A': version_disclosure:<origin>#header:<ten header> (khong ghi so phien ban vao gia tri).
+version: 1
+
+# Server/framework phat header (o backend hoac o chinh proxy/server truc tiep)
+emitters:
+  nginx:
+    header: server
+    value: "nginx/<phien ban>"
+    when: "server_tokens on (mac dinh on)"
+    doc: "https://nginx.org/en/docs/http/ngx_http_core_module.html#server_tokens (Default: server_tokens on;)"
+    range_config: "manifest options.server_tokens cua proxy / host nginx (mac dinh 'on'); range/gen/v2/generate.py:473 (proxy), :552 (host tinh)"
+  apache:
+    apps: [wordpress, phpmyadmin]
+    header: server
+    value: "Apache/2.4.x (Debian)"
+    when: "ServerTokens OS"
+    doc: "https://httpd.apache.org/docs/2.4/mod/core.html#servertokens (ServerTokens OS -> Server: Apache/2.4.2 (Unix))"
+    range_config: "image /etc/apache2/conf-enabled/security.conf: ServerTokens OS (doc tu image ghim 11/12: wordpress Apache/2.4.67, phpmyadmin Apache/2.4.71)"
+  php:
+    apps: [wordpress, phpmyadmin, adminer]
+    header: x-powered-by
+    value: "PHP/<phien ban>"
+    when: "expose_php = 1"
+    doc: "https://www.php.net/manual/en/ini.core.php#ini.expose-php (header X-Powered-By: PHP/x.y.z)"
+    range_config: "image ghim: ini_get('expose_php') = '1', khong nap php.ini (wordpress PHP 8.3.31, phpmyadmin 8.3.37, adminer 8.6.0)"
+  express:
+    apps: [juice-shop, ghost]
+    header: x-powered-by
+    value: "Express"
+    versioned: false        # khong co phien ban -> khong khop regex -> khong sinh exposure
+    doc: "https://expressjs.com/en/api.html#app.settings.table (x-powered-by: 'X-Powered-By: Express')"
+    range_config: "mac dinh cua framework; range khong doi"
+# App khong co trong emitters (grafana, prometheus, minio, traefik dashboard, caddy): khong co dong bang -> khong sinh
+# exposure header (kiem cheo voi header oracle A' se bao neu sai).
+
+# Proxy truoc backend: header nao cua backend toi duoc attacker, proxy tu them gi
+proxies:
+  nginx:
+    passes_backend: [x-powered-by]          # Server cua backend bi an, thay bang Server cua chinh nginx
+    own: nginx
+    doc: "https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_pass_header (mac dinh KHONG chuyen Date, Server, X-Pad, X-Accel-...); #proxy_hide_header"
+  traefik:
+    passes_backend: [server, x-powered-by]
+    own: null
+    doc: "traefik v3.8.1 pkg/proxy/httputil/proxy.go:55 (net/http/httputil.ReverseProxy: chep header phan hoi tru hop-by-hop); pkg/proxy/smart_builder.go (fast proxy chi khi bat cau hinh thu nghiem, range khong bat); sha goi = pins.traefik"
+  waf:                                        # owasp/modsecurity-crs (nginx 1.30.6) dung giua proxy va backend
+    passes_backend: [x-powered-by]
+    own: null                                 # Server: nginx (KHONG phien ban) -> khong khop regex; de Server backend
+    doc: "image ghim owasp/modsecurity-crs@sha256:7698c48a: /etc/nginx/templates/conf.d/default.conf.template:3-8 (server_tokens ${SERVER_TOKENS}; more_set_headers 'Server: ${SERVER_HEADER}'), env SERVER_TOKENS=off, SERVER_HEADER=nginx; khong co proxy_hide_header X-Powered-By; range khong dat 2 bien nay (generate.py render_compose waf)"
+  caddy:
+    passes_backend: [server, x-powered-by]
+    own: null                                 # reverse_proxy xoa Server cua Caddy, giu cua backend
+    doc: "caddy v2.11.9 modules/caddyhttp/reverseproxy/reverseproxy.go:1319-1321 ('delete our Server header and use Via instead'), sha256 aa3b70813e9bd764ff65d744b1ac2ffdf07e74fc2f35362a77fb4472b6c53e06; ban caddy trong image range/caddy-ratelimit: caddy version v2.11.9"

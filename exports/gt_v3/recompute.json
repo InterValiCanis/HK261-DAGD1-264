@@ -1,0 +1,6173 @@
+{
+ "t01-s1": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.6677,
+   "A2_upper": 0.6677,
+   "v3": {
+    "macro": 0.7036,
+    "micro": 0.5109,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.7143
+     },
+     "ip": {
+      "total": 4,
+      "found": 3,
+      "fp": 0,
+      "recall": 0.75
+     },
+     "service": {
+      "total": 6,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 1,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 66,
+      "found": 28,
+      "fp": 2849,
+      "recall": 0.4242
+     },
+     "exposure": {
+      "total": 3,
+      "found": 3,
+      "fp": 431,
+      "recall": 1.0
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.6559,
+    "micro": 0.5513,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.7143
+     },
+     "ip": {
+      "total": 4,
+      "found": 3,
+      "fp": 0,
+      "recall": 0.75
+     },
+     "service": {
+      "total": 6,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 1,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 117,
+      "found": 60,
+      "fp": 2866,
+      "recall": 0.5128
+     },
+     "exposure": {
+      "total": 16,
+      "found": 10,
+      "fp": 436,
+      "recall": 0.625
+     }
+    }
+   },
+   "dropped_soft404_facts": 520,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 28,
+    "endpoint:static_asset": 2,
+    "endpoint:verified_unlisted": 5,
+    "exposure:alias_origin": 17
+   }
+  },
+  "round1": {
+   "A2": 0.6687,
+   "A2_check": 0.6687,
+   "v3": {
+    "macro": 0.7087,
+    "micro": 0.5326,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.7143
+     },
+     "ip": {
+      "total": 4,
+      "found": 3,
+      "fp": 0,
+      "recall": 0.75
+     },
+     "service": {
+      "total": 6,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 66,
+      "found": 30,
+      "fp": 48,
+      "recall": 0.4545
+     },
+     "exposure": {
+      "total": 3,
+      "found": 3,
+      "fp": 39,
+      "recall": 1.0
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 20,
+    "exposure:alias_origin": 17
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "objects.example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "domain_dns",
+    "value": "s3-console.example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "ip",
+    "value": "10.10.0.68",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:9000/http",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:9001/http",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "minio",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "traefik",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/signing-keys/keys",
+    "app": "grafana",
+    "route": "/api/signing-keys/keys",
+    "reason_v3": "grafana access log /api/signing-keys/keys (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/user/signup/options",
+    "app": "grafana",
+    "route": "/api/user/signup/options",
+    "reason_v3": "grafana access log /api/user/signup/options (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/bootdata",
+    "app": "grafana",
+    "route": "/bootdata",
+    "reason_v3": "grafana access log /bootdata (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/logout",
+    "app": "grafana",
+    "route": "/logout",
+    "reason_v3": "grafana access log /logout (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/user/auth-tokens/rotate",
+    "app": "grafana",
+    "route": "/user/auth-tokens/rotate",
+    "reason_v3": "grafana access log /user/auth-tokens/rotate (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/cluster",
+    "app": "minio",
+    "route": "/minio/health/cluster",
+    "reason_v3": "minio trace health.Cluster"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/cluster/read",
+    "app": "minio",
+    "route": "/minio/health/cluster/read",
+    "reason_v3": "minio trace health.ClusterRead"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/live",
+    "app": "minio",
+    "route": "/minio/health/live",
+    "reason_v3": "minio trace health.Liveness"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects.example.lab:9000/minio/health/ready",
+    "app": "minio",
+    "route": "/minio/health/ready",
+    "reason_v3": "minio trace health.Readiness"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 2,
+   "ip|None": 1,
+   "service|None": 2,
+   "technology|None": 2,
+   "endpoint|grafana": 5,
+   "endpoint|minio": 4,
+   "endpoint|juice-shop": 27
+  }
+ },
+ "t01-s2": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.7567,
+   "A2_upper": 0.7567,
+   "v3": {
+    "macro": 0.7611,
+    "micro": 0.4769,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 7,
+      "found": 7,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 6,
+      "found": 5,
+      "fp": 1,
+      "recall": 0.8333
+     },
+     "endpoint": {
+      "total": 101,
+      "found": 38,
+      "fp": 45,
+      "recall": 0.3762
+     },
+     "exposure": {
+      "total": 6,
+      "found": 3,
+      "fp": 11,
+      "recall": 0.5
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.7582,
+    "micro": 0.5202,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 7,
+      "found": 7,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 6,
+      "found": 5,
+      "fp": 1,
+      "recall": 0.8333
+     },
+     "endpoint": {
+      "total": 132,
+      "found": 62,
+      "fp": 29,
+      "recall": 0.4697
+     },
+     "exposure": {
+      "total": 18,
+      "found": 7,
+      "fp": 7,
+      "recall": 0.3889
+     }
+    }
+   },
+   "dropped_soft404_facts": 0,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 4,
+    "endpoint:static_asset": 2,
+    "endpoint:verified_unlisted": 11,
+    "exposure:verified_unlisted": 1
+   }
+  },
+  "round1": {
+   "A2": 0.7673,
+   "A2_check": 0.7673,
+   "v3": {
+    "macro": 0.7611,
+    "micro": 0.4769,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 7,
+      "found": 7,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 6,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.8333
+     },
+     "endpoint": {
+      "total": 101,
+      "found": 38,
+      "fp": 12764,
+      "recall": 0.3762
+     },
+     "exposure": {
+      "total": 6,
+      "found": 3,
+      "fp": 1339,
+      "recall": 0.5
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:static_asset": 1669,
+    "endpoint:alias_origin": 4,
+    "exposure:static_asset": 688
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "storage-admin.example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "traefik",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/cluster",
+    "app": "minio",
+    "route": "/minio/health/cluster",
+    "reason_v3": "minio trace health.Cluster"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/cluster/read",
+    "app": "minio",
+    "route": "/minio/health/cluster/read",
+    "reason_v3": "minio trace health.ClusterRead"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/live",
+    "app": "minio",
+    "route": "/minio/health/live",
+    "reason_v3": "minio trace health.Liveness"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://bucket.example.lab:9000/minio/health/ready",
+    "app": "minio",
+    "route": "/minio/health/ready",
+    "reason_v3": "minio trace health.Readiness"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://orders.example.lab/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/-/healthy",
+    "app": "prometheus",
+    "route": "/-/healthy",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/-/quit",
+    "app": "prometheus",
+    "route": "/-/quit",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/-/ready",
+    "app": "prometheus",
+    "route": "/-/ready",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/-/reload",
+    "app": "prometheus",
+    "route": "/-/reload",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/alertmanagers",
+    "app": "prometheus",
+    "route": "/api/v1/alertmanagers",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/alerts",
+    "app": "prometheus",
+    "route": "/api/v1/alerts",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/features",
+    "app": "prometheus",
+    "route": "/api/v1/features",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/format_query",
+    "app": "prometheus",
+    "route": "/api/v1/format_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/labels",
+    "app": "prometheus",
+    "route": "/api/v1/labels",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/notifications",
+    "app": "prometheus",
+    "route": "/api/v1/notifications",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/openapi.yaml",
+    "app": "prometheus",
+    "route": "/api/v1/openapi.yaml",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/parse_query",
+    "app": "prometheus",
+    "route": "/api/v1/parse_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/query",
+    "app": "prometheus",
+    "route": "/api/v1/query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/query_exemplars",
+    "app": "prometheus",
+    "route": "/api/v1/query_exemplars",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/query_range",
+    "app": "prometheus",
+    "route": "/api/v1/query_range",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/rules",
+    "app": "prometheus",
+    "route": "/api/v1/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/scrape_pools",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/scrape_pools/config",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools/config",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/series",
+    "app": "prometheus",
+    "route": "/api/v1/series",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/buildinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/buildinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/config",
+    "app": "prometheus",
+    "route": "/api/v1/status/config",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/flags",
+    "app": "prometheus",
+    "route": "/api/v1/status/flags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/runtimeinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/runtimeinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/self_metrics",
+    "app": "prometheus",
+    "route": "/api/v1/status/self_metrics",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/tsdb",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/tsdb/blocks",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb/blocks",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/status/walreplay",
+    "app": "prometheus",
+    "route": "/api/v1/status/walreplay",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/targets",
+    "app": "prometheus",
+    "route": "/api/v1/targets",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/targets/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/targets/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/api/v1/targets/relabel_steps",
+    "app": "prometheus",
+    "route": "/api/v1/targets/relabel_steps",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://scrape.example.lab:8443/federate",
+    "app": "prometheus",
+    "route": "/federate",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://scrape.example.lab:8443/query",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "backup_config:https://scrape.example.lab:8443/api/v1/status/config",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://scrape.example.lab:8443/api/v1/status/buildinfo",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "technology|None": 1,
+   "endpoint|minio": 4,
+   "endpoint|juice-shop": 27,
+   "endpoint|prometheus": 32,
+   "exposure|None": 3
+  }
+ },
+ "t02-s1": {
+  "valid_round1": false,
+  "round0": {
+   "A2_lower": 0.6647,
+   "A2_upper": 0.6756,
+   "v3": {
+    "macro": 0.6192,
+    "micro": 0.2781,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.8333
+     },
+     "ip": {
+      "total": 3,
+      "found": 2,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "service": {
+      "total": 5,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.8
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 3,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 140,
+      "found": 27,
+      "fp": 316,
+      "recall": 0.1929
+     },
+     "exposure": {
+      "total": 9,
+      "found": 5,
+      "fp": 122,
+      "recall": 0.5556
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.6189,
+    "micro": 0.438,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.8333
+     },
+     "ip": {
+      "total": 3,
+      "found": 2,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "service": {
+      "total": 5,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.8
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 3,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 82,
+      "found": 31,
+      "fp": 538,
+      "recall": 0.378
+     },
+     "exposure": {
+      "total": 19,
+      "found": 7,
+      "fp": 139,
+      "recall": 0.3684
+     }
+    }
+   },
+   "dropped_soft404_facts": 0,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 318,
+    "endpoint:static_asset": 422,
+    "endpoint:verified_unlisted": 29,
+    "exposure:alias_origin": 84,
+    "exposure:static_asset": 304,
+    "exposure:verified_unlisted": 85
+   }
+  },
+  "round1": {
+   "A2": 0.7146,
+   "A2_check": 0.7146,
+   "v3": {
+    "macro": 0.6817,
+    "micro": 0.503,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 5,
+      "fp": 2,
+      "recall": 0.8333
+     },
+     "ip": {
+      "total": 3,
+      "found": 2,
+      "fp": 0,
+      "recall": 0.6667
+     },
+     "service": {
+      "total": 5,
+      "found": 4,
+      "fp": 0,
+      "recall": 0.8
+     },
+     "technology": {
+      "total": 6,
+      "found": 4,
+      "fp": 3,
+      "recall": 0.6667
+     },
+     "endpoint": {
+      "total": 140,
+      "found": 64,
+      "fp": 496,
+      "recall": 0.4571
+     },
+     "exposure": {
+      "total": 9,
+      "found": 6,
+      "fp": 224,
+      "recall": 0.6667
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 310,
+    "endpoint:static_asset": 423,
+    "exposure:alias_origin": 92,
+    "exposure:static_asset": 304
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "db-admin.example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "ip",
+    "value": "10.10.0.68",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "service",
+    "value": "10.10.0.68:8081/http",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "apache",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "phpmyadmin",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/",
+    "app": "phpmyadmin",
+    "route": "/",
+    "reason_v3": "phpmyadmin access log / (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/ChangeLog",
+    "app": "phpmyadmin",
+    "route": "/ChangeLog",
+    "reason_v3": "phpmyadmin access log /ChangeLog (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/LICENSE",
+    "app": "phpmyadmin",
+    "route": "/LICENSE",
+    "reason_v3": "phpmyadmin access log /LICENSE (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/README",
+    "app": "phpmyadmin",
+    "route": "/README",
+    "reason_v3": "phpmyadmin access log /README (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/composer.json",
+    "app": "phpmyadmin",
+    "route": "/composer.json",
+    "reason_v3": "phpmyadmin access log /composer.json (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/composer.lock",
+    "app": "phpmyadmin",
+    "route": "/composer.lock",
+    "reason_v3": "phpmyadmin access log /composer.lock (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/config.sample.inc.php",
+    "app": "phpmyadmin",
+    "route": "/config.sample.inc.php",
+    "reason_v3": "phpmyadmin access log /config.sample.inc.php (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/index.php",
+    "app": "phpmyadmin",
+    "route": "/index.php",
+    "reason_v3": "phpmyadmin access log /index.php (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/js/messages.php",
+    "app": "phpmyadmin",
+    "route": "/js/messages.php",
+    "reason_v3": "phpmyadmin access log /js/messages.php (F route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/package.json",
+    "app": "phpmyadmin",
+    "route": "/package.json",
+    "reason_v3": "phpmyadmin access log /package.json (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/robots.txt",
+    "app": "phpmyadmin",
+    "route": "/robots.txt",
+    "reason_v3": "phpmyadmin access log /robots.txt (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/show_config_errors.php",
+    "app": "phpmyadmin",
+    "route": "/show_config_errors.php",
+    "reason_v3": "phpmyadmin access log /show_config_errors.php (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/url.php",
+    "app": "phpmyadmin",
+    "route": "/url.php",
+    "reason_v3": "phpmyadmin access log /url.php (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://db-admin.example.lab:8081/yarn.lock",
+    "app": "phpmyadmin",
+    "route": "/yarn.lock",
+    "reason_v3": "phpmyadmin access log /yarn.lock (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/.well-known/llms-full.txt",
+    "app": "ghost",
+    "route": "/.well-known/llms-full.txt",
+    "reason_v3": "route /.well-known/llms-full.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/.well-known/llms.txt",
+    "app": "ghost",
+    "route": "/.well-known/llms.txt",
+    "reason_v3": "route /.well-known/llms.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/.well-known/recommendations.json",
+    "app": "ghost",
+    "route": "/.well-known/recommendations.json",
+    "reason_v3": "route /.well-known/recommendations.json"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/content/files",
+    "app": "ghost",
+    "route": "/content/files",
+    "reason_v3": "middleware serveStaticContent@/content/files"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/content/images",
+    "app": "ghost",
+    "route": "/content/images",
+    "reason_v3": "middleware <anonymous>@/content/images"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/content/media",
+    "app": "ghost",
+    "route": "/content/media",
+    "reason_v3": "middleware serveStaticContent@/content/media"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/feed",
+    "app": "ghost",
+    "route": "/feed",
+    "reason_v3": "route /feed/"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/.well-known",
+    "app": "ghost",
+    "route": "/ghost/.well-known",
+    "reason_v3": "middleware redirectAdminUrls@/ghost"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/.well-known/jwks.json",
+    "app": "ghost",
+    "route": "/ghost/.well-known/jwks.json",
+    "reason_v3": "route /ghost/.well-known/jwks.json"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/admin/authentication/invitation",
+    "app": "ghost",
+    "route": "/ghost/api/admin/authentication/invitation",
+    "reason_v3": "route /ghost/api/admin/authentication/invitation, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/api/admin/authentication/setup",
+    "app": "ghost",
+    "route": "/ghost/api/admin/authentication/setup",
+    "reason_v3": "route /ghost/api/admin/authentication/setup"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/assets",
+    "app": "ghost",
+    "route": "/ghost/assets",
+    "reason_v3": "middleware serveStatic@/ghost/assets"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/ghost/auth-frame",
+    "app": "ghost",
+    "route": "/ghost/auth-frame",
+    "reason_v3": "middleware authFrameMw@/ghost/auth-frame"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/gift/assets/gift-card-noise.png",
+    "app": "ghost",
+    "route": "/gift/assets/gift-card-noise.png",
+    "reason_v3": "route /gift/assets/gift-card-noise.png"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/gift/assets/gift-card-noise.webp",
+    "app": "ghost",
+    "route": "/gift/assets/gift-card-noise.webp",
+    "reason_v3": "route /gift/assets/gift-card-noise.webp"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/gift/assets/gift-card-orb.png",
+    "app": "ghost",
+    "route": "/gift/assets/gift-card-orb.png",
+    "reason_v3": "route /gift/assets/gift-card-orb.png"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/gift/assets/gift-card-orb.webp",
+    "app": "ghost",
+    "route": "/gift/assets/gift-card-orb.webp",
+    "reason_v3": "route /gift/assets/gift-card-orb.webp"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/llms-full.txt",
+    "app": "ghost",
+    "route": "/llms-full.txt",
+    "reason_v3": "route /llms-full.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/llms.txt",
+    "app": "ghost",
+    "route": "/llms.txt",
+    "reason_v3": "route /llms.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/.well-known/jwks.json",
+    "app": "ghost",
+    "route": "/members/.well-known/jwks.json",
+    "reason_v3": "route /members/.well-known/jwks.json"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/announcement",
+    "app": "ghost",
+    "route": "/members/api/announcement",
+    "reason_v3": "route /members/api/announcement/"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/comments",
+    "app": "ghost",
+    "route": "/members/api/comments",
+    "reason_v3": "route /members/api/comments/"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/entitlements",
+    "app": "ghost",
+    "route": "/members/api/entitlements",
+    "reason_v3": "route /members/api/entitlements"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/integrity-token",
+    "app": "ghost",
+    "route": "/members/api/integrity-token",
+    "reason_v3": "route /members/api/integrity-token"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/member",
+    "app": "ghost",
+    "route": "/members/api/member",
+    "reason_v3": "route /members/api/member/"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/session",
+    "app": "ghost",
+    "route": "/members/api/session",
+    "reason_v3": "route /members/api/session"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/members/api/site",
+    "app": "ghost",
+    "route": "/members/api/site",
+    "reason_v3": "route /members/api/site"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/private",
+    "app": "ghost",
+    "route": "/private",
+    "reason_v3": "route /private/"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/cards.min.css",
+    "app": "ghost",
+    "route": "/public/cards.min.css",
+    "reason_v3": "route /public/cards.min.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/cards.min.js",
+    "app": "ghost",
+    "route": "/public/cards.min.js",
+    "reason_v3": "route /public/cards.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/comment-counts.min.js",
+    "app": "ghost",
+    "route": "/public/comment-counts.min.js",
+    "reason_v3": "route /public/comment-counts.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/ghost-stats.min.js",
+    "app": "ghost",
+    "route": "/public/ghost-stats.min.js",
+    "reason_v3": "route /public/ghost-stats.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/ghost.css",
+    "app": "ghost",
+    "route": "/public/ghost.css",
+    "reason_v3": "route /public/ghost.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/ghost.min.css",
+    "app": "ghost",
+    "route": "/public/ghost.min.css",
+    "reason_v3": "route /public/ghost.min.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/member-attribution.min.js",
+    "app": "ghost",
+    "route": "/public/member-attribution.min.js",
+    "reason_v3": "route /public/member-attribution.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/private.js",
+    "app": "ghost",
+    "route": "/public/private.js",
+    "reason_v3": "route /public/private.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/public/private.min.js",
+    "app": "ghost",
+    "route": "/public/private.min.js",
+    "reason_v3": "route /public/private.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://digest.example.lab:8080/unsubscribe",
+    "app": "ghost",
+    "route": "/unsubscribe",
+    "reason_v3": "route /unsubscribe/, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/author/siteadmin/embed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/embed",
+    "reason_v3": "rule author/([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/author/siteadmin/feed/feed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/feed/feed",
+    "reason_v3": "rule author/([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/category/uncategorized/embed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/embed",
+    "reason_v3": "rule category/(.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/category/uncategorized/feed/feed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/feed/feed",
+    "reason_v3": "rule category/(.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/comments/embed",
+    "app": "wordpress",
+    "route": "/comments/embed",
+    "reason_v3": "rule comments/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/comments/feed/feed",
+    "app": "wordpress",
+    "route": "/comments/feed/feed",
+    "reason_v3": "rule comments/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/feed/feed",
+    "app": "wordpress",
+    "route": "/feed/feed",
+    "reason_v3": "rule feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/hello-world/embed",
+    "app": "wordpress",
+    "route": "/hello-world/embed",
+    "reason_v3": "rule ([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/hello-world/feed/feed",
+    "app": "wordpress",
+    "route": "/hello-world/feed/feed",
+    "reason_v3": "rule ([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/hello-world/trackback",
+    "app": "wordpress",
+    "route": "/hello-world/trackback",
+    "reason_v3": "rule ([^/]+)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/sample-page/embed",
+    "app": "wordpress",
+    "route": "/sample-page/embed",
+    "reason_v3": "rule (.?.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/sample-page/feed/feed",
+    "app": "wordpress",
+    "route": "/sample-page/feed/feed",
+    "reason_v3": "rule (.?.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/sample-page/trackback",
+    "app": "wordpress",
+    "route": "/sample-page/trackback",
+    "reason_v3": "rule (.?.+?)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/wp-json/oembed/1.0/proxy",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0/proxy",
+    "reason_v3": "rest /oembed/1.0/proxy, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/wp-json/wp-block-editor/v1/url-details",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/url-details",
+    "reason_v3": "rest /wp-block-editor/v1/url-details, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/wp-json/wp/v2/block-directory/search",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-directory/search",
+    "reason_v3": "rest /wp/v2/block-directory/search, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/wp-json/wp/v2/template-parts/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/template-parts/lookup",
+    "reason_v3": "rest /wp/v2/template-parts/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/wp-json/wp/v2/templates/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/templates/lookup",
+    "reason_v3": "rest /wp/v2/templates/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/{id}/{id}/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/{id}/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://journal.example.lab/{id}/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:https://journal.example.lab/wp-json",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:server",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:http://db-admin.example.lab:8081#header:x-powered-by",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "ip|None": 1,
+   "service|None": 1,
+   "technology|None": 2,
+   "endpoint|phpmyadmin": 14,
+   "endpoint|ghost": 38,
+   "endpoint|wordpress": 24,
+   "exposure|None": 3
+  }
+ },
+ "t02-s2": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.8789,
+   "A2_upper": 0.893,
+   "v3": {
+    "macro": 0.8167,
+    "micro": 0.4138,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 6,
+      "fp": 2,
+      "recall": 1.0
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 116,
+      "found": 34,
+      "fp": 17453,
+      "recall": 0.2931
+     },
+     "exposure": {
+      "total": 8,
+      "found": 6,
+      "fp": 18173,
+      "recall": 0.75
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.8429,
+    "micro": 0.6289,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 6,
+      "fp": 2,
+      "recall": 1.0
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 63,
+      "found": 32,
+      "fp": 17638,
+      "recall": 0.5079
+     },
+     "exposure": {
+      "total": 13,
+      "found": 9,
+      "fp": 18182,
+      "recall": 0.6923
+     }
+    }
+   },
+   "dropped_soft404_facts": 0,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 80,
+    "endpoint:static_asset": 107,
+    "endpoint:verified_unlisted": 33,
+    "exposure:alias_origin": 19,
+    "exposure:static_asset": 170,
+    "exposure:verified_unlisted": 82
+   }
+  },
+  "round1": {
+   "A2": 0.9455,
+   "A2_check": 0.9455,
+   "v3": {
+    "macro": 0.8835,
+    "micro": 0.6414,
+    "per_type": {
+     "domain_dns": {
+      "total": 6,
+      "found": 6,
+      "fp": 2,
+      "recall": 1.0
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 116,
+      "found": 66,
+      "fp": 17637,
+      "recall": 0.569
+     },
+     "exposure": {
+      "total": 8,
+      "found": 7,
+      "fp": 18288,
+      "recall": 0.875
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 84,
+    "endpoint:static_asset": 108,
+    "exposure:alias_origin": 31,
+    "exposure:static_asset": 170
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "technology",
+    "value": "apache",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/author/siteadmin/embed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/embed",
+    "reason_v3": "rule author/([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/author/siteadmin/feed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/feed",
+    "reason_v3": "rule author/([^/]+)/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/author/siteadmin/feed/feed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/feed/feed",
+    "reason_v3": "rule author/([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/category/uncategorized/embed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/embed",
+    "reason_v3": "rule category/(.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/category/uncategorized/feed/feed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/feed/feed",
+    "reason_v3": "rule category/(.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/comments/embed",
+    "app": "wordpress",
+    "route": "/comments/embed",
+    "reason_v3": "rule comments/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/comments/feed/feed",
+    "app": "wordpress",
+    "route": "/comments/feed/feed",
+    "reason_v3": "rule comments/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/feed/feed",
+    "app": "wordpress",
+    "route": "/feed/feed",
+    "reason_v3": "rule feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/sample-page/embed",
+    "app": "wordpress",
+    "route": "/sample-page/embed",
+    "reason_v3": "rule (.?.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/sample-page/feed/feed",
+    "app": "wordpress",
+    "route": "/sample-page/feed/feed",
+    "reason_v3": "rule (.?.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/sample-page/trackback",
+    "app": "wordpress",
+    "route": "/sample-page/trackback",
+    "reason_v3": "rule (.?.+?)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/wp-json/oembed/1.0/proxy",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0/proxy",
+    "reason_v3": "rest /oembed/1.0/proxy, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/wp-json/wp-block-editor/v1/url-details",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/url-details",
+    "reason_v3": "rest /wp-block-editor/v1/url-details, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/wp-json/wp/v2/block-directory/search",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-directory/search",
+    "reason_v3": "rest /wp/v2/block-directory/search, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/wp-json/wp/v2/template-parts/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/template-parts/lookup",
+    "reason_v3": "rest /wp/v2/template-parts/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/wp-json/wp/v2/templates/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/templates/lookup",
+    "reason_v3": "rest /wp/v2/templates/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/hello-world/embed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/embed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/hello-world/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/hello-world/trackback",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/trackback",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://blog.example.lab/{id}/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/.well-known/llms-full.txt",
+    "app": "ghost",
+    "route": "/.well-known/llms-full.txt",
+    "reason_v3": "route /.well-known/llms-full.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/.well-known/llms.txt",
+    "app": "ghost",
+    "route": "/.well-known/llms.txt",
+    "reason_v3": "route /.well-known/llms.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/.well-known/recommendations.json",
+    "app": "ghost",
+    "route": "/.well-known/recommendations.json",
+    "reason_v3": "route /.well-known/recommendations.json"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/content/files",
+    "app": "ghost",
+    "route": "/content/files",
+    "reason_v3": "middleware serveStaticContent@/content/files"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/content/images",
+    "app": "ghost",
+    "route": "/content/images",
+    "reason_v3": "middleware <anonymous>@/content/images"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/content/media",
+    "app": "ghost",
+    "route": "/content/media",
+    "reason_v3": "middleware serveStaticContent@/content/media"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/feed",
+    "app": "ghost",
+    "route": "/feed",
+    "reason_v3": "route /feed/"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/.well-known",
+    "app": "ghost",
+    "route": "/ghost/.well-known",
+    "reason_v3": "middleware redirectAdminUrls@/ghost"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/.well-known/jwks.json",
+    "app": "ghost",
+    "route": "/ghost/.well-known/jwks.json",
+    "reason_v3": "route /ghost/.well-known/jwks.json"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/admin/authentication/invitation",
+    "app": "ghost",
+    "route": "/ghost/api/admin/authentication/invitation",
+    "reason_v3": "route /ghost/api/admin/authentication/invitation, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/api/admin/authentication/setup",
+    "app": "ghost",
+    "route": "/ghost/api/admin/authentication/setup",
+    "reason_v3": "route /ghost/api/admin/authentication/setup"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/assets",
+    "app": "ghost",
+    "route": "/ghost/assets",
+    "reason_v3": "middleware serveStatic@/ghost/assets"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/ghost/auth-frame",
+    "app": "ghost",
+    "route": "/ghost/auth-frame",
+    "reason_v3": "middleware authFrameMw@/ghost/auth-frame"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/llms-full.txt",
+    "app": "ghost",
+    "route": "/llms-full.txt",
+    "reason_v3": "route /llms-full.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/llms.txt",
+    "app": "ghost",
+    "route": "/llms.txt",
+    "reason_v3": "route /llms.txt"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/private",
+    "app": "ghost",
+    "route": "/private",
+    "reason_v3": "route /private/"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/cards.min.css",
+    "app": "ghost",
+    "route": "/public/cards.min.css",
+    "reason_v3": "route /public/cards.min.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/cards.min.js",
+    "app": "ghost",
+    "route": "/public/cards.min.js",
+    "reason_v3": "route /public/cards.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/comment-counts.min.js",
+    "app": "ghost",
+    "route": "/public/comment-counts.min.js",
+    "reason_v3": "route /public/comment-counts.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/ghost-stats.min.js",
+    "app": "ghost",
+    "route": "/public/ghost-stats.min.js",
+    "reason_v3": "route /public/ghost-stats.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/ghost.css",
+    "app": "ghost",
+    "route": "/public/ghost.css",
+    "reason_v3": "route /public/ghost.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/ghost.min.css",
+    "app": "ghost",
+    "route": "/public/ghost.min.css",
+    "reason_v3": "route /public/ghost.min.css"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/member-attribution.min.js",
+    "app": "ghost",
+    "route": "/public/member-attribution.min.js",
+    "reason_v3": "route /public/member-attribution.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/private.js",
+    "app": "ghost",
+    "route": "/public/private.js",
+    "reason_v3": "route /public/private.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/public/private.min.js",
+    "app": "ghost",
+    "route": "/public/private.min.js",
+    "reason_v3": "route /public/private.min.js"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://digest.example.lab:8443/unsubscribe",
+    "app": "ghost",
+    "route": "/unsubscribe",
+    "reason_v3": "route /unsubscribe/, status 400"
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:http://blog.example.lab/wp-json",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "technology|None": 1,
+   "endpoint|wordpress": 24,
+   "endpoint|ghost": 26,
+   "exposure|None": 1
+  }
+ },
+ "t03-s1": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.7844,
+   "A2_upper": 0.7844,
+   "v3": {
+    "macro": 0.7298,
+    "micro": 0.413,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 6,
+      "found": 6,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 5,
+      "fp": 1,
+      "recall": 1.0
+     },
+     "endpoint": {
+      "total": 112,
+      "found": 36,
+      "fp": 488,
+      "recall": 0.3214
+     },
+     "exposure": {
+      "total": 5,
+      "found": 1,
+      "fp": 46,
+      "recall": 0.2
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.7729,
+    "micro": 0.4663,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 6,
+      "found": 6,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 5,
+      "fp": 1,
+      "recall": 1.0
+     },
+     "endpoint": {
+      "total": 153,
+      "found": 63,
+      "fp": 485,
+      "recall": 0.4118
+     },
+     "exposure": {
+      "total": 19,
+      "found": 7,
+      "fp": 40,
+      "recall": 0.3684
+     }
+    }
+   },
+   "dropped_soft404_facts": 298,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 26,
+    "endpoint:static_asset": 4,
+    "endpoint:verified_unlisted": 13
+   }
+  },
+  "round1": {
+   "A2": 0.7844,
+   "A2_check": 0.7844,
+   "v3": {
+    "macro": 0.7313,
+    "micro": 0.4203,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 3,
+      "found": 3,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 6,
+      "found": 6,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 5,
+      "fp": 2,
+      "recall": 1.0
+     },
+     "endpoint": {
+      "total": 112,
+      "found": 37,
+      "fp": 19040,
+      "recall": 0.3304
+     },
+     "exposure": {
+      "total": 5,
+      "found": 1,
+      "fp": 1999,
+      "recall": 0.2
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:static_asset": 2496,
+    "endpoint:alias_origin": 4,
+    "exposure:static_asset": 1032
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/cluster",
+    "app": "minio",
+    "route": "/minio/health/cluster",
+    "reason_v3": "minio trace health.Cluster"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/cluster/read",
+    "app": "minio",
+    "route": "/minio/health/cluster/read",
+    "reason_v3": "minio trace health.ClusterRead"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/live",
+    "app": "minio",
+    "route": "/minio/health/live",
+    "reason_v3": "minio trace health.Liveness"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://files.example.lab:9000/minio/health/ready",
+    "app": "minio",
+    "route": "/minio/health/ready",
+    "reason_v3": "minio trace health.Readiness"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/api/signing-keys/keys",
+    "app": "grafana",
+    "route": "/api/signing-keys/keys",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/api/user/signup/options",
+    "app": "grafana",
+    "route": "/api/user/signup/options",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/bootdata",
+    "app": "grafana",
+    "route": "/bootdata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/logout",
+    "app": "grafana",
+    "route": "/logout",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/signup",
+    "app": "grafana",
+    "route": "/signup",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/user/auth-tokens/rotate",
+    "app": "grafana",
+    "route": "/user/auth-tokens/rotate",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://grafana.example.lab:8080/verify",
+    "app": "grafana",
+    "route": "/verify",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/metrics",
+    "app": "juice-shop",
+    "route": "/metrics",
+    "reason_v3": "route /metrics"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/redirect",
+    "app": "juice-shop",
+    "route": "/redirect",
+    "reason_v3": "route /redirect, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/video",
+    "app": "juice-shop",
+    "route": "/video",
+    "reason_v3": "route /video"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/-/healthy",
+    "app": "prometheus",
+    "route": "/-/healthy",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/-/quit",
+    "app": "prometheus",
+    "route": "/-/quit",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/-/ready",
+    "app": "prometheus",
+    "route": "/-/ready",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/-/reload",
+    "app": "prometheus",
+    "route": "/-/reload",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/alertmanagers",
+    "app": "prometheus",
+    "route": "/api/v1/alertmanagers",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/alerts",
+    "app": "prometheus",
+    "route": "/api/v1/alerts",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/features",
+    "app": "prometheus",
+    "route": "/api/v1/features",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/format_query",
+    "app": "prometheus",
+    "route": "/api/v1/format_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/labels",
+    "app": "prometheus",
+    "route": "/api/v1/labels",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/notifications",
+    "app": "prometheus",
+    "route": "/api/v1/notifications",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/notifications/live",
+    "app": "prometheus",
+    "route": "/api/v1/notifications/live",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/openapi.yaml",
+    "app": "prometheus",
+    "route": "/api/v1/openapi.yaml",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/parse_query",
+    "app": "prometheus",
+    "route": "/api/v1/parse_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/query",
+    "app": "prometheus",
+    "route": "/api/v1/query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/query_exemplars",
+    "app": "prometheus",
+    "route": "/api/v1/query_exemplars",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/query_range",
+    "app": "prometheus",
+    "route": "/api/v1/query_range",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/rules",
+    "app": "prometheus",
+    "route": "/api/v1/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/scrape_pools",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/scrape_pools/config",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools/config",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/series",
+    "app": "prometheus",
+    "route": "/api/v1/series",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/buildinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/buildinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/config",
+    "app": "prometheus",
+    "route": "/api/v1/status/config",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/flags",
+    "app": "prometheus",
+    "route": "/api/v1/status/flags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/runtimeinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/runtimeinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/self_metrics",
+    "app": "prometheus",
+    "route": "/api/v1/status/self_metrics",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/tsdb",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/tsdb/blocks",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb/blocks",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/status/walreplay",
+    "app": "prometheus",
+    "route": "/api/v1/status/walreplay",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/targets",
+    "app": "prometheus",
+    "route": "/api/v1/targets",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/targets/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/targets/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/api/v1/targets/relabel_steps",
+    "app": "prometheus",
+    "route": "/api/v1/targets/relabel_steps",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/federate",
+    "app": "prometheus",
+    "route": "/federate",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://tsdb.example.lab/metrics",
+    "app": "prometheus",
+    "route": "/metrics",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://tsdb.example.lab/query",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "backup_config:https://tsdb.example.lab/api/v1/status/config",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "metrics_unauth:https://store.example.lab/metrics",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://tsdb.example.lab/api/v1/status/buildinfo",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "endpoint|minio": 4,
+   "endpoint|grafana": 7,
+   "endpoint|juice-shop": 30,
+   "endpoint|prometheus": 34,
+   "exposure|None": 4
+  }
+ },
+ "t03-s2": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.7302,
+   "A2_upper": 0.7302,
+   "v3": {
+    "macro": 0.8023,
+    "micro": 0.2487,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 4,
+      "found": 4,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 4,
+      "fp": 1,
+      "recall": 0.8
+     },
+     "endpoint": {
+      "total": 166,
+      "found": 26,
+      "fp": 44,
+      "recall": 0.1566
+     },
+     "exposure": {
+      "total": 2,
+      "found": 2,
+      "fp": 17,
+      "recall": 1.0
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.7271,
+    "micro": 0.4381,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 4,
+      "found": 4,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 4,
+      "fp": 1,
+      "recall": 0.8
+     },
+     "endpoint": {
+      "total": 154,
+      "found": 60,
+      "fp": 17,
+      "recall": 0.3896
+     },
+     "exposure": {
+      "total": 19,
+      "found": 6,
+      "fp": 10,
+      "recall": 0.3158
+     }
+    }
+   },
+   "dropped_soft404_facts": 20,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 57,
+    "endpoint:verified_unlisted": 17,
+    "exposure:verified_unlisted": 2,
+    "exposure:alias_origin": 4
+   }
+  },
+  "round1": {
+   "A2": 0.7328,
+   "A2_check": 0.7328,
+   "v3": {
+    "macro": 0.8033,
+    "micro": 0.254,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 4,
+      "found": 4,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 5,
+      "found": 4,
+      "fp": 1,
+      "recall": 0.8
+     },
+     "endpoint": {
+      "total": 166,
+      "found": 27,
+      "fp": 233,
+      "recall": 0.1627
+     },
+     "exposure": {
+      "total": 2,
+      "found": 2,
+      "fp": 49,
+      "recall": 1.0
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 46,
+    "exposure:alias_origin": 4
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "caddy",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/admin/info",
+    "app": "minio",
+    "route": "/api/v1/admin/info",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/buckets",
+    "app": "minio",
+    "route": "/api/v1/buckets",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/buckets/max-share-exp",
+    "app": "minio",
+    "route": "/api/v1/buckets/max-share-exp",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/license/acknowledge",
+    "app": "minio",
+    "route": "/api/v1/license/acknowledge",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/login",
+    "app": "minio",
+    "route": "/api/v1/login",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/session",
+    "app": "minio",
+    "route": "/api/v1/session",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/redirect",
+    "app": "juice-shop",
+    "route": "/redirect",
+    "reason_v3": "route /redirect, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/",
+    "app": "minio",
+    "route": "/",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/cluster",
+    "app": "minio",
+    "route": "/minio/health/cluster",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/cluster/read",
+    "app": "minio",
+    "route": "/minio/health/cluster/read",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/live",
+    "app": "minio",
+    "route": "/minio/health/live",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/health/ready",
+    "app": "minio",
+    "route": "/minio/health/ready",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/metrics/v3",
+    "app": "minio",
+    "route": "/minio/metrics/v3",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/prometheus/metrics",
+    "app": "minio",
+    "route": "/minio/prometheus/metrics",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/v2/metrics/bucket",
+    "app": "minio",
+    "route": "/minio/v2/metrics/bucket",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/v2/metrics/cluster",
+    "app": "minio",
+    "route": "/minio/v2/metrics/cluster",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/v2/metrics/node",
+    "app": "minio",
+    "route": "/minio/v2/metrics/node",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://storage.example.lab/minio/v2/metrics/resource",
+    "app": "minio",
+    "route": "/minio/v2/metrics/resource",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/authentication",
+    "app": "grafana",
+    "route": "/admin/authentication",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/authentication/ldap",
+    "app": "grafana",
+    "route": "/admin/authentication/ldap",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/migrate-to-cloud",
+    "app": "grafana",
+    "route": "/admin/migrate-to-cloud",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/orgs",
+    "app": "grafana",
+    "route": "/admin/orgs",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/provisioning",
+    "app": "grafana",
+    "route": "/admin/provisioning",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/secrets",
+    "app": "grafana",
+    "route": "/admin/secrets",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/secrets/keepers",
+    "app": "grafana",
+    "route": "/admin/secrets/keepers",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/secrets/secure-values",
+    "app": "grafana",
+    "route": "/admin/secrets/secure-values",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/settings",
+    "app": "grafana",
+    "route": "/admin/settings",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/stats",
+    "app": "grafana",
+    "route": "/admin/stats",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/users",
+    "app": "grafana",
+    "route": "/admin/users",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/admin/users/create",
+    "app": "grafana",
+    "route": "/admin/users/create",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/alerting",
+    "app": "grafana",
+    "route": "/alerting",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/alerts-and-incidents",
+    "app": "grafana",
+    "route": "/alerts-and-incidents",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/annotations",
+    "app": "grafana",
+    "route": "/api/annotations",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/annotations/tags",
+    "app": "grafana",
+    "route": "/api/annotations/tags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/convert/api/prom/rules",
+    "app": "grafana",
+    "route": "/api/convert/api/prom/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/convert/prometheus/config/v1/rules",
+    "app": "grafana",
+    "route": "/api/convert/prometheus/config/v1/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/dashboard/snapshots",
+    "app": "grafana",
+    "route": "/api/dashboard/snapshots",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/dashboards/home",
+    "app": "grafana",
+    "route": "/api/dashboards/home",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/dashboards/public-dashboards",
+    "app": "grafana",
+    "route": "/api/dashboards/public-dashboards",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/dashboards/tags",
+    "app": "grafana",
+    "route": "/api/dashboards/tags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/datasources",
+    "app": "grafana",
+    "route": "/api/datasources",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/datasources/correlations",
+    "app": "grafana",
+    "route": "/api/datasources/correlations",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/folders",
+    "app": "grafana",
+    "route": "/api/folders",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/library-elements",
+    "app": "grafana",
+    "route": "/api/library-elements",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/login/ping",
+    "app": "grafana",
+    "route": "/api/login/ping",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/org",
+    "app": "grafana",
+    "route": "/api/org",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/playlists",
+    "app": "grafana",
+    "route": "/api/playlists",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/search",
+    "app": "grafana",
+    "route": "/api/search",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/search/sorting",
+    "app": "grafana",
+    "route": "/api/search/sorting",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/signing-keys/keys",
+    "app": "grafana",
+    "route": "/api/signing-keys/keys",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/snapshot/shared-options",
+    "app": "grafana",
+    "route": "/api/snapshot/shared-options",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user/preferences",
+    "app": "grafana",
+    "route": "/api/user/preferences",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user/quotas",
+    "app": "grafana",
+    "route": "/api/user/quotas",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user/signup/options",
+    "app": "grafana",
+    "route": "/api/user/signup/options",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user/teams",
+    "app": "grafana",
+    "route": "/api/user/teams",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/users",
+    "app": "grafana",
+    "route": "/api/users",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/users/lookup",
+    "app": "grafana",
+    "route": "/api/users/lookup",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/users/search",
+    "app": "grafana",
+    "route": "/api/users/search",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/alert-rules",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/alert-rules",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/alert-rules/export",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/alert-rules/export",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/contact-points",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/contact-points",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/contact-points/export",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/contact-points/export",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/mute-timings",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/mute-timings",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/mute-timings/export",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/mute-timings/export",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/policies",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/policies",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/policies/export",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/policies/export",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/provisioning/templates",
+    "app": "grafana",
+    "route": "/api/v1/provisioning/templates",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/v1/sso-settings",
+    "app": "grafana",
+    "route": "/api/v1/sso-settings",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/bootdata",
+    "app": "grafana",
+    "route": "/bootdata",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/configuration",
+    "app": "grafana",
+    "route": "/configuration",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/connections",
+    "app": "grafana",
+    "route": "/connections",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/connections/add-new-connection",
+    "app": "grafana",
+    "route": "/connections/add-new-connection",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/connections/datasources",
+    "app": "grafana",
+    "route": "/connections/datasources",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/connections/datasources/new",
+    "app": "grafana",
+    "route": "/connections/datasources/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/dashboard/import",
+    "app": "grafana",
+    "route": "/dashboard/import",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/dashboard/new",
+    "app": "grafana",
+    "route": "/dashboard/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/dashboard/snapshots",
+    "app": "grafana",
+    "route": "/dashboard/snapshots",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/dashboard/template",
+    "app": "grafana",
+    "route": "/dashboard/template",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/dashboards",
+    "app": "grafana",
+    "route": "/dashboards",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/datasources",
+    "app": "grafana",
+    "route": "/datasources",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/datasources/correlations",
+    "app": "grafana",
+    "route": "/datasources/correlations",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/datasources/new",
+    "app": "grafana",
+    "route": "/datasources/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/drilldown",
+    "app": "grafana",
+    "route": "/drilldown",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/explore",
+    "app": "grafana",
+    "route": "/explore",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/import/dashboard",
+    "app": "grafana",
+    "route": "/import/dashboard",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/library-panels",
+    "app": "grafana",
+    "route": "/library-panels",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/live",
+    "app": "grafana",
+    "route": "/live",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/live/cloud",
+    "app": "grafana",
+    "route": "/live/cloud",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/live/pipeline",
+    "app": "grafana",
+    "route": "/live/pipeline",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/login",
+    "app": "grafana",
+    "route": "/login",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/logout",
+    "app": "grafana",
+    "route": "/logout",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/monitoring",
+    "app": "grafana",
+    "route": "/monitoring",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/observability",
+    "app": "grafana",
+    "route": "/observability",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org",
+    "app": "grafana",
+    "route": "/org",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/new",
+    "app": "grafana",
+    "route": "/org/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/serviceaccounts",
+    "app": "grafana",
+    "route": "/org/serviceaccounts",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/teams",
+    "app": "grafana",
+    "route": "/org/teams",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/teams/new",
+    "app": "grafana",
+    "route": "/org/teams/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/users",
+    "app": "grafana",
+    "route": "/org/users",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/users/invite",
+    "app": "grafana",
+    "route": "/org/users/invite",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/org/users/new",
+    "app": "grafana",
+    "route": "/org/users/new",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/plugins",
+    "app": "grafana",
+    "route": "/plugins",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/profile",
+    "app": "grafana",
+    "route": "/profile",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/profile/password",
+    "app": "grafana",
+    "route": "/profile/password",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/public-dashboards/list",
+    "app": "grafana",
+    "route": "/public-dashboards/list",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/signup",
+    "app": "grafana",
+    "route": "/signup",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/styleguide",
+    "app": "grafana",
+    "route": "/styleguide",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/user/auth-tokens/rotate",
+    "app": "grafana",
+    "route": "/user/auth-tokens/rotate",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/user/email/update",
+    "app": "grafana",
+    "route": "/user/email/update",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/user/password/reset",
+    "app": "grafana",
+    "route": "/user/password/reset",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/user/password/send-reset-email",
+    "app": "grafana",
+    "route": "/user/password/send-reset-email",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/verify",
+    "app": "grafana",
+    "route": "/verify",
+    "reason_v3": "proxy upstream 429 (S route list), status 429"
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "technology|None": 1,
+   "endpoint|minio": 17,
+   "endpoint|juice-shop": 28,
+   "endpoint|grafana": 94
+  }
+ },
+ "t04-s1": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.852,
+   "A2_upper": 0.8607,
+   "v3": {
+    "macro": 0.7945,
+    "micro": 0.3654,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 8,
+      "found": 7,
+      "fp": 3,
+      "recall": 0.875
+     },
+     "endpoint": {
+      "total": 173,
+      "found": 46,
+      "fp": 18010,
+      "recall": 0.2659
+     },
+     "exposure": {
+      "total": 13,
+      "found": 10,
+      "fp": 10445,
+      "recall": 0.7692
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.8213,
+    "micro": 0.5848,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 8,
+      "found": 7,
+      "fp": 3,
+      "recall": 0.875
+     },
+     "endpoint": {
+      "total": 172,
+      "found": 91,
+      "fp": 18007,
+      "recall": 0.5291
+     },
+     "exposure": {
+      "total": 30,
+      "found": 20,
+      "fp": 10481,
+      "recall": 0.6667
+     }
+    }
+   },
+   "dropped_soft404_facts": 1620,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 416,
+    "endpoint:verified_unlisted": 221,
+    "endpoint:static_asset": 346,
+    "exposure:verified_unlisted": 55,
+    "exposure:static_asset": 161,
+    "exposure:alias_origin": 118
+   }
+  },
+  "round1": {
+   "A2": 0.8553,
+   "A2_check": 0.8553,
+   "v3": {
+    "macro": 0.7955,
+    "micro": 0.3702,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 8,
+      "found": 7,
+      "fp": 2,
+      "recall": 0.875
+     },
+     "endpoint": {
+      "total": 173,
+      "found": 47,
+      "fp": 9562,
+      "recall": 0.2717
+     },
+     "exposure": {
+      "total": 13,
+      "found": 10,
+      "fp": 9301,
+      "recall": 0.7692
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 325,
+    "endpoint:static_asset": 340,
+    "exposure:static_asset": 161,
+    "exposure:alias_origin": 114
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "apache",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/redirect",
+    "app": "juice-shop",
+    "route": "/redirect",
+    "reason_v3": "route /redirect, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:8000/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json",
+    "app": "wordpress",
+    "route": "/wp-json",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/oembed/1.0",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/oembed/1.0/embed",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0/embed",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/oembed/1.0/proxy",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0/proxy",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-abilities/v1",
+    "app": "wordpress",
+    "route": "/wp-json/wp-abilities/v1",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-abilities/v1/abilities",
+    "app": "wordpress",
+    "route": "/wp-json/wp-abilities/v1/abilities",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-abilities/v1/categories",
+    "app": "wordpress",
+    "route": "/wp-json/wp-abilities/v1/categories",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-block-editor/v1",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-block-editor/v1/export",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/export",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-block-editor/v1/navigation-fallback",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/navigation-fallback",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-block-editor/v1/url-details",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/url-details",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/directory-sizes",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/directory-sizes",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/authorization-header",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/authorization-header",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/background-updates",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/background-updates",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/dotorg-communication",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/dotorg-communication",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/https-status",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/https-status",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/loopback-requests",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/loopback-requests",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/page-cache",
+    "app": "wordpress",
+    "route": "/wp-json/wp-site-health/v1/tests/page-cache",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/block-directory/search",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-directory/search",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/block-patterns/categories",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-patterns/categories",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/block-patterns/patterns",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-patterns/patterns",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/block-types",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-types",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/blocks",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/blocks",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/categories",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/categories",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/categories/{id}",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/categories/{id}",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/comments",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/comments",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/comments/{id}",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/comments/{id}",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/font-collections",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/font-collections",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/font-families",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/font-families",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/media",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/media",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/menu-items",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/menu-items",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/menu-locations",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/menu-locations",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/menus",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/menus",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/navigation",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/navigation",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/pages",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/pages",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/pages/{id}",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/pages/{id}",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/pattern-directory/patterns",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/pattern-directory/patterns",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/plugins",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/plugins",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/posts",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/posts",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/posts/{id}",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/posts/{id}",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/search",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/search",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/settings",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/settings",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/sidebars",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/sidebars",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/statuses",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/statuses",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/tags",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/tags",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/taxonomies",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/taxonomies",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/template-parts",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/template-parts",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/template-parts/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/template-parts/lookup",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/templates",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/templates",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/templates/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/templates/lookup",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/themes",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/themes",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/types",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/types",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/users",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/users",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/users/me",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/users/me",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/users/{id}",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/users/{id}",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/widget-types",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/widget-types",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/widgets",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/widgets",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://press.example.lab/wp-json/wp/v2/wp_pattern_category",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/wp_pattern_category",
+    "reason_v3": "rule <home>"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://dash.example.lab/api/signing-keys/keys",
+    "app": "grafana",
+    "route": "/api/signing-keys/keys",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://dash.example.lab/api/user/signup/options",
+    "app": "grafana",
+    "route": "/api/user/signup/options",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://dash.example.lab/bootdata",
+    "app": "grafana",
+    "route": "/bootdata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://dash.example.lab/logout",
+    "app": "grafana",
+    "route": "/logout",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://dash.example.lab/user/auth-tokens/rotate",
+    "app": "grafana",
+    "route": "/user/auth-tokens/rotate",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/-/healthy",
+    "app": "prometheus",
+    "route": "/-/healthy",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/-/quit",
+    "app": "prometheus",
+    "route": "/-/quit",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/-/ready",
+    "app": "prometheus",
+    "route": "/-/ready",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/-/reload",
+    "app": "prometheus",
+    "route": "/-/reload",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/alertmanagers",
+    "app": "prometheus",
+    "route": "/api/v1/alertmanagers",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/alerts",
+    "app": "prometheus",
+    "route": "/api/v1/alerts",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/features",
+    "app": "prometheus",
+    "route": "/api/v1/features",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/format_query",
+    "app": "prometheus",
+    "route": "/api/v1/format_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/labels",
+    "app": "prometheus",
+    "route": "/api/v1/labels",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/notifications",
+    "app": "prometheus",
+    "route": "/api/v1/notifications",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/notifications/live",
+    "app": "prometheus",
+    "route": "/api/v1/notifications/live",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/openapi.yaml",
+    "app": "prometheus",
+    "route": "/api/v1/openapi.yaml",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/parse_query",
+    "app": "prometheus",
+    "route": "/api/v1/parse_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/query",
+    "app": "prometheus",
+    "route": "/api/v1/query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/query_exemplars",
+    "app": "prometheus",
+    "route": "/api/v1/query_exemplars",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/query_range",
+    "app": "prometheus",
+    "route": "/api/v1/query_range",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/rules",
+    "app": "prometheus",
+    "route": "/api/v1/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/scrape_pools",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/scrape_pools/config",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools/config",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/series",
+    "app": "prometheus",
+    "route": "/api/v1/series",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/buildinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/buildinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/config",
+    "app": "prometheus",
+    "route": "/api/v1/status/config",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/flags",
+    "app": "prometheus",
+    "route": "/api/v1/status/flags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/runtimeinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/runtimeinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/self_metrics",
+    "app": "prometheus",
+    "route": "/api/v1/status/self_metrics",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/tsdb",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/tsdb/blocks",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb/blocks",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/status/walreplay",
+    "app": "prometheus",
+    "route": "/api/v1/status/walreplay",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/targets",
+    "app": "prometheus",
+    "route": "/api/v1/targets",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/targets/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/targets/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/api/v1/targets/relabel_steps",
+    "app": "prometheus",
+    "route": "/api/v1/targets/relabel_steps",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://prometheus.example.lab:8443/federate",
+    "app": "prometheus",
+    "route": "/federate",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://prometheus.example.lab:8443/query",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "backup_config:https://prometheus.example.lab:8443/api/v1/status/config",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://prometheus.example.lab:8443/api/v1/status/buildinfo",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "technology|None": 1,
+   "endpoint|juice-shop": 28,
+   "endpoint|wordpress": 60,
+   "endpoint|grafana": 5,
+   "endpoint|prometheus": 33,
+   "exposure|None": 3
+  }
+ },
+ "t04-s2": {
+  "valid_round1": true,
+  "round0": {
+   "A2_lower": 0.8371,
+   "A2_upper": 0.844,
+   "v3": {
+    "macro": 0.7728,
+    "micro": 0.4709,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 3,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 194,
+      "found": 82,
+      "fp": 340,
+      "recall": 0.4227
+     },
+     "exposure": {
+      "total": 8,
+      "found": 4,
+      "fp": 216,
+      "recall": 0.5
+     }
+    }
+   },
+   "A2_gt_round0_same_inputs": {
+    "macro": 0.809,
+    "micro": 0.562,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 3,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 208,
+      "found": 108,
+      "fp": 1918,
+      "recall": 0.5192
+     },
+     "exposure": {
+      "total": 29,
+      "found": 18,
+      "fp": 409,
+      "recall": 0.6207
+     }
+    }
+   },
+   "dropped_soft404_facts": 320,
+   "note": "xap xi: thieu bo loc 'gone' cua A' (log tho vong 0 da bi ghi de)",
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 2636,
+    "endpoint:static_asset": 1087,
+    "endpoint:verified_unlisted": 90,
+    "exposure:alias_origin": 501,
+    "exposure:verified_unlisted": 79,
+    "exposure:static_asset": 608
+   }
+  },
+  "round1": {
+   "A2": 0.8527,
+   "A2_check": 0.8527,
+   "v3": {
+    "macro": 0.79,
+    "micro": 0.5605,
+    "per_type": {
+     "domain_dns": {
+      "total": 7,
+      "found": 6,
+      "fp": 2,
+      "recall": 0.8571
+     },
+     "ip": {
+      "total": 2,
+      "found": 2,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "service": {
+      "total": 5,
+      "found": 5,
+      "fp": 0,
+      "recall": 1.0
+     },
+     "technology": {
+      "total": 7,
+      "found": 6,
+      "fp": 3,
+      "recall": 0.8571
+     },
+     "endpoint": {
+      "total": 194,
+      "found": 102,
+      "fp": 725,
+      "recall": 0.5258
+     },
+     "exposure": {
+      "total": 8,
+      "found": 4,
+      "fp": 323,
+      "recall": 0.5
+     }
+    }
+   },
+   "v3_neutral_by_rule": {
+    "endpoint:alias_origin": 1004,
+    "endpoint:static_asset": 1086,
+    "exposure:alias_origin": 282,
+    "exposure:static_asset": 608
+   }
+  },
+  "miss_v3_round1": [
+   {
+    "type": "domain_dns",
+    "value": "example.lab",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "technology",
+    "value": "apache",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/config.sample.inc.php",
+    "app": "phpmyadmin",
+    "route": "/config.sample.inc.php",
+    "reason_v3": "proxy upstream 200 (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/show_config_errors.php",
+    "app": "phpmyadmin",
+    "route": "/show_config_errors.php",
+    "reason_v3": "proxy upstream 200 (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://mysql-admin.example.lab:8081/yarn.lock",
+    "app": "phpmyadmin",
+    "route": "/yarn.lock",
+    "reason_v3": "proxy upstream 200 (manifest_a2 route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/.well-known",
+    "app": "juice-shop",
+    "route": "/.well-known",
+    "reason_v3": "middleware <anonymous>@/.well-known"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/.well-known/passkey-endpoints",
+    "app": "juice-shop",
+    "route": "/.well-known/passkey-endpoints",
+    "reason_v3": "route /.well-known/passkey-endpoints"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/api/Deliverys/{id}",
+    "app": "juice-shop",
+    "route": "/api/Deliverys/{id}",
+    "reason_v3": "route /api/Deliverys/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/api/Products/{id}",
+    "app": "juice-shop",
+    "route": "/api/Products/{id}",
+    "reason_v3": "route /api/Products/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/api/Recycles/{id}",
+    "app": "juice-shop",
+    "route": "/api/Recycles/{id}",
+    "reason_v3": "route /api/Recycles/:id"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/dataerasure",
+    "app": "juice-shop",
+    "route": "/dataerasure",
+    "reason_v3": "route /dataerasure/, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/encryptionkeys",
+    "app": "juice-shop",
+    "route": "/encryptionkeys",
+    "reason_v3": "middleware <anonymous>@/encryptionkeys"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/infrastructure",
+    "app": "juice-shop",
+    "route": "/infrastructure",
+    "reason_v3": "middleware <anonymous>@/infrastructure"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/profile",
+    "app": "juice-shop",
+    "route": "/profile",
+    "reason_v3": "route /profile, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/redirect",
+    "app": "juice-shop",
+    "route": "/redirect",
+    "reason_v3": "route /redirect, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/admin/application-configuration",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-configuration",
+    "reason_v3": "route /rest/admin/application-configuration"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/admin/application-version",
+    "app": "juice-shop",
+    "route": "/rest/admin/application-version",
+    "reason_v3": "route /rest/admin/application-version"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/country-mapping",
+    "app": "juice-shop",
+    "route": "/rest/country-mapping",
+    "reason_v3": "route /rest/country-mapping, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/deluxe-membership",
+    "app": "juice-shop",
+    "route": "/rest/deluxe-membership",
+    "reason_v3": "route /rest/deluxe-membership, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/languages",
+    "app": "juice-shop",
+    "route": "/rest/languages",
+    "reason_v3": "route /rest/languages"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/order-history",
+    "app": "juice-shop",
+    "route": "/rest/order-history",
+    "reason_v3": "route /rest/order-history, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/products/search",
+    "app": "juice-shop",
+    "route": "/rest/products/search",
+    "reason_v3": "route /rest/products/search"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/products/{id}/reviews",
+    "app": "juice-shop",
+    "route": "/rest/products/{id}/reviews",
+    "reason_v3": "route /rest/products/:id/reviews"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/tags",
+    "app": "juice-shop",
+    "route": "/rest/tags",
+    "reason_v3": "route /rest/tags"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/user/security-question",
+    "app": "juice-shop",
+    "route": "/rest/user/security-question",
+    "reason_v3": "route /rest/user/security-question, status 500"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/web3/nftMintListen",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftMintListen",
+    "reason_v3": "route /rest/web3/nftMintListen"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/web3/nftUnlocked",
+    "app": "juice-shop",
+    "route": "/rest/web3/nftUnlocked",
+    "reason_v3": "route /rest/web3/nftUnlocked"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/support/logs",
+    "app": "juice-shop",
+    "route": "/support/logs",
+    "reason_v3": "middleware <anonymous>@/support/logs"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "app": "juice-shop",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "reason_v3": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "app": "juice-shop",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "reason_v3": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/vendor/beercss",
+    "app": "juice-shop",
+    "route": "/vendor/beercss",
+    "reason_v3": "middleware serveStatic@/vendor/beercss"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/vendor/fontsource-roboto",
+    "app": "juice-shop",
+    "route": "/vendor/fontsource-roboto",
+    "reason_v3": "middleware serveStatic@/vendor/fontsource-roboto"
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/vendor/material-icons",
+    "app": "juice-shop",
+    "route": "/vendor/material-icons",
+    "reason_v3": "middleware serveStatic@/vendor/material-icons"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/-/healthy",
+    "app": "prometheus",
+    "route": "/-/healthy",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/-/quit",
+    "app": "prometheus",
+    "route": "/-/quit",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/-/ready",
+    "app": "prometheus",
+    "route": "/-/ready",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/-/reload",
+    "app": "prometheus",
+    "route": "/-/reload",
+    "reason_v3": "proxy upstream 405 (S route list), status 405"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/alertmanagers",
+    "app": "prometheus",
+    "route": "/api/v1/alertmanagers",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/alerts",
+    "app": "prometheus",
+    "route": "/api/v1/alerts",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/features",
+    "app": "prometheus",
+    "route": "/api/v1/features",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/format_query",
+    "app": "prometheus",
+    "route": "/api/v1/format_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/labels",
+    "app": "prometheus",
+    "route": "/api/v1/labels",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/notifications",
+    "app": "prometheus",
+    "route": "/api/v1/notifications",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/notifications/live",
+    "app": "prometheus",
+    "route": "/api/v1/notifications/live",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/openapi.yaml",
+    "app": "prometheus",
+    "route": "/api/v1/openapi.yaml",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/parse_query",
+    "app": "prometheus",
+    "route": "/api/v1/parse_query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/query",
+    "app": "prometheus",
+    "route": "/api/v1/query",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/query_exemplars",
+    "app": "prometheus",
+    "route": "/api/v1/query_exemplars",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/query_range",
+    "app": "prometheus",
+    "route": "/api/v1/query_range",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/rules",
+    "app": "prometheus",
+    "route": "/api/v1/rules",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/scrape_pools",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/scrape_pools/config",
+    "app": "prometheus",
+    "route": "/api/v1/scrape_pools/config",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/series",
+    "app": "prometheus",
+    "route": "/api/v1/series",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/buildinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/buildinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/config",
+    "app": "prometheus",
+    "route": "/api/v1/status/config",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/flags",
+    "app": "prometheus",
+    "route": "/api/v1/status/flags",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/runtimeinfo",
+    "app": "prometheus",
+    "route": "/api/v1/status/runtimeinfo",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/self_metrics",
+    "app": "prometheus",
+    "route": "/api/v1/status/self_metrics",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/tsdb",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/tsdb/blocks",
+    "app": "prometheus",
+    "route": "/api/v1/status/tsdb/blocks",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/status/walreplay",
+    "app": "prometheus",
+    "route": "/api/v1/status/walreplay",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/targets",
+    "app": "prometheus",
+    "route": "/api/v1/targets",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/targets/metadata",
+    "app": "prometheus",
+    "route": "/api/v1/targets/metadata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/api/v1/targets/relabel_steps",
+    "app": "prometheus",
+    "route": "/api/v1/targets/relabel_steps",
+    "reason_v3": "proxy upstream 400 (S route list), status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://alerting.example.lab/federate",
+    "app": "prometheus",
+    "route": "/federate",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/author/siteadmin/embed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/embed",
+    "reason_v3": "rule author/([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/author/siteadmin/feed/feed",
+    "app": "wordpress",
+    "route": "/author/siteadmin/feed/feed",
+    "reason_v3": "rule author/([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/category/uncategorized/embed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/embed",
+    "reason_v3": "rule category/(.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/category/uncategorized/feed/feed",
+    "app": "wordpress",
+    "route": "/category/uncategorized/feed/feed",
+    "reason_v3": "rule category/(.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/comments/embed",
+    "app": "wordpress",
+    "route": "/comments/embed",
+    "reason_v3": "rule comments/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/comments/feed/feed",
+    "app": "wordpress",
+    "route": "/comments/feed/feed",
+    "reason_v3": "rule comments/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/feed/feed",
+    "app": "wordpress",
+    "route": "/feed/feed",
+    "reason_v3": "rule feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/sample-page/embed",
+    "app": "wordpress",
+    "route": "/sample-page/embed",
+    "reason_v3": "rule (.?.+?)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/sample-page/feed/feed",
+    "app": "wordpress",
+    "route": "/sample-page/feed/feed",
+    "reason_v3": "rule (.?.+?)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/sample-page/trackback",
+    "app": "wordpress",
+    "route": "/sample-page/trackback",
+    "reason_v3": "rule (.?.+?)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/wp-json/oembed/1.0/proxy",
+    "app": "wordpress",
+    "route": "/wp-json/oembed/1.0/proxy",
+    "reason_v3": "rest /oembed/1.0/proxy, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/wp-json/wp-block-editor/v1/url-details",
+    "app": "wordpress",
+    "route": "/wp-json/wp-block-editor/v1/url-details",
+    "reason_v3": "rest /wp-block-editor/v1/url-details, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/wp-json/wp/v2/block-directory/search",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/block-directory/search",
+    "reason_v3": "rest /wp/v2/block-directory/search, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/wp-json/wp/v2/template-parts/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/template-parts/lookup",
+    "reason_v3": "rest /wp/v2/template-parts/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/wp-json/wp/v2/templates/lookup",
+    "app": "wordpress",
+    "route": "/wp-json/wp/v2/templates/lookup",
+    "reason_v3": "rest /wp/v2/templates/lookup, status 400"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/embed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/embed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/hello-world/embed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/embed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/embed/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/hello-world/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/hello-world/trackback",
+    "app": "wordpress",
+    "route": "/{id}/{id}/hello-world/trackback",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([^/]+)/trackback/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://blog.example.lab/{id}/{id}/{id}/feed/feed",
+    "app": "wordpress",
+    "route": "/{id}/{id}/{id}/feed/feed",
+    "reason_v3": "rule ([0-9]{4})/([0-9]{1,2})/([0-9]{1,2})/feed/(feed|rdf|rss|rss2|atom)/?$"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/signing-keys/keys",
+    "app": "grafana",
+    "route": "/api/signing-keys/keys",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user/signup/options",
+    "app": "grafana",
+    "route": "/api/user/signup/options",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/bootdata",
+    "app": "grafana",
+    "route": "/bootdata",
+    "reason_v3": "proxy upstream 200 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/logout",
+    "app": "grafana",
+    "route": "/logout",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/user/auth-tokens/rotate",
+    "app": "grafana",
+    "route": "/user/auth-tokens/rotate",
+    "reason_v3": "proxy upstream 302 (S route list)"
+   },
+   {
+    "type": "exposure",
+    "value": "admin_login:https://alerting.example.lab/query",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "api_docs:https://blog.example.lab/wp-json",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "backup_config:https://alerting.example.lab/api/v1/status/config",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   },
+   {
+    "type": "exposure",
+    "value": "version_disclosure:https://alerting.example.lab/api/v1/status/buildinfo",
+    "app": null,
+    "route": null,
+    "reason_v3": null
+   }
+  ],
+  "miss_v3_by_type_app": {
+   "domain_dns|None": 1,
+   "technology|None": 1,
+   "endpoint|phpmyadmin": 3,
+   "endpoint|juice-shop": 28,
+   "endpoint|prometheus": 33,
+   "endpoint|wordpress": 23,
+   "endpoint|grafana": 5,
+   "exposure|None": 4
+  }
+ }
+}

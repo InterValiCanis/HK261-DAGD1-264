@@ -64,4 +64,40 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
 - Tính lại recall vòng 0 và vòng 1 theo v3 (offline từ log), báo cả A′ và v3; nhãn trượt theo v3 cho thiết kế vòng 2.
 
 ## Nhật ký sửa đặc tả
-(trống)
+- 11/12/2026 (SV duyệt trong chat ~17:03, "Duyệt tất cả"; CHƯA xem recall v3 — chưa dựng GT v3 nào). Lý do: khi cài
+  đặt 21b, §2.1–§2.3 chưa đủ để quyết các điểm sau (RESULT 21b G1–G5):
+  - G1 (§2.2): tham số -> dữ liệu mồi theo BẢNG ÁNH XẠ VIẾT TAY theo từng app (`range/catalog/gt/v3_params.yaml`);
+    mỗi dòng ghi nguồn trong mã app (model/bảng, file:dòng ở tag ghim); bảng được commit TRƯỚC khi dựng GT. Mẫu không có
+    trong bảng -> TRUNG TÍNH.
+  - G2 (§2.2): "giá trị nhỏ nhất" = giá trị ở hàng có KHOÁ CHÍNH nhỏ nhất.
+  - G3 (§2.2): tham số tuỳ chọn -> bỏ (dùng dạng gốc không có tham số). Tham số liệt kê `(a|b|…)`: oracle probe phần tử
+    ĐẦU; bộ chấm cho khớp BẤT KỲ phần tử.
+  - G4 (§2.1 S): được tải mã nguồn Prometheus/MinIO/Traefik đúng tag ghim ở mức máy chủ (không từ lab); ghi hash/commit
+    của nguồn dùng.
+  - G5 (§2.3): status upstream (`$upstream_status`, `$upstream_addr`) trong log nginx CHỈ bật ở chế độ build gt3 (dựng
+    GT). Build gt3 chỉ khác build thường ở log + bộ đọc; hash manifest build thường không đổi (có test).
+
+- 11/12/2026 (SV duyệt trong chat ~20:40, "Duyệt cả 4"; CHƯA xem recall v3 — 21c mới chạy dựng GT, chưa chấm).
+  Lý do: thử driver 21c cho thấy (i) MinIO mở thẳng không có log phía máy chủ → 100% "không xác định" (> 10%);
+  (ii) spec OpenAPI trong image Grafana không có route giao diện (vd /login).
+  - (§2.3, MinIO) Ở chế độ build gt3 bật log audit/trace của CHÍNH MinIO (mỗi lệnh API + status) làm log phía máy chủ;
+    build thường không đổi (test). Không bật được → mục MinIO = trung tính, ghi lý do.
+  - (§2.1 S, Grafana) Thêm route giao diện từ mã nguồn Grafana đúng tag ghim (nơi đăng ký route), ghi hash nguồn như G4.
+
+- 11/12/2026 (SV duyệt trong chat ~21:08, "Duyệt tất cả"; CHƯA xem recall v3 — 21c chỉ dựng GT, chưa chấm).
+  Lý do: thử t01-s1 bản 7469006 (RESULT 21c giữa chừng): route UI Grafana trả 302 → /login nhưng log router Grafana
+  không có Location; §3 chưa nói nguồn "được đánh dấu"; metrics_unauth và luật header chưa suy được.
+  - A (§2.3, Grafana): auth_only suy từ MIDDLEWARE XÁC THỰC gắn với route trong `pkg/api/api.go` đúng tag ghim
+    (vd reqSignedIn, reqGrafanaAdmin, reqOrgAdmin, authorize…; như đọc middleware Express). Location oracle thấy (3xx →
+    /login) CHỈ để kiểm chéo: báo tỉ lệ khớp hai cách, liệt kê mục lệch.
+  - B (§3): "được tài liệu/mã của app đánh dấu" = route_tag của manifest catalog A′ CHỈ khi tag có nguồn tài liệu (src);
+    tag không nguồn → không dùng; luật tương ứng "chưa áp dụng được" cho route đó.
+  - C (§3, metrics_unauth): route metrics (route_tag có nguồn) là GT chính (không xác thực) → exposure; không cần thân.
+  - D (§3, version_disclosure theo header): BẢNG MẶC ĐỊNH theo server/framework ở phiên bản ghim (nginx server_tokens,
+    Express X-Powered-By, PHP expose_php, Caddy/Traefik/…); mỗi dòng có nguồn tài liệu chính thức + cấu hình thực của
+    range; bảng commit TRƯỚC khi dùng.
+  - E (§2.3, MinIO console): không có log máy chủ → mục = TRUNG TÍNH, ghi lý do (theo quyết định 21c mục 2).
+
+- 11/12/2026 ~22:20 (SV duyệt "Duyệt cả 4"; ĐÃ xem recall v3 ở 21d). Grafana có `anonymous_viewer = true` (vd t03-s2):
+  GIỮ quy tắc A — route UI quan sát được (log app, không bị middleware chặn với người ẩn danh) là GT chính; không có quy
+  tắc riêng. Không đổi luật/GT nào khác ở lượt này (231 mục A′ ngoài R/S/F chỉ phân loại: exports/gt_v3/a2_only_231.md).

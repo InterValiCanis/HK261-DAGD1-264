@@ -320,7 +320,8 @@ def test_wordlists_are_seclists_cuts_and_overlap_with_gt_manifest_is_reported(tm
             assert RS.cut(wid)[1] == lines           # dung N dong hop le dau tien cua file SecLists ghim
     gt_paths = set()
     for f in glob.glob(os.path.join(R.GT_DIR, "*.yaml")):
-        if f.endswith(("exposure_rules.yaml", "unreachable_taxonomy.yaml", "fp_adjudication.yaml")):
+        if f.endswith(("exposure_rules.yaml", "unreachable_taxonomy.yaml", "fp_adjudication.yaml", "v3_params.yaml",
+                       "v3_header_defaults.yaml")):
             continue
         doc = yaml.safe_load(open(f, encoding="utf-8"))
         if f.endswith("privileged_php.yaml"):            # nguon dac quyen: diem vao PHP nhom (a)
