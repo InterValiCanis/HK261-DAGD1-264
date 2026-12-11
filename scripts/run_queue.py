@@ -109,12 +109,21 @@ def wait_gates(probe=None, sleep=time.sleep, max_wait=GATE_WAIT_S, poll=GATE_POL
         waited += poll
 
 
-def run_job(job, log_path):
+def job_env(machine, base=None):
+    """Moi truong cho job con: RECON_MACHINE_ID = may CUA HANG DOI (neo AuditLog anchors/<may>.jsonl, exports/machine/
+    <may>) - khong phu thuoc bien moi truong cua phien chay (tmux quen dat -> neo ghi vao anchors/<hostname>.jsonl)."""
+    env = dict(os.environ if base is None else base)
+    env["RECON_MACHINE_ID"] = machine
+    return env
+
+
+def run_job(job, log_path, machine=None):
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as fh:
         fh.write(f"# {now()} {' '.join(job['argv'])}\n")
         fh.flush()
-        return subprocess.run([sys.executable, *job["argv"]], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT).returncode
+        return subprocess.run([sys.executable, *job["argv"]], cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT,
+                              env=job_env(machine or HE.machine_id())).returncode
 
 
 def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, retry_failed=False, log=print,
@@ -157,7 +166,8 @@ def run_queue(q, spath, runner=run_job, probe=None, commit=None, machine=None, r
         save()
         log(f"== {job['id']} (lan {js['attempts']})")
         t0 = time.monotonic()
-        rc = runner(job, os.path.join(os.path.dirname(spath), "logs", job["id"].replace("/", "__") + ".log"))
+        lp = os.path.join(os.path.dirname(spath), "logs", job["id"].replace("/", "__") + ".log")
+        rc = runner(job, lp, q["machine"]) if runner is run_job else runner(job, lp)
         js.update(rc=rc, ended=now(), wall_s=round(time.monotonic() - t0, 1), status="done" if rc == 0 else "failed")
         save()
         if rc != 0:

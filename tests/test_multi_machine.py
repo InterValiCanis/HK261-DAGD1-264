@@ -333,3 +333,11 @@ def test_export_keeps_failed_run_separately(tmp_path):
                                                                           "rc": 1}}
     assert (base / "variants" / "t02-s2").is_dir() and not (base / "variants" / "t02-s1").exists()
     assert json.load(open(base / "invalid" / "t02-s1" / "INVALID.json"))["label"] == "invalid_rate"
+
+
+def test_job_env_sets_machine_id_from_queue(monkeypatch):
+    monkeypatch.delenv("RECON_MACHINE_ID", raising=False)
+    env = RQ.job_env("azure", base={"PATH": "x"})
+    assert env == {"PATH": "x", "RECON_MACHINE_ID": "azure"}
+    monkeypatch.setenv("RECON_MACHINE_ID", "recon-azure")             # phien chay dat sai -> hang doi thang
+    assert RQ.job_env("azure")["RECON_MACHINE_ID"] == "azure"
