@@ -290,13 +290,25 @@ def minio_trace_stop(m, tdir):
     return recs
 
 
-def proxy_records(m, out_dir):
+def proxy_log_text(m, out_dir):
+    """access.log cua proxy (bind ./logs/proxy). Linux: Caddy ghi 0600 root -> doc qua container proxy (con chay)."""
     path = os.path.join(out_dir, "logs", "proxy", "access.log")
-    recs = {}
     if not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            return fh.read()
+    except PermissionError:
+        return sh(["docker", "exec", m["proxy"]["container"], "cat", "/logs/access.log"]).stdout
+
+
+def proxy_records(m, out_dir, text=None):
+    text = proxy_log_text(m, out_dir) if text is None else text
+    recs = {}
+    if text is None:
         return recs
     app = m["proxy"]["app"]
-    for ln in open(path, encoding="utf-8", errors="replace"):
+    for ln in text.splitlines():
         try:
             d = json.loads(ln)
         except ValueError:
@@ -481,7 +493,8 @@ def build_once(tid, seed, run_dir):
         time.sleep(3)
         mtrace = minio_trace_stop(m, tdir)
         res["minio_trace_events"] = len(mtrace) if tdir else None
-        prox = proxy_records(m, out)
+        ptext = proxy_log_text(m, out)
+        prox = proxy_records(m, out, ptext)
         waf = waf_records(m, tw0)
         logs = {h["role"]: (mtrace if h["app"] == "minio" else app_log(h, h["app"])) for h in m["hosts"]}
         audit, endpoints, neutral = [], {}, []
@@ -540,8 +553,9 @@ def build_once(tid, seed, run_dir):
                 fh.write(json.dumps(r, sort_keys=True) + "\n")
         with open(os.path.join(run_dir, "raw_dumps.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(raw, fh, sort_keys=True)
-        shutil.copy(os.path.join(out, "logs", "proxy", "access.log"), os.path.join(run_dir, "proxy_access.log")) \
-            if os.path.exists(os.path.join(out, "logs", "proxy", "access.log")) else None
+        if ptext is not None:
+            with open(os.path.join(run_dir, "proxy_access.log"), "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(ptext)
         res.update(status="ok", counts=gt["counts"], tiers_per_app=per_app, undetermined_over_10pct=warn,
                    endpoints_main=len(endpoints), neutral=len(neutral))
     except Exception as ex:

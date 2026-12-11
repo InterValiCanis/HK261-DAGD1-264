@@ -108,3 +108,24 @@ def test_minio_trace_collector_decodes_chunked_split_lines(tmp_path):
         srv.shutdown()
     got = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
     assert [g["http"]["request"]["headers"]["X-Gt-Rid"] for g in got] == [f"gt3-{i}" for i in range(5)]
+
+
+def test_proxy_log_unreadable_falls_back_to_container(tmp_path, monkeypatch):
+    """Linux: Caddy ghi access.log 0600 root -> PermissionError -> doc qua docker exec trong container proxy."""
+    _write(tmp_path, [{"request": {"headers": {"X-Gt-Rid": ["gt3-x"]}}, "status": 200}])
+    import builtins
+    real_open = builtins.open
+    calls = []
+
+    def deny(path, *a, **k):
+        if str(path).endswith("access.log"):
+            raise PermissionError(13, "Permission denied")
+        return real_open(path, *a, **k)
+
+    class R:
+        stdout = json.dumps({"request": {"headers": {"X-Gt-Rid": ["gt3-y"]}}, "status": 404}) + "\n"
+    monkeypatch.setattr(builtins, "open", deny)
+    monkeypatch.setattr(GB, "sh", lambda args, **k: calls.append(args) or R)
+    m = {"proxy": {"app": "caddy", "container": "v2_proxy"}}
+    r = GB.proxy_records(m, str(tmp_path))
+    assert list(r) == ["gt3-y"] and calls == [["docker", "exec", "v2_proxy", "cat", "/logs/access.log"]]
