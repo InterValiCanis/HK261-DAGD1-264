@@ -24,14 +24,13 @@ class FakeClock:
 
 
 # ---------------------------------------------------------------- nguong
-def test_thresholds_worker_r_plus_1_nuclei_2r_plus_1():
+def test_thresholds_r_plus_1_for_every_action_round2():
+    """Vong 2 (TASK 14): bo ngoai le 2R - Nuclei cung nguong R + 1 nhu moi action."""
     assert L.RATE_LIMIT == 40 and L.WORKER_BURST == 1
-    assert L.rate_threshold("cd_generic") == 41
-    assert L.rate_threshold("dns_brute_large") == 41
-    assert L.rate_threshold("nuclei_tech") == 81
-    assert L.rate_threshold("nuclei_exposure_info") == 81
+    for a in ("cd_generic", "dns_brute_large", "nuclei_tech", "nuclei_exposure_info"):
+        assert L.rate_threshold(a) == 41
     assert set(L.NUCLEI_RATE_ACTIONS) == {"nuclei_tech", "nuclei_exposure_info"}
-    assert L.rate_threshold("cd_generic", 20) == 21 and L.rate_threshold("nuclei_tech", 20) == 41
+    assert L.rate_threshold("cd_generic", 20) == 21 and L.rate_threshold("nuclei_tech", 20) == 21
 
 
 def test_thresholds_not_in_hashed_library_config():
@@ -70,20 +69,20 @@ def test_per_second_chart():
     assert ps["t0"] == 100 and ps["units"] == [40, 40, 1]
 
 
-def test_nuclei_fixed_window_burst_passes_2r_plus_1_but_worker_does_not():
-    burst = [f"H 10.10.0.5 80 {100.6 + i / 100:.6f}" for i in range(40)] + \
-            [f"H 10.10.0.5 80 {101.0 + i / 100:.6f}" for i in range(40)]           # 40 cuoi giay + 40 dau giay sau
-    assert RC.max_1s(burst) == 80
+def test_nuclei_rl19_bursts_pass_and_old_2r_shape_now_violates():
+    """Vong 2: -rl 19 -> 2 cum (19 cuoi giay + 19 dau giay sau) = 38 <= 41; hinh dang -rl 40 (80) nay la vi pham."""
+    burst19 = [f"H 10.10.0.5 80 {100.6 + i / 100:.6f}" for i in range(19)] + \
+              [f"H 10.10.0.5 80 {101.0 + i / 100:.6f}" for i in range(19)]
+    assert RC.max_1s(burst19) == 38
     log = [{"i": 0, "action": "nuclei_tech", "target": "u", "decision": "ok",
-            "rate": {"limit": 40, "client_max_1s": None, "net_max_1s": 80}},
+            "rate": {"limit": 40, "client_max_1s": None, "net_max_1s": 38}},
            {"i": 1, "action": "cd_generic", "target": "u", "decision": "ok",
             "rate": {"limit": 40, "client_max_1s": 40, "net_max_1s": 41}}]
     ro = P.rate_observed(log)
-    assert ro["violations"] == [] and ro["nuclei_net_max_1s"] == 80 and ro["worker_net_max_1s"] == 41
-    log[1]["rate"]["net_max_1s"] = 42
-    log[0]["rate"]["net_max_1s"] = 82
+    assert ro["violations"] == [] and ro["nuclei_net_max_1s"] == 38 and ro["worker_net_max_1s"] == 41
+    log[0]["rate"]["net_max_1s"] = 80
     ro = P.rate_observed(log)
-    assert [(v["action"], v["threshold"]) for v in ro["violations"]] == [("nuclei_tech", 81), ("cd_generic", 41)]
+    assert [(v["action"], v["threshold"]) for v in ro["violations"]] == [("nuclei_tech", 41)]
 
 
 def test_lib_verdict_fail_fast_on_rate_and_cost():

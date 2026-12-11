@@ -324,7 +324,8 @@ class Lab:
         cmd = ["docker", "run", "--rm", "--network", "container:" + ATTACKER, "-v", tdir + ":/templates:ro",
                "-v", hosts + ":/etc/hosts:ro", NUCLEI_IMAGE, "-u", spec["url"], "-t", "/templates/", "-dr", "-ni",
                "-retries", "0", "-duc", "-jsonl", "-silent", "-nc", "-timeout", "5", "-no-mhe",
-               "-rl", str(int(spec.get("rate", L.RATE_LIMIT))), "-c", "1", "-bs", "1"]   # ROE: tran toc do
+               "-rl", str(L.nuclei_rl(spec.get("rate", L.RATE_LIMIT))), "-c", "1", "-bs", "1",
+               "-pc", "1"]   # ROE vong 2: -rl 19 (2 cum + DNS <= 40/s), payload tuan tu (tat dinh giua may)
         NG.assert_nuclei_safe(cmd)
         t0 = time.monotonic()
         r = sh(cmd, check=False, timeout=1800)

@@ -24,14 +24,14 @@ def _lines(dns_in_window=2, gap_between_bursts=0.95):
 
 def test_two_nuclei_bursts_plus_two_dns_is_82_and_invalid():
     thr = L.rate_threshold("nuclei_exposure_info")
-    assert thr == 81 == 2 * L.RATE_LIMIT + 1                     # nguong ngoai le KHONG doi (da khoa)
+    assert thr == 41 == L.RATE_LIMIT + L.WORKER_BURST            # vong 2: bo ngoai le 2R (TASK 14)
     mx = RC.max_1s(_lines())
-    assert mx == 82 and mx > thr                                 # tai hien dung so do lab -> invalid_rate
+    assert mx == 82 and mx > thr                                 # hinh dang -rl 40 cua vong 1 -> van invalid
 
 
 def test_without_dns_or_with_one_dns_stays_within_threshold():
     assert RC.max_1s(_lines(dns_in_window=0)) == 80
-    assert RC.max_1s(_lines(dns_in_window=1)) == 81 <= L.rate_threshold("nuclei_tech")
+    assert RC.max_1s(_lines(dns_in_window=1)) == 81
 
 
 def test_bursts_more_than_one_second_apart_never_add_up():

@@ -205,4 +205,5 @@ def test_nuclei_command_carries_rate_flag(monkeypatch, tmp_path):
             return {}
     lab.nuclei({"group": "tech", "url": "http://a.example.lab:80", "rate": 40}, S(), "a1")
     c = cmds[0]
-    assert c[c.index("-rl") + 1] == "40" and c[c.index("-c") + 1] == "1"
+    # vong 2 (TASK 14): -rl = (R - 2) // 2 = 19, payload tuan tu -pc 1
+    assert c[c.index("-rl") + 1] == "19" and c[c.index("-c") + 1] == "1" and c[c.index("-pc") + 1] == "1"

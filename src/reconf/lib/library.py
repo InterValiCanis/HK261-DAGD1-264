@@ -105,10 +105,20 @@ def step_cost(action):
         (SLASH_COST if action in SLASH_ACTIONS else 0)
 
 
-def rate_threshold(action, rate=None):
-    """Nguong kiem toc do THUC (max cua so truot 1 s, phia mang): worker R+1; Nuclei (ngoai le) 2R+1."""
+# VONG 2 (TASK 14): Nuclei -rl NUCLEI_RL = (R - NUCLEI_DNS_MAX) // 2: cua so co dinh -> 2 cum <= 2*19 = 38 + DNS cua
+# Nuclei <= 2 -> <= 40 trong MOI cua so truot 1 s; BO ngoai le 2R: nguong Nuclei = R + WORKER_BURST nhu moi action.
+NUCLEI_DNS_MAX = 2
+
+
+def nuclei_rl(rate=None):
     r = int(rate if rate is not None else RATE_LIMIT)
-    return 2 * r + 1 if action in NUCLEI_RATE_ACTIONS else r + WORKER_BURST
+    return (r - NUCLEI_DNS_MAX) // 2
+
+
+def rate_threshold(action, rate=None):
+    """Nguong kiem toc do THUC (max cua so truot 1 s, phia mang): R + WORKER_BURST cho MOI action (vong 2)."""
+    r = int(rate if rate is not None else RATE_LIMIT)
+    return r + WORKER_BURST
 
 
 def library_config():
