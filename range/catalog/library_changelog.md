@@ -68,3 +68,6 @@ nhóm (b), (c) và file tĩnh trung tính. Bộ chấm: `verified_unlisted` và 
 ### ĐÃ LÊN LỊCH cho phiên bản thư viện kế tiếp (vòng 2 hoặc bản đóng băng)
 - `-pc 1` cho `nuclei_tech`, `nuclei_exposure_info`; sau đó chạy lại hiệu chuẩn 3 máy, yêu cầu `cost_equal` và
   `facts_equal` tuyệt đối.
+- Tránh DNS của Nuclei rơi vào cửa sổ cụm (t02-s1 vòng 1: 2 cụm 40 HTTP + 2 DNS = 82 > 81): phân giải tên trước và cho
+  Nuclei dùng hosts tĩnh (đã mount /etc/hosts nhưng Nuclei vẫn gửi 2 DNS), hoặc -rl thấp hơn. Ngưỡng 2R+1 = 81 KHÔNG đổi.
+  Bằng chứng: `exports/p4/diag/t02s1_invalid_rate.md`, `tests/test_t02s1_invalid_rate.py`.
