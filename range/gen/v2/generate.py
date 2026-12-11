@@ -840,9 +840,36 @@ def write_ct(m, out, entries):
 
 
 # ---------------------------------------------------------------- build
-def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full", gt3=False):
+class BuildDirInUse(RuntimeError):
+    """Thu muc build dang giu log cua MOT run khac (da chot) -> khong duoc dung de len (su co 11/12: log tho vong 0 mat)."""
+
+
+def protected_reason(out):
+    """Ly do thu muc `out` khong duoc ghi de: co run_manifest.json (finalize_run da chot) hoac log da nen .zst. None neu
+    an toan."""
+    if not os.path.isdir(out):
+        return None
+    if os.path.exists(os.path.join(out, "run_manifest.json")):
+        return "co run_manifest.json (run da chot)"
+    for d, _, fs in os.walk(out):
+        z = next((f for f in fs if f.endswith(".zst")), None)
+        if z:
+            return "co log da nen " + os.path.relpath(os.path.join(d, z), out).replace(os.sep, "/")
+    return None
+
+
+def build_dir_for(template_id, seed, slot=0, run_tag=None):
+    """build/<v>[@s<k>][@<tag>]; tag = run_tag hoac bien moi truong RECON_RUN_TAG (che do/luot rieng)."""
+    sl = slot if isinstance(slot, Slot) else Slot(slot)
+    tag = run_tag or os.environ.get("RECON_RUN_TAG") or ""
+    base = sl.build_dir(BUILD, f"{template_id}-s{seed}")
+    return base + (f"@{tag}" if tag else "")
+
+
+def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full", gt3=False, run_tag=None):
     """slot k: manifest khe k = translate_manifest(manifest logic) (ten/IP/mang rieng); hash tra ve = hash LOGIC
-    (bat bien theo khe). mode ceiling: bo Suricata, Zeek chi khi needs_zeek."""
+    (bat bien theo khe). mode ceiling: bo Suricata, Zeek chi khi needs_zeek.
+    Thu muc: out hoac build_dir_for(..., run_tag); KHONG BAO GIO de len thu muc giu log run khac (BuildDirInUse)."""
     sl = slot if isinstance(slot, Slot) else Slot(slot)
     m0 = resolve(template_id, seed)
     h = manifest_hash(m0)
@@ -853,7 +880,10 @@ def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="f
         m["slot"]["sensors"] = sensors_for(m0, mode)
     else:
         m = m0                               # khe 0 + full: resolved_manifest.json giu nguyen byte nhu truoc
-    out = out or sl.build_dir(BUILD, f"{template_id}-s{seed}")
+    out = out or build_dir_for(template_id, seed, sl, run_tag)
+    why = protected_reason(out)
+    if why:
+        raise BuildDirInUse(f"{out}: {why} -> dung run_tag/RECON_RUN_TAG (thu muc rieng) hoac luu tru thu muc cu truoc")
     if os.path.isdir(out):
         HE.safe_rmtree(out)                     # Linux: log cu do container root ghi -> reclaim roi xoa
     os.makedirs(out)

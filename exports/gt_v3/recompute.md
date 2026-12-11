@@ -1,6 +1,6 @@
 # 21d — Recall vòng 0 và vòng 1 chấm lại OFFLINE theo GT v3 (cùng bộ chấm), kèm A′
 
-Vòng 0: log thô vòng 0 (build/<v>) đã bị lab dựng GT v3 ghi đè → không tái lập bộ lọc 'gone' của A′; vòng 0 chấm trên dữ liệu ĐÃ COMMIT (fact vòng 0 − fact soft404 theo obs, verified_unlisted như A′), báo cả GT A′ vòng 0 trên CÙNG đầu vào đó để so cùng điều kiện. Cột A′ (dưới..trên) là số đã báo trước (đầu vào đầy đủ).
+**Vòng 0 theo v3 = BẢN XẤP XỈ** (sự cố: exports/gt_v3/incident_round0_logs.md). Vòng 0: log thô vòng 0 (build/<v>) đã bị lab dựng GT v3 ghi đè → không tái lập bộ lọc 'gone' của A′; vòng 0 chấm trên dữ liệu ĐÃ COMMIT (fact vòng 0 − fact soft404 theo obs, verified_unlisted như A′), báo cả GT A′ vòng 0 trên CÙNG đầu vào đó để so cùng điều kiện. Cột A′ (dưới..trên) là số đã báo trước (đầu vào đầy đủ).
 
 | biến thể | vòng 0 A′ (dưới..trên, đã báo) | vòng 0 A′ cùng đầu vào | vòng 0 v3 | vòng 1 A′ | vòng 1 v3 | đạt 0,85 (v3, vòng 1) |
 |---|---|---|---|---|---|---|

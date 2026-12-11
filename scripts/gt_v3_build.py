@@ -431,7 +431,8 @@ def decide(app, origin, cand, rid, applog, prox, waf):
 def build_once(tid, seed, run_dir):
     os.makedirs(run_dir, exist_ok=True)
     res = {"variant": f"{tid}-s{seed}", "started": datetime.now(timezone.utc).isoformat()}
-    out, m, h_logic = gen.build(tid, seed, gt3=True)
+    # thu muc RIENG theo che do/luot (su co 11/12: build/<v> chung da ghi de log tho vong 0)
+    out, m, h_logic = gen.build(tid, seed, gt3=True, run_tag="gt3-" + os.path.basename(os.path.normpath(run_dir)))
     sec = json.load(open(os.path.join(out, "secrets.json"), encoding="utf-8"))
     cat = gen.catalog()
     cf = os.path.join(out, "docker-compose.yml")
