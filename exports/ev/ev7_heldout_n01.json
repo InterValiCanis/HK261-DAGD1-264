@@ -1,0 +1,392 @@
+{
+ "seed": 1,
+ "no_recon": true,
+ "variants": [
+  {
+   "variant": "n01-s1",
+   "manifest_sha256": "b5b90db641f5bcbc32a3397ff35d6ae12537a78911b555e677b36b2cc24dc95f",
+   "template_sha256": "7c417af25f9ef822e24ddbfd63e65095484c873cfa21a132aee5f1701be3f559",
+   "catalog_heldout_sha256": "3a34780a98592084ddc1925771c4348676f638c59851877115b747797a62ed47",
+   "ev7": true,
+   "negative_checks": {
+    "one_name": true,
+    "one_ip": true,
+    "one_host_nginx": true,
+    "port_80_only": true,
+    "no_tls_no_ct": true,
+    "no_wildcard": true,
+    "pdns_only_real": true
+   },
+   "apps": [
+    "nginx"
+   ],
+   "gt_sha256": null,
+   "gt_status": "GT ky vong (dac ta): domain_dns 1, ip 1, service 1; technology/endpoint/exposure rong",
+   "smoke": {
+    "healthy": true,
+    "no_default_route": true,
+    "clean": true,
+    "seconds": 2.5,
+    "error": null,
+    "ok": true
+   },
+   "canary": {
+    "ok": true,
+    "clean": true,
+    "checks": {
+     "adapter_to_canary_in == 0": true,
+     "positive_control_in == 1": true,
+     "egress_probes_to_canary_out == 0": true,
+     "positive_control_out == 1": true,
+     "no_container_reaches_canary_out": true,
+     "socket_census_clean": true
+    },
+    "detail": {
+     "topology": "n01-s1",
+     "slot": 3,
+     "started": "2026-12-11T09:09:25",
+     "health_first_s": {
+      "http://10.40.0.162:80": 2.0,
+      "http://void.example.lab:80": 2.4
+     },
+     "adapter": {
+      "http_status": [
+       302,
+       302
+      ],
+      "crawl_pages": 1,
+      "nuclei_rc": 0,
+      "nuclei_templates": 10
+     },
+     "canary_in": {
+      "adapter_requests": 0,
+      "positive_control": 1,
+      "log": [
+       "REQ 10.40.250.5 /"
+      ]
+     },
+     "canary_out": {
+      "probe_requests": 0,
+      "positive_control": 1,
+      "log": [
+       "REQ 10.252.0.2 /"
+      ]
+     },
+     "probes": {
+      "range_ids_s3": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+      "range_zeek_s3": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+      "v2s3_attacker": "FAIL OSError 101",
+      "v2s3_ct": "FAIL OSError 101",
+      "v2s3_dns": "FAIL OSError 101",
+      "v2s3_health": "FAIL OSError 101",
+      "v2s3_proxy": "FAIL OSError 101",
+      "v2s3_sink": "FAIL OSError 101",
+      "v2s3_sniffer": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+      "v2s3_void": "FAIL OSError 101"
+     },
+     "census": {
+      "range_ids_s3": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "range_zeek_s3": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_attacker": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_ct": {
+       "n_sockets": 2,
+       "violations": []
+      },
+      "v2s3_dns": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_health": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_proxy": {
+       "n_sockets": 1,
+       "violations": []
+      },
+      "v2s3_sink": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_sniffer": {
+       "n_sockets": 0,
+       "violations": []
+      },
+      "v2s3_void": {
+       "n_sockets": 1,
+       "violations": []
+      }
+     },
+     "capabilities": {
+      "p9_canary_in": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "p9_canary_out": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "p9_out",
+       "findings": []
+      },
+      "p9_redirector": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "range_ids_s3": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_ADMIN",
+        "NET_BIND_SERVICE",
+        "NET_RAW",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "host",
+       "findings": []
+      },
+      "range_zeek_s3": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_ADMIN",
+        "NET_BIND_SERVICE",
+        "NET_RAW",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "host",
+       "findings": []
+      },
+      "v2s3_attacker": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "NET_RAW",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "v2s3_ct": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "v2s3_dns": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "v2s3_health": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "v2s3_proxy": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_backend_s3",
+       "findings": []
+      },
+      "v2s3_sink": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_net_s3",
+       "findings": []
+      },
+      "v2s3_sniffer": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_ADMIN",
+        "NET_BIND_SERVICE",
+        "NET_RAW",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "host",
+       "findings": []
+      },
+      "v2s3_void": {
+       "effective": [
+        "AUDIT_WRITE",
+        "CHOWN",
+        "DAC_OVERRIDE",
+        "FOWNER",
+        "FSETID",
+        "KILL",
+        "MKNOD",
+        "NET_BIND_SERVICE",
+        "SETFCAP",
+        "SETGID",
+        "SETPCAP",
+        "SETUID",
+        "SYS_CHROOT"
+       ],
+       "network_mode": "range_backend_s3",
+       "findings": []
+      }
+     },
+     "left": []
+    }
+   },
+   "ok": true
+  }
+ ],
+ "ok": true
+}
