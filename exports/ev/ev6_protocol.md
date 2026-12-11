@@ -42,3 +42,11 @@ Tổng ≈ 10 × (21 + 8) + 10 × (3 + 8) ≈ 6,7 giờ (cận trên ~9 giờ). 
 Suricata ET Open và CRS chủ yếu khớp theo NỘI DUNG request (cùng tập request ở hai tốc độ) → có thể không phân biệt tốc
 độ. Zeek misc/scan phụ thuộc cửa sổ 5 phút: ở 5 req/s, khối quét cổng vẫn có thể vượt 15 cổng/5 phút. Kết quả sẽ báo
 đúng như đo, kể cả EV6 KHÔNG ĐẠT.
+
+## Sự cố khi chạy (ghi 11/12/2026)
+- VM Azure TẮT lúc 19:00 giờ VN (12:00 UTC, "system down" — auto-shutdown của VM), khởi động lại 13:45 UTC. Khi tắt đã
+  xong 11/20 lần, tất cả `ok`: tốc độ 40 lần 1–6, tốc độ 5 lần 1–5. **Lần 6 tốc độ 5 đang chạy dở → mất** (không có
+  ev6_row.json); thư mục dở cất ở `exports/ev/ev6_aborted/r05_06_vm_shutdown_1900/` (không vào phân tích).
+- SV duyệt chạy tiếp (auto-shutdown đã tắt). Trước khi chạy: hạ project compose `range-v2-t01-s1`, xoá mọi container
+  còn lại (v2_* đã Exited) và mạng lab → **lab sạch**. Chạy lại từ lần 6 tốc độ 5, giữ thứ tự xen kẽ cũ (40, 5, 40, 5…)
+  tới đủ 20 lần; runner bỏ qua lần đã `ok` (cùng commit 4736e20, cùng thư viện e749e50f). Log nối tiếp ~/ev6.log.
