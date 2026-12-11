@@ -192,7 +192,8 @@ def library_config():
             "nuclei_run": nuclei_flags(),
             "js_v2": {"js_cap_rule": JS_CAP_RULE, "doc_ext": list(DOC_EXT), "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
                       "extract_sha256": JS_EXTRACT_SHA256},
-            "code_sha256": CODE_SHA256}
+            "code_sha256": CODE_SHA256, "short": {"max": SHORT_MAX, "retries": SHORT_RETRIES,
+                                                   "groups": list(SHORT_GROUPS)}}
 
 
 def library_config_sha256():
@@ -471,11 +472,27 @@ def params(state, action, target):
     return p
 
 
+# Than ngan hon Content-Length (Juice serve-index qua proxy: so byte nhan thay doi theo lan -> so muc liet ke khac giua
+# may): worker hoi lai DUNG SHORT_RETRIES lan cho <= SHORT_MAX phan hoi ngan / lan goi, giu than dai nhat. Chi phi
+# du phong co dinh SHORT_COST cong vao c_max cua moi action HTTP chay qua worker (_get).
+SHORT_MAX, SHORT_RETRIES = 8, 2
+SHORT_COST = SHORT_MAX * SHORT_RETRIES
+SHORT_GROUPS = ("http", "crawl", "js", "cd", "dirlist")
+
+
+def short_cost(action):
+    return SHORT_COST if GROUP.get(action) in SHORT_GROUPS else 0
+
+
 def c_max(p):
     return _c_max(p) + step_cost(p["action"])
 
 
 def _c_max(p):
+    return _c_max_base(p) + short_cost(p["action"])
+
+
+def _c_max_base(p):
     a = p["action"]
     if a in PASSIVE:
         return 1
@@ -999,6 +1016,13 @@ def plan(state, action, target, p, env):
 
 def _plan(state, action, target, p, env):
     cap = _c_max(p)
+    pl = _plan_inner(state, action, target, p, env, cap)
+    if pl is not None and pl.kind == "worker" and short_cost(action):
+        pl.spec["short_max"] = SHORT_MAX
+    return pl
+
+
+def _plan_inner(state, action, target, p, env, cap):
     if action in PASSIVE:
         src = env["passive"]["ct" if action == "ct_log_query" else "pdns"]
         spec = {"kind": "passive", "cap": cap, "scheme": "http", "connect": src["ip"], "port": 80,

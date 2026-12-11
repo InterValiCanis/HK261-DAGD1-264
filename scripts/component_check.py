@@ -414,9 +414,47 @@ def check_gateway_scope():
     return res
 
 
+def check_short_listing():
+    """t01-s1 Juice qua Traefik: /ftp/quarantine/ khai Content-Length > byte gui; so byte nhan thay doi theo lan.
+    CHINH attack_worker._get (hoi lai SHORT_RETRIES, giu than dai nhat) lap N lan -> moi lan du 4 muc (tat dinh)."""
+    b, res = Budget(), {"variant": "t01-s1"}
+    env = Env("t01", 1, None)
+    px = env.m["proxy"]
+    h = env.host("juice-shop")
+    env.services = [px["container"], h["container"]]
+    vh = next(v["fqdn"] for v in h.get("vhosts") or [])
+    with env:
+        while b.left() > 0 and PV.http_status(px["ip"], 80, "/", "http", prober=env.prober) in (None, 502, 503, 504):
+            time.sleep(1)
+        code = ("import json,sys;sys.path.insert(0,'/w');import attack_worker as A,labhttp as H\n"
+                "from reconf_listing import entries\n" if False else
+                "import json,sys,re;sys.path.insert(0,'/w');import attack_worker as A,labhttp as H\n"
+                f"r={{'scheme':'https','connect':'{px['ip']}','port':443,'path':'/ftp/quarantine/','host':'{vh}'}}\n"
+                "import time\nt0=time.time()\n"
+                "while time.time()-t0<240:\n"
+                " z=H.fetch('https','" + px["ip"] + "',443,'/ftp/quarantine/','" + vh + "')\n"
+                " if z.get('status')==200 and (z.get('length') or 0)>2000: break\n"
+                " time.sleep(2)\n"
+                "raw=[];fix=[]\n"
+                "for i in range(12):\n"
+                " x=H.fetch('https','" + px["ip"] + "',443,'/ftp/quarantine/','" + vh + "');raw.append([x.get('length'),x.get('short')])\n"
+                " m=A.Meter(100);m.short_left=8;y=A._get(m,r)\n"
+                " fix.append([y.get('length'),len(set(re.findall(r'juicy_malware_[a-z0-9_]+',y.get('body_head') or ''))),m.sent])\n"
+                "print(json.dumps({'raw':raw,'fixed':fix}))")
+        out = json.loads(sh(["docker", "exec", env.prober, "python", "-c", code]).stdout.strip().splitlines()[-1])
+    res.update(out)
+    res["raw_lengths"] = sorted({x[0] for x in out["raw"]})
+    res["fixed_lengths"] = sorted({x[0] for x in out["fixed"]})
+    res["fixed_entries"] = sorted({x[1] for x in out["fixed"]})
+    res["fixed_cost"] = sorted({x[2] for x in out["fixed"]})
+    res["ok"] = (len(res["fixed_lengths"]) == 1 and res["fixed_entries"] == [4] and res["fixed_cost"] == [3])
+    res["seconds"] = b.used()
+    return res
+
+
 CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
           "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert,
-          "gateway_scope": check_gateway_scope}
+          "gateway_scope": check_gateway_scope, "short_listing": check_short_listing}
 
 
 def render(out):

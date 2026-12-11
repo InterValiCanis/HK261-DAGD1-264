@@ -148,7 +148,7 @@ def test_gateway_lib_cost_bound_recomputed_and_budget():
     st = _rich_state()
     p = L.params(st, "cd_generic", "https://shop.example.lab:443")
     a = Action(name="cd_generic", adapter="lib", target="shop.example.lab", params={**p, "c_max": 1})
-    assert cost_bound(a)["requests"] == L.c_max(p) == p["n"] + L.CALIB + L.step_cost("cd_generic")   # khong tin truong khai bao (3 nx)
+    assert cost_bound(a)["requests"] == L.c_max(p) == p["n"] + L.CALIB + L.step_cost("cd_generic") + L.short_cost("cd_generic")   # khong tin truong khai bao (3 nx)
     gw = Gateway(["example.lab"], ["10.10.0.0/24"], budget={"requests": L.c_max(p) - 1},
                  passive_sources=["ct.passive.lab"])
     assert gw.authorize(a).reason == "budget_exceeded"

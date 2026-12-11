@@ -105,7 +105,7 @@ def test_vhost_enum_rechecks_attested_name_per_port_and_records_origin(monkeypat
     st, ip = _wild_state()
     t = f"{ip}:8080"
     p = L.params(st, "vhost_enum", t)
-    assert p["attested"] == ["digest.example.lab"] and L.c_max(p) == 1 + 2 + 1
+    assert p["attested"] == ["digest.example.lab"] and L.c_max(p) == 1 + 2 + 1 + L.short_cost("vhost_enum")
     pl = L.plan(st, "vhost_enum", t, p, {"passive": {}})
     hosts = [r["host"] for r in pl.spec["requests"]]
     assert "digest.example.lab" in hosts and len(hosts) <= L.c_max(p)

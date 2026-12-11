@@ -63,3 +63,35 @@ def test_tls_by_ip_without_sni_and_default_cert_signature():
 
 def test_library_hash_covers_code():
     assert L.library_config()["code_sha256"] == L._code_sha256() and len(L.CODE_SHA256) == 64
+
+
+def test_short_body_retried_fixed_times_keeps_longest(monkeypatch):
+    """Juice serve-index qua proxy: than ngan hon Content-Length, so byte nhan thay doi theo lan (9596 / 7879)."""
+    import attack_worker as AW
+    seq = iter([7879, 9596, 7879, 9596, 7879, 7879])
+    calls = []
+
+    def fake(*a, **k):
+        n = next(seq)
+        calls.append(n)
+        return {"status": 200, "length": n, "short": True, "body_head": "x" * n}
+    monkeypatch.setattr(AW, "fetch", fake)
+    m = AW.Meter(100)
+    m.short_left = 1
+    r = {"scheme": "http", "connect": "10.0.0.1", "port": 80, "path": "/ftp/q/"}
+    res = AW._get(m, r)
+    assert res["length"] == 9596 and m.sent == 1 + AW.SHORT_RETRIES == 3 and res["short_retried"] == 2
+    res = AW._get(m, r)                                       # het luot (short_left = 0) -> khong hoi lai
+    assert m.sent == 4 and "short_retried" not in res
+    assert AW.SHORT_RETRIES == L.SHORT_RETRIES
+
+
+def test_short_retry_budget_in_c_max_and_spec():
+    st = _st()
+    k = "http://a.zz.lab:80"
+    st.origins[k] = {"ip": "10.9.0.5", "live": True}
+    st.live_origins = lambda: [k]
+    p = L.params(st, "crawl_shallow", k)
+    pl = L.plan(st, "crawl_shallow", k, p, {})
+    assert pl.spec["short_max"] == L.SHORT_MAX and pl.spec["cap"] == L.c_max(p) - L.step_cost("crawl_shallow")
+    assert L.short_cost("ip_sweep") == 0 and L.short_cost("crawl_shallow") == L.SHORT_MAX * L.SHORT_RETRIES

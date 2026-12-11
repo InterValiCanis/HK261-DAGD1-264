@@ -11,3 +11,4 @@ Khe 3 (mang --internal rieng), compose do generator sinh, tap con dich vu; ham h
 | grafana_spec | True | 16.2 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |
 | traefik_cert | True | 9.6 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |
 | gateway_scope | True | 10.4 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |
+| short_listing | True | 13.9 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |

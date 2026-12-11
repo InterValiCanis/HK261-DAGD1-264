@@ -178,3 +178,11 @@ Không wordlist mới, không mẫu Nuclei mới, không hằng route ứng dụ
     `REJECT icmp-host-prohibited` → errno 113 → bỏ 8 cổng; máy nhà/Azure RST → 9 cổng) → hiệu chuẩn Oracle lệch −8; và
     attacker chạm host (rủi ro cách ly nếu host nghe cổng web). c_max ip_sweep /24: 254×9 → 253×9 (−9). Kiểm thành phần
     `gateway_scope` (IP đó trả lời ngay = có máy host; IP trống hết giờ; Gateway từ chối). Test `test_ip_sweep.py`.
+23. (Sửa sau hiệu chuẩn eb96e3e, SV cho phép sửa tiếp tới khi đạt) Thân phản hồi NGẮN hơn Content-Length đã khai
+    (Juice serve-index qua Traefik: `/ftp/quarantine/` nhận 7 879 hoặc 9 546 byte tuỳ lần → số mục liệt kê khác giữa
+    máy, Oracle thiếu 4 endpoint `/ftp/quarantine/*.url`, Azure lệch chi phí crawl_deep −4): worker hỏi lại ĐÚNG
+    `SHORT_RETRIES` = 2 lần, giữ thân DÀI NHẤT (cùng trạng thái), tối đa `SHORT_MAX` = 8 phản hồi ngắn / lần gọi. Chi
+    phí tất định (việc "ngắn" là tất định ở các trang này); c_max mọi action HTTP qua worker (nhóm http, crawl, js, cd,
+    dirlist) + `SHORT_COST` = 16. Kiểm thành phần `short_listing` (Juice + Traefik thật, 12 lần): thô {7 879, 9 546},
+    sau sửa luôn 9 546 / 4 mục / 3 đơn vị. Test `tests/test_round2_facts.py`. Xác suất cả 3 lần đều ngắn (ước theo 2/12)
+    ≈ 0,5 % mỗi trang — còn lại vẫn thuộc nguồn bất định đã khai số 2.

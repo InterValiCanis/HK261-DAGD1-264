@@ -144,6 +144,6 @@ def test_body_signature_requires_body():
 def test_calibration_cost_in_c_max():
     st = L.State("example.lab", "10.10.0.53", ["10.10.0.0/16"])
     p = L.params(st, "cd_api", "http://a.example.lab:80")
-    assert p["calib"] == L.CALIB == Q1.BEHAVIOR_MIN == 3 and L.c_max(p) == p["n"] + 3 + L.step_cost("cd_api")
-    assert L.c_max(L.params(st, "tech_fingerprint", "http://a.example.lab:80")) == 4 + L.SLASH_COST
+    assert p["calib"] == L.CALIB == Q1.BEHAVIOR_MIN == 3 and L.c_max(p) == p["n"] + 3 + L.step_cost("cd_api") + L.short_cost("cd_api")
+    assert L.c_max(L.params(st, "tech_fingerprint", "http://a.example.lab:80")) == 4 + L.SLASH_COST + L.short_cost("tech_fingerprint")
     assert len(L.nx_paths(st, "http://a.example.lab:80", "cd_api")) == 3

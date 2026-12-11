@@ -37,11 +37,11 @@ def test_no_new_wordlist_and_no_spring_in_tech_lists():
 
 def test_c_max_new_actions():
     st, k = F.state_for(8080)
-    assert L.c_max(L.params(st, "crawl_deep_large", k)) == 500 + L.step_cost("crawl_deep_large")
+    assert L.c_max(L.params(st, "crawl_deep_large", k)) == 500 + L.step_cost("crawl_deep_large") + L.short_cost("crawl_deep_large")
     st.listings[k] = {"/a/": [f"/a/{i}" for i in range(300)], "/b/": ["/b/x"]}
     p = L.params(st, "dirlist_expand", k)
     assert [len(d["entries"]) for d in p["dirs"]] == [200, 1]                   # <= 200 muc / thu muc
-    assert L.c_max(p) == 201 + 10 * 200 + L.step_cost("dirlist_expand")
+    assert L.c_max(p) == 201 + 10 * 200 + L.step_cost("dirlist_expand") + L.short_cost("dirlist_expand")
     assert k in L.targets(st, "dirlist_expand")
     st2, k2 = F.state_for(8080)
     assert k2 not in L.targets(st2, "dirlist_expand")                           # chua co trang liet ke -> khong chay
@@ -70,7 +70,7 @@ def test_worker_listing_parser_identical_to_classifier():
 def test_fixture_cost_within_cmax_and_limits():
     r = F.run_all()
     c, d = r["crawl"], r["dirlist"]
-    assert c["sent"] <= c["cmax"] == 500 + L.step_cost("crawl_deep_large") and c["n"] == 500 and c["max_depth"] <= 5
+    assert c["sent"] <= c["cmax"] == 500 + L.step_cost("crawl_deep_large") + L.short_cost("crawl_deep_large") and c["n"] == 500 and c["max_depth"] <= 5
     for pth in ("/api/users", "/api/items/1", "/wp/v2/posts", "/wp/v2/pages"):      # duong dan tu than JSON
         assert pth in c["paths"]
     assert not any("other.example.lab" in x for x in c["paths"])                     # khac origin: khong theo

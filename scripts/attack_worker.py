@@ -249,12 +249,26 @@ def do_tls(spec, meter):
 
 
 # ---------------------------------------------------------------- HTTP
+SHORT_RETRIES = 2           # = reconf.lib.library.SHORT_RETRIES (test dong nhat)
+
+
 def _get(meter, r, head=BODY_CAP):
     meter.take()
     path = r["path"].rstrip("\r\n")         # khong bao gio gui \r/\n cuoi dong (wordlist CRLF lot vao)
     res = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
                 head=head)
     meter.outcome(res.get("status") is not None)
+    # than NGAN hon Content-Length da khai (muc tieu/proxy cat giua chung, so byte nhan duoc thay doi theo lan): hoi lai
+    # DUNG SHORT_RETRIES lan (chi phi co dinh, <= meter.short_left phan hoi ngan / lan goi) va giu than DAI NHAT
+    if res.get("short") and getattr(meter, "short_left", 0) > 0:
+        meter.short_left -= 1
+        for _ in range(SHORT_RETRIES):
+            meter.take()
+            r2 = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
+                       head=head)
+            if r2.get("status") == res.get("status") and (r2.get("length") or 0) > (res.get("length") or 0):
+                res = r2
+        res["short_retried"] = SHORT_RETRIES
     return res
 
 
@@ -506,6 +520,7 @@ KINDS = {"dns": do_dns, "ports": do_ports, "sweep": do_sweep, "tls": do_tls, "ht
 def main():
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
     meter = Meter(spec["cap"], spec.get("rate"))
+    meter.short_left = int(spec.get("short_max", 0))
     t0 = time.monotonic()
     cap_hit = False
     try:
