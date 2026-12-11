@@ -199,6 +199,7 @@ class State:
         self.listing_truncated = {}     # (okey, duong dan) -> {length, declared, short, truncated, entries, source}
         self.done = set()
         self.step = 0
+        self.observed = None            # 13b: tap fact QUAN SAT trong lan goi dang chay (ke ca da biet); None = tat
 
     def in_scope_ip(self, ip):
         import ipaddress
@@ -214,6 +215,8 @@ class State:
 
     def add_fact(self, ftype, value, action, **attrs):
         k = (ftype, value)
+        if self.observed is not None:   # chi ghi log, khong doi hanh vi
+            self.observed.add(k)
         if k not in self.facts:
             self.facts[k] = {"step": self.step, "action": action, "attrs": attrs}
             return True

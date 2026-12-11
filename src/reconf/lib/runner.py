@@ -664,7 +664,12 @@ def execute(lab, state, a, t, p, gw, i):
             break
         env["attempts"][-1]["recover_s"] = lab.wait_recovered(names) if names else None
     t_ap = time.monotonic()
-    pl.apply(out["result"])
+    state.observed = set()                                # 13b: tap fact quan sat duoc cua lan goi (chi log)
+    try:
+        pl.apply(out["result"])
+        observed = sorted(state.observed or ())
+    finally:
+        state.observed = None
     apply_s = round(time.monotonic() - t_ap, 4)
     prefix = run_prefix_step(lab, pl, out, a, i, meas)
     state.done.add((a, t))
@@ -681,6 +686,7 @@ def execute(lab, state, a, t, p, gw, i):
                      "net_max_1s": meas.get("rate_max_1s"), "client_hist": (out.get("rate") or {}).get("hist"),
                      "threshold": L.rate_threshold(a, pl.spec.get("rate"))},
             "new_facts": [list(k) for k in new],
+            "observed_facts": [list(k) for k in observed],
             "env_fault": bool(env["attempts"]), "env_retry_cost": sum(x["units"] for x in env["attempts"]),
             "state_digest": state_digest(state), "pages_digest": pages_digest(out),
             "obs": observations(pl.spec.get("kind") if pl.kind == "worker" else "nuclei", out),
