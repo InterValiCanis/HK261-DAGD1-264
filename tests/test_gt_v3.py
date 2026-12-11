@@ -82,3 +82,37 @@ def test_decide_wp_tiers():
     assert d({"uri": "/wp-login.php", "status": 200})[0] == "main"
     assert d({"uri": "/", "matched_rule": "", "matched_query": "", "is_404": False, "status": 200})[0] == "main"
     assert d(None)[0] == "undetermined"
+
+
+def _compose(tmp_path, t, seed, gt3):
+    import yaml
+    from v2 import generate as G
+    out = str(tmp_path / f"{t}-{gt3}")
+    G.build(t, seed, out=out, certs=False, gt3=gt3)
+    return yaml.safe_load(open(os.path.join(out, "docker-compose.yml"), encoding="utf-8"))
+
+
+def _strip_secrets(svc):
+    env = {k: v for k, v in (svc.get("environment") or {}).items() if not re.search(r"PASSWORD|_PW|ADMIN_PW", k)}
+    return {**svc, "environment": env}
+
+
+def test_gt3_mode_only_attaches_readers_to_gt3_apps(tmp_path):
+    from v2 import generate as G
+    for t in ("t01", "t02"):
+        a, b = _compose(tmp_path, t, 1, False), _compose(tmp_path, t, 1, True)
+        assert "/gt" not in json_dump(a)                           # build thuong: khong co bo doc GT
+        for name, sa in a["services"].items():
+            sb = b["services"][name]
+            img = sa["image"]
+            attached = any(G.catalog()["apps"][x]["image"] == img for x in G.GT3_APPS)
+            if attached:
+                assert "/gtout:mode=1777" in sb["tmpfs"] and "./gt3:/gt:ro" in sb["volumes"]
+                assert sb["environment"]["GT_OUT"] == "/gtout"
+            else:
+                assert _strip_secrets(sa) == _strip_secrets(sb), name
+
+
+def json_dump(o):
+    import json
+    return json.dumps(o)

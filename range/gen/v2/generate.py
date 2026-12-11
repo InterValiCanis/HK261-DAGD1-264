@@ -600,7 +600,34 @@ def sensors_for(m, mode="full"):
     return {"suricata": mode == "full", "zeek": mode == "full" or needs_zeek(m)}
 
 
-def render_compose(m, out, sec, et_open, mode="full"):
+GT3_RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gt", "runtime")
+GT3_FILES = ("express_preload.js", "express_probe.js", "wp_routes.php", "gt_wp_log.php")
+
+
+def _gt3_attach(s, app, out):
+    """CHE DO DUNG GT v3 (notes/gt_v3_spec.md §2.1 R, §2.3) - KHONG dung cho lab chay thu vien: gan bo doc router /
+    log request co dac quyen vao container app. Chi ghi log + doc, khong doi dinh tuyen."""
+    d = os.path.join(out, "gt3")
+    os.makedirs(d, exist_ok=True)
+    for f in GT3_FILES:
+        shutil.copyfile(os.path.join(GT3_RUNTIME, f), os.path.join(d, f))
+    s.setdefault("volumes", []).append("./gt3:/gt:ro")
+    s["tmpfs"] = ["/gtout:mode=1777"]
+    env = s.setdefault("environment", {})
+    env["GT_OUT"] = "/gtout"
+    if app == "juice-shop":
+        s["entrypoint"] = ["/nodejs/bin/node", "-r", "/gt/express_preload.js"]
+        s["command"] = ["/juice-shop/build/app.js"]
+    elif app == "ghost":
+        env["NODE_OPTIONS"] = "--require /gt/express_preload.js"
+    elif app == "wordpress":
+        s["volumes"].append("./gt3/gt_wp_log.php:/var/www/html/wp-content/mu-plugins/gt_wp_log.php:ro")
+
+
+GT3_APPS = ("juice-shop", "ghost", "wordpress")
+
+
+def render_compose(m, out, sec, et_open, mode="full", gt3=False):
     cat = catalog()
     sl = slot_of(m)
     dns_ip = m["dns"]["ip"]
@@ -695,6 +722,8 @@ def render_compose(m, out, sec, et_open, mode="full"):
                 env["MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE"] = o["actuator_exposure"]
         if env:
             s["environment"] = env
+        if gt3 and app in GT3_APPS:
+            _gt3_attach(s, app, out)
         s["expose"] = sorted(str(v) for v in h["ports"].values())
         svcs[h["container"]] = s
     for sc in m["sidecars"]:
@@ -805,7 +834,7 @@ def write_ct(m, out, entries):
 
 
 # ---------------------------------------------------------------- build
-def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full"):
+def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full", gt3=False):
     """slot k: manifest khe k = translate_manifest(manifest logic) (ten/IP/mang rieng); hash tra ve = hash LOGIC
     (bat bien theo khe). mode ceiling: bo Suricata, Zeek chi khi needs_zeek."""
     sl = slot if isinstance(slot, Slot) else Slot(slot)
@@ -829,7 +858,7 @@ def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="f
     v1.write_suricata(out, et_open=et_open and sensors_for(m0, mode)["suricata"],
                       target_cidr=m["network"]["target_cidr"])
     v1.write_zeek(out)
-    render_compose(m, out, sec, et_open, mode)
+    render_compose(m, out, sec, et_open, mode, gt3=gt3)
     entries = make_certs(m, out) if certs and m["tls"]["certs"] else []
     if not certs:
         os.makedirs(os.path.join(out, "certs"), exist_ok=True)
