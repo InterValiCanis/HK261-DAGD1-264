@@ -24,6 +24,9 @@ PLANS = {
     "pilot": {"may-nha": [("t01", 1), ("t01", 2), ("t03", 1)],
               "azure": [("t04", 1), ("t04", 2), ("t03", 2)],
               "oracle": [("t02", 1), ("t02", 2)]},
+    # do vong 2 (TASK 24, cuoi cung): can theo thoi luong vong 1; Azure de yen cho EV6
+    "round2": {"may-nha": [("t04", 1), ("t01", 1), ("t03", 2), ("t01", 2)],
+               "oracle": [("t04", 2), ("t02", 1), ("t02", 2), ("t03", 1)]},
 }
 # chinh sach -> tham so p4_run (moi job = 1 tien trinh `python scripts/p4_run.py <mode> t:s [...]`)
 # do tran vong 1 = CUNG che do vong 0 (--mode ceiling: tat Suricata, nhu exports/p4 vong 0)
