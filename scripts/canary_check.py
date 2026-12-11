@@ -90,6 +90,15 @@ def hex_addr(s):
     return str(ip), int(p, 16)
 
 
+def exited_skip(insp):
+    """Container DA THOAT (vd job seed WordPress chay 1 lan) khong con netns/socket -> bo qua dem socket va tham do
+    egress (KHONG tinh la vi pham); ghi ma thoat. Container dang chay -> None."""
+    st = (insp or {}).get("State") or {}
+    if st.get("Running"):
+        return None
+    return {"skipped": "exited", "exit_code": st.get("ExitCode"), "status": st.get("Status")}
+
+
 def census_violations(sockets):
     """Socket khong LISTEN (tcp 0A) co dia chi xa khac 0 va NGOAI dai lab -> vi pham."""
     bad = []
@@ -291,6 +300,11 @@ def run(tid="t01", seed=1, slot=1):
             insp = {n: json.loads(sh(["docker", "inspect", n]).stdout)[0] for n in names}
             probes, census = {}, {}
             for n in names:
+                sk = exited_skip(insp[n])
+                if sk:                                   # job 1 lan da xong (wp_seed): khong con socket de kiem
+                    probes[n] = f"BO QUA: container da thoat (ma {sk['exit_code']})"
+                    census[n] = sk
+                    continue
                 host_net = (insp[n].get("HostConfig") or {}).get("NetworkMode") == "host"
                 netns = ["--network", "host"] if host_net else ["--network", "container:" + n]
                 if not host_net:

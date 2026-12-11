@@ -116,3 +116,15 @@ def test_static_capability_audit_offline(tmp_path):
     assert not any(c["network_mode"] == "host" for n, c in caps.items()
                    if n not in ("v2_sniffer", "range_ids", "range_zeek"))
     assert not any("privileged" in f for c in caps.values() for f in c["findings"])
+
+
+def test_exited_one_shot_container_is_skipped_not_violation():
+    """Tai hien t06-s1 (Oracle, 11/12): job seed WordPress da thoat -> 'cannot join network namespace' bi tinh la
+    socket_census KHONG sach. Container da thoat: bo qua (ghi ma thoat), khong phai vi pham."""
+    import canary_check as CC
+    assert CC.exited_skip({"State": {"Running": False, "ExitCode": 0, "Status": "exited"}}) == \
+        {"skipped": "exited", "exit_code": 0, "status": "exited"}
+    assert CC.exited_skip({"State": {"Running": True}}) is None
+    census = {"v2s3_seed_blog": CC.exited_skip({"State": {"Running": False, "ExitCode": 0, "Status": "exited"}}),
+              "v2s3_git": {"n_sockets": 2, "violations": []}}
+    assert not {n: c for n, c in census.items() if c.get("violations") or c.get("error")}
