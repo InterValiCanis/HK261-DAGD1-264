@@ -1,0 +1,107 @@
+{
+ "A_grafana": {
+  "agree": 55,
+  "agree_rate": 0.8594,
+  "anonymous_skipped": [],
+  "changed": 53,
+  "mismatch": [
+   {
+    "auth_mw": [],
+    "oracle_location": "/login",
+    "oracle_status": 302,
+    "path": "/logout",
+    "ref": "pkg/api/api.go:81"
+   },
+   {
+    "auth_mw": [
+     "authorizeInOrg"
+    ],
+    "oracle_location": "/?redirectTo=%2Forg%2Fnew",
+    "oracle_status": 302,
+    "path": "/org/new",
+    "ref": "pkg/api/api.go:98"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/org/users/new",
+    "ref": "pkg/api/api.go:104"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/admin",
+    "ref": "pkg/api/api.go:113"
+   },
+   {
+    "auth_mw": [
+     "authorizeInOrg"
+    ],
+    "oracle_location": "/?redirectTo=%2Fadmin%2Forgs",
+    "oracle_status": 302,
+    "path": "/admin/orgs",
+    "ref": "pkg/api/api.go:118"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/admin/provisioning",
+    "ref": "pkg/api/api.go:121"
+   },
+   {
+    "auth_mw": [
+     "middleware.CanAdminPlugins"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/plugins",
+    "ref": "pkg/api/api.go:157"
+   },
+   {
+    "auth_mw": [],
+    "oracle_location": null,
+    "oracle_status": 401,
+    "path": "/api/login/ping",
+    "ref": "pkg/api/api.go:259"
+   },
+   {
+    "auth_mw": [],
+    "oracle_location": "/login",
+    "oracle_status": 302,
+    "path": "/user/auth-tokens/rotate",
+    "ref": "pkg/api/api.go:268"
+   }
+  ],
+  "rows": 64
+ },
+ "B_tag_khong_nguon": [
+  "admin_login:https://dash.example.lab/login",
+  "admin_login:https://sqladmin.example.lab:8443/",
+  "api_docs:https://prometheus.example.lab:8443/api/v1/openapi.yaml",
+  "dir_listing:http://orders.example.lab:8000/encryptionkeys",
+  "dir_listing:http://orders.example.lab:8000/ftp",
+  "dir_listing:http://orders.example.lab:8000/support/logs",
+  "metrics_unauth:https://prometheus.example.lab:8443/metrics",
+  "version_disclosure:http://orders.example.lab:8000/rest/admin/application-version"
+ ],
+ "D_headers": [
+  "version_disclosure:http://10.10.0.136:80#header:server",
+  "version_disclosure:http://orders.example.lab:8000#header:server",
+  "version_disclosure:http://press.example.lab:80#header:server",
+  "version_disclosure:http://press.example.lab:80#header:x-powered-by",
+  "version_disclosure:https://dash.example.lab:443#header:server",
+  "version_disclosure:https://prometheus.example.lab:8443#header:server",
+  "version_disclosure:https://sqladmin.example.lab:8443#header:server",
+  "version_disclosure:https://sqladmin.example.lab:8443#header:x-powered-by"
+ ],
+ "final_key": "fa44e80716e877761dc5f9050f187ebbc26717e4ba442016252a5ad500b711d9"
+}

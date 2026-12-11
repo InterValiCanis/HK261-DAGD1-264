@@ -1,0 +1,5349 @@
+{
+ "counts": {
+  "domain_dns": 7,
+  "endpoint": 173,
+  "exposure": 13,
+  "ip": 2,
+  "service": 5,
+  "technology": 8
+ },
+ "exposure_status": {
+  "applied": [
+   "admin_login",
+   "backup_config",
+   "metrics_unauth",
+   "version_disclosure"
+  ],
+  "header_table_sha256": "b8470e2f04e99ef0fa3939a561ec69fad16d619c593d959a52253f57277cc4df",
+  "tag_khong_nguon_chua_ap_dung": [
+   "admin_login:https://dash.example.lab/login",
+   "admin_login:https://sqladmin.example.lab:8443/",
+   "api_docs:https://prometheus.example.lab:8443/api/v1/openapi.yaml",
+   "dir_listing:http://orders.example.lab:8000/encryptionkeys",
+   "dir_listing:http://orders.example.lab:8000/ftp",
+   "dir_listing:http://orders.example.lab:8000/support/logs",
+   "metrics_unauth:https://prometheus.example.lab:8443/metrics",
+   "version_disclosure:http://orders.example.lab:8000/rest/admin/application-version"
+  ],
+  "tagged_not_main_v3": [
+   "http://orders.example.lab:8000/ftp/quarantine",
+   "http://press.example.lab/?rest_route=/",
+   "http://press.example.lab/readme.html",
+   "http://press.example.lab/wp-includes",
+   "http://press.example.lab/wp-login.php",
+   "https://dash.example.lab/metrics",
+   "https://dash.example.lab/public/api-merged.json",
+   "https://dash.example.lab/public/openapi3.json",
+   "https://dash.example.lab/swagger"
+  ]
+ },
+ "facts": [
+  {
+   "attributes": {
+    "ns": "ns.example.lab",
+    "wildcard": false,
+    "wildcard_target": null,
+    "zone": true
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.136"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "dash.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.136"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "orders.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.136"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "press.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.136"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "prometheus.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.136"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "sqladmin.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.53"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "ns.example.lab"
+  },
+  {
+   "attributes": {
+    "names": [
+     "dash.example.lab",
+     "orders.example.lab",
+     "press.example.lab",
+     "prometheus.example.lab",
+     "sqladmin.example.lab"
+    ],
+    "roles": [
+     "proxy:nginx"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.136"
+  },
+  {
+   "attributes": {
+    "names": [],
+    "roles": [
+     "dns"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.53"
+  },
+  {
+   "attributes": {
+    "product": "nginx",
+    "tls": true,
+    "tls_sans": [
+     "dash.example.lab"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.136:443/https"
+  },
+  {
+   "attributes": {
+    "product": "nginx",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.136:80/http"
+  },
+  {
+   "attributes": {
+    "product": "nginx",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.136:8000/http"
+  },
+  {
+   "attributes": {
+    "product": "nginx",
+    "tls": true,
+    "tls_sans": [
+     "prometheus.example.lab",
+     "sqladmin.example.lab"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.136:8443/https"
+  },
+  {
+   "attributes": {
+    "product": "coredns",
+    "transport": [
+     "udp",
+     "tcp"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.53:53/dns"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.136:8443/https"
+    ],
+    "versions": [
+     "6.3.1 (PHP 8.6.0 built-in server)"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "adminer"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app-server"
+    ],
+    "services": [
+     "10.10.0.136:80/http"
+    ],
+    "versions": []
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "apache"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.136:443/https"
+    ],
+    "versions": [
+     "13.0.2"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "grafana"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.136:8000/http"
+    ],
+    "versions": [
+     "20.5.0"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "juice-shop"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "proxy"
+    ],
+    "services": [
+     "10.10.0.136:443/https",
+     "10.10.0.136:80/http",
+     "10.10.0.136:8000/http",
+     "10.10.0.136:8443/https"
+    ],
+    "versions": [
+     "1.27.5"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "nginx"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app-server"
+    ],
+    "services": [
+     "10.10.0.136:8443/https"
+    ],
+    "versions": []
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "php"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.136:8443/https"
+    ],
+    "versions": [
+     "3.16.0"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "prometheus"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.136:80/http"
+    ],
+    "versions": [
+     "6.9.4 (PHP 8.3.31, Apache)"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "wordpress"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://10.10.0.136:80",
+    "reason": "proxy default server 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://10.10.0.136/"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://10.10.0.136:80",
+    "reason": "proxy default server 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/index.html",
+    "sample_path": "/index.html"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://10.10.0.136/index.html"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware <anonymous>@/.well-known",
+    "ref": "express runtime mount /.well-known",
+    "route": "/.well-known",
+    "sample_path": "/.well-known"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/.well-known"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /.well-known/passkey-endpoints",
+    "ref": "express runtime route /.well-known/passkey-endpoints",
+    "route": "/.well-known/passkey-endpoints",
+    "sample_path": "/.well-known/passkey-endpoints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/.well-known/passkey-endpoints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware serveStatic@/api-docs",
+    "ref": "express runtime mount /api-docs",
+    "route": "/api-docs",
+    "sample_path": "/api-docs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api-docs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Challenges",
+    "ref": "express runtime route /api/Challenges",
+    "route": "/api/Challenges",
+    "sample_path": "/api/Challenges"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Challenges"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Deliverys",
+    "ref": "express runtime route /api/Deliverys",
+    "route": "/api/Deliverys",
+    "sample_path": "/api/Deliverys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Deliverys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Deliverys/:id",
+    "ref": "express runtime route /api/Deliverys/:id",
+    "route": "/api/Deliverys/{id}",
+    "sample_path": "/api/Deliverys/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Deliverys/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Feedbacks",
+    "ref": "express runtime route /api/Feedbacks",
+    "route": "/api/Feedbacks",
+    "sample_path": "/api/Feedbacks"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Feedbacks"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Hints",
+    "ref": "express runtime route /api/Hints",
+    "route": "/api/Hints",
+    "sample_path": "/api/Hints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Hints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Products",
+    "ref": "express runtime route /api/Products",
+    "route": "/api/Products",
+    "sample_path": "/api/Products"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Products"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Products/:id",
+    "ref": "express runtime route /api/Products/:id",
+    "route": "/api/Products/{id}",
+    "sample_path": "/api/Products/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Products/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Quantitys",
+    "ref": "express runtime route /api/Quantitys",
+    "route": "/api/Quantitys",
+    "sample_path": "/api/Quantitys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Quantitys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Recycles",
+    "ref": "express runtime route /api/Recycles",
+    "route": "/api/Recycles",
+    "sample_path": "/api/Recycles"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Recycles"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/Recycles/:id",
+    "ref": "express runtime route /api/Recycles/:id",
+    "route": "/api/Recycles/{id}",
+    "sample_path": "/api/Recycles/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/Recycles/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /api/SecurityQuestions",
+    "ref": "express runtime route /api/SecurityQuestions",
+    "route": "/api/SecurityQuestions",
+    "sample_path": "/api/SecurityQuestions"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/api/SecurityQuestions"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /dataerasure/, status 500",
+    "ref": "express runtime route /dataerasure/",
+    "route": "/dataerasure",
+    "sample_path": "/dataerasure/"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/dataerasure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware <anonymous>@/encryptionkeys",
+    "ref": "express runtime mount /encryptionkeys",
+    "route": "/encryptionkeys",
+    "sample_path": "/encryptionkeys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/encryptionkeys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware <anonymous>@/ftp",
+    "ref": "express runtime mount /ftp",
+    "route": "/ftp",
+    "sample_path": "/ftp"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/ftp"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware <anonymous>@/infrastructure",
+    "ref": "express runtime mount /infrastructure",
+    "route": "/infrastructure",
+    "sample_path": "/infrastructure"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/infrastructure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /metrics",
+    "ref": "express runtime route /metrics",
+    "route": "/metrics",
+    "sample_path": "/metrics"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/metrics"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /profile, status 500",
+    "ref": "express runtime route /profile",
+    "route": "/profile",
+    "sample_path": "/profile"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/profile"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /promotion",
+    "ref": "express runtime route /promotion",
+    "route": "/promotion",
+    "sample_path": "/promotion"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/promotion"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /redirect, status 500",
+    "ref": "express runtime route /redirect",
+    "route": "/redirect",
+    "sample_path": "/redirect"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/redirect"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/admin/application-configuration",
+    "ref": "express runtime route /rest/admin/application-configuration",
+    "route": "/rest/admin/application-configuration",
+    "sample_path": "/rest/admin/application-configuration"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/admin/application-configuration"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/admin/application-version",
+    "ref": "express runtime route /rest/admin/application-version",
+    "route": "/rest/admin/application-version",
+    "sample_path": "/rest/admin/application-version"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/admin/application-version"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/captcha",
+    "ref": "express runtime route /rest/captcha",
+    "route": "/rest/captcha",
+    "sample_path": "/rest/captcha"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/captcha"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/continue-code",
+    "ref": "express runtime route /rest/continue-code",
+    "route": "/rest/continue-code",
+    "sample_path": "/rest/continue-code"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/continue-code"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/continue-code-findIt",
+    "ref": "express runtime route /rest/continue-code-findIt",
+    "route": "/rest/continue-code-findIt",
+    "sample_path": "/rest/continue-code-findIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/continue-code-findIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/continue-code-fixIt",
+    "ref": "express runtime route /rest/continue-code-fixIt",
+    "route": "/rest/continue-code-fixIt",
+    "sample_path": "/rest/continue-code-fixIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/continue-code-fixIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/country-mapping, status 500",
+    "ref": "express runtime route /rest/country-mapping",
+    "route": "/rest/country-mapping",
+    "sample_path": "/rest/country-mapping"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/country-mapping"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/deluxe-membership, status 400",
+    "ref": "express runtime route /rest/deluxe-membership",
+    "route": "/rest/deluxe-membership",
+    "sample_path": "/rest/deluxe-membership"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/deluxe-membership"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/languages",
+    "ref": "express runtime route /rest/languages",
+    "route": "/rest/languages",
+    "sample_path": "/rest/languages"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/languages"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/memories",
+    "ref": "express runtime route /rest/memories",
+    "route": "/rest/memories",
+    "sample_path": "/rest/memories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/memories"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/order-history, status 500",
+    "ref": "express runtime route /rest/order-history",
+    "route": "/rest/order-history",
+    "sample_path": "/rest/order-history"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/order-history"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/products/search",
+    "ref": "express runtime route /rest/products/search",
+    "route": "/rest/products/search",
+    "sample_path": "/rest/products/search"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/products/search"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/products/:id/reviews",
+    "ref": "express runtime route /rest/products/:id/reviews",
+    "route": "/rest/products/{id}/reviews",
+    "sample_path": "/rest/products/1/reviews"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/products/{id}/reviews"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/repeat-notification",
+    "ref": "express runtime route /rest/repeat-notification",
+    "route": "/rest/repeat-notification",
+    "sample_path": "/rest/repeat-notification"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/repeat-notification"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/tags",
+    "ref": "express runtime route /rest/tags",
+    "route": "/rest/tags",
+    "sample_path": "/rest/tags"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/tags"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/user/security-question, status 500",
+    "ref": "express runtime route /rest/user/security-question",
+    "route": "/rest/user/security-question",
+    "sample_path": "/rest/user/security-question"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/user/security-question"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/user/whoami",
+    "ref": "express runtime route /rest/user/whoami",
+    "route": "/rest/user/whoami",
+    "sample_path": "/rest/user/whoami"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/user/whoami"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/web3/nftMintListen",
+    "ref": "express runtime route /rest/web3/nftMintListen",
+    "route": "/rest/web3/nftMintListen",
+    "sample_path": "/rest/web3/nftMintListen"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/web3/nftMintListen"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /rest/web3/nftUnlocked",
+    "ref": "express runtime route /rest/web3/nftUnlocked",
+    "route": "/rest/web3/nftUnlocked",
+    "sample_path": "/rest/web3/nftUnlocked"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/rest/web3/nftUnlocked"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /robots.txt",
+    "ref": "express runtime route /robots.txt",
+    "route": "/robots.txt",
+    "sample_path": "/robots.txt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/robots.txt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware <anonymous>@/support/logs",
+    "ref": "express runtime mount /support/logs",
+    "route": "/support/logs",
+    "sample_path": "/support/logs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/support/logs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "ref": "express runtime route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "sample_path": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "ref": "express runtime route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "sample_path": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware serveStatic@/vendor/beercss",
+    "ref": "express runtime mount /vendor/beercss",
+    "route": "/vendor/beercss",
+    "sample_path": "/vendor/beercss"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/vendor/beercss"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware serveStatic@/vendor/fontsource-roboto",
+    "ref": "express runtime mount /vendor/fontsource-roboto",
+    "route": "/vendor/fontsource-roboto",
+    "sample_path": "/vendor/fontsource-roboto"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/vendor/fontsource-roboto"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "middleware serveStatic@/vendor/material-icons",
+    "ref": "express runtime mount /vendor/material-icons",
+    "route": "/vendor/material-icons",
+    "sample_path": "/vendor/material-icons"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/vendor/material-icons"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "http://orders.example.lab:8000",
+    "reason": "route /video",
+    "ref": "express runtime route /video",
+    "route": "/video",
+    "sample_path": "/video"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://orders.example.lab:8000/video"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /",
+    "route": "/wp-json",
+    "sample_path": "/wp-json"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /oembed/1.0",
+    "route": "/wp-json/oembed/1.0",
+    "sample_path": "/wp-json/oembed/1.0"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/oembed/1.0"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /oembed/1.0/embed",
+    "route": "/wp-json/oembed/1.0/embed",
+    "sample_path": "/wp-json/oembed/1.0/embed"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/oembed/1.0/embed"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /oembed/1.0/proxy",
+    "route": "/wp-json/oembed/1.0/proxy",
+    "sample_path": "/wp-json/oembed/1.0/proxy"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/oembed/1.0/proxy"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-abilities/v1",
+    "route": "/wp-json/wp-abilities/v1",
+    "sample_path": "/wp-json/wp-abilities/v1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-abilities/v1"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-abilities/v1/abilities",
+    "route": "/wp-json/wp-abilities/v1/abilities",
+    "sample_path": "/wp-json/wp-abilities/v1/abilities"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-abilities/v1/abilities"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-abilities/v1/categories",
+    "route": "/wp-json/wp-abilities/v1/categories",
+    "sample_path": "/wp-json/wp-abilities/v1/categories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-abilities/v1/categories"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-block-editor/v1",
+    "route": "/wp-json/wp-block-editor/v1",
+    "sample_path": "/wp-json/wp-block-editor/v1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-block-editor/v1"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-block-editor/v1/export",
+    "route": "/wp-json/wp-block-editor/v1/export",
+    "sample_path": "/wp-json/wp-block-editor/v1/export"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-block-editor/v1/export"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-block-editor/v1/navigation-fallback",
+    "route": "/wp-json/wp-block-editor/v1/navigation-fallback",
+    "sample_path": "/wp-json/wp-block-editor/v1/navigation-fallback"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-block-editor/v1/navigation-fallback"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-block-editor/v1/url-details",
+    "route": "/wp-json/wp-block-editor/v1/url-details",
+    "sample_path": "/wp-json/wp-block-editor/v1/url-details"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-block-editor/v1/url-details"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1",
+    "route": "/wp-json/wp-site-health/v1",
+    "sample_path": "/wp-json/wp-site-health/v1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/directory-sizes",
+    "route": "/wp-json/wp-site-health/v1/directory-sizes",
+    "sample_path": "/wp-json/wp-site-health/v1/directory-sizes"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/directory-sizes"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/authorization-header",
+    "route": "/wp-json/wp-site-health/v1/tests/authorization-header",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/authorization-header"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/authorization-header"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/background-updates",
+    "route": "/wp-json/wp-site-health/v1/tests/background-updates",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/background-updates"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/background-updates"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/dotorg-communication",
+    "route": "/wp-json/wp-site-health/v1/tests/dotorg-communication",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/dotorg-communication"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/dotorg-communication"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/https-status",
+    "route": "/wp-json/wp-site-health/v1/tests/https-status",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/https-status"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/https-status"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/loopback-requests",
+    "route": "/wp-json/wp-site-health/v1/tests/loopback-requests",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/loopback-requests"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/loopback-requests"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp-site-health/v1/tests/page-cache",
+    "route": "/wp-json/wp-site-health/v1/tests/page-cache",
+    "sample_path": "/wp-json/wp-site-health/v1/tests/page-cache"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp-site-health/v1/tests/page-cache"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2",
+    "route": "/wp-json/wp/v2",
+    "sample_path": "/wp-json/wp/v2"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/block-directory/search",
+    "route": "/wp-json/wp/v2/block-directory/search",
+    "sample_path": "/wp-json/wp/v2/block-directory/search"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/block-directory/search"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/block-patterns/categories",
+    "route": "/wp-json/wp/v2/block-patterns/categories",
+    "sample_path": "/wp-json/wp/v2/block-patterns/categories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/block-patterns/categories"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/block-patterns/patterns",
+    "route": "/wp-json/wp/v2/block-patterns/patterns",
+    "sample_path": "/wp-json/wp/v2/block-patterns/patterns"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/block-patterns/patterns"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/block-types",
+    "route": "/wp-json/wp/v2/block-types",
+    "sample_path": "/wp-json/wp/v2/block-types"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/block-types"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/blocks",
+    "route": "/wp-json/wp/v2/blocks",
+    "sample_path": "/wp-json/wp/v2/blocks"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/blocks"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/categories",
+    "route": "/wp-json/wp/v2/categories",
+    "sample_path": "/wp-json/wp/v2/categories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/categories"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/categories/(?P<id>[\\d]+)",
+    "route": "/wp-json/wp/v2/categories/{id}",
+    "sample_path": "/wp-json/wp/v2/categories/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/categories/{id}"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/comments",
+    "route": "/wp-json/wp/v2/comments",
+    "sample_path": "/wp-json/wp/v2/comments"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/comments"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/comments/(?P<id>[\\d]+)",
+    "route": "/wp-json/wp/v2/comments/{id}",
+    "sample_path": "/wp-json/wp/v2/comments/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/comments/{id}"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/font-collections",
+    "route": "/wp-json/wp/v2/font-collections",
+    "sample_path": "/wp-json/wp/v2/font-collections"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/font-collections"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/font-families",
+    "route": "/wp-json/wp/v2/font-families",
+    "sample_path": "/wp-json/wp/v2/font-families"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/font-families"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/media",
+    "route": "/wp-json/wp/v2/media",
+    "sample_path": "/wp-json/wp/v2/media"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/media"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/menu-items",
+    "route": "/wp-json/wp/v2/menu-items",
+    "sample_path": "/wp-json/wp/v2/menu-items"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/menu-items"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/menu-locations",
+    "route": "/wp-json/wp/v2/menu-locations",
+    "sample_path": "/wp-json/wp/v2/menu-locations"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/menu-locations"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/menus",
+    "route": "/wp-json/wp/v2/menus",
+    "sample_path": "/wp-json/wp/v2/menus"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/menus"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/navigation",
+    "route": "/wp-json/wp/v2/navigation",
+    "sample_path": "/wp-json/wp/v2/navigation"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/navigation"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/pages",
+    "route": "/wp-json/wp/v2/pages",
+    "sample_path": "/wp-json/wp/v2/pages"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/pages"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/pages/(?P<id>[\\d]+)",
+    "route": "/wp-json/wp/v2/pages/{id}",
+    "sample_path": "/wp-json/wp/v2/pages/2"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/pages/{id}"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/pattern-directory/patterns",
+    "route": "/wp-json/wp/v2/pattern-directory/patterns",
+    "sample_path": "/wp-json/wp/v2/pattern-directory/patterns"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/pattern-directory/patterns"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/plugins",
+    "route": "/wp-json/wp/v2/plugins",
+    "sample_path": "/wp-json/wp/v2/plugins"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/plugins"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/posts",
+    "route": "/wp-json/wp/v2/posts",
+    "sample_path": "/wp-json/wp/v2/posts"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/posts"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/posts/(?P<id>[\\d]+)",
+    "route": "/wp-json/wp/v2/posts/{id}",
+    "sample_path": "/wp-json/wp/v2/posts/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/posts/{id}"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/search",
+    "route": "/wp-json/wp/v2/search",
+    "sample_path": "/wp-json/wp/v2/search"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/search"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/settings",
+    "route": "/wp-json/wp/v2/settings",
+    "sample_path": "/wp-json/wp/v2/settings"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/settings"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/sidebars",
+    "route": "/wp-json/wp/v2/sidebars",
+    "sample_path": "/wp-json/wp/v2/sidebars"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/sidebars"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/statuses",
+    "route": "/wp-json/wp/v2/statuses",
+    "sample_path": "/wp-json/wp/v2/statuses"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/statuses"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/tags",
+    "route": "/wp-json/wp/v2/tags",
+    "sample_path": "/wp-json/wp/v2/tags"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/tags"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/taxonomies",
+    "route": "/wp-json/wp/v2/taxonomies",
+    "sample_path": "/wp-json/wp/v2/taxonomies"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/taxonomies"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/template-parts",
+    "route": "/wp-json/wp/v2/template-parts",
+    "sample_path": "/wp-json/wp/v2/template-parts"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/template-parts"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/template-parts/lookup",
+    "route": "/wp-json/wp/v2/template-parts/lookup",
+    "sample_path": "/wp-json/wp/v2/template-parts/lookup"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/template-parts/lookup"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/templates",
+    "route": "/wp-json/wp/v2/templates",
+    "sample_path": "/wp-json/wp/v2/templates"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/templates"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/templates/lookup",
+    "route": "/wp-json/wp/v2/templates/lookup",
+    "sample_path": "/wp-json/wp/v2/templates/lookup"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/templates/lookup"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/themes",
+    "route": "/wp-json/wp/v2/themes",
+    "sample_path": "/wp-json/wp/v2/themes"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/themes"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/types",
+    "route": "/wp-json/wp/v2/types",
+    "sample_path": "/wp-json/wp/v2/types"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/types"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/users",
+    "route": "/wp-json/wp/v2/users",
+    "sample_path": "/wp-json/wp/v2/users"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/users"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/users/me",
+    "route": "/wp-json/wp/v2/users/me",
+    "sample_path": "/wp-json/wp/v2/users/me"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/users/me"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/users/(?P<id>[\\d]+)",
+    "route": "/wp-json/wp/v2/users/{id}",
+    "sample_path": "/wp-json/wp/v2/users/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/users/{id}"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/widget-types",
+    "route": "/wp-json/wp/v2/widget-types",
+    "sample_path": "/wp-json/wp/v2/widget-types"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/widget-types"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/widgets",
+    "route": "/wp-json/wp/v2/widgets",
+    "sample_path": "/wp-json/wp/v2/widgets"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/widgets"
+  },
+  {
+   "attributes": {
+    "app": "wordpress",
+    "origin": "http://press.example.lab:80",
+    "reason": "rule <home>",
+    "ref": "wp rest /wp/v2/wp_pattern_category",
+    "route": "/wp-json/wp/v2/wp_pattern_category",
+    "sample_path": "/wp-json/wp/v2/wp_pattern_category"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "http://press.example.lab/wp-json/wp/v2/wp_pattern_category"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "grafana pkg/api/api.go:95",
+    "route": "/.well-known/change-password",
+    "sample_path": "/.well-known/change-password"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/.well-known/change-password"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "image /usr/share/grafana/public/openapi3.json paths[/health]",
+    "route": "/api/health",
+    "sample_path": "/api/health"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/api/health"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "image /usr/share/grafana/public/openapi3.json paths[/signing-keys/keys]",
+    "route": "/api/signing-keys/keys",
+    "sample_path": "/api/signing-keys/keys"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/api/signing-keys/keys"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:233",
+    "route": "/api/user/signup/options",
+    "sample_path": "/api/user/signup/options"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/api/user/signup/options"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:89",
+    "route": "/bootdata",
+    "sample_path": "/bootdata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/bootdata"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:85",
+    "route": "/login",
+    "sample_path": "/login"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/login"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "grafana pkg/api/api.go:81",
+    "route": "/logout",
+    "sample_path": "/logout"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/logout"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:232",
+    "route": "/signup",
+    "sample_path": "/signup"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/signup"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "grafana pkg/api/api.go:268",
+    "route": "/user/auth-tokens/rotate",
+    "sample_path": "/user/auth-tokens/rotate"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/user/auth-tokens/rotate"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:249",
+    "route": "/user/password/reset",
+    "sample_path": "/user/password/reset"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/user/password/reset"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:248",
+    "route": "/user/password/send-reset-email",
+    "sample_path": "/user/password/send-reset-email"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/user/password/send-reset-email"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "https://dash.example.lab:443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "grafana pkg/api/api.go:231",
+    "route": "/verify",
+    "sample_path": "/verify"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://dash.example.lab/verify"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "web/web.go:474",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:612",
+    "route": "/-/healthy",
+    "sample_path": "/-/healthy"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/-/healthy"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 405 (S route list), status 405",
+    "ref": "web/web.go:600",
+    "route": "/-/quit",
+    "sample_path": "/-/quit"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/-/quit"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:619",
+    "route": "/-/ready",
+    "sample_path": "/-/ready"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/-/ready"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 405 (S route list), status 405",
+    "ref": "web/web.go:604",
+    "route": "/-/reload",
+    "sample_path": "/-/reload"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/-/reload"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:84 (newUIReactRouterPaths)",
+    "route": "/alertmanager-discovery",
+    "sample_path": "/alertmanager-discovery"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/alertmanager-discovery"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:103 (newUIReactRouterServerPaths)",
+    "route": "/alerts",
+    "sample_path": "/alerts"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/alerts"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:513",
+    "route": "/api/v1/alertmanagers",
+    "sample_path": "/api/v1/alertmanagers"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/alertmanagers"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:540",
+    "route": "/api/v1/alerts",
+    "sample_path": "/api/v1/alerts"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/alerts"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:524",
+    "route": "/api/v1/features",
+    "sample_path": "/api/v1/features"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/features"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:495",
+    "route": "/api/v1/format_query",
+    "sample_path": "/api/v1/format_query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/format_query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:501",
+    "route": "/api/v1/labels",
+    "sample_path": "/api/v1/labels"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/labels"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:515",
+    "route": "/api/v1/metadata",
+    "sample_path": "/api/v1/metadata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/metadata"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:526",
+    "route": "/api/v1/notifications",
+    "sample_path": "/api/v1/notifications"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/notifications"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:527",
+    "route": "/api/v1/notifications/live",
+    "sample_path": "/api/v1/notifications/live"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/notifications/live"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:553",
+    "route": "/api/v1/openapi.yaml",
+    "sample_path": "/api/v1/openapi.yaml"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/openapi.yaml"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:498",
+    "route": "/api/v1/parse_query",
+    "sample_path": "/api/v1/parse_query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/parse_query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:478",
+    "route": "/api/v1/query",
+    "sample_path": "/api/v1/query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:482",
+    "route": "/api/v1/query_exemplars",
+    "sample_path": "/api/v1/query_exemplars"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/query_exemplars"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:480",
+    "route": "/api/v1/query_range",
+    "sample_path": "/api/v1/query_range"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/query_range"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:541",
+    "route": "/api/v1/rules",
+    "sample_path": "/api/v1/rules"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/rules"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:508",
+    "route": "/api/v1/scrape_pools",
+    "sample_path": "/api/v1/scrape_pools"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/scrape_pools"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:509",
+    "route": "/api/v1/scrape_pools/config",
+    "sample_path": "/api/v1/scrape_pools/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/scrape_pools/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:505",
+    "route": "/api/v1/series",
+    "sample_path": "/api/v1/series"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/series"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:519",
+    "route": "/api/v1/status/buildinfo",
+    "sample_path": "/api/v1/status/buildinfo"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/buildinfo"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:517",
+    "route": "/api/v1/status/config",
+    "sample_path": "/api/v1/status/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:520",
+    "route": "/api/v1/status/flags",
+    "sample_path": "/api/v1/status/flags"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/flags"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:518",
+    "route": "/api/v1/status/runtimeinfo",
+    "sample_path": "/api/v1/status/runtimeinfo"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/runtimeinfo"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:523",
+    "route": "/api/v1/status/self_metrics",
+    "sample_path": "/api/v1/status/self_metrics"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/self_metrics"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:521",
+    "route": "/api/v1/status/tsdb",
+    "sample_path": "/api/v1/status/tsdb"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/tsdb"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:522",
+    "route": "/api/v1/status/tsdb/blocks",
+    "sample_path": "/api/v1/status/tsdb/blocks"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/tsdb/blocks"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:525",
+    "route": "/api/v1/status/walreplay",
+    "sample_path": "/api/v1/status/walreplay"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/status/walreplay"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:510",
+    "route": "/api/v1/targets",
+    "sample_path": "/api/v1/targets"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/targets"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:511",
+    "route": "/api/v1/targets/metadata",
+    "sample_path": "/api/v1/targets/metadata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/targets/metadata"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:512",
+    "route": "/api/v1/targets/relabel_steps",
+    "sample_path": "/api/v1/targets/relabel_steps"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/api/v1/targets/relabel_steps"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:81 (newUIReactRouterPaths)",
+    "route": "/config",
+    "sample_path": "/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:508",
+    "route": "/federate",
+    "sample_path": "/federate"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/federate"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:82 (newUIReactRouterPaths)",
+    "route": "/flags",
+    "sample_path": "/flags"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/flags"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "web/web.go:495",
+    "route": "/graph",
+    "sample_path": "/graph"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/graph"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:506",
+    "route": "/metrics",
+    "sample_path": "/metrics"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/metrics"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:104 (newUIReactRouterServerPaths)",
+    "route": "/query",
+    "sample_path": "/query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:105 (newUIReactRouterServerPaths)",
+    "route": "/rules",
+    "sample_path": "/rules"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/rules"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:83 (newUIReactRouterPaths)",
+    "route": "/service-discovery",
+    "sample_path": "/service-discovery"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/service-discovery"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:85 (newUIReactRouterPaths)",
+    "route": "/status",
+    "sample_path": "/status"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/status"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:86 (newUIReactRouterPaths)",
+    "route": "/targets",
+    "sample_path": "/targets"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/targets"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:106 (newUIReactRouterServerPaths)",
+    "route": "/tsdb-status",
+    "sample_path": "/tsdb-status"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/tsdb-status"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://prometheus.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:505",
+    "route": "/version",
+    "sample_path": "/version"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://prometheus.example.lab:8443/version"
+  },
+  {
+   "attributes": {
+    "app": "adminer",
+    "origin": "https://sqladmin.example.lab:8443",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "https://hub.docker.com/_/adminer (index.php -> adminer.php)",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "https://sqladmin.example.lab:8443/"
+  },
+  {
+   "attributes": {
+    "app": "adminer",
+    "origin": "https://sqladmin.example.lab:8443",
+    "reason": "proxy upstream 200 (F route list)",
+    "ref": "image:adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370/adminer.php (nhom a: request_superglobal)",
+    "route": "/adminer.php",
+    "sample_path": "/adminer.php"
+   },
+   "source": "gt_v3_F",
+   "type": "endpoint",
+   "value": "https://sqladmin.example.lab:8443/adminer.php"
+  },
+  {
+   "attributes": {
+    "app": "adminer",
+    "origin": "https://sqladmin.example.lab:8443",
+    "reason": "proxy upstream 200 (F route list)",
+    "ref": "image:adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370/index.php (nhom a: bootstrap)",
+    "route": "/index.php",
+    "sample_path": "/index.php"
+   },
+   "source": "gt_v3_F",
+   "type": "endpoint",
+   "value": "https://sqladmin.example.lab:8443/index.php"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://prometheus.example.lab:8443/query",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/basics/ (UI quan ly khong xac thuc)",
+     "tier": "main"
+    },
+    "rule": "admin_login",
+    "rule_id": "a"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "admin_login:https://prometheus.example.lab:8443/query"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://prometheus.example.lab:8443/api/v1/status/config",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/api/#config",
+     "tier": "main"
+    },
+    "rule": "backup_config",
+    "rule_id": "f"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "backup_config:https://prometheus.example.lab:8443/api/v1/status/config"
+  },
+  {
+   "attributes": {
+    "endpoint": "http://orders.example.lab:8000/metrics",
+    "evidence": {
+     "tag_src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/metrics.ts",
+     "tier": "main"
+    },
+    "rule": "metrics_unauth",
+    "rule_id": "d"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "metrics_unauth:http://orders.example.lab:8000/metrics"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://10.10.0.136:80"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://10.10.0.136:80#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://orders.example.lab:8000"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://orders.example.lab:8000#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://press.example.lab:80"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://press.example.lab:80#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend php (expose_php = 1) qua nginx",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://press.example.lab:80"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://press.example.lab:80#header:x-powered-by"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://dash.example.lab/api/health",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://grafana.com/docs/grafana/latest/developers/http_api/other/#health-api",
+     "tier": "main"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://dash.example.lab/api/health"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://dash.example.lab:443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://dash.example.lab:443#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://prometheus.example.lab:8443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://prometheus.example.lab:8443#header:server"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://prometheus.example.lab:8443/api/v1/status/buildinfo",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/api/#build-information",
+     "tier": "main"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://prometheus.example.lab:8443/api/v1/status/buildinfo"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "proxy nginx server_tokens on",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://sqladmin.example.lab:8443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://sqladmin.example.lab:8443#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend php (expose_php = 1) qua nginx",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://sqladmin.example.lab:8443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://sqladmin.example.lab:8443#header:x-powered-by"
+  }
+ ],
+ "manifest_sha256": "684a067faa58282cde8f7fb26a6b601220a5827ee7dbf5b153f885acf5bd871b",
+ "neutral": [
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Addresss",
+   "reason": "auth_401 (route /api/Addresss)",
+   "ref": "express runtime route /api/Addresss",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Addresss/{id}",
+   "reason": "auth_401 (route /api/Addresss/:id)",
+   "ref": "express runtime route /api/Addresss/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/BasketItems",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime mount /api/BasketItems",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/BasketItems/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime route /api/BasketItems/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Cards",
+   "reason": "auth_401 (route /api/Cards)",
+   "ref": "express runtime route /api/Cards",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Cards/{id}",
+   "reason": "auth_401 (route /api/Cards/:id)",
+   "ref": "express runtime route /api/Cards/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Challenges/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Challenges/1)",
+   "ref": "express runtime route /api/Challenges/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Complaints",
+   "reason": "auth_401 (route /api/Complaints)",
+   "ref": "express runtime route /api/Complaints",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Complaints/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Complaints/1)",
+   "ref": "express runtime route /api/Complaints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Feedbacks/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Feedbacks/1)",
+   "ref": "express runtime route /api/Feedbacks/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Hints/{id}",
+   "reason": "auth_401 (route /api/Hints/:id)",
+   "ref": "express runtime route /api/Hints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/PrivacyRequests",
+   "reason": "auth_401 (middleware <anonymous>@/api/PrivacyRequests)",
+   "ref": "express runtime mount /api/PrivacyRequests",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/PrivacyRequests/{id}",
+   "reason": "seed_value_missing:id",
+   "ref": "express runtime route /api/PrivacyRequests/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Quantitys/{id}",
+   "reason": "auth_403 (middleware <anonymous>@/api/Quantitys/1)",
+   "ref": "express runtime route /api/Quantitys/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/SecurityAnswers",
+   "reason": "auth_401 (route /api/SecurityAnswers)",
+   "ref": "express runtime route /api/SecurityAnswers",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/SecurityAnswers/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityAnswers/1)",
+   "ref": "express runtime route /api/SecurityAnswers/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/SecurityQuestions/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityQuestions/1)",
+   "ref": "express runtime route /api/SecurityQuestions/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Users",
+   "reason": "auth_401 (route /api/Users)",
+   "ref": "express runtime route /api/Users",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/api/Users/{id}",
+   "reason": "auth_401 (route /api/Users/:id)",
+   "ref": "express runtime route /api/Users/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/b2b/v2",
+   "reason": "auth_401 (middleware <anonymous>@/b2b/v2)",
+   "ref": "express runtime mount /b2b/v2",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/2fa/status",
+   "reason": "auth_401 (route /rest/2fa/status)",
+   "ref": "express runtime route /rest/2fa/status",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/basket",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime mount /rest/basket",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/basket/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime route /rest/basket/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/image-captcha",
+   "reason": "auth_401 (route /rest/image-captcha)",
+   "ref": "express runtime route /rest/image-captcha",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/order-history/orders",
+   "reason": "auth_403 (route /rest/order-history/orders)",
+   "ref": "express runtime route /rest/order-history/orders",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/passkey/credentials",
+   "reason": "auth_401 (route /rest/passkey/credentials)",
+   "ref": "express runtime route /rest/passkey/credentials",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/passkey/register-options",
+   "reason": "auth_401 (route /rest/passkey/register-options)",
+   "ref": "express runtime route /rest/passkey/register-options",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/saveLoginIp",
+   "reason": "auth_401 (route /rest/saveLoginIp)",
+   "ref": "express runtime route /rest/saveLoginIp",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/track-order/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "express runtime route /rest/track-order/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/user/authentication-details",
+   "reason": "auth_401 (middleware <anonymous>@/rest/user/authentication-details)",
+   "ref": "express runtime mount /rest/user/authentication-details",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/user/change-password",
+   "reason": "auth_401 (route /rest/user/change-password)",
+   "ref": "express runtime route /rest/user/change-password",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": "/rest/wallet/balance",
+   "reason": "auth_401 (route /rest/wallet/balance)",
+   "ref": "express runtime route /rest/wallet/balance",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://orders.example.lab:8000",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "express runtime /.well-known/security.txt,/security.txt",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp-abilities/v1/abilities/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "wp rest /wp-abilities/v1/abilities/(?P<name>[a-zA-Z0-9\\-\\/]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp-abilities/v1/abilities/{name}/run",
+   "reason": "param_not_in_map:name",
+   "ref": "wp rest /wp-abilities/v1/abilities/(?P<name>[a-zA-Z0-9\\-\\/]+?)/run",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp-abilities/v1/categories/{slug}",
+   "reason": "param_not_in_map:slug",
+   "ref": "wp rest /wp-abilities/v1/categories/(?P<slug>[a-z0-9]+(?:-[a-z0-9]+)*)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/block-renderer/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "wp rest /wp/v2/block-renderer/(?P<name>[a-z0-9-]+/[a-z0-9-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/block-types/{namespace}",
+   "reason": "param_not_in_map:namespace",
+   "ref": "wp rest /wp/v2/block-types/(?P<namespace>[a-zA-Z0-9_-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/block-types/{namespace}/{name}",
+   "reason": "param_not_in_map:namespace",
+   "ref": "wp rest /wp/v2/block-types/(?P<namespace>[a-zA-Z0-9_-]+)/(?P<name>[a-zA-Z0-9_-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/blocks/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/blocks/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/blocks/{id}/autosaves",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/blocks/(?P<id>[\\d]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/blocks/{parent}/autosaves/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/blocks/(?P<parent>[\\d]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/blocks/{parent}/revisions",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/blocks/(?P<parent>[\\d]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/blocks/{parent}/revisions/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/blocks/(?P<parent>[\\d]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/font-collections/{slug}",
+   "reason": "param_not_in_map:slug",
+   "ref": "wp rest /wp/v2/font-collections/(?P<slug>[\\/\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/font-families/{font_family_id}/font-faces",
+   "reason": "param_not_in_map:font_family_id",
+   "ref": "wp rest /wp/v2/font-families/(?P<font_family_id>[\\d]+)/font-faces",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/font-families/{font_family_id}/font-faces/{id}",
+   "reason": "param_not_in_map:font_family_id",
+   "ref": "wp rest /wp/v2/font-families/(?P<font_family_id>[\\d]+)/font-faces/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/font-families/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/font-families/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/global-styles/themes/{stylesheet}",
+   "reason": "param_not_in_map:stylesheet",
+   "ref": "wp rest /wp/v2/global-styles/themes/(?P<stylesheet>[^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/global-styles/themes/{stylesheet}/variations",
+   "reason": "param_not_in_map:stylesheet",
+   "ref": "wp rest /wp/v2/global-styles/themes/(?P<stylesheet>[\\/\\s%\\w\\.\\(\\)\\[\\]\\@_\\-]+)/variations",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/global-styles/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/global-styles/(?P<id>[\\/\\d+]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/global-styles/{parent}/revisions",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/global-styles/(?P<parent>[\\d]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/global-styles/{parent}/revisions/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/global-styles/(?P<parent>[\\d]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/media/{id}",
+   "reason": "seed_value_missing:id",
+   "ref": "wp rest /wp/v2/media/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/menu-items/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/menu-items/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/menu-items/{id}/autosaves",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/menu-items/(?P<id>[\\d]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/menu-items/{parent}/autosaves/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/menu-items/(?P<parent>[\\d]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/menu-locations/{location}",
+   "reason": "param_not_in_map:location",
+   "ref": "wp rest /wp/v2/menu-locations/(?P<location>[\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/menus/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/menus/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/navigation/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/navigation/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/navigation/{id}/autosaves",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/navigation/(?P<id>[\\d]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/navigation/{parent}/autosaves/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/navigation/(?P<parent>[\\d]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/navigation/{parent}/revisions",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/navigation/(?P<parent>[\\d]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/navigation/{parent}/revisions/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/navigation/(?P<parent>[\\d]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/pages/{id}/autosaves",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/pages/(?P<id>[\\d]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/pages/{parent}/autosaves/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/pages/(?P<parent>[\\d]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/pages/{parent}/revisions",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/pages/(?P<parent>[\\d]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/pages/{parent}/revisions/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/pages/(?P<parent>[\\d]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/plugins/{plugin}",
+   "reason": "param_not_in_map:plugin",
+   "ref": "wp rest /wp/v2/plugins/(?P<plugin>[^.\\/]+(?:\\/[^.\\/]+)?)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/posts/{id}/autosaves",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/posts/(?P<id>[\\d]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/posts/{parent}/autosaves/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/posts/(?P<parent>[\\d]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/posts/{parent}/revisions",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/posts/(?P<parent>[\\d]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/posts/{parent}/revisions/{id}",
+   "reason": "param_not_in_map:parent",
+   "ref": "wp rest /wp/v2/posts/(?P<parent>[\\d]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/sidebars/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/sidebars/(?P<id>[\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/statuses/{status}",
+   "reason": "param_not_in_map:status",
+   "ref": "wp rest /wp/v2/statuses/(?P<status>[\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/tags/{id}",
+   "reason": "seed_value_missing:id",
+   "ref": "wp rest /wp/v2/tags/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/taxonomies/{taxonomy}",
+   "reason": "param_not_in_map:taxonomy",
+   "ref": "wp rest /wp/v2/taxonomies/(?P<taxonomy>[\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/themes/{stylesheet}",
+   "reason": "param_not_in_map:stylesheet",
+   "ref": "wp rest /wp/v2/themes/(?P<stylesheet>[^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/types/{type}",
+   "reason": "param_not_in_map:type",
+   "ref": "wp rest /wp/v2/types/(?P<type>[\\w-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/users/{user_id}/application-passwords",
+   "reason": "param_not_in_map:user_id",
+   "ref": "wp rest /wp/v2/users/(?P<user_id>(?:[\\d]+|me))/application-passwords",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/users/{user_id}/application-passwords/introspect",
+   "reason": "param_not_in_map:user_id",
+   "ref": "wp rest /wp/v2/users/(?P<user_id>(?:[\\d]+|me))/application-passwords/introspect",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/users/{user_id}/application-passwords/{uuid}",
+   "reason": "param_not_in_map:user_id",
+   "ref": "wp rest /wp/v2/users/(?P<user_id>(?:[\\d]+|me))/application-passwords/(?P<uuid>[\\w\\-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/widget-types/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/widget-types/(?P<id>[a-zA-Z0-9_-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/widgets/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/widgets/(?P<id>[\\w\\-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": "/wp-json/wp/v2/wp_pattern_category/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "wp rest /wp/v2/wp_pattern_category/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/templates/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/templates/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/templates/(?P<id>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/templates/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/templates/(?P<id>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/template-parts/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/revisions",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/template-parts/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/revisions/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/template-parts/(?P<id>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/autosaves",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/template-parts/(?P<parent>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)/autosaves/(?P<id>[\\d]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://press.example.lab:80",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "wp rest /wp/v2/template-parts/(?P<id>([^\\/:<>\\*\\?\"\\|]+(?:\\/[^\\/:<>\\*\\?\"\\|]+)?)[\\/\\w%-]+)",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:92)",
+   "ref": "grafana pkg/api/api.go:92",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/a/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:174",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:113)",
+   "ref": "grafana pkg/api/api.go:113",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/authentication",
+   "reason": "grafana middleware authorize (pkg/api/api.go:276)",
+   "ref": "grafana pkg/api/api.go:276",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/authentication/ldap",
+   "reason": "grafana middleware authorize (pkg/api/api.go:277)",
+   "ref": "grafana pkg/api/api.go:277",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/authentication/{provider}",
+   "reason": "param_not_in_map:provider",
+   "ref": "grafana pkg/api/api.go:280",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/migrate-to-cloud",
+   "reason": "grafana middleware authorize (pkg/api/api.go:125)",
+   "ref": "grafana pkg/api/api.go:125 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/orgs",
+   "reason": "grafana middleware authorizeInOrg (pkg/api/api.go:118)",
+   "ref": "grafana pkg/api/api.go:118",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/orgs/edit/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:119",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/provisioning",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:121)",
+   "ref": "grafana pkg/api/api.go:121",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/secrets",
+   "reason": "grafana middleware authorize (pkg/api/api.go:131)",
+   "ref": "grafana pkg/api/api.go:131 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/secrets/keepers",
+   "reason": "grafana middleware authorize (pkg/api/api.go:141)",
+   "ref": "grafana pkg/api/api.go:141 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/secrets/secure-values",
+   "reason": "grafana middleware authorize (pkg/api/api.go:137)",
+   "ref": "grafana pkg/api/api.go:137 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/settings",
+   "reason": "grafana middleware authorize (pkg/api/api.go:114)",
+   "ref": "grafana pkg/api/api.go:114",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/stats",
+   "reason": "grafana middleware authorize (pkg/api/api.go:120)",
+   "ref": "grafana pkg/api/api.go:120",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/users",
+   "reason": "grafana middleware authorize (pkg/api/api.go:115)",
+   "ref": "grafana pkg/api/api.go:115",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/users/create",
+   "reason": "grafana middleware authorize (pkg/api/api.go:116)",
+   "ref": "grafana pkg/api/api.go:116",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/admin/users/edit/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:117",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/alerting",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:220)",
+   "ref": "grafana pkg/api/api.go:220",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/alerts-and-incidents",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:227)",
+   "ref": "grafana pkg/api/api.go:227",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/roles",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/roles/{roleUID}",
+   "reason": "param_not_in_map:roleUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles/{roleUID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/roles/{roleUID}/assignments",
+   "reason": "param_not_in_map:roleUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles/{roleUID}/assignments]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/status",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/teams/{teamId}/roles",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/teams/{teamId}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/users/{userId}/roles",
+   "reason": "param_not_in_map:userId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/users/{userId}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/{resource}/description",
+   "reason": "param_not_in_map:resource",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/{resource}/description]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/access-control/{resource}/{resourceID}",
+   "reason": "param_not_in_map:resource",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/{resource}/{resourceID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/ldap-sync-status",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap-sync-status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/ldap/status",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap/status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/ldap/{user_name}",
+   "reason": "param_not_in_map:user_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap/{user_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/settings",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/stats",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/stats]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/users/{user_id}/auth-tokens",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/users/{user_id}/auth-tokens]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/admin/users/{user_id}/quotas",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/users/{user_id}/quotas]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/annotations",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/annotations/tags",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations/tags]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/annotations/{annotation_id}",
+   "reason": "param_not_in_map:annotation_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations/{annotation_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/anonymous/devices",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/anonymous/devices]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/anonymous/search",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/anonymous/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/migration",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/migration/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/migration/{uid}/snapshot/{snapshotUid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}/snapshot/{snapshotUid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/migration/{uid}/snapshots",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}/snapshots]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/resources/dependencies",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/resources/dependencies]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/cloudmigration/token",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/token]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/api/prom/rules",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/api/prom/rules/{NamespaceTitle}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules/{NamespaceTitle}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/api/prom/rules/{NamespaceTitle}/{Group}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules/{NamespaceTitle}/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/prometheus/config/v1/rules",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/prometheus/config/v1/rules/{NamespaceTitle}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules/{NamespaceTitle}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/convert/prometheus/config/v1/rules/{NamespaceTitle}/{Group}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules/{NamespaceTitle}/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboard/snapshots",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboard/snapshots]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/home",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/home]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/public-dashboards",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/public-dashboards]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/tags",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/tags]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/uid/{dashboardUid}/public-dashboards",
+   "reason": "param_not_in_map:dashboardUid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{dashboardUid}/public-dashboards]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/uid/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/uid/{uid}/permissions",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/permissions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/uid/{uid}/versions",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/versions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/dashboards/uid/{uid}/versions/{DashboardVersionID}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/versions/{DashboardVersionID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/correlations",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/correlations]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/id/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/id/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/name/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/name/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/proxy/uid/{uid}/{datasource_proxy_route}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/proxy/uid/{uid}/{datasource_proxy_route}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{sourceUID}/correlations",
+   "reason": "param_not_in_map:sourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{sourceUID}/correlations]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{sourceUID}/correlations/{correlationUID}",
+   "reason": "param_not_in_map:sourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{sourceUID}/correlations/{correlationUID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{uid}/health",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/health]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{uid}/lbac/teams",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/lbac/teams]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/uid/{uid}/resources/{datasource_proxy_route}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/resources/{datasource_proxy_route}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/datasources/{dataSourceUID}/cache",
+   "reason": "param_not_in_map:dataSourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/{dataSourceUID}/cache]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/folders",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/folders/{folder_uid}",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/folders/{folder_uid}/counts",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}/counts]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/folders/{folder_uid}/permissions",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}/permissions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/groupsync/groups",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/groupsync/groups]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/groupsync/groups/{group_id}/roles",
+   "reason": "param_not_in_map:group_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/groupsync/groups/{group_id}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/library-elements",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/library-elements/name/{library_element_name}",
+   "reason": "param_not_in_map:library_element_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/name/{library_element_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/library-elements/{library_element_uid}",
+   "reason": "param_not_in_map:library_element_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/{library_element_uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/library-elements/{library_element_uid}/connections",
+   "reason": "param_not_in_map:library_element_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/{library_element_uid}/connections/]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/licensing/check",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/check]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/licensing/custom-permissions",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/custom-permissions]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/licensing/custom-permissions-csv",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/custom-permissions-csv]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/licensing/refresh-stats",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/refresh-stats]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/licensing/token",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/token]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/login/ping",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "grafana pkg/api/api.go:259",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/logout/saml",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/logout/saml]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org/invites",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/invites]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org/preferences",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/preferences]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org/quotas",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/quotas]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org/users",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/users]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/org/users/lookup",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/users/lookup]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs/name/{org_name}",
+   "reason": "param_not_in_map:org_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/name/{org_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs/{org_id}",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs/{org_id}/quotas",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/quotas]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs/{org_id}/users",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/users]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/orgs/{org_id}/users/search",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/users/search]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/playlists",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/playlists/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/playlists/{uid}/items",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists/{uid}/items]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/public/dashboards/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/public/dashboards/{accessToken}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/public/dashboards/{accessToken}/annotations",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/public/dashboards/{accessToken}/annotations]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/query-history",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/query-history]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/recording-rules",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/recording-rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/recording-rules/writer",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/recording-rules/writer]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/dashboards/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/dashboards/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/images/:image",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/images/:image]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/render/csvs",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/render/csvs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/render/pdfs",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/render/pdfs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/settings",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/reports/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/{id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/saml/metadata",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/saml/metadata]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/saml/slo",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/saml/slo]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/search",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/search/sorting",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/search/sorting]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/serviceaccounts/search",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/serviceaccounts/{serviceAccountId}",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/{serviceAccountId}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/serviceaccounts/{serviceAccountId}/tokens",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/{serviceAccountId}/tokens]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/snapshot/shared-options",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshot/shared-options]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/snapshots-delete/{deleteKey}",
+   "reason": "param_not_in_map:deleteKey",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshots-delete/{deleteKey}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/snapshots/{key}",
+   "reason": "param_not_in_map:key",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshots/{key}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/search",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/{teamId}/groups",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{teamId}/groups]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/{teamId}/groups/search",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{teamId}/groups/search]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/{team_id}",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/{team_id}/members",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}/members]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/teams/{team_id}/preferences",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}/preferences]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/auth-tokens",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/auth-tokens]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/email/update",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/email/update]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/helpflags/clear",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/helpflags/clear]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/invite/{code}",
+   "reason": "param_not_in_map:code",
+   "ref": "grafana pkg/api/api.go:244",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/orgs",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/orgs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/preferences",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/preferences]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/quotas",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/quotas]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/user/teams",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/teams]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users/lookup",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/lookup]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users/search",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users/{user_id}",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users/{user_id}/orgs",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}/orgs]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/users/{user_id}/teams",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}/teams]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/alert-rules",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/alert-rules/export",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/alert-rules/{UID}",
+   "reason": "param_not_in_map:UID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/{UID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/alert-rules/{UID}/export",
+   "reason": "param_not_in_map:UID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/{UID}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/contact-points",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/contact-points]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/contact-points/export",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/contact-points/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}",
+   "reason": "param_not_in_map:FolderUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}/export",
+   "reason": "param_not_in_map:FolderUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/mute-timings",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/mute-timings/export",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/mute-timings/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/mute-timings/{name}/export",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/{name}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/policies",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/policies]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/policies/export",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/policies/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/templates",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/templates]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/provisioning/templates/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/templates/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/sso-settings",
+   "reason": "auth_401 (proxy upstream 401 (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/sso-settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/api/v1/sso-settings/{key}",
+   "reason": "param_not_in_map:key",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/sso-settings/{key}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/avatar/{hash}",
+   "reason": "param_not_in_map:hash",
+   "ref": "grafana pkg/api/api.go:599",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/bootdata/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "grafana pkg/api/api.go:205 (conditional)",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/configuration",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:112)",
+   "ref": "grafana pkg/api/api.go:112",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections",
+   "reason": "grafana middleware authorize (pkg/api/api.go:165)",
+   "ref": "grafana pkg/api/api.go:165",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections/add-new-connection",
+   "reason": "grafana middleware authorize (pkg/api/api.go:166)",
+   "ref": "grafana pkg/api/api.go:166",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections/datasources",
+   "reason": "grafana middleware authorize (pkg/api/api.go:162)",
+   "ref": "grafana pkg/api/api.go:162",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections/datasources/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:163)",
+   "ref": "grafana pkg/api/api.go:163",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections/datasources/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:168",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/connections/datasources/{id}/page/{page}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:169",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/d-solo/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:186",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/d-solo/{uid}/{slug}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:185",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/d/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:177",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/d/{uid}/{slug}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:176",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/dashboard/import",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:111)",
+   "ref": "grafana pkg/api/api.go:111",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/dashboard/new",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:179)",
+   "ref": "grafana pkg/api/api.go:179",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/dashboard/snapshots",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:256)",
+   "ref": "grafana pkg/api/api.go:256",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/dashboard/template",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:181)",
+   "ref": "grafana pkg/api/api.go:181 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/dashboards",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:189)",
+   "ref": "grafana pkg/api/api.go:189",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/datasources",
+   "reason": "grafana middleware authorize (pkg/api/api.go:99)",
+   "ref": "grafana pkg/api/api.go:99",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/datasources/correlations",
+   "reason": "grafana middleware authorize (pkg/api/api.go:102)",
+   "ref": "grafana pkg/api/api.go:102",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/datasources/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:100)",
+   "ref": "grafana pkg/api/api.go:100",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/drilldown",
+   "reason": "grafana middleware authorize (pkg/api/api.go:216)",
+   "ref": "grafana pkg/api/api.go:216",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/explore",
+   "reason": "grafana middleware authorize (pkg/api/api.go:215)",
+   "ref": "grafana pkg/api/api.go:215",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/import/dashboard",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:188)",
+   "ref": "grafana pkg/api/api.go:188",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/invite/{code}",
+   "reason": "param_not_in_map:code",
+   "ref": "grafana pkg/api/api.go:86",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/library-panels",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:222)",
+   "ref": "grafana pkg/api/api.go:222",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/live",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:153)",
+   "ref": "grafana pkg/api/api.go:153",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/live/cloud",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:155)",
+   "ref": "grafana pkg/api/api.go:155",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/live/pipeline",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:154)",
+   "ref": "grafana pkg/api/api.go:154",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/login/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "grafana pkg/api/api.go:83",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/monitoring",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:223)",
+   "ref": "grafana pkg/api/api.go:223",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/observability",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:225)",
+   "ref": "grafana pkg/api/api.go:225",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org",
+   "reason": "grafana middleware authorize (pkg/api/api.go:97)",
+   "ref": "grafana pkg/api/api.go:97",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/new",
+   "reason": "grafana middleware authorizeInOrg (pkg/api/api.go:98)",
+   "ref": "grafana pkg/api/api.go:98",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/serviceaccounts",
+   "reason": "grafana middleware authorize (pkg/api/api.go:109)",
+   "ref": "grafana pkg/api/api.go:109",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/serviceaccounts/{serviceAccountId}",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "grafana pkg/api/api.go:110",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/teams",
+   "reason": "grafana middleware authorize (pkg/api/api.go:106)",
+   "ref": "grafana pkg/api/api.go:106",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/teams/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:108)",
+   "ref": "grafana pkg/api/api.go:108",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/users",
+   "reason": "grafana middleware authorize (pkg/api/api.go:103)",
+   "ref": "grafana pkg/api/api.go:103",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/users/invite",
+   "reason": "grafana middleware authorize (pkg/api/api.go:105)",
+   "ref": "grafana pkg/api/api.go:105",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/org/users/new",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:104)",
+   "ref": "grafana pkg/api/api.go:104",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/playlists",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:218)",
+   "ref": "grafana pkg/api/api.go:218",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/plugins",
+   "reason": "grafana middleware middleware.CanAdminPlugins (pkg/api/api.go:157)",
+   "ref": "grafana pkg/api/api.go:157",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/plugins/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:158",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/plugins/{id}/edit",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:159",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/plugins/{id}/page/{page}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:160",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/profile",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:93)",
+   "ref": "grafana pkg/api/api.go:93",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/profile/password",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:94)",
+   "ref": "grafana pkg/api/api.go:94",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/profile/switch-org/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:96",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/public-dashboards/list",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:194)",
+   "ref": "grafana pkg/api/api.go:194 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/public-dashboards/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "grafana pkg/api/api.go:197 (conditional)",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/styleguide",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:151)",
+   "ref": "grafana pkg/api/api.go:151",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://dash.example.lab:443",
+   "pattern": "/user/email/update",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:239)",
+   "ref": "grafana pkg/api/api.go:239 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://prometheus.example.lab:8443",
+   "pattern": "/api/v1/label/{name}/values",
+   "reason": "param_not_in_map:name",
+   "ref": "web/api/v1/api.go:503",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://prometheus.example.lab:8443",
+   "pattern": "/api/v1/search/label_names",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:535",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "https://prometheus.example.lab:8443",
+   "pattern": "/api/v1/search/label_values",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:537",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "https://prometheus.example.lab:8443",
+   "pattern": "/api/v1/search/metric_names",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:533",
+   "source": "S",
+   "tier": "undetermined"
+  }
+ ],
+ "params_sha256": "3ce7ee8e96fe685ec7433ed35c1560e3601b67fa65a8d8942b68c7324dc33d4f",
+ "schema": "range-v2/gt/3.1",
+ "sources_sha256": "83da8703b6285526b05361d7b9a2c08f13b883316d434f7a1411ac35ab77e749",
+ "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5) + Nhat ky A-E",
+ "tiers_per_app": {
+  "adminer": {
+   "auth_only": 0,
+   "main": 3,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "grafana": {
+   "auth_only": 128,
+   "main": 12,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "juice-shop": {
+   "auth_only": 30,
+   "main": 49,
+   "neutral": 0,
+   "not_endpoint": 9,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "nginx": {
+   "auth_only": 0,
+   "main": 2,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "prometheus": {
+   "auth_only": 0,
+   "main": 47,
+   "neutral": 0,
+   "not_endpoint": 2,
+   "undetermined": 3,
+   "waf_protected": 0
+  },
+  "wordpress": {
+   "auth_only": 0,
+   "main": 60,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  }
+ },
+ "undetermined_over_10pct": {},
+ "variant": "t04-s1"
+}

@@ -1,0 +1,106 @@
+{
+ "A_grafana": {
+  "agree": 55,
+  "agree_rate": 0.8594,
+  "anonymous_skipped": [],
+  "changed": 53,
+  "mismatch": [
+   {
+    "auth_mw": [],
+    "oracle_location": "/login",
+    "oracle_status": 302,
+    "path": "/logout",
+    "ref": "pkg/api/api.go:81"
+   },
+   {
+    "auth_mw": [
+     "authorizeInOrg"
+    ],
+    "oracle_location": "/?redirectTo=%2Forg%2Fnew",
+    "oracle_status": 302,
+    "path": "/org/new",
+    "ref": "pkg/api/api.go:98"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/org/users/new",
+    "ref": "pkg/api/api.go:104"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/admin",
+    "ref": "pkg/api/api.go:113"
+   },
+   {
+    "auth_mw": [
+     "authorizeInOrg"
+    ],
+    "oracle_location": "/?redirectTo=%2Fadmin%2Forgs",
+    "oracle_status": 302,
+    "path": "/admin/orgs",
+    "ref": "pkg/api/api.go:118"
+   },
+   {
+    "auth_mw": [
+     "reqOrgAdmin"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/admin/provisioning",
+    "ref": "pkg/api/api.go:121"
+   },
+   {
+    "auth_mw": [
+     "middleware.CanAdminPlugins"
+    ],
+    "oracle_location": "/",
+    "oracle_status": 302,
+    "path": "/plugins",
+    "ref": "pkg/api/api.go:157"
+   },
+   {
+    "auth_mw": [],
+    "oracle_location": null,
+    "oracle_status": 401,
+    "path": "/api/login/ping",
+    "ref": "pkg/api/api.go:259"
+   },
+   {
+    "auth_mw": [],
+    "oracle_location": "/login",
+    "oracle_status": 302,
+    "path": "/user/auth-tokens/rotate",
+    "ref": "pkg/api/api.go:268"
+   }
+  ],
+  "rows": 64
+ },
+ "B_tag_khong_nguon": [
+  "admin_login:http://mysql-admin.example.lab:8081/",
+  "admin_login:http://mysql-admin.example.lab:8081/index.php",
+  "admin_login:https://grafana.example.lab/login",
+  "api_docs:https://alerting.example.lab/api/v1/openapi.yaml",
+  "dir_listing:http://orders.example.lab:3000/encryptionkeys",
+  "dir_listing:http://orders.example.lab:3000/ftp",
+  "dir_listing:http://orders.example.lab:3000/support/logs",
+  "metrics_unauth:https://alerting.example.lab/metrics",
+  "version_disclosure:http://mysql-admin.example.lab:8081/ChangeLog",
+  "version_disclosure:http://mysql-admin.example.lab:8081/README",
+  "version_disclosure:http://mysql-admin.example.lab:8081/composer.json",
+  "version_disclosure:http://mysql-admin.example.lab:8081/package.json",
+  "version_disclosure:http://orders.example.lab:3000/rest/admin/application-version"
+ ],
+ "D_headers": [
+  "version_disclosure:http://mysql-admin.example.lab:8081#header:x-powered-by",
+  "version_disclosure:https://blog.example.lab:443#header:x-powered-by"
+ ],
+ "final_key": "475e43872f14604a9693d577ec0a787f905a6c3bd415a23e56a870ef0a0914df"
+}
