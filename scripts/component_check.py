@@ -383,8 +383,40 @@ def check_traefik_cert():
     return res
 
 
+def check_gateway_scope():
+    """Gateway bridge THAT cua mang lab (docker network inspect) == L.deny_ips_of(manifest) -> IP may host bi loai
+    khoi pham vi; Gateway cong cu tu choi dich do."""
+    from reconf.lib import library as L
+    from reconf.gateway.gateway import Gateway
+    b, res = Budget(), {"variant": "t01-s1"}
+    env = Env("t01", 1, None)
+    env.services = [env.m["proxy"]["container"]]
+    res["deny_ips"] = L.deny_ips_of(env.m)
+    unused = str(__import__("ipaddress").ip_network(env.m["roe"]["allow_cidrs"][0]).network_address + 250)
+    with env:
+        # docker inspect khong ghi Gateway khi khong khai -> tham do: IP gateway tra loi NGAY (RST hoac ICMP cam = co
+        # may host o do), IP trong thi het gio
+        code = ("import socket,time,json;out={}\n"
+                f"for ip in {[res['deny_ips'][0], unused]!r}:\n"
+                " s=socket.socket();s.settimeout(1.5);t=time.time()\n"
+                " try:\n  s.connect((ip,80));r='open'\n"
+                " except ConnectionRefusedError:\n  r='rst'\n"
+                " except OSError as e:\n  r='err%s'%e.errno\n"
+                " out[ip]=[r,round(time.time()-t,2)]\n"
+                "print(json.dumps(out))")
+        res["probe"] = json.loads(sh(["docker", "exec", env.prober, "python", "-c", code]).stdout.strip().splitlines()[-1])
+    gw_ip = res["deny_ips"][0]
+    res["deny_ip_is_host"] = res["probe"][gw_ip][1] < 0.5 and res["probe"][unused][1] >= 1.0
+    g = Gateway(env.m["roe"]["allow_domains"], env.m["roe"]["allow_cidrs"], deny_ips=res["deny_ips"])
+    res["gateway_refuses"] = not g.in_scope(gw_ip) and g.in_scope(unused)
+    res["ok"] = bool(res["deny_ip_is_host"] and res["gateway_refuses"])
+    res["seconds"] = b.used()
+    return res
+
+
 CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
-          "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert}
+          "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert,
+          "gateway_scope": check_gateway_scope}
 
 
 def render(out):

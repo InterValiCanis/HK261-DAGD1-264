@@ -10,3 +10,4 @@ Khe 3 (mang --internal rieng), compose do generator sinh, tap con dich vu; ham h
 | wordpress | True | 27.2 | seed ['exited', '0']; /wp-json/ {'status': 200, 'length': 190825, 'truncated': False, 'parsed_whole': True, 'routes': 127, 'json_links': 185, 'sample': ['https://journal.example.lab', '/', '/batch/v1', '/oembed/1.0', '/oembed/1.0/embed']} |
 | grafana_spec | True | 16.2 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |
 | traefik_cert | True | 9.6 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |
+| gateway_scope | True | 10.4 | status None; GT None; access.log.{date} None; mau van tay hanh vi trong audit None; sach None; liet ke bi proxy cat -> backend:  |

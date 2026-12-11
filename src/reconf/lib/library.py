@@ -225,14 +225,23 @@ def split_okey(k):
     return scheme, host, int(port)
 
 
+def deny_ips_of(m):
+    """ROE deny_ips SUY RA (khong ghi vao manifest - niem phong held-out): gateway bridge cua mang lab = dia chi dau
+    tien cua subnet (mac dinh Docker) = CHINH MAY HOST -> ngoai pham vi chu dong du nam trong allow_cidrs."""
+    import ipaddress
+    sub = (m.get("network") or {}).get("subnet")             # manifest gia trong test khong co mang -> khong loai
+    return [str(next(ipaddress.ip_network(sub).hosts()))] if sub else []
+
+
 class State:
     """Moi thu policy/tien dieu kien duoc thay. Duoc xay CHI tu ket qua action."""
 
-    def __init__(self, domain, resolver, scope_cidrs):
+    def __init__(self, domain, resolver, scope_cidrs, deny_ips=None):
         import ipaddress
         self.domain = domain
         self.resolver = resolver
         self._nets = [ipaddress.ip_network(c) for c in scope_cidrs]
+        self._deny = {str(ipaddress.ip_address(x)) for x in (deny_ips or [])}    # ROE deny_ips (gateway = may host)
         self.names = {}                 # ten -> {"ips": set, "src": set, "wildcard": bool}
         self.wildcard_ips = set()
         self.ips = set()
@@ -274,7 +283,7 @@ class State:
             a = ipaddress.ip_address(ip)
         except ValueError:
             return False
-        return any(a in n for n in self._nets)
+        return str(a) not in self._deny and any(a in n for n in self._nets)
 
     def in_scope_name(self, n):
         n = n.lower().rstrip(".")
@@ -432,7 +441,8 @@ def params(state, action, target):
         p["ports"] = [int(x) for x in RS.load_wordlist("ports_top1000")]
     elif action == "ip_sweep":
         import ipaddress
-        p["ips"] = [str(a) for a in ipaddress.ip_network(target).hosts() if str(a) not in state.ips]
+        p["ips"] = [str(a) for a in ipaddress.ip_network(target).hosts()
+                    if str(a) not in state.ips and state.in_scope_ip(str(a))]      # bo deny_ips (gateway = may host)
         p["ports"] = list(SWEEP_PORTS)
     elif action in CD_LIST or action == "cd_tech_specific":
         p["wordlist"] = CD_LIST.get(action) or tech_list_for(state, target)

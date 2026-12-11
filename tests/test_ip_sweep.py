@@ -60,3 +60,28 @@ def test_worker_sweep_skips_silent_hosts():
     assert by[0] == ("127.0.0.1", port, "open") and by[1][:2] == ("127.0.0.1", 1)
     assert [x for x in by if x[0] == "192.0.2.1"] == [("192.0.2.1", port, "filtered")]   # 1 lan thu roi bo
     assert m.n == len(out) == 3
+
+
+def test_bridge_gateway_is_out_of_scope_everywhere():
+    """Gateway bridge (= may host) nam trong allow_cidrs nhung ROE deny_ips: khong quet, Gateway tu choi."""
+    import json as _json
+    import os as _os
+    import sys as _sys
+    _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))), "range", "gen"))
+    from v2 import generate as G
+    from reconf.gateway.gateway import Gateway
+    from reconf.schema import Action
+    m = G.resolve("t01", 1)
+    gw_ip = "10.10.0.1"
+    assert L.deny_ips_of(m) == [gw_ip] and "deny_ips" not in m["roe"]          # suy ra, manifest khong doi
+    st = L.State("example.lab", "10.10.0.53", m["roe"]["allow_cidrs"], L.deny_ips_of(m))
+    p = L.params(st, "ip_sweep", "10.10.0.0/24")
+    assert gw_ip not in p["ips"] and len(p["ips"]) == 253 and not st.in_scope_ip(gw_ip)
+    g = Gateway(m["roe"]["allow_domains"], m["roe"]["allow_cidrs"], deny_ips=L.deny_ips_of(m))
+    assert not g.in_scope(gw_ip) and g.in_scope("10.10.0.2")
+    assert g.authorize(Action(name="ports_web", adapter="lib", target=gw_ip, params={})).reason == "out_of_scope"
+    bad = Action(name="ip_sweep", adapter="lib", target="10.10.0.0/24", params={"ips": [gw_ip, "10.10.0.2"]})
+    assert g.authorize(bad).reason == "out_of_scope"
+    ok = Action(name="ip_sweep", adapter="lib", target="10.10.0.0/24", params={"ips": p["ips"]})
+    assert g.authorize(ok).allow
+    assert _json.dumps(m["roe"]).count(gw_ip) == 0

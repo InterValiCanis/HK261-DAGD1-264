@@ -247,7 +247,7 @@ def run_library(out, m, edir, prefix=False):
     with RN.Lab(ROOT, out, m, work) as lab:
         res["attacker_routes"] = lab.routes().strip().splitlines()
         res["attacker_no_default_route"] = "default" not in "\n".join(res["attacker_routes"])
-        st = L.State(m["domain"], m["dns"]["ip"], roe["allow_cidrs"])
+        st = L.State(m["domain"], m["dns"]["ip"], roe["allow_cidrs"], L.deny_ips_of(m))
         logp = os.path.join(edir, "lib_log.jsonl")
         if os.path.exists(logp):
             os.remove(logp)
@@ -356,7 +356,7 @@ def prefix_test(lab, m, full_log, edir):
     out = []
     for frac in (0.2, 0.05):
         b = int(c_lib * frac)
-        st = L.State(m["domain"], m["dns"]["ip"], m["roe"]["allow_cidrs"])
+        st = L.State(m["domain"], m["dns"]["ip"], m["roe"]["allow_cidrs"], L.deny_ips_of(m))
         plog = os.path.join(edir, f"prefix_log_{frac}.jsonl")
         if os.path.exists(plog):
             os.remove(plog)

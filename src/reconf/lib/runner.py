@@ -400,7 +400,8 @@ def run_policy(lab, state, m, budget, policy="fixed", log_path=None, max_passes=
         return run_chooser(lab, state, m, budget, chooser, log_path=log_path, guard=guard, rate=rate, audit=audit)
     rate = L.RATE_LIMIT if rate is None else rate
     roe = m["roe"]
-    gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": budget},
+    state._deny |= set(L.deny_ips_of(m))                  # cung danh sach loai tru voi Gateway (gateway = may host)
+    gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], deny_ips=L.deny_ips_of(m), budget={"requests": budget},
                  killfile=os.path.join(lab.build, "KILL"), passive_sources=roe["passive_sources"],
                  rate_limit=L.RATE_LIMIT)
     log = []
@@ -472,7 +473,8 @@ def run_chooser(lab, state, m, budget, chooser, log_path=None, guard=None, rate=
     Cung Gateway / execute / audit / log nhu run_policy."""
     rate = L.RATE_LIMIT if rate is None else rate
     roe = m["roe"]
-    gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": budget},
+    state._deny |= set(L.deny_ips_of(m))                  # cung danh sach loai tru voi Gateway (gateway = may host)
+    gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], deny_ips=L.deny_ips_of(m), budget={"requests": budget},
                  killfile=os.path.join(lab.build, "KILL"), passive_sources=roe["passive_sources"],
                  rate_limit=L.RATE_LIMIT)
     log, stop, skipped = [], None, set()

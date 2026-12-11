@@ -171,3 +171,10 @@ Không wordlist mới, không mẫu Nuclei mới, không hằng route ứng dụ
     hiệu); (h) tên trong nội dung (CSP/CORS/JS) cần action phân giải mới — chưa có bằng chứng tín hiệu, không thêm.
 21. `library_config` băm thêm `code_sha256` = sha256 toàn bộ `library.py` + `attack_worker.py` (xuống dòng chuẩn LF):
     mọi thay đổi cách dò/ghi fact đổi library_config_sha256 (trước đây chỉ băm hằng số + đoạn trích JS).
+22. (Sửa sau hiệu chuẩn 7fc26d6, SV duyệt 12/12) Phạm vi chủ động LOẠI IP gateway của bridge lab (địa chỉ đầu của
+    subnet = CHÍNH MÁY HOST), dù nằm trong allow_cidrs: `library.deny_ips_of(m)` suy từ subnet lúc chạy (KHÔNG ghi vào
+    manifest — giữ niêm phong held-out), dùng cho Gateway công cụ (`deny_ips`, từ chối đích đó và mọi `ips` của ip_sweep
+    chứa nó) và State (`in_scope_ip`). Lý do: ip_sweep gửi SYN tới máy host → kết quả phụ thuộc tường lửa của VM (Oracle
+    `REJECT icmp-host-prohibited` → errno 113 → bỏ 8 cổng; máy nhà/Azure RST → 9 cổng) → hiệu chuẩn Oracle lệch −8; và
+    attacker chạm host (rủi ro cách ly nếu host nghe cổng web). c_max ip_sweep /24: 254×9 → 253×9 (−9). Kiểm thành phần
+    `gateway_scope` (IP đó trả lời ngay = có máy host; IP trống hết giờ; Gateway từ chối). Test `test_ip_sweep.py`.

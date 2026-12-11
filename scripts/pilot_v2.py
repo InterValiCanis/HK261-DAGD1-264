@@ -233,7 +233,8 @@ def pilot(tid, seed):
         # ---- http_probe dung scheme/cong cua tung host:cong (qua Gateway, ROE cua build)
         res["warmup"] = warm_up(m, "v2_prober")   # truoc mark0: ngoai do phu; log ngay cua app da co
         mark0 = log_marks(out)
-        gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], budget={"requests": 1000},
+        from reconf.lib import library as L
+        gw = Gateway(roe["allow_domains"], roe["allow_cidrs"], deny_ips=L.deny_ips_of(m), budget={"requests": 1000},
                      killfile=os.path.join(out, "KILL"), passive_sources=roe["passive_sources"])
         probes = []
         for e in m["endpoints"]:

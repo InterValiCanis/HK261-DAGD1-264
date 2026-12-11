@@ -146,7 +146,7 @@ def policy_work(name, variant, b, tables, lab_cls=None, rate=None, after=None):
             if hasattr(lab, "routes"):
                 res["attacker_routes"] = lab.routes().strip().splitlines()
                 res["attacker_no_default_route"] = "default" not in "\n".join(res["attacker_routes"])
-            st = L.State(m["domain"], m["dns"]["ip"], m["roe"]["allow_cidrs"])
+            st = L.State(m["domain"], m["dns"]["ip"], m["roe"]["allow_cidrs"], L.deny_ips_of(m))
             logp = os.path.join(edir, "policy_log.jsonl")
             ap = os.path.join(edir, "policy_audit.jsonl")
             for f in (logp, ap):

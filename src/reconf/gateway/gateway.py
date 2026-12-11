@@ -73,8 +73,11 @@ class Gateway:
     spent[k] + c_max(action)[k] <= budget[k]. c_max tinh tu tham so action (so dong wordlist, so cong, ...),
     nen tong chi phi da tieu khong bao gio vuot budget (khong co action cuoi "vuot tran")."""
 
-    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None):
+    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None,
+                 deny_ips=None):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
+        # ROE deny_ips: dia chi trong dai cho phep nhung NGOAI pham vi (gateway bridge = may host) - tu choi moi dich do
+        self.deny_ips = {ipaddress.ip_address(x) for x in (deny_ips or [])}
         # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
         self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
         self.allow_cidrs = [ipaddress.ip_network(c) for c in allow_cidrs]
@@ -91,7 +94,7 @@ class Gateway:
         except ValueError:
             addr = None
         if addr is not None:
-            return any(addr in net for net in self.allow_cidrs)
+            return addr not in self.deny_ips and any(addr in net for net in self.allow_cidrs)
         if "/" in target:                                  # dai IP (ip_sweep): phai nam TRON trong mot allow_cidr
             try:
                 net = ipaddress.ip_network(target, strict=True)
@@ -128,6 +131,9 @@ class Gateway:
         if is_passive(action) and not to_passive:
             return Decision(False, "passive_off_source")
         if not to_passive and not self.in_scope(action.target):
+            return Decision(False, "out_of_scope")
+        ips = (action.params or {}).get("ips")                 # dai IP (ip_sweep): tung dia chi phai trong pham vi
+        if ips is not None and not all(self.in_scope(str(x)) for x in ips):
             return Decision(False, "out_of_scope")
         if self.rate_limit is not None:
             r = action.params.get("rate")
