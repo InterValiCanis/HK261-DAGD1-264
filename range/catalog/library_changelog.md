@@ -140,3 +140,34 @@ Không wordlist mới; không hằng chuỗi route của ứng dụng (test `tes
     /biến thể (kể cả ip_sweep 2 286); thời gian +0,17…0,18 giờ/biến thể. Kiểm thành phần trên container thật
     (`scripts/component_check.py --only wordpress,grafana_spec`): chỉ mục REST 112 GET (DOC_CAP, không cắt), Grafana
     openapi3.json 146 GET.
+
+### TASK 26 + 26-6 (SV duyệt chat 11/12 ~23:25 "Dừng và thêm") — nhánh `round2-prep`
+Chẩn đoán từng mục trượt vòng 1 theo GT v3: `exports/gt_v3/signal_audit.md` (range-v2; tín hiệu trong log thô vòng 1).
+Không wordlist mới, không mẫu Nuclei mới, không hằng route ứng dụng.
+16. (26 mục 1) Tên gốc ROE: dns_brute đã hỏi tên gốc nhưng chỉ ghi fact khi có bản ghi A; zone t03/t04 có tên gốc
+    chỉ SOA/NS (NOERROR, không A) → bỏ sót. Sửa: tên gốc trả NOERROR → fact domain_dns (bằng chứng `noerror`); NXDOMAIN
+    → không. Nhắm: domain_dns `example.lab` (t03-s1, t03-s2, t04-s1, t04-s2). c_max không đổi.
+17. (26 mục 2, 26-6 b) Luật CHỈ dựa header (chữ ký header của bảng nhận diện + luật version_disclosure header đã khoá)
+    được ĐÁNH GIÁ trên MỌI phản hồi có trạng thái (kể cả 429/502/404), không chỉ phản hồi `exists`; luật thân trang vẫn
+    chỉ trên `exists`. Lý do: `Server:` là header của chính origin, không phụ thuộc trạng thái (Wappalyzer/httpx đọc
+    header mọi phản hồi). Nhắm: technology `caddy` t03-s2 (Caddy chỉ lộ `Server: Caddy` trên 429/502 do proxy ngược giữ
+    Server của backend). c_max không đổi.
+18. (26-6 b) tls_san thêm đích IP:cổng TLS (KHÔNG SNI) cho IP trong phạm vi có cổng 443/8443/9443 mở (kiểu nmap ssl-cert
+    trên IP): SAN/CN → tên như cũ; chữ ký chứng chỉ mặc định tự sinh `_CERT_SIG` (nguồn: doc.traefik.io/traefik/https/tls
+    "default certificate", CN `TRAEFIK DEFAULT CERT`) → technology. Kiểm thành phần container thật
+    (`component_check --only traefik_cert`): không SNI → CN TRAEFIK DEFAULT CERT → traefik; có SNI → chứng chỉ lab, không
+    nhận. Nhắm: technology `traefik` (t01-s1, t01-s2). c_max: +1 mỗi IP×cổng TLS mở (≤ vài đơn vị/biến thể).
+19. (26 mục 5, 26-6 b exposure) api_docs (luật b, mô tả đã khoá "Swagger UI, OpenAPI, REST index") nay được đánh giá
+    đúng mô tả: thân 200 có `"namespaces"` và `"routes"` (chỉ mục REST) → api_docs. Nhắm: `api_docs:/wp-json` (t02-s1,
+    t02-s2, t04-s2). c_max không đổi.
+20. KHÔNG sửa (ghi lý do): (a) Prometheus `/query` admin_login — attacker có endpoint nhưng không có tín hiệu chung cho
+    "UI quản lý không xác thực" (cần chuỗi đặc thù); (b) `/api/v1/status/{config,buildinfo}` — endpoint chưa từng được
+    hỏi (khám phá), Nuclei allowlist ghim KHÔNG có mẫu Prometheus/Traefik/MinIO/Caddy (không thêm mẫu); (c) Juice
+    `/metrics` t03-s1 — attacker chỉ nhận 429 (giới hạn tốc độ Caddy 300 sự kiện/phút/IP của t03); (d) PTR — DNS lab
+    không có vùng ngược (giới hạn, không thêm PTR vào lab); AXFR — Corefile không bật transfer (không thêm, sản lượng 0);
+    (e) ip_sweep — bộ ports_web_alt (7 cổng) là TẬP CON của bộ hiện tại (web + web_alt, 9 cổng) → giữ; cổng 8081
+    (phpMyAdmin t02-s1) không thuộc bộ khoá nào; (f) apache — Server của backend bị proxy nginx ẩn (bảng D), không có tín
+    hiệu; (g) tên miền M1 (objects, s3-console, storage-admin, db-admin) — attacker chưa từng truy vấn/thấy (không tín
+    hiệu); (h) tên trong nội dung (CSP/CORS/JS) cần action phân giải mới — chưa có bằng chứng tín hiệu, không thêm.
+21. `library_config` băm thêm `code_sha256` = sha256 toàn bộ `library.py` + `attack_worker.py` (xuống dòng chuẩn LF):
+    mọi thay đổi cách dò/ghi fact đổi library_config_sha256 (trước đây chỉ băm hằng số + đoạn trích JS).

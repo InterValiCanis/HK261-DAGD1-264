@@ -359,8 +359,32 @@ def check_oracle():
     return res
 
 
+def check_traefik_cert():
+    """TASK 26-6 (t01-s1): TLS theo IP KHONG SNI toi Traefik -> chung chi mac dinh -> L.cert_tech == {'traefik'};
+    co SNI ten vhost -> chung chi lab (khong phai mac dinh). Dung CHINH attack_worker.do_tls trong prober."""
+    from reconf.lib import library as L
+    b, res = Budget(), {"variant": "t01-s1"}
+    env = Env("t01", 1, None)
+    px = env.m["proxy"]
+    env.services = [px["container"]]
+    with env:
+        ip, port = px["ip"], int((px.get("tls_listen") or [443])[0])
+        while b.left() > 0 and PV.http_status(ip, 80, "/", "http", prober=env.prober) is None:
+            time.sleep(1)
+        vh = next(v["fqdn"] for h in env.m["hosts"] for v in (h.get("vhosts") or []) if h.get("tls"))
+        code = ("import json,sys;sys.path.insert(0,'/w');import attack_worker as A;"
+                f"print(json.dumps(A.do_tls({{'targets':[{{'ip':'{ip}','port':{port},'sni':None}},"
+                f"{{'ip':'{ip}','port':{port},'sni':'{vh}'}}]}},A.Meter(5))))")
+        out = json.loads(sh(["docker", "exec", env.prober, "python", "-c", code]).stdout.strip().splitlines()[-1])
+        res["no_sni"], res["sni"] = out[0], out[1]
+        res["tech_no_sni"], res["tech_sni"] = sorted(L.cert_tech(out[0])), sorted(L.cert_tech(out[1]))
+    res["ok"] = res["tech_no_sni"] == ["traefik"] and res["tech_sni"] == []
+    res["seconds"] = b.used()
+    return res
+
+
 CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
-          "grafana_spec": check_grafana_spec}
+          "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert}
 
 
 def render(out):

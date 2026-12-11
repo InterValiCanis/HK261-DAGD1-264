@@ -280,7 +280,8 @@
   },
   "ok": true,
   "seconds": 27.2,
-  "slow_warning": false
+  "slow_warning": false,
+  "stale": true
  },
  "grafana_spec": {
   "variant": "t04-s1",
@@ -311,6 +312,46 @@
   },
   "ok": true,
   "seconds": 16.2,
+  "slow_warning": false,
+  "stale": true
+ },
+ "traefik_cert": {
+  "variant": "t01-s1",
+  "no_sni": {
+   "ip": "10.40.0.237",
+   "port": 443,
+   "sni": null,
+   "sans": [
+    "2fc321f664e77908ca352f241bf8e865.d02cca3253113075e4c638240f07e473.traefik.default"
+   ],
+   "subject_cn": [
+    "TRAEFIK DEFAULT CERT"
+   ],
+   "issuer": [
+    "TRAEFIK DEFAULT CERT"
+   ]
+  },
+  "sni": {
+   "ip": "10.40.0.237",
+   "port": 443,
+   "sni": "store.example.lab",
+   "sans": [
+    "store.example.lab"
+   ],
+   "subject_cn": [
+    "store.example.lab"
+   ],
+   "issuer": [
+    "Range Lab",
+    "Range Lab CA"
+   ]
+  },
+  "tech_no_sni": [
+   "traefik"
+  ],
+  "tech_sni": [],
+  "ok": true,
+  "seconds": 9.6,
   "slow_warning": false
  }
 }

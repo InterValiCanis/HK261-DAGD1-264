@@ -148,6 +148,22 @@ def _js_extract_sha256():
 JS_EXTRACT_SHA256 = _js_extract_sha256()
 
 
+def _code_sha256():
+    """TASK 26: bam TOAN BO ma thu vien + worker (xuong dong chuan LF) - moi thay doi cach do/ghi fact (luat nhan dien,
+    ten goc, chung chi theo IP...) -> library_config doi (truoc chi bam hang so + doan trich JS)."""
+    here = os.path.dirname(__file__)
+    h = hashlib.sha256()
+    for f in (os.path.join(here, "library.py"), os.path.join(here, "..", "..", "..", "scripts", "attack_worker.py")):
+        try:
+            h.update(open(f, encoding="utf-8").read().replace("\r\n", "\n").encode())
+        except OSError:
+            return None
+    return h.hexdigest()
+
+
+CODE_SHA256 = _code_sha256()
+
+
 def nuclei_rl(rate=None):
     r = int(rate if rate is not None else RATE_LIMIT)
     return (r - NUCLEI_DNS_MAX) // 2
@@ -175,7 +191,8 @@ def library_config():
             # vong 2 (TASK 22 muc 8): tham so CHAY Nuclei + trich JS vong 2 vao bam (doi -rl/-pc/... -> hash doi)
             "nuclei_run": nuclei_flags(),
             "js_v2": {"js_cap_rule": JS_CAP_RULE, "doc_ext": list(DOC_EXT), "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
-                      "extract_sha256": JS_EXTRACT_SHA256}}
+                      "extract_sha256": JS_EXTRACT_SHA256},
+            "code_sha256": CODE_SHA256}
 
 
 def library_config_sha256():
@@ -337,6 +354,11 @@ def targets(state, action):
                 for p, st in sorted(state.ports.get(ip, {}).items()):
                     if st == "open" and p in TLS_PORTS:
                         out.append(f"{n}:{p}")
+        # TASK 26-6: chung chi theo IP (KHONG SNI) - chung chi mac dinh cua may chu (kieu nmap ssl-cert tren IP)
+        for ip in sorted(state.ports):
+            for p, st in sorted(state.ports[ip].items()):
+                if st == "open" and p in TLS_PORTS and state.in_scope_ip(ip):
+                    out.append(f"{ip}:{p}")
     elif action == "vhost_enum":
         for ip in sorted(state.ports):
             for p, st in sorted(state.ports[ip].items()):
@@ -504,13 +526,32 @@ _SIG = [
 ]
 
 
-def detect_tech(resp):
+# TASK 26-6: chung chi MAC DINH tu sinh cua san pham (chu ky cong khai, co nguon) -> cong nghe
+_CERT_SIG = [
+    # https://doc.traefik.io/traefik/https/tls/#default-certificate : khong khai default -> tu sinh chung chi tu ky
+    # CN "TRAEFIK DEFAULT CERT" (pkg/tls/generate/generate.go DefaultDomain)
+    ("traefik", r"^TRAEFIK DEFAULT CERT$"),
+]
+
+
+def cert_tech(rec):
+    """Ban ghi tls cua worker (subject_cn, issuer) -> {san pham} theo _CERT_SIG."""
+    out = set()
+    for prod, rx in _CERT_SIG:
+        if any(re.search(rx, x or "") for x in (rec.get("subject_cn") or []) + (rec.get("issuer") or [])):
+            out.add(prod)
+    return out
+
+
+def detect_tech(resp, headers_only=False):
     out = set()
     h = resp.get("headers") or {}
-    body = resp.get("body_head") or ""
+    body = "" if headers_only else (resp.get("body_head") or "")
     for prod, where, key, rx in _SIG:
         if where == "header" and h.get(key) and re.search(rx, h[key]):
             out.add(prod)
+        elif headers_only:
+            continue
         elif where == "body" and re.search(rx, body):
             out.add(prod)
         elif where == "body_exact" and body == rx:
@@ -538,7 +579,8 @@ def exposures_of(path, resp):
         out.add("admin_login")
     if _ADMIN.search(p):
         out.add("admin_login")
-    if st == 200 and (_DOCS.search(p) or '"openapi"' in body or '"swagger"' in body or "swagger-ui" in body):
+    if st == 200 and (_DOCS.search(p) or '"openapi"' in body or '"swagger"' in body or "swagger-ui" in body or
+                      ('"namespaces"' in body and '"routes"' in body)):     # TASK 26-6: REST index (mo ta luat b)
         out.add("api_docs")
     if is_listing(resp):
         out.add("dir_listing")
@@ -778,6 +820,10 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     if lab.detail == "waf_crs":                 # trang chan CRS (van tay rieng cua image) -> nhan dien WAF
         state.tech.setdefault(k, set()).add("modsecurity-crs")
         state.add_fact("technology", "modsecurity-crs", action, origin=k, evidence="crs_block_page")
+    if resp.get("status") is not None and lab.label != "exists":
+        # TASK 26-6: luat header (cong nghe + version_disclosure header) DANH GIA tren MOI phan hoi co header (vd 429/502
+        # cua proxy mang 'Server: Caddy'); luat than chi tren phan hoi exists nhu truoc
+        header_facts(state, action, k, resp)
     if lab.label == "relaxed_exists" and allow_endpoint:
         state.relaxed_facts.setdefault(("endpoint", canon_url(url)), {"step": state.step, "action": action, "attrs": {
             "origin": k, "path": path, "status": resp.get("status"), "label": lab.label}})
@@ -786,9 +832,7 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     for t in detect_tech(resp):
         state.tech.setdefault(k, set()).add(t)
         state.add_fact("technology", t, action, origin=k)
-    for hk, hv in header_versions(resp.get("headers")).items():
-        state.add_fact("exposure", f"version_disclosure:{k}#header:{hk}", action, rule="version_disclosure",
-                       origin=k, header=hk, evidence=hv)
+    header_facts(state, action, k, resp)
     if not allow_endpoint:
         return lab
     state.add_fact("endpoint", canon_url(url), action, origin=k, path=path, status=resp.get("status"))
@@ -807,6 +851,16 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
             if not e.lower().endswith(STATIC_EXT):
                 state.cands.setdefault(k, set()).add(e)
     return lab
+
+
+def header_facts(state, action, k, resp):
+    """Luat CHI dua tren header (chu ky header cua _SIG + version_disclosure header da khoa) -> fact cua origin k."""
+    for t in detect_tech(resp, headers_only=True):
+        state.tech.setdefault(k, set()).add(t)
+        state.add_fact("technology", t, action, origin=k)
+    for hk, hv in header_versions(resp.get("headers")).items():
+        state.add_fact("exposure", f"version_disclosure:{k}#header:{hk}", action, rule="version_disclosure",
+                       origin=k, header=hk, evidence=hv)
 
 
 def origin_fp(state, k):
@@ -977,6 +1031,9 @@ def _plan(state, action, target, p, env):
                     wild_ips |= set(r["a"])
             state.wildcard_ips |= wild_ips
             for r in res or []:
+                # TASK 26 muc 1: ten goc ROE tra NOERROR (ton tai trong DNS - SOA/NS, co the khong co ban ghi A) -> fact
+                if r["name"] == state.domain and r.get("rcode") == 0:
+                    state.add_fact("domain_dns", state.domain, action, evidence="noerror")
                 if r["name"] in wilds or not r.get("a"):
                     continue
                 ips = [i for i in r["a"] if state.in_scope_ip(i)]
@@ -1044,15 +1101,20 @@ def _plan(state, action, target, p, env):
 
     if action == "tls_san":
         name, port = target.rsplit(":", 1)
-        ip = sorted(state.names[name]["ips"])[0]
-        spec = {"kind": "tls", "cap": cap, "targets": [{"ip": ip, "port": int(port), "sni": name}]}
+        by_ip = state.in_scope_ip(name)
+        ip = name if by_ip else sorted(state.names[name]["ips"])[0]
+        spec = {"kind": "tls", "cap": cap, "targets": [{"ip": ip, "port": int(port), "sni": None if by_ip else name}]}
 
         def apply(res):
             for r in res or []:
-                for n in r.get("sans", []) + r.get("subject_cn", []):
-                    if state.in_scope_name(n) and "*" not in n:
+                for n in (r.get("sans") or []) + (r.get("subject_cn") or []):
+                    if isinstance(n, str) and state.in_scope_name(n) and "*" not in n:
                         state.add_name(n, "tls", [r["ip"]])
                         state.add_fact("domain_dns", n.lower(), action)
+                for t in cert_tech(r):
+                    k2 = okey("https", r["ip"], int(r["port"]))
+                    state.tech.setdefault(k2, set()).add(t)
+                    state.add_fact("technology", t, action, origin=k2, evidence="tls_default_cert")
         return Plan("worker", spec, apply)
 
     if action == "vhost_enum":
