@@ -70,3 +70,41 @@ def test_exposures_section3_tags_status_and_not_applicable():
     assert st["chua_ap_dung_duoc"]["metrics_unauth"]["skipped"] == [f"{u}/metrics"]
     assert "version_disclosure#header" in st["chua_ap_dung_duoc"]
     assert st["tagged_not_main_v3"] == [f"{u}/encryptionkeys"]
+
+
+def test_minio_trace_collector_decodes_chunked_split_lines(tmp_path):
+    """Trace MinIO la HTTP chunked; mot dong JSON co the bi cat qua bien chunk -> phai giai ma chunked, giu du dong."""
+    import http.server
+    import threading
+    import gt_minio_trace as MT
+    ev = [json.dumps({"funcname": "s3.GetObject", "http": {"request": {"headers": {"X-Gt-Rid": f"gt3-{i}"}}}})
+          for i in range(5)]
+    blob = ("\n".join(ev) + "\n").encode()
+    stop = tmp_path / "STOP"
+
+    class H(http.server.BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def do_GET(self):
+            self.send_response(200)
+            self.send_header("Transfer-Encoding", "chunked")
+            self.end_headers()
+            for i in range(0, len(blob), 37):               # cat giua dong JSON
+                part = blob[i:i + 37]
+                self.wfile.write(b"%x\r\n%s\r\n" % (len(part), part))
+                self.wfile.flush()
+            stop.write_text("")
+            self.wfile.write(b"0\r\n\r\n")
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    out = tmp_path / "t.jsonl"
+    try:
+        assert MT.main("127.0.0.1", srv.server_address[1], "a", "s", str(out), str(stop) + ".never", 10) == 0
+    finally:
+        srv.shutdown()
+    got = [json.loads(x) for x in out.read_text(encoding="utf-8").splitlines()]
+    assert [g["http"]["request"]["headers"]["X-Gt-Rid"] for g in got] == [f"gt3-{i}" for i in range(5)]

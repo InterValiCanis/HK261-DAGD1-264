@@ -54,7 +54,7 @@ def main(host, port, access, secret, out, stop, max_s=3600):
     with open(out, "a", encoding="utf-8") as fh:
         while time.monotonic() - t0 < float(max_s) and not os.path.exists(stop):
             try:
-                chunk = r.fp.read1(65536) if hasattr(r.fp, "read1") else r.read(4096)
+                chunk = r.read1(65536)          # HTTPResponse.read1 giai ma chunked (r.fp.read1 thi KHONG)
             except TimeoutError:
                 continue
             except OSError:
@@ -67,7 +67,8 @@ def main(host, port, access, secret, out, stop, max_s=3600):
                 line = line.strip()
                 if line:
                     try:
-                        json.loads(line)
+                        if not isinstance(json.loads(line), dict):
+                            continue
                     except ValueError:
                         continue
                     fh.write(line.decode("utf-8", "replace") + "\n")

@@ -279,6 +279,8 @@ def minio_trace_stop(m, tdir):
                 d = json.loads(ln)
             except ValueError:
                 continue
+            if not isinstance(d, dict):
+                continue
             hd = ((d.get("http") or {}).get("request") or {}).get("headers") or {}
             rid = next((v[0] if isinstance(v, list) else v for k, v in hd.items() if k.lower() == "x-gt-rid"), None)
             if rid and rid.startswith("gt3-"):
@@ -495,6 +497,7 @@ def build_once(tid, seed, run_dir):
             row = {"origin": k, "app": app, "pattern": c["pattern"], "path": c["path"], "tier": tier, "reason": why,
                    "source": c["source"], "ref": c["ref"], "rid": rid,
                    "oracle_status": (resp.get(rid) or {}).get("status"), "evidence": ev,
+                   "oracle_location": (resp.get(rid) or {}).get("location"),   # chi luu (cho quyet dinh SV), khong dung
                    **({"param_ref": c["param_ref"]} if c.get("param_ref") else {})}
             audit.append(row)
             if tier == "main":
