@@ -64,4 +64,16 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
 - Tính lại recall vòng 0 và vòng 1 theo v3 (offline từ log), báo cả A′ và v3; nhãn trượt theo v3 cho thiết kế vòng 2.
 
 ## Nhật ký sửa đặc tả
-(trống)
+- 11/12/2026 (SV duyệt trong chat ~17:03, "Duyệt tất cả"; CHƯA xem recall v3 — chưa dựng GT v3 nào). Lý do: khi cài
+  đặt 21b, §2.1–§2.3 chưa đủ để quyết các điểm sau (RESULT 21b G1–G5):
+  - G1 (§2.2): tham số -> dữ liệu mồi theo BẢNG ÁNH XẠ VIẾT TAY theo từng app (`range/catalog/gt/v3_params.yaml`);
+    mỗi dòng ghi nguồn trong mã app (model/bảng, file:dòng ở tag ghim); bảng được commit TRƯỚC khi dựng GT. Mẫu không có
+    trong bảng -> TRUNG TÍNH.
+  - G2 (§2.2): "giá trị nhỏ nhất" = giá trị ở hàng có KHOÁ CHÍNH nhỏ nhất.
+  - G3 (§2.2): tham số tuỳ chọn -> bỏ (dùng dạng gốc không có tham số). Tham số liệt kê `(a|b|…)`: oracle probe phần tử
+    ĐẦU; bộ chấm cho khớp BẤT KỲ phần tử.
+  - G4 (§2.1 S): được tải mã nguồn Prometheus/MinIO/Traefik đúng tag ghim ở mức máy chủ (không từ lab); ghi hash/commit
+    của nguồn dùng.
+  - G5 (§2.3): status upstream (`$upstream_status`, `$upstream_addr`) trong log nginx CHỈ bật ở chế độ build gt3 (dựng
+    GT). Build gt3 chỉ khác build thường ở log + bộ đọc; hash manifest build thường không đổi (có test).
+
