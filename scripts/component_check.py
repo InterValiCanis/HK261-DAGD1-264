@@ -463,7 +463,10 @@ def check_caddy_log_readable():
     with env:
         while b.left() > 0 and PV.http_status(px["ip"], 80, "/", "http", prober=env.prober) is None:
             time.sleep(1)
-        PV.http_fetch(px["ip"], 80, "/zz-component-check", "http", env.prober)
+        vh = next(v for h in env.m["hosts"] if h.get("expose") == "proxy" for v in (h.get("vhosts") or []))
+        sc = vh.get("scheme", "https")
+        PV.http_fetch(px["ip"], vh.get("listen") or (443 if sc == "https" else 80), "/zz-component-check", sc,
+                      env.prober, host_header=vh["fqdn"])
         time.sleep(2)
         res["exists"] = os.path.exists(path)
         res["mode"] = oct(os.stat(path).st_mode & 0o777) if res["exists"] else None
