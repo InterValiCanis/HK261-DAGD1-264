@@ -106,3 +106,37 @@ chuỗi route của ứng dụng trong mã mới. Nhãn trượt nhắm tới th
    địa chỉ; /24 → ≤ 254 × 9 = 2 286). Chi phí thực ≈ 1 đơn vị / IP vắng + 9 / IP sống; thời gian ≈ 1 s / IP vắng (hết
    giờ connect) → ≈ 4 phút / biến thể /24. Nhắm: M3 (origin dưới tên miền chưa phát hiện, vd t01-s1 10.10.0.68).
    Luật chấm KHÔNG đổi (bí danh IP↔tên vẫn trung tính).
+
+### TASK 25 (SV duyệt trong chat 11/12 22:37 "thêm vào trước khi chạy vòng 2") — nhánh `round2-prep`
+Không wordlist mới; không hằng chuỗi route của ứng dụng (test `tests/test_round2_js.py` quét cả vùng mã mới
+`note_json_id`…`record_http`; fixture `tests/test_round2_docs.py` chỉ dùng tên bịa `zz*`). Nhãn nhắm theo
+`exports/gt_v3/r2_bound_v3.md` (RESULT 23 — trượt còn lại theo GT v3); cận trên mới `exports/gt_v3/r2_bound_v3_task25.md`.
+10. (25a) BỎ trần số file JS / origin (thay mục 4 và trần 100 của vòng 1). Nguyên tắc: như `katana -jc` — tải MỌI file JS
+    đã được tham chiếu (crawl + chunk import tương đối); không chọn con số theo biến thể. c_max(js_link_extract) = số file
+    trong danh sách lúc lập kế hoạch (biết trước khi chạy). Nhắm: M2 crawl_limit (Grafana ~784 file JS công khai).
+11. (25a) Action mới `extracted_verify` (số 28, nhóm http, ngay sau js_link_extract): GET mọi đường dẫn TRÍCH (JS,
+    tham số, spec, chỉ mục REST, JSON) chưa kiểm của origin + tải tài liệu API (.json/.yaml/.yml hoặc liên kết tài liệu)
+    với DOC_CAP. NGÂN SÁCH RIÊNG: c_max = số tài liệu + số đường dẫn chờ lúc lập kế hoạch; đường dẫn trích KHÔNG còn vào
+    hàng ứng viên của crawl (mục 2, 5 trước đây "kiểm bằng crawl") → không tranh trần trang crawl. Có bước vân tay tiền
+    tố như crawl/cd. Mỗi đường dẫn thử đúng một lần (kể cả khi hết ngân sách giữa chừng); Gateway từ chối → không đề
+    xuất lại origin. Nhắm: M2 crawl_limit (đường dẫn JS bị đẩy khỏi trần trang).
+12. (25b) Chỉ mục REST dạng `{"namespaces": [...], "routes": {mẫu: {"methods": [...]}}}` (WordPress REST API
+    discovery): phát hiện qua header `Link` / thẻ `<link>` có rel `https://api.w.org/` hoặc `service-desc` (RFC 8631),
+    hoặc bất kỳ phản hồi JSON có dạng trên. Mẫu có GET → MỘT thể hiện: nhóm `(?P<tên>…)` = id đã quan sát của gốc (mục
+    5), không có thì `1`; còn ký tự regex → bỏ. Gốc = đường dẫn chỉ mục; chỉ mục dạng tham số truy vấn giá trị `/`
+    (vd `?rest_route=/`) → mẫu vào tham số đó. Chỉ GET. Nhắm: endpoint `/wp-json/*` trượt (WordPress).
+13. (25c) Spec OpenAPI 3 / Swagger 2 (JSON, hoặc YAML theo đuôi/content-type) ở MỌI phản hồi exists (openapi_probe,
+    crawl, cd, extracted_verify): mỗi path có thao tác GET → một đường dẫn; tiền tố từ `servers[0].url` (biến → default;
+    origin khác trong ROE → vào hàng của origin đó; ngoài ROE → bỏ) hoặc `basePath`; tham số đường dẫn: example /
+    schema.example / schema.default / default / x-example / examples (giải `$ref` nội bộ), không có → id quan sát hoặc
+    `1`. Không gửi body, không tham số truy vấn. Thân tài liệu bị cắt (> BODY_CAP) → tải lại DOC_CAP qua extracted_verify.
+    openapi_probe bỏ cách cũ (mọi path, mọi method, `{x}`→1, chỉ basePath). Nhắm: Grafana `/api/*` (spec
+    `public/openapi3.json` được JS tham chiếu), mọi app có spec.
+14. `library_config` băm thêm `js_v2.js_cap_rule`, `js_v2.doc_ext`; `js_max` = null; bỏ `chunk_max`; ORDER/NUM có action
+    28 → library_config_sha256 đổi: e749e50f… (vòng 1) → dfb26b86c30257255bd964014387309b867b3182af049e971b0369fc0e28fa3e.
+15. c_max (ước lượng, `exports/gt_v3/r2_bound_v3_task25.md`, cận TRÊN vì giả định mọi file JS trong kho được tham
+    chiếu): js_link_extract Grafana ≤ 784 file/origin (trước 100/200); extracted_verify ≈ 135–1 080 đường dẫn/origin tuỳ
+    app (Grafana ≈ 700 JS + 146 spec; WordPress 112 từ chỉ mục REST + ≈ 95 JS). C_lib ước lượng tăng +2,5k…+4,7k đơn vị
+    /biến thể (kể cả ip_sweep 2 286); thời gian +0,17…0,18 giờ/biến thể. Kiểm thành phần trên container thật
+    (`scripts/component_check.py --only wordpress,grafana_spec`): chỉ mục REST 112 GET (DOC_CAP, không cắt), Grafana
+    openapi3.json 146 GET.

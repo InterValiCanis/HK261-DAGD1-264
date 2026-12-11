@@ -67,6 +67,10 @@ SPEC = [
      ["endpoint", "exposure", "listing_dir"]),
     # vong 2 (TASK 22 muc 6)
     (27, "ip_sweep", "ports", "cidr", "dai IP khai trong ROE (allow_cidrs), <= SWEEP_MAX_ADDR dia chi", ["ip", "open_port"]),
+    # vong 2 (TASK 25a-c): GET duong dan TRICH tu JS / spec OpenAPI / chi muc REST / JSON (ngan sach rieng, khong tranh
+    # tran trang cua crawl) + tai lieu API (DOC_CAP) phat hien duoc
+    (28, "extracted_verify", "http", "origin", "origin co duong dan trich (JS/spec/JSON) chua kiem hoac tai lieu API chua doc",
+     ["endpoint", "exposure", "candidate_url"]),
 ]
 NUM = {s[1]: s[0] for s in SPEC}
 GROUP = {s[1]: s[2] for s in SPEC}
@@ -77,12 +81,16 @@ ROUND0_ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_lar
                 "cd_api", "cd_admin", "cd_backup_config", "cd_tech_specific", "nuclei_tech", "nuclei_exposure_info"]
 ORDER = ["ct_log_query", "passive_dns", "dns_brute_small", "dns_brute_large", "ip_sweep", "ports_web", "ports_web_alt",
          "ports_admin", "ports_top1000", "http_probe", "tls_san", "vhost_enum", "tech_fingerprint", "robots_sitemap",
-         "crawl_shallow", "openapi_probe", "js_link_extract", "crawl_deep", "crawl_deep_large", "cd_generic", "cd_api",
-         "cd_admin", "cd_backup_config", "cd_tech_specific", "dirlist_expand", "nuclei_tech", "nuclei_exposure_info"]
+         "crawl_shallow", "openapi_probe", "js_link_extract", "extracted_verify", "crawl_deep", "crawl_deep_large",
+         "cd_generic", "cd_api", "cd_admin", "cd_backup_config", "cd_tech_specific", "dirlist_expand", "nuclei_tech", "nuclei_exposure_info"]
 CD_LIST = {"cd_generic": "cd_generic", "cd_api": "cd_api", "cd_admin": "cd_admin", "cd_backup_config": "cd_backup_config"}
 CRAWL = {"crawl_shallow": (1, 20), "crawl_deep": (3, 100), "crawl_deep_large": (5, 500)}
-JS_MAX = 100                            # vong 1: 30 -> 100 file JS / origin
-JS_CHUNK_MAX = 100                      # vong 2: them toi da 100 chunk JS import tuong doi / origin (ngoai JS_MAX ban dau)
+# vong 2 (TASK 25a): KHONG tran so file JS / origin (nhu katana -jc): js_link_extract tai MOI file JS da tham chieu (crawl
+# + chunk import tuong doi); c_max = so file trong danh sach tai thoi diem lap ke hoach (biet truoc khi chay).
+# Vong 1: 30 -> 100 file; vong 2 (TASK 22) +100 chunk -> bo ca hai tran.
+JS_MAX = None
+JS_CAP_RULE = "all_referenced"
+DOC_EXT = (".json", ".yaml", ".yml")    # duong dan trich co duoi tai lieu -> tai DOC_CAP va doc nhu tai lieu API
 # dirlist_expand: GET moi muc cua trang liet ke (<= max_entries / thu muc), de quy <= max_depth cap
 # (cap 1 = muc cua thu muc da biet, cap 2 = muc cua thu muc con la trang liet ke, toi da max_subdirs thu muc con).
 DIRLIST = {"max_dirs": 10, "max_entries": 200, "max_depth": 2, "max_subdirs": 10}
@@ -97,7 +105,8 @@ WORKER_BURST = 1                        # dung luong bucket worker (token) -> ng
 NUCLEI_RATE_ACTIONS = ("nuclei_tech", "nuclei_exposure_info")
 # action tra LO phan hoi tren mot origin -> buoc van tay theo tien to (reconf.classify.prefix_candidates): <= PREFIX_MAX
 # tien to x PREFIX_PROBES duong dan ngau nhien, gui SAU lo chinh, chi phi cong vao c_max cua chinh action.
-PREFIX_ACTIONS = frozenset(set(CD_LIST) | {"cd_tech_specific", "dirlist_expand"} | set(CRAWL) | set(NUCLEI_RATE_ACTIONS))
+PREFIX_ACTIONS = frozenset(set(CD_LIST) | {"cd_tech_specific", "dirlist_expand", "extracted_verify"} | set(CRAWL) |
+                           set(NUCLEI_RATE_ACTIONS))
 PREFIX_COST = PREFIX_PROBES * PREFIX_MAX
 SIBLING_COST = SIBLING_PROBES * SIBLING_MAX
 # action lap van tay goc cua origin -> them buoc dang '/' cuoi (SLASH_PROBES) khi mau ngau nhien dang khong '/' deu 3xx
@@ -165,7 +174,7 @@ def library_config():
             "nuclei": {g: [t["sha256"] for t in v["items"]] for g, v in sorted(na["groups"].items())},
             # vong 2 (TASK 22 muc 8): tham so CHAY Nuclei + trich JS vong 2 vao bam (doi -rl/-pc/... -> hash doi)
             "nuclei_run": nuclei_flags(),
-            "js_v2": {"chunk_max": JS_CHUNK_MAX, "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
+            "js_v2": {"js_cap_rule": JS_CAP_RULE, "doc_ext": list(DOC_EXT), "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
                       "extract_sha256": JS_EXTRACT_SHA256}}
 
 
@@ -224,6 +233,11 @@ class State:
         self.js_seen = {}               # okey -> set(path) da xep hang (vong 2: chunk import khong lap / gioi han)
         self.json_ids = {}              # (okey, path) -> id dau tien trong phan hoi JSON dang danh sach (vong 2)
         self.js_pending = set()         # okey co chunk JS MOI (sau lan js_link_extract truoc) -> duoc chay them 1 luot
+        # vong 2 (TASK 25): duong dan TRICH (JS/spec/chi muc REST/JSON) -> extracted_verify (ngan sach rieng)
+        self.xcands = {}                # okey -> set(path) chua kiem
+        self.xdocs = {}                 # okey -> set(path) tai lieu API can tai DOC_CAP va doc
+        self.xdocs_done = {}            # okey -> set(path) tai lieu da tai (khong tai lai)
+        self.x_refused = set()          # okey bi Gateway tu choi extracted_verify -> khong de xuat lai
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
         self.seen = {}                  # (okey, path) -> nhan
         self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
@@ -330,6 +344,8 @@ def targets(state, action):
                     out.append(f"{ip}:{p}")
     elif action == "js_link_extract":
         out = [k for k in state.live_origins() if state.js.get(k)]
+    elif action == "extracted_verify":              # vong 2 (TASK 25): con duong dan trich / tai lieu chua kiem
+        return [k for k in state.live_origins() if k not in state.x_refused and x_pending(state, k)]
     elif action == "dirlist_expand":
         out = [k for k in state.live_origins() if state.listings.get(k)]
     elif action == "cd_tech_specific":
@@ -346,6 +362,15 @@ def mark_done(state, action, target):
     state.done.add((action, target))
     if action == "js_link_extract":
         state.js_pending.discard(target)
+    if action == "extracted_verify":                 # chi goi khi bi tu choi -> khong de xuat lai origin nay
+        state.x_refused.add(target)
+
+
+def x_pending(state, k):
+    """Con viec cho extracted_verify tai origin k (duong dan trich chua kiem hoac tai lieu chua tai)."""
+    return bool(state.xdocs.get(k, set()) - state.xdocs_done.get(k, set())) or \
+        any((k, x) not in state.seen for x in state.xcands.get(k, ()))
+
 
 
 # San pham da nhan dien -> ngon ngu/nen tang (kien thuc cong khai ve san pham, KHONG doc GT): cho phep
@@ -396,7 +421,11 @@ def params(state, action, target):
         p["n"] = len(RS.load_wordlist("vhost"))
         p["attested"] = attested_wildcard_names(state, target.rsplit(":", 1)[0])
     elif action == "js_link_extract":
-        p["files"] = sorted(state.js.get(target, set()))[:JS_MAX]
+        p["files"] = sorted(state.js.get(target, set()))           # TASK 25a: moi file da tham chieu
+    elif action == "extracted_verify":
+        p["docs"] = sorted(state.xdocs.get(target, set()) - state.xdocs_done.get(target, set()))
+        p["paths"] = sorted(x for x in state.xcands.get(target, set())
+                            if (target, x) not in state.seen and x not in p["docs"])
     elif action == "dirlist_expand":
         ls = state.listings.get(target, {})
         p["dirs"] = [{"path": d, "entries": ls[d][:DIRLIST["max_entries"]]} for d in sorted(ls)][:DIRLIST["max_dirs"]]
@@ -438,7 +467,9 @@ def _c_max(p):
     if a in CRAWL:
         return p["max_pages"]
     if a == "js_link_extract":
-        return JS_MAX
+        return len(p["files"])
+    if a == "extracted_verify":
+        return len(p["docs"]) + len(p["paths"])
     if a == "dirlist_expand":                         # cap 1: <= max_entries / thu muc; cap 2: <= max_subdirs thu muc con
         return sum(len(d["entries"]) for d in p["dirs"]) + (p["max_subdirs"] * p["max_entries"]
                                                             if p["max_depth"] >= 2 else 0)
@@ -545,6 +576,186 @@ def param_instance(state, k, base, suffix):
     return f"{base}/{state.json_ids.get((k, base), '1')}{suffix}"
 
 
+# ---- vong 2 (TASK 25b/25c): tai lieu API -> duong dan GET (chi dinh dang chung: OpenAPI/Swagger, chi muc REST kieu
+# 'routes', quan he lien ket chuan). KHONG chuoi duong dan dac thu ung dung.
+# Quan he lien ket chi toi tai lieu mo ta API: RFC 8631 service-desc; chi muc REST (WordPress REST API discovery).
+API_LINK_RELS = ("service-desc", "https://api.w.org/")
+_LINK_HDR = re.compile(r"<([^>]+)>\s*;[^,]*?rel=\"?([^\";,]+)\"?")
+_LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
+_ATTR = re.compile(r"""(rel|href)\s*=\s*["']([^"']+)["']""", re.I)
+_RX_GROUP = re.compile(r"\(\?P<(\w+)>(?:[^()]|\([^()]*\))*\)")
+_RX_LEFT = re.compile(r"[()\\^$|+*?\[\]]")
+_TPL = re.compile(r"\{([^{}/]+)\}")
+
+
+def _same_origin_path(state, k, url_or_path, base_path="/"):
+    """URL/duong dan -> (okey, duong dan[?query]) neu cung ten mien ROE; None neu ngoai pham vi."""
+    u = urlsplit(urljoin(k + base_path, url_or_path))
+    if u.scheme not in ("http", "https") or not u.hostname:
+        return None
+    k2 = okey(u.scheme, u.hostname.lower(), u.port or {"http": 80, "https": 443}[u.scheme])
+    if k2 != k and not (state.in_scope_name(u.hostname) or state.in_scope_ip(u.hostname)):
+        return None
+    return k2, (u.path or "/") + ("?" + u.query if u.query else "")
+
+
+def add_extracted(state, k, pth, doc=False):
+    """Duong dan trich -> hang doi extracted_verify cua origin k (tai lieu API: tai DOC_CAP va doc)."""
+    if doc or urlsplit(pth).path.lower().endswith(DOC_EXT):
+        if pth in state.xdocs_done.get(k, ()):
+            return
+        state.xdocs.setdefault(k, set()).add(pth)
+    elif (k, pth) in state.seen:
+        return
+    else:
+        state.xcands.setdefault(k, set()).add(pth)
+
+
+def api_doc_links(resp):
+    """Lien ket toi tai lieu API trong header Link va the <link> HTML (rel thuoc API_LINK_RELS)."""
+    out = []
+    h = (resp.get("headers") or {}).get("link") or ""
+    for url, rel in _LINK_HDR.findall(h):
+        if rel.strip() in API_LINK_RELS:
+            out.append(url.strip())
+    for tag in _LINK_TAG.findall(resp.get("body_head") or ""):
+        a = {x.lower(): v for x, v in _ATTR.findall(tag)}
+        if a.get("rel") in API_LINK_RELS and a.get("href"):
+            out.append(a["href"])
+    return out
+
+
+def parse_doc(path, resp):
+    """Than tai lieu (JSON, hoac YAML neu duoi/content-type yaml) -> dict; khong doc duoc -> None."""
+    txt = (resp.get("body_head") or "").strip()
+    if not txt:
+        return None
+    ct = ((resp.get("headers") or {}).get("content-type") or "").lower()
+    if txt[0] in "{[":
+        try:
+            doc = json.loads(txt)
+        except ValueError:
+            doc = None
+    elif "yaml" in ct or urlsplit(path).path.lower().endswith((".yaml", ".yml")):
+        try:
+            import yaml
+            doc = yaml.safe_load(txt)
+        except Exception:                                   # noqa: BLE001  (tai lieu hong -> bo qua)
+            doc = None
+    else:
+        doc = None
+    return doc if isinstance(doc, dict) else None
+
+
+def _deref(doc, x):
+    """Mot tham chieu noi bo '#/a/b' (OpenAPI $ref) -> doi tuong; khong giai duoc -> {}."""
+    if isinstance(x, dict) and isinstance(x.get("$ref"), str) and x["$ref"].startswith("#/"):
+        cur = doc
+        for part in x["$ref"][2:].split("/"):
+            cur = cur.get(part.replace("~1", "/").replace("~0", "~")) if isinstance(cur, dict) else None
+        return cur if isinstance(cur, dict) else {}
+    return x if isinstance(x, dict) else {}
+
+
+def _param_value(doc, params, name):
+    """Gia tri tham so duong dan tu spec: example / schema.example / schema.default / default / x-example / examples."""
+    for x in params:
+        x = _deref(doc, x)
+        if x.get("in") != "path" or x.get("name") != name:
+            continue
+        sch = _deref(doc, x.get("schema"))
+        for v in (x.get("example"), sch.get("example"), sch.get("default"), x.get("default"), x.get("x-example")):
+            if v is not None and not isinstance(v, (dict, list)):
+                return str(v)
+        ex = x.get("examples")
+        if isinstance(ex, dict):
+            for e in ex.values():
+                v = _deref(doc, e).get("value")
+                if v is not None and not isinstance(v, (dict, list)):
+                    return str(v)
+    return None
+
+
+def _fill(state, k, tpl, rx, value_of):
+    """Thay tung tham so (theo rx) bang value_of(ten) hoac id da quan sat cua goc truoc tham so, khong co thi '1'."""
+    from urllib.parse import quote
+    out, last = "", 0
+    for mo in rx.finditer(tpl):
+        out += tpl[last:mo.start()]
+        v = value_of(mo.group(1))
+        if v is None:
+            v = state.json_ids.get((k, out.rstrip("/")), "1")
+        out += quote(v, safe="")
+        last = mo.end()
+    return out + tpl[last:]
+
+
+def openapi_paths(state, k, path, doc):
+    """Spec OpenAPI 3 / Swagger 2 -> [(okey, duong dan)] cho moi path co thao tac GET; tien to tu servers[0] (bien
+    -> default) / basePath; tham so duong dan: example/default trong spec, khong co thi id quan sat hoac '1'."""
+    if not isinstance(doc.get("paths"), dict) or not (doc.get("openapi") or doc.get("swagger")):
+        return []
+    srv = doc.get("servers")
+    if isinstance(srv, list) and srv and isinstance(srv[0], dict) and isinstance(srv[0].get("url"), str):
+        var = srv[0].get("variables") or {}
+        base = _TPL.sub(lambda mo: str((var.get(mo.group(1)) or {}).get("default", "")), srv[0]["url"])
+    else:
+        base = doc.get("basePath") if isinstance(doc.get("basePath"), str) else "/"
+    loc = _same_origin_path(state, k, base or "/", path)
+    if loc is None:
+        return []
+    k2, bp = loc
+    bp = urlsplit(bp).path.rstrip("/")
+    out = []
+    for sp, item in doc["paths"].items():
+        if not isinstance(sp, str) or not isinstance(item, dict) or not isinstance(item.get("get"), dict):
+            continue
+        params = list(item.get("parameters") or []) + list(item["get"].get("parameters") or [])
+        out.append((k2, _fill(state, k2, bp + (sp if sp.startswith("/") else "/" + sp), _TPL,
+                              lambda n: _param_value(doc, params, n))))
+    return out
+
+
+def rest_index_paths(state, k, path, doc):
+    """Chi muc REST dang {'namespaces': [...], 'routes': {mau: {'methods': [...]}}} -> [(okey, duong dan)] cho mau co
+    GET; nhom regex (?P<ten>...) -> MOT the hien (id quan sat cua goc, khong co thi '1'); con ky tu regex -> bo.
+    Goc REST = duong dan tai lieu; neu tai lieu dung tham so truy van co gia tri '/' (vd ?x=/) thi mau vao tham so do."""
+    routes = doc.get("routes")
+    if not isinstance(routes, dict) or not isinstance(doc.get("namespaces"), list):
+        return []
+    u = urlsplit(path)
+    qkey = next((kv.split("=", 1)[0] for kv in u.query.split("&") if kv.endswith(("=/", "=%2F"))), None)
+    root = "" if qkey else u.path.rstrip("/")
+    out = []
+    for rt, v in routes.items():
+        if not isinstance(rt, str) or not rt.startswith("/") or not isinstance(v, dict):
+            continue
+        if "GET" not in (v.get("methods") or []):
+            continue
+        inst = _fill(state, k, root + rt, _RX_GROUP, lambda n: None)
+        if _RX_LEFT.search(inst):
+            continue
+        out.append((k, f"{u.path}?{qkey}={inst}" if qkey else (inst if inst != root else root + "/")))
+    return out
+
+
+def expand_doc(state, k, path, resp):
+    """Phan hoi 'exists' -> (1) lien ket tai lieu API (Link/<link>) vao hang tai lieu; (2) neu la spec OpenAPI/Swagger
+    hoac chi muc REST: moi duong dan GET vao hang extracted_verify; than bi cat (> BODY_CAP) -> tai lai DOC_CAP."""
+    for url in api_doc_links(resp):
+        loc = _same_origin_path(state, k, url, path)
+        if loc:
+            add_extracted(state, loc[0], loc[1], doc=True)
+    doc = parse_doc(path, resp)
+    if doc is None:
+        txt = (resp.get("body_head") or "").lstrip()[:1]
+        if resp.get("truncated") and (txt in ("{", "[") or urlsplit(path).path.lower().endswith(DOC_EXT)):
+            add_extracted(state, k, path, doc=True)
+        return
+    for k2, pth in openapi_paths(state, k, path, doc) + rest_index_paths(state, k, path, doc):
+        add_extracted(state, k2, pth)
+
+
 def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     """Phan hoi cua mot request toi origin k -> nhan (Q1) -> fact. Tra Label."""
     scheme, host, port = split_okey(k)
@@ -581,6 +792,7 @@ def record_http(state, action, k, path, resp, fp=None, allow_endpoint=True):
     if not allow_endpoint:
         return lab
     state.add_fact("endpoint", canon_url(url), action, origin=k, path=path, status=resp.get("status"))
+    expand_doc(state, k, path, resp)                 # vong 2 (TASK 25b/c): tai lieu API -> duong dan GET
     for rule in exposures_of(path, resp):
         state.add_fact("exposure", f"{rule}:{canon_url(url)}", action, rule=rule, origin=k, path=path)
     if is_listing(resp):
@@ -922,14 +1134,24 @@ def _plan(state, action, target, p, env):
                 elif r["path"] == "/sitemap.xml":
                     for m in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", body):
                         _cand_url(state, k, m)
-                else:
-                    try:
-                        doc = json.loads(body)
-                    except ValueError:
-                        continue
-                    base = (doc.get("basePath") or "").rstrip("/")
-                    for sp in (doc.get("paths") or {}):
-                        state.cands.setdefault(k, set()).add(base + re.sub(r"\{[^}]+\}", "1", sp))
+                # spec OpenAPI/Swagger (json/yaml): record_http -> expand_doc (TASK 25c: chi GET, servers/basePath,
+                # tham so example/default) -> hang extracted_verify
+        return Plan("worker", spec, apply)
+
+    if action == "extracted_verify":
+        reqs = [dict(_origin_req(k, pth, ip, rid="doc:" + pth), head=DOC_CAP) for pth in p["docs"]] + \
+            [_origin_req(k, pth, ip, rid=pth) for pth in p["paths"]]
+        spec = {"kind": "http", "cap": cap, "requests": reqs}
+
+        def apply(res):
+            for pth in p["docs"]:
+                state.xdocs_done.setdefault(k, set()).add(pth)
+            for pth in p["paths"]:                  # da thu (ke ca khi het ngan sach giua chung) -> khong lap
+                state.xcands.get(k, set()).discard(pth)
+            for r in res or []:
+                record_http(state, action, k, r["path"], r["resp"])
+                state.cands.get(k, set()).discard(r["path"])
+                note_json_id(state, k, r["path"], r["resp"])
         return Plan("worker", spec, apply)
 
     if action in CRAWL:
@@ -962,10 +1184,9 @@ def _plan(state, action, target, p, env):
                 state.js.get(k, set()).discard(f["path"])
                 seen.add(f["path"])
                 for pth in list(f["paths"]) + [param_instance(state, k, b, suf) for b, suf in f.get("params") or []]:
-                    if (k, pth) not in state.seen:
-                        state.cands.setdefault(k, set()).add(pth)
-                for j in f.get("js") or []:          # vong 2: chunk import tuong doi, tong <= JS_CHUNK_MAX / origin
-                    if j not in seen and len(seen) + len(state.js.get(k, ())) < JS_MAX + JS_CHUNK_MAX:
+                    add_extracted(state, k, pth)     # TASK 25a: ngan sach rieng (extracted_verify), khong vao crawl
+                for j in f.get("js") or []:          # vong 2: chunk import tuong doi (TASK 25a: khong tran so file)
+                    if j not in seen:
                         state.js.setdefault(k, set()).add(j)
                         state.js_pending.add(k)
         return Plan("worker", spec, apply)

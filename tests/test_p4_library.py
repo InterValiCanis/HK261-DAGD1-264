@@ -97,12 +97,14 @@ def _rich_state():
     st.js[k] = {f"/js/{i}.js" for i in range(40)}
     st.tech[k] = {"wordpress", "php"}
     st.listings[k] = {"/uploads/": [f"/uploads/{i}.txt" for i in range(5)]}      # vong 1: dirlist_expand
+    st.xcands[k] = {f"/x/{i}" for i in range(7)}                                  # vong 2: extracted_verify
+    st.xdocs[k] = {"/spec.json"}
     return st
 
 
 @need_wl
 def test_all_24_actions_have_targets_and_plans_within_cmax():
-    assert len(L.SPEC) == 27 and sorted(L.NUM.values()) == list(range(1, 28)) and set(L.ORDER) == set(L.NUM)
+    assert len(L.SPEC) == 28 and sorted(L.NUM.values()) == list(range(1, 29)) and set(L.ORDER) == set(L.NUM)
     st = _rich_state()
     env = {"passive": {"ct": {"fqdn": "ct.passive.lab", "ip": "10.10.200.10", "path": "/c"},
                        "pdns": {"fqdn": "pdns.passive.lab", "ip": "10.10.200.10", "path": "/p"}}}
@@ -135,7 +137,7 @@ def test_preconditions_do_not_read_gt():
 
 def test_dag_export():
     d = L.dag()
-    assert len(d["nodes"]) == 27 and all(n["precondition"] for n in d["nodes"])
+    assert len(d["nodes"]) == 28 and all(n["precondition"] for n in d["nodes"])
     assert {"from": "http_probe", "to": "crawl_shallow", "via": "live_origin"} in d["edges"]
     assert L.dag_dot(d).startswith("digraph")
 

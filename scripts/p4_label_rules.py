@@ -30,7 +30,7 @@ from v2.gt.routes import normalize_route, pattern_regex  # noqa: E402
 
 EXP = os.path.join(ROOT, "exports", "p4")
 TECH_ACTIONS = ("tech_fingerprint", "nuclei_tech")
-HTTP_ACTIONS = ("http_probe", "tech_fingerprint", "robots_sitemap", "crawl_shallow", "openapi_probe", "crawl_deep",
+HTTP_ACTIONS = ("http_probe", "tech_fingerprint", "robots_sitemap", "crawl_shallow", "openapi_probe", "extracted_verify", "crawl_deep",
                 "cd_generic", "cd_api", "cd_admin", "cd_backup_config", "cd_tech_specific", "nuclei_tech",
                 "nuclei_exposure_info")
 UNDECIDED = "khong_quyet_duoc"

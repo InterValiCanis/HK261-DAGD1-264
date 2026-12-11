@@ -13,6 +13,8 @@ reconf.classify.is_listing / listing_entries (bo phan loai dung chung oracle + b
   wordpress (t02-s1): seed wp-cli exit 0 -> /wp-json/ tra JSON co "routes" (than <= tran chung hoac co truncated);
                       moi bai/trang seed co post_date = gen.WP_SEED_POST_DATE (route theo ngay bat bien dong ho).
   oracle    (t01-s1): p4_run.one (GT-only, ceiling) dau-cuoi: GT lap duoc, co access.log.{date}, go sach.
+  wordpress + (TASK 25b): '/' -> Link/<link> tai lieu API -> chi muc REST (DOC_CAP) -> duong dan GET (>= 50).
+  grafana_spec (t04-s1, TASK 25c): /public/openapi3.json (DOC_CAP) -> L.openapi_paths (>= 100 GET).
 Quy tac: moi loi lo ra tren lab phai co mot kiem thanh phan (hoac test offline) tai hien TRUOC khi chay lai lab.
 """
 import io, json, os, sys, tarfile, time
@@ -257,6 +259,7 @@ def check_wordpress():
                           "parsed_whole": parsed, "routes": len((doc or {}).get("routes") or {}),
                           "json_links": len(links), "sample": links[:5]}
         res["deploy"] = deploy_facts(env, h, "wordpress")
+        res["rest_index"] = api_doc_chain(env, ip, port, vh, "/")        # TASK 25b
         # ngay seed CO DINH (D): moi bai/trang mang gen.WP_SEED_POST_DATE -> route theo ngay khong phu thuoc dong ho
         svc = next(k for k, v in __import__("yaml").safe_load(open(env.cf, encoding="utf-8"))["services"].items()
                    if v.get("container_name", k) == seed or k == seed)
@@ -274,7 +277,52 @@ def check_wordpress():
     sdt = res["seed_dates"]
     res["ok"] = (res["seed"] == ["exited", "0"] and w["status"] == 200 and w["parsed_whole"] and w["routes"] > 0
                  and w["json_links"] > 0 and not w["truncated"] and res["deploy"]["image_ok"]
-                 and sdt["n"] > 0 and sdt["dates"] == [gen.WP_SEED_POST_DATE] == sdt["dates_gmt"])
+                 and sdt["n"] > 0 and sdt["dates"] == [gen.WP_SEED_POST_DATE] == sdt["dates_gmt"]
+                 and res["rest_index"]["ok"])
+    res["seconds"] = b.used()
+    return res
+
+
+def api_doc_chain(env, ip, port, vh, page, doc_path=None, min_get=50):
+    """TASK 25b/c tren container that, CHINH ham thu vien: GET page -> lien ket tai lieu API (L.api_doc_links) hoac
+    doc_path -> tai DOC_CAP -> L.parse_doc -> L.rest_index_paths + L.openapi_paths -> GET 3 duong dan dau (trang thai)."""
+    from reconf.lib import library as L
+    k = L.okey("http", vh, port)
+    st = L.State(vh.split(".", 1)[-1], None, [])
+    links = []
+    if doc_path is None:
+        r0 = PV.http_fetch(ip, port, page, "http", env.prober, host_header=vh)
+        links = L.api_doc_links(r0)
+        loc = L._same_origin_path(st, k, links[0], page) if links else None
+        doc_path = loc[1] if loc else None
+    out = {"links": links, "doc": doc_path}
+    if not doc_path:
+        return dict(out, ok=False)
+    r = PV.http_fetch(ip, port, doc_path, "http", env.prober, host_header=vh, doc=True)
+    doc = L.parse_doc(doc_path, r)
+    got = [] if doc is None else [p for _, p in L.rest_index_paths(st, k, doc_path, doc) +
+                                  L.openapi_paths(st, k, doc_path, doc)]
+    samp = {p: PV.http_fetch(ip, port, p, "http", env.prober, host_header=vh).get("status") for p in got[:3]}
+    out.update(status=r.get("status"), length=r.get("length"), truncated=r.get("truncated"), parsed=doc is not None,
+               get_paths=len(got), param_instances=sum(1 for p in got if "/1/" in p + "/" or p.endswith("/1")),
+               sample=samp)
+    out["ok"] = bool(r.get("status") == 200 and doc is not None and not r.get("truncated") and len(got) >= min_get)
+    return out
+
+
+def check_grafana_spec():
+    """TASK 25c (t04-s1): Grafana phuc vu public/openapi3.json (tai lieu JS tham chieu) -> duong dan GET theo servers."""
+    b, res = Budget(), {"variant": "t04-s1"}
+    env = Env("t04", 1, None)
+    h = env.host("grafana")
+    env.services = [h["container"]]
+    with env:
+        ip, port = h["ip"], h["ports"]["http"]
+        res["health"] = wait_up(env, ip, port, b)
+        vh = (h.get("vhosts") or [{}])[0].get("fqdn") or h.get("fqdn") or ip
+        res["spec"] = api_doc_chain(env, ip, port, vh, None, doc_path="/public/openapi3.json", min_get=100)
+        res["deploy"] = deploy_facts(env, h, "grafana")
+    res["ok"] = bool(res["spec"]["ok"] and res["deploy"]["image_ok"] and not res["deploy"]["restarts"])
     res["seconds"] = b.used()
     return res
 
@@ -311,7 +359,8 @@ def check_oracle():
     return res
 
 
-CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle}
+CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
+          "grafana_spec": check_grafana_spec}
 
 
 def render(out):

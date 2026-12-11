@@ -108,7 +108,8 @@
    }
   },
   "ok": true,
-  "seconds": 17.0
+  "seconds": 17.0,
+  "stale": true
  },
  "ghost": {
   "variant": "t02-s1",
@@ -138,68 +139,8 @@
   "ghost_after_db_healthy_s": 0.21,
   "order_ok": true,
   "ok": true,
-  "seconds": 60.9
- },
- "wordpress": {
-  "variant": "t02-s1",
-  "health": 500,
-  "seed": [
-   "exited",
-   "0"
-  ],
-  "wp_json": {
-   "status": 200,
-   "length": 190825,
-   "truncated": false,
-   "parsed_whole": true,
-   "routes": 127,
-   "json_links": 185,
-   "sample": [
-    "https://journal.example.lab",
-    "/",
-    "/batch/v1",
-    "/oembed/1.0",
-    "/oembed/1.0/embed"
-   ]
-  },
-  "deploy": {
-   "image": "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905",
-   "image_ok": true,
-   "mem_limit_bytes": 0,
-   "mem_limit_catalog": null,
-   "mem_ok": true,
-   "restarts": 0
-  },
-  "seed_dates": {
-   "n": 17,
-   "dates": [
-    "2025-01-15 10:00:00"
-   ],
-   "dates_gmt": [
-    "2025-01-15 10:00:00"
-   ],
-   "urls": [
-    "https://journal.example.lab/?page_id=3",
-    "https://journal.example.lab/hello-world/",
-    "https://journal.example.lab/post-1/",
-    "https://journal.example.lab/post-10/",
-    "https://journal.example.lab/post-11/",
-    "https://journal.example.lab/post-12/",
-    "https://journal.example.lab/post-13/",
-    "https://journal.example.lab/post-14/",
-    "https://journal.example.lab/post-2/",
-    "https://journal.example.lab/post-3/",
-    "https://journal.example.lab/post-4/",
-    "https://journal.example.lab/post-5/",
-    "https://journal.example.lab/post-6/",
-    "https://journal.example.lab/post-7/",
-    "https://journal.example.lab/post-8/",
-    "https://journal.example.lab/post-9/",
-    "https://journal.example.lab/sample-page/"
-   ]
-  },
-  "ok": true,
-  "seconds": 27.2
+  "seconds": 60.9,
+  "stale": true
  },
  "oracle": {
   "variant": "t01-s1",
@@ -257,6 +198,119 @@
    }
   ],
   "seconds": 116.9,
-  "ok": true
+  "ok": true,
+  "stale": true
+ },
+ "wordpress": {
+  "variant": "t02-s1",
+  "health": 500,
+  "seed": [
+   "exited",
+   "0"
+  ],
+  "wp_json": {
+   "status": 200,
+   "length": 190825,
+   "truncated": false,
+   "parsed_whole": true,
+   "routes": 127,
+   "json_links": 185,
+   "sample": [
+    "https://journal.example.lab",
+    "/",
+    "/batch/v1",
+    "/oembed/1.0",
+    "/oembed/1.0/embed"
+   ]
+  },
+  "deploy": {
+   "image": "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905",
+   "image_ok": true,
+   "mem_limit_bytes": 0,
+   "mem_limit_catalog": null,
+   "mem_ok": true,
+   "restarts": 0
+  },
+  "rest_index": {
+   "links": [
+    "https://journal.example.lab/wp-json/",
+    "https://journal.example.lab/wp-json/"
+   ],
+   "doc": "/wp-json/",
+   "status": 200,
+   "length": 190825,
+   "truncated": false,
+   "parsed": true,
+   "get_paths": 112,
+   "param_instances": 57,
+   "sample": {
+    "/wp-json/": 200,
+    "/wp-json/oembed/1.0": 200,
+    "/wp-json/oembed/1.0/embed": 400
+   },
+   "ok": true
+  },
+  "seed_dates": {
+   "n": 17,
+   "dates": [
+    "2025-01-15 10:00:00"
+   ],
+   "dates_gmt": [
+    "2025-01-15 10:00:00"
+   ],
+   "urls": [
+    "https://journal.example.lab/?page_id=3",
+    "https://journal.example.lab/hello-world/",
+    "https://journal.example.lab/post-1/",
+    "https://journal.example.lab/post-10/",
+    "https://journal.example.lab/post-11/",
+    "https://journal.example.lab/post-12/",
+    "https://journal.example.lab/post-13/",
+    "https://journal.example.lab/post-14/",
+    "https://journal.example.lab/post-2/",
+    "https://journal.example.lab/post-3/",
+    "https://journal.example.lab/post-4/",
+    "https://journal.example.lab/post-5/",
+    "https://journal.example.lab/post-6/",
+    "https://journal.example.lab/post-7/",
+    "https://journal.example.lab/post-8/",
+    "https://journal.example.lab/post-9/",
+    "https://journal.example.lab/sample-page/"
+   ]
+  },
+  "ok": true,
+  "seconds": 27.2,
+  "slow_warning": false
+ },
+ "grafana_spec": {
+  "variant": "t04-s1",
+  "health": 302,
+  "spec": {
+   "links": [],
+   "doc": "/public/openapi3.json",
+   "status": 200,
+   "length": 797491,
+   "truncated": false,
+   "parsed": true,
+   "get_paths": 146,
+   "param_instances": 70,
+   "sample": {
+    "/api/access-control/roles": 401,
+    "/api/access-control/roles/1": 401,
+    "/api/access-control/roles/1/assignments": 401
+   },
+   "ok": true
+  },
+  "deploy": {
+   "image": "grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2",
+   "image_ok": true,
+   "mem_limit_bytes": 0,
+   "mem_limit_catalog": null,
+   "mem_ok": true,
+   "restarts": 0
+  },
+  "ok": true,
+  "seconds": 16.2,
+  "slow_warning": false
  }
 }

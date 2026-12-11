@@ -17,11 +17,11 @@ def test_spec_order_dag_and_config():
     o = L.ORDER
     assert o.index("crawl_deep") < o.index("crawl_deep_large") < o.index("cd_generic")
     assert o.index("cd_tech_specific") < o.index("dirlist_expand") < o.index("nuclei_tech")
-    assert [a for a in o if a not in ("crawl_deep_large", "dirlist_expand", "ip_sweep")] == L.ROUND0_ORDER
-    assert L.CRAWL["crawl_deep_large"] == (5, 500) and L.JS_MAX == 100
+    assert [a for a in o if a not in ("crawl_deep_large", "dirlist_expand", "ip_sweep", "extracted_verify")] == L.ROUND0_ORDER
+    assert L.CRAWL["crawl_deep_large"] == (5, 500) and L.JS_MAX is None and L.JS_CAP_RULE == "all_referenced"
     assert L.DIRLIST == {"max_dirs": 10, "max_entries": 200, "max_depth": 2, "max_subdirs": 10}
     cfg = L.library_config()
-    assert cfg["js_max"] == 100 and cfg["dirlist"] == L.DIRLIST and "crawl_deep_large" in cfg["order"]
+    assert cfg["js_max"] is None and cfg["js_v2"]["js_cap_rule"] == "all_referenced" and cfg["dirlist"] == L.DIRLIST and "crawl_deep_large" in cfg["order"]
     d = {n["id"]: n for n in L.dag()["nodes"]}
     assert {"crawl_deep_large", "dirlist_expand"} <= set(d)
     edges = L.dag()

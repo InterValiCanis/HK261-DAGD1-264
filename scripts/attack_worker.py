@@ -263,7 +263,7 @@ def do_http(spec, meter):
     try:
         for r in spec["requests"]:
             out.append({"rid": r.get("rid"), "path": r["path"], "host": r.get("host"),
-                        "resp": _get(meter, r, spec.get("head", BODY_CAP))})
+                        "resp": _get(meter, r, r.get("head") or spec.get("head", BODY_CAP))})   # head theo request (TASK 25)
     except Cap:
         pass
     return out
