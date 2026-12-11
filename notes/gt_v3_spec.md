@@ -77,3 +77,9 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
   - G5 (§2.3): status upstream (`$upstream_status`, `$upstream_addr`) trong log nginx CHỈ bật ở chế độ build gt3 (dựng
     GT). Build gt3 chỉ khác build thường ở log + bộ đọc; hash manifest build thường không đổi (có test).
 
+- 11/12/2026 (SV duyệt trong chat ~20:40, "Duyệt cả 4"; CHƯA xem recall v3 — 21c mới chạy dựng GT, chưa chấm).
+  Lý do: thử driver 21c cho thấy (i) MinIO mở thẳng không có log phía máy chủ → 100% "không xác định" (> 10%);
+  (ii) spec OpenAPI trong image Grafana không có route giao diện (vd /login).
+  - (§2.3, MinIO) Ở chế độ build gt3 bật log audit/trace của CHÍNH MinIO (mỗi lệnh API + status) làm log phía máy chủ;
+    build thường không đổi (test). Không bật được → mục MinIO = trung tính, ghi lý do.
+  - (§2.1 S, Grafana) Thêm route giao diện từ mã nguồn Grafana đúng tag ghim (nơi đăng ký route), ghi hash nguồn như G4.
