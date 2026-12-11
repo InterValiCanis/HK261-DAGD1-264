@@ -507,7 +507,9 @@ def render_caddy(m, out):
     blocks = []
     for host, vh, url in proxy_routes(m):
         site = _site_url(vh["scheme"], vh["fqdn"], vh["listen"])
-        b = [f"{site} {{", "    log {", "        output file /logs/access.log", "        format json", "    }"]
+        # mode 0644: Caddy mac dinh tao log 0600 (root) -> harness tren VM Linux khong doc duoc (bind ./logs/proxy)
+        b = [f"{site} {{", "    log {", "        output file /logs/access.log {", "            mode 0644", "        }",
+             "        format json", "    }"]
         if host["tls"]:
             b.append(f"    tls /certs/{vh['fqdn']}.crt /certs/{vh['fqdn']}.key")
         if rl:

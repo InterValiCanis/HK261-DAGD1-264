@@ -452,9 +452,38 @@ def check_short_listing():
     return res
 
 
+def check_caddy_log_readable():
+    """t03-s1 (Caddy + rate_limit): Caddyfile `mode 0644` -> access.log tren bind mount DOC DUOC boi user harness
+    (VM Linux: mac dinh 0600 root -> PermissionError o p4_run.log_marks); Caddy nhan cau hinh, khong restart."""
+    b, res = Budget(), {"variant": "t03-s1"}
+    env = Env("t03", 1, None)
+    px = env.m["proxy"]
+    env.services = [px["container"]]
+    path = os.path.join(env.out, "logs", "proxy", "access.log")
+    with env:
+        while b.left() > 0 and PV.http_status(px["ip"], 80, "/", "http", prober=env.prober) is None:
+            time.sleep(1)
+        PV.http_fetch(px["ip"], 80, "/zz-component-check", "http", env.prober)
+        time.sleep(2)
+        res["exists"] = os.path.exists(path)
+        res["mode"] = oct(os.stat(path).st_mode & 0o777) if res["exists"] else None
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                res["lines"] = len(fh.readlines())
+            res["readable"] = True
+        except PermissionError as e:
+            res["readable"], res["error_read"] = False, str(e)
+        res["restarts"] = env.inspect(px["container"])["RestartCount"]
+        res["caddyfile_mode"] = "mode 0644" in open(os.path.join(env.out, "proxy", "Caddyfile"), encoding="utf-8").read()
+    res["ok"] = bool(res["readable"] and res.get("lines", 0) >= 1 and res["restarts"] == 0 and res["caddyfile_mode"])
+    res["seconds"] = b.used()
+    return res
+
+
 CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
           "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert,
-          "gateway_scope": check_gateway_scope, "short_listing": check_short_listing}
+          "gateway_scope": check_gateway_scope, "short_listing": check_short_listing,
+          "caddy_log_readable": check_caddy_log_readable}
 
 
 def render(out):

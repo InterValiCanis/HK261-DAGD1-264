@@ -186,3 +186,7 @@ Không wordlist mới, không mẫu Nuclei mới, không hằng route ứng dụ
     dirlist) + `SHORT_COST` = 16. Kiểm thành phần `short_listing` (Juice + Traefik thật, 12 lần): thô {7 879, 9 546},
     sau sửa luôn 9 546 / 4 mục / 3 đơn vị. Test `tests/test_round2_facts.py`. Xác suất cả 3 lần đều ngắn (ước theo 2/12)
     ≈ 0,5 % mỗi trang — còn lại vẫn thuộc nguồn bất định đã khai số 2.
+24. (Sửa sau lỗi vòng 2 Azure t03-s1 @3f56005, 12/12) Range: Caddyfile ghi access log với `mode 0644`. Caddy mặc định
+    tạo `/logs/access.log` 0600 chủ root trên bind mount → trên VM Linux harness (`p4_run` → `pilot_v2.log_marks`, đo
+    chi phí của runner, nén cuối run) PermissionError; máy nhà (Docker Desktop) không bị. KHÔNG đổi thư viện (hash
+    a6c9576f giữ nguyên), không đổi manifest (niêm phong held-out giữ). Kiểm thành phần `caddy_log_readable` trên VM Linux.

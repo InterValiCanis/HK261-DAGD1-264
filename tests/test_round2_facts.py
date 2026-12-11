@@ -95,3 +95,13 @@ def test_short_retry_budget_in_c_max_and_spec():
     pl = L.plan(st, "crawl_shallow", k, p, {})
     assert pl.spec["short_max"] == L.SHORT_MAX and pl.spec["cap"] == L.c_max(p) - L.step_cost("crawl_shallow")
     assert L.short_cost("ip_sweep") == 0 and L.short_cost("crawl_shallow") == L.SHORT_MAX * L.SHORT_RETRIES
+
+
+def test_caddy_access_log_written_readable(tmp_path):
+    """VM Linux: Caddy mac dinh tao access.log 0600 root -> harness PermissionError (Azure t03-s1 vong 2) -> mode 0644."""
+    sys.path.insert(0, os.path.join(ROOT, "range", "gen"))
+    from v2 import generate as G
+    out, m, _ = G.build("t03", 1, out=str(tmp_path / "b"), certs=False, et_open=False, slot=7, mode="ceiling")
+    cf = open(os.path.join(out, "proxy", "Caddyfile"), encoding="utf-8").read()
+    blocks = [b for b in cf.split("\n\n") if "reverse_proxy" in b]
+    assert blocks and all("output file /logs/access.log {\n            mode 0644\n        }" in b for b in blocks)
