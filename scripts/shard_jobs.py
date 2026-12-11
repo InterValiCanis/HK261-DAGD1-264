@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "scripts"), os.path.join(ROOT, "range", "gen")]
 from reconf.lib import storage as ST  # noqa: E402
 
-HELD_OUT = {"t05", "t06"}
+HELD_OUT = {"t05", "t06", "n01"}
 PLANS = {
     "round1": {"may-nha": [("t01", 1), ("t01", 2), ("t03", 1), ("t03", 2)],
                "azure": [("t04", 1), ("t04", 2)],

@@ -30,7 +30,7 @@ from reconf.lib import score as SC, storage as ST  # noqa: E402
 from reconf.gateway.audit import AuditLog  # noqa: E402
 
 B_MAX = max(B_GRID)
-HELD_OUT = {"t05", "t06"}
+HELD_OUT = {"t05", "t06", "n01"}
 EXP7 = os.path.join(ROOT, "exports", "p7", "runs")
 TABLES = os.path.join(ROOT, "exports", "p7", "policy_tables.json")
 

@@ -24,7 +24,7 @@ from v2 import generate as gen  # noqa: E402
 from reconf.lib import storage as ST  # noqa: E402
 
 OUT = os.path.join(ROOT, "exports", "ev", "ev7_heldout")
-HELDOUT = ("t05", "t06")
+HELDOUT = ("t05", "t06", "n01")          # n01: doi chung am (TASK 16b) - kiem cau truc rieng thay EV7
 
 
 def _sha(p):
@@ -32,8 +32,29 @@ def _sha(p):
         return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def negative_struct(m):
+    """Doi chung am n01: dung 1 ten -> 1 IP, 1 host nginx, cong 80, khong TLS/CT/wildcard, pDNS == ban ghi that."""
+    recs = m["dns"]["records"]
+    checks = {"one_name": len(recs) == 1 and recs[0]["name"] == "void." + m["domain"],
+              "one_ip": len({r["ip"] for r in recs}) == 1 and recs[0]["ip"] == m["proxy"]["ip"],
+              "one_host_nginx": [h["app"] for h in m["hosts"]] == ["nginx"],
+              "port_80_only": m["proxy"]["listen"] == [80] and not m["proxy"]["tls"],
+              "no_tls_no_ct": not m["tls"]["certs"] and all(x["kind"] != "ct" for x in m["passive_sources"]),
+              "no_wildcard": not m["dns"]["wildcard"],
+              "pdns_only_real": [(r["name"], r["ip"]) for r in m["pdns"]["records"]] == [(r["name"], r["ip"]) for r in recs]
+              and all(r["status"] == "current" for r in m["pdns"]["records"])}
+    return all(checks.values()), checks
+
+
 def seal(tid, seed):
     m = gen.resolve(tid, seed)
+    if m.get("negative"):
+        ok, checks = negative_struct(m)
+        return {"variant": f"{tid}-s{seed}", "manifest_sha256": gen.manifest_hash(m),
+                "template_sha256": _sha(os.path.join(gen.TEMPLATES, tid + ".yaml")),
+                "catalog_heldout_sha256": _sha(os.path.join(gen.RANGE, "catalog_heldout.yaml")),
+                "ev7": ok, "negative_checks": checks, "apps": ["nginx"], "gt_sha256": None,
+                "gt_status": "GT ky vong (dac ta): domain_dns 1, ip 1, service 1; technology/endpoint/exposure rong"}
     return {"variant": f"{tid}-s{seed}", "manifest_sha256": gen.manifest_hash(m),
             "template_sha256": _sha(os.path.join(gen.TEMPLATES, tid + ".yaml")),
             "catalog_heldout_sha256": _sha(os.path.join(gen.RANGE, "catalog_heldout.yaml")),
