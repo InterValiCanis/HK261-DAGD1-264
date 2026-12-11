@@ -97,3 +97,7 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
     Express X-Powered-By, PHP expose_php, Caddy/Traefik/…); mỗi dòng có nguồn tài liệu chính thức + cấu hình thực của
     range; bảng commit TRƯỚC khi dùng.
   - E (§2.3, MinIO console): không có log máy chủ → mục = TRUNG TÍNH, ghi lý do (theo quyết định 21c mục 2).
+
+- 11/12/2026 ~22:20 (SV duyệt "Duyệt cả 4"; ĐÃ xem recall v3 ở 21d). Grafana có `anonymous_viewer = true` (vd t03-s2):
+  GIỮ quy tắc A — route UI quan sát được (log app, không bị middleware chặn với người ẩn danh) là GT chính; không có quy
+  tắc riêng. Không đổi luật/GT nào khác ở lượt này (231 mục A′ ngoài R/S/F chỉ phân loại: exports/gt_v3/a2_only_231.md).
