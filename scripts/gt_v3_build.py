@@ -7,7 +7,8 @@ Grafana trong image + v3_sources.json; F/manifest_a2: ung vien A' cho nginx tinh
 mau (G1-G3, v3_params.yaml) -> oracle GET tu vi tri attacker (header X-GT-RID, khong xac thuc, khong theo redirect) ->
 phan tang CHI bang log phia may chu (app log / log proxy co upstream status / audit CRS / log router Grafana) -> ghi
 gt_v3.json + audit.jsonl + dump tho. Domain/ip/service/technology: nhu A' (§1, theo cau tao).
-Exposure (§3): CHUA dung o ban nay (ghi ro trong gt_v3.json["exposure_status"]).
+Exposure (§3): luat khoa tren endpoint chinh v3 (route_tag manifest + status); luat chua suy duoc tu du lieu dac quyen ->
+gt_v3.json["exposure_status"]["chua_ap_dung_duoc"].
 """
 import argparse
 import hashlib
@@ -175,6 +176,62 @@ def a2_candidates(m, cat):
                 "pattern": c["route"], "path": c["path"], "neutral_reason": None,
                 "source": "F" if c.get("source") == "privileged_fs" else "manifest_a2", "ref": c["src"]})
     return out
+
+
+# ---------------------------------------------------------------- §3 exposure
+EXPO_NA = {   # luat khoa (exposure_rules.yaml) chua suy duoc tu du lieu dac quyen -> "chua ap dung duoc" (bao SV)
+    "metrics_unauth": "§3 khong liet ke luat nay; verify can than phan hoi ('# HELP'/'# TYPE')",
+    "version_disclosure#header": "can quy tac header mac dinh theo server/framework o phien ban ghim; chua co du lieu "
+                                 "dac quyen da ghim cho tung server (va proxy co giu header hay khong)",
+}
+
+
+def route_tags(m, cat):
+    """Tag route_tag cua manifest catalog (tai lieu/ma cua app, da khoa tu P3) theo (origin, route chuan hoa)."""
+    out = {}
+    for c in R.candidates(m, image_of={a: v.get("image") for a, v in cat["apps"].items()}):
+        if c.get("tags"):
+            out.setdefault((c["origin"], R.normalize_route(c["route"])), {"tags": set(), "src": c["src"]})
+            out[(c["origin"], R.normalize_route(c["route"]))]["tags"].update(c["tags"])
+    return out
+
+
+def exposures(endpoints, tags, logs_of, rules):
+    """§3: luat khoa tren endpoint GT CHINH v3. Khop route_tag cua manifest + status verify (status oracle, khong than).
+    dir_listing: them dieu kien log app cho thay request di qua serve-index (express); khac -> chua ap dung duoc.
+    -> (facts, trang thai)."""
+    facts, na = {}, {k: {"reason": v, "skipped": []} for k, v in EXPO_NA.items()}
+    na["dir_listing#non_express"] = {"reason": "listing ngoai express (autoindex/Options Indexes) chua co log dac "
+                                               "quyen trong ban driver nay", "skipped": []}
+    matched = set()
+    for (k, route), row in sorted(endpoints.items()):
+        t = tags.get((k, R.normalize_route(row["path"]))) or tags.get((k, route))
+        if not t:
+            continue
+        matched.add((k, R.normalize_route(row["path"])))
+        url = B.endpoint_url(k, route)
+        for tag in sorted(t["tags"]):
+            if tag == "metrics_unauth":
+                na["metrics_unauth"]["skipped"].append(url)
+                continue
+            if row.get("oracle_status") not in rules[tag].get("verify", {}).get("status", [200]):
+                continue
+            ev = {"status": row["oracle_status"], "tag_src": t["src"]}
+            if tag == "dir_listing":
+                recs = (logs_of(row["origin"]) or {}).get(row["rid"]) or []
+                if row["app"] not in EXPRESS:
+                    na["dir_listing#non_express"]["skipped"].append(url)
+                    continue
+                if not any("serveindex" in str(r.get("name") or "").lower() for r in recs):
+                    continue
+                ev["app_log"] = "serve-index trong chuoi layer"
+            val = f"{tag}:{url}"
+            facts[val] = {"type": "exposure", "value": val, "source": "gt_v3_exposure",
+                          "attributes": {"rule": tag, "rule_id": rules[tag]["id"], "endpoint": url, "evidence": ev}}
+    status = {"applied": sorted({f["attributes"]["rule"] for f in facts.values()}),
+              "chua_ap_dung_duoc": na,
+              "tagged_not_main_v3": sorted(B.endpoint_url(k, r) for (k, r) in tags if (k, r) not in matched)}
+    return [facts[k] for k in sorted(facts)], status
 
 
 # ---------------------------------------------------------------- log phia may chu
@@ -450,6 +507,10 @@ def build_once(tid, seed, run_dir):
             facts.append({"type": "endpoint", "value": B.endpoint_url(k, route), "source": "gt_v3_" + row["source"],
                           "attributes": {"origin": k, "route": route, "sample_path": R.mask_dates(row["path"]),
                                          "app": row["app"], "reason": row["reason"], "ref": row["ref"]}})
+        role_of = {R.origin_key(o): o["role"] for o in R.origins(m)}
+        exp, exp_status = exposures(endpoints, route_tags(m, cat), lambda k: logs.get(role_of.get(k)),
+                                    R.load_exposure_rules())
+        facts += exp
         per_app = {}
         for r in audit:
             a = per_app.setdefault(r["app"], {"main": 0, "auth_only": 0, "waf_protected": 0, "not_endpoint": 0,
@@ -465,7 +526,7 @@ def build_once(tid, seed, run_dir):
               "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5)",
               "params_sha256": _sha(open(os.path.join(GT_DIR, "v3_params.yaml"), "rb").read()),
               "sources_sha256": _sha(open(os.path.join(GT_DIR, "v3_sources.json"), "rb").read()),
-              "exposure_status": "chua dung (§3) trong ban driver nay",
+              "exposure_status": exp_status,
               "facts": facts, "neutral": sorted(neutral, key=lambda r: (r["origin"], str(r["pattern"]))),
               "counts": {t: sum(1 for f in facts if f["type"] == t) for t in B.FACT_TYPES},
               "tiers_per_app": per_app, "undetermined_over_10pct": warn}

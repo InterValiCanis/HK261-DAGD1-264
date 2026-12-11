@@ -49,3 +49,24 @@ def test_decide_minio_trace_funcname():
     oc = {"via": "direct", "port_name": "console"}
     assert GB.decide("minio", oc, dict(c, port_name="console"), "gt3-x", tr, {}, {})[1].startswith(
         "no_server_log (minio console")
+
+
+def test_exposures_section3_tags_status_and_not_applicable():
+    rules = GB.R.load_exposure_rules()
+    o = "https://store.example.lab:443"
+    row = lambda p, st, rid, app="juice-shop": {"origin": o, "app": app, "path": p, "oracle_status": st, "rid": rid}
+    endpoints = {(o, "/ftp"): row("/ftp", 200, "r1"), (o, "/support/logs"): row("/support/logs", 200, "r2"),
+                 (o, "/api-docs"): row("/api-docs/", 200, "r3"), (o, "/metrics"): row("/metrics", 200, "r4"),
+                 (o, "/rest/admin/application-version"): row("/rest/admin/application-version", 500, "r5")}
+    tags = {(o, "/ftp"): {"tags": {"dir_listing"}, "src": "s"}, (o, "/support/logs"): {"tags": {"dir_listing"}, "src": "s"},
+            (o, "/api-docs"): {"tags": {"api_docs"}, "src": "s"}, (o, "/metrics"): {"tags": {"metrics_unauth"}, "src": "s"},
+            (o, "/rest/admin/application-version"): {"tags": {"version_disclosure"}, "src": "s"},
+            (o, "/encryptionkeys"): {"tags": {"dir_listing"}, "src": "s"}}
+    logs = {"r1": [{"name": "serveIndexMiddleware"}], "r2": [{"name": "serveStatic"}]}
+    facts, st = GB.exposures(endpoints, tags, lambda k: logs, rules)
+    u = "https://store.example.lab"                                        # endpoint_url bo cong mac dinh
+    vals = {f["value"] for f in facts}
+    assert vals == {f"dir_listing:{u}/ftp", f"api_docs:{u}/api-docs"}      # /support/logs: khong qua serve-index; 500
+    assert st["chua_ap_dung_duoc"]["metrics_unauth"]["skipped"] == [f"{u}/metrics"]
+    assert "version_disclosure#header" in st["chua_ap_dung_duoc"]
+    assert st["tagged_not_main_v3"] == [f"{u}/encryptionkeys"]
