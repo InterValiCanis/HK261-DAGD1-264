@@ -2,450 +2,680 @@
  "apps": {
   "grafana": [
    {
+    "auth": [],
     "pattern": "/logout",
     "port": null,
     "ref": "pkg/api/api.go:81"
    },
    {
+    "auth": [],
     "pattern": "/login/{name}",
     "port": null,
     "ref": "pkg/api/api.go:83"
    },
    {
+    "auth": [],
     "pattern": "/login",
     "port": null,
     "ref": "pkg/api/api.go:85"
    },
    {
+    "auth": [],
     "pattern": "/invite/{code}",
     "port": null,
     "ref": "pkg/api/api.go:86"
    },
    {
+    "auth": [],
     "pattern": "/bootdata",
     "port": null,
     "ref": "pkg/api/api.go:89"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/",
     "port": null,
     "ref": "pkg/api/api.go:92"
    },
    {
+    "auth": [
+     "reqSignedInNoAnonymous"
+    ],
     "pattern": "/profile/",
     "port": null,
     "ref": "pkg/api/api.go:93"
    },
    {
+    "auth": [
+     "reqSignedInNoAnonymous"
+    ],
     "pattern": "/profile/password",
     "port": null,
     "ref": "pkg/api/api.go:94"
    },
    {
+    "auth": [],
     "pattern": "/.well-known/change-password",
     "port": null,
     "ref": "pkg/api/api.go:95"
    },
    {
+    "auth": [
+     "reqSignedInNoAnonymous"
+    ],
     "pattern": "/profile/switch-org/{id}",
     "port": null,
     "ref": "pkg/api/api.go:96"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/",
     "port": null,
     "ref": "pkg/api/api.go:97"
    },
    {
+    "auth": [
+     "authorizeInOrg"
+    ],
     "pattern": "/org/new",
     "port": null,
     "ref": "pkg/api/api.go:98"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/datasources/",
     "port": null,
     "ref": "pkg/api/api.go:99"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/datasources/new",
     "port": null,
     "ref": "pkg/api/api.go:100"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/datasources/correlations",
     "port": null,
     "ref": "pkg/api/api.go:102"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/users",
     "port": null,
     "ref": "pkg/api/api.go:103"
    },
    {
+    "auth": [
+     "reqOrgAdmin"
+    ],
     "pattern": "/org/users/new",
     "port": null,
     "ref": "pkg/api/api.go:104"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/users/invite",
     "port": null,
     "ref": "pkg/api/api.go:105"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/teams",
     "port": null,
     "ref": "pkg/api/api.go:106"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/teams/new",
     "port": null,
     "ref": "pkg/api/api.go:108"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/serviceaccounts",
     "port": null,
     "ref": "pkg/api/api.go:109"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/org/serviceaccounts/{serviceAccountId}",
     "port": null,
     "ref": "pkg/api/api.go:110"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/dashboard/import/",
     "port": null,
     "ref": "pkg/api/api.go:111"
    },
    {
+    "auth": [
+     "reqGrafanaAdmin"
+    ],
     "pattern": "/configuration",
     "port": null,
     "ref": "pkg/api/api.go:112"
    },
    {
+    "auth": [
+     "reqOrgAdmin"
+    ],
     "pattern": "/admin",
     "port": null,
     "ref": "pkg/api/api.go:113"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/settings",
     "port": null,
     "ref": "pkg/api/api.go:114"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/users",
     "port": null,
     "ref": "pkg/api/api.go:115"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/users/create",
     "port": null,
     "ref": "pkg/api/api.go:116"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/users/edit/{id}",
     "port": null,
     "ref": "pkg/api/api.go:117"
    },
    {
+    "auth": [
+     "authorizeInOrg"
+    ],
     "pattern": "/admin/orgs",
     "port": null,
     "ref": "pkg/api/api.go:118"
    },
    {
+    "auth": [
+     "authorizeInOrg"
+    ],
     "pattern": "/admin/orgs/edit/{id}",
     "port": null,
     "ref": "pkg/api/api.go:119"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/stats",
     "port": null,
     "ref": "pkg/api/api.go:120"
    },
    {
+    "auth": [
+     "reqOrgAdmin"
+    ],
     "pattern": "/admin/provisioning",
     "port": null,
     "ref": "pkg/api/api.go:121"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "conditional": true,
     "pattern": "/admin/migrate-to-cloud",
     "port": null,
     "ref": "pkg/api/api.go:125"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "conditional": true,
     "pattern": "/admin/secrets",
     "port": null,
     "ref": "pkg/api/api.go:131"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "conditional": true,
     "pattern": "/admin/secrets/secure-values",
     "port": null,
     "ref": "pkg/api/api.go:137"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "conditional": true,
     "pattern": "/admin/secrets/keepers",
     "port": null,
     "ref": "pkg/api/api.go:141"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/styleguide",
     "port": null,
     "ref": "pkg/api/api.go:151"
    },
    {
+    "auth": [
+     "reqGrafanaAdmin"
+    ],
     "pattern": "/live",
     "port": null,
     "ref": "pkg/api/api.go:153"
    },
    {
+    "auth": [
+     "reqGrafanaAdmin"
+    ],
     "pattern": "/live/pipeline",
     "port": null,
     "ref": "pkg/api/api.go:154"
    },
    {
+    "auth": [
+     "reqGrafanaAdmin"
+    ],
     "pattern": "/live/cloud",
     "port": null,
     "ref": "pkg/api/api.go:155"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/plugins",
     "port": null,
     "ref": "pkg/api/api.go:157"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/plugins/{id}/",
     "port": null,
     "ref": "pkg/api/api.go:158"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/plugins/{id}/edit",
     "port": null,
     "ref": "pkg/api/api.go:159"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/plugins/{id}/page/{page}",
     "port": null,
     "ref": "pkg/api/api.go:160"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/connections/datasources",
     "port": null,
     "ref": "pkg/api/api.go:162"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/connections/datasources/new",
     "port": null,
     "ref": "pkg/api/api.go:163"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/connections",
     "port": null,
     "ref": "pkg/api/api.go:165"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/connections/add-new-connection",
     "port": null,
     "ref": "pkg/api/api.go:166"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/connections/datasources/{id}",
     "port": null,
     "ref": "pkg/api/api.go:168"
    },
    {
+    "auth": [
+     "middleware.CanAdminPlugins"
+    ],
     "pattern": "/connections/datasources/{id}/page/{page}",
     "port": null,
     "ref": "pkg/api/api.go:169"
    },
    {
+    "auth": [
+     "authorize",
+     "reqSignedIn",
+     "reqRoleForAppRoute"
+    ],
     "pattern": "/a/{id}",
     "port": null,
     "ref": "pkg/api/api.go:174"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/d/{uid}/{slug}",
     "port": null,
     "ref": "pkg/api/api.go:176"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/d/{uid}",
     "port": null,
     "ref": "pkg/api/api.go:177"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/dashboard/new",
     "port": null,
     "ref": "pkg/api/api.go:179"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "conditional": true,
     "pattern": "/dashboard/template",
     "port": null,
     "ref": "pkg/api/api.go:181"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/d-solo/{uid}/{slug}",
     "port": null,
     "ref": "pkg/api/api.go:185"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/d-solo/{uid}",
     "port": null,
     "ref": "pkg/api/api.go:186"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/import/dashboard",
     "port": null,
     "ref": "pkg/api/api.go:188"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/dashboards/",
     "port": null,
     "ref": "pkg/api/api.go:189"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "conditional": true,
     "pattern": "/public-dashboards/list",
     "port": null,
     "ref": "pkg/api/api.go:194"
    },
    {
+    "auth": [],
     "conditional": true,
     "pattern": "/public-dashboards/{accessToken}",
     "port": null,
     "ref": "pkg/api/api.go:197"
    },
    {
+    "auth": [],
     "conditional": true,
     "pattern": "/bootdata/{accessToken}",
     "port": null,
     "ref": "pkg/api/api.go:205"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/explore",
     "port": null,
     "ref": "pkg/api/api.go:215"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/drilldown",
     "port": null,
     "ref": "pkg/api/api.go:216"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/playlists/",
     "port": null,
     "ref": "pkg/api/api.go:218"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/alerting/",
     "port": null,
     "ref": "pkg/api/api.go:220"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/library-panels/",
     "port": null,
     "ref": "pkg/api/api.go:222"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/monitoring/",
     "port": null,
     "ref": "pkg/api/api.go:223"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/observability/",
     "port": null,
     "ref": "pkg/api/api.go:225"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/alerts-and-incidents",
     "port": null,
     "ref": "pkg/api/api.go:227"
    },
    {
+    "auth": [],
     "pattern": "/verify",
     "port": null,
     "ref": "pkg/api/api.go:231"
    },
    {
+    "auth": [],
     "pattern": "/signup",
     "port": null,
     "ref": "pkg/api/api.go:232"
    },
    {
+    "auth": [],
     "pattern": "/api/user/signup/options",
     "port": null,
     "ref": "pkg/api/api.go:233"
    },
    {
+    "auth": [
+     "reqSignedInNoAnonymous"
+    ],
     "conditional": true,
     "pattern": "/user/email/update",
     "port": null,
     "ref": "pkg/api/api.go:239"
    },
    {
+    "auth": [],
     "pattern": "/api/user/invite/{code}",
     "port": null,
     "ref": "pkg/api/api.go:244"
    },
    {
+    "auth": [],
     "pattern": "/user/password/send-reset-email",
     "port": null,
     "ref": "pkg/api/api.go:248"
    },
    {
+    "auth": [],
     "pattern": "/user/password/reset",
     "port": null,
     "ref": "pkg/api/api.go:249"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/dashboard/snapshots/",
     "port": null,
     "ref": "pkg/api/api.go:256"
    },
    {
+    "auth": [],
     "pattern": "/api/login/ping",
     "port": null,
     "ref": "pkg/api/api.go:259"
    },
    {
+    "auth": [],
     "pattern": "/user/auth-tokens/rotate",
     "port": null,
     "ref": "pkg/api/api.go:268"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/authentication",
     "port": null,
     "ref": "pkg/api/api.go:276"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/authentication/ldap",
     "port": null,
     "ref": "pkg/api/api.go:277"
    },
    {
+    "auth": [
+     "authorize"
+    ],
     "pattern": "/admin/authentication/{provider}",
     "port": null,
     "ref": "pkg/api/api.go:280"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/avatar/{hash}",
     "port": null,
     "ref": "pkg/api/api.go:599"
    },
    {
+    "auth": [
+     "reqSignedIn"
+    ],
     "pattern": "/api/snapshot/shared-options/",
     "port": null,
     "ref": "pkg/api/api.go:602"
    },
    {
+    "auth": [],
     "pattern": "/api/snapshots/{key}",
     "port": null,
     "ref": "pkg/api/api.go:605"
    },
    {
+    "auth": [],
     "pattern": "/api/snapshots-delete/{deleteKey}",
     "port": null,
     "ref": "pkg/api/api.go:609"

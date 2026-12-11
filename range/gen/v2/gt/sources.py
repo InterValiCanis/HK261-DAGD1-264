@@ -110,15 +110,55 @@ def minio(root):
     return items
 
 
+GRAFANA_AUTH_MW = ("reqSignedIn", "reqSignedInNoAnonymous", "reqGrafanaAdmin", "reqOrgAdmin", "reqRoleForAppRoute",
+                   "authorize(", "authorizeInOrg(", "middleware.CanAdminPlugins(", "middleware.ProvisioningAuth(")
+# nhat ky dac ta A (11/12 ~21:08): middleware xac thuc khai bao o api.go:62-75 (middleware.ReqSignedIn, ...) va
+# ac.Middleware / ac.AuthorizeInOrgMiddleware; route co mot trong so nay -> nguoi chua dang nhap = auth_only
+
+
+def _go_call_args(text, start):
+    """text[start] = '(' -> danh sach doi so cap cao nhat (chuoi), vi tri ket thuc."""
+    depth, cur, args, i, q = 0, "", [], start, None
+    while i < len(text):
+        ch = text[i]
+        if q:
+            cur += ch
+            if ch == q and text[i - 1] != "\\":
+                q = None
+        elif ch in "\"`":
+            q = ch
+            cur += ch
+        elif ch in "([{":
+            depth += 1
+            if depth > 1:
+                cur += ch
+        elif ch in ")]}":
+            depth -= 1
+            if depth == 0:
+                args.append(cur.strip())
+                return [a for a in args if a], i
+            cur += ch
+        elif ch == "," and depth == 1:
+            args.append(cur.strip())
+            cur = ""
+        else:
+            cur += ch
+        i += 1
+    raise ValueError("unbalanced call")
+
+
 def grafana(root):
     """r.Get(...) tren RouteRegister goc (r := hs.RouteRegister, api.go:78; khong tien to nhom). Dong thut > 1 tab nam
-    trong khoi if (co feature flag) -> danh dau conditional; tier do log app quyet dinh (route khong dang ky -> 404)."""
+    trong khoi if (co feature flag) -> danh dau conditional; tier do log app quyet dinh (route khong dang ky -> 404).
+    auth: middleware xac thuc gan voi route (GRAFANA_AUTH_MW) -> danh sach (rong = khong co)."""
+    text = open(os.path.join(root, "grafana", "api.go"), encoding="utf-8").read()
     items = []
-    for i, line in enumerate(_lines(os.path.join(root, "grafana", "api.go")), 1):
-        mo = re.match(r'(\t+)r\.Get\("(/[^"]*)"', line)
-        if mo:
-            items.append({"pattern": mo.group(2), "port": None, "ref": f"pkg/api/api.go:{i}",
-                          **({"conditional": True} if len(mo.group(1)) > 1 else {})})
+    for mo in re.finditer(r'(?m)^(\t+)r\.Get\("(/[^"]*)"', text):
+        args, _ = _go_call_args(text, text.index("(", mo.start()))
+        mws = [" ".join(a.split()) for a in args[1:-1]]
+        auth = [a.split("(")[0] for a in mws if a.startswith(GRAFANA_AUTH_MW)]
+        items.append({"pattern": mo.group(2), "port": None, "ref": f"pkg/api/api.go:{text.count(chr(10), 0, mo.start()) + 1}",
+                      "auth": auth, **({"conditional": True} if len(mo.group(1)) > 1 else {})})
     return items
 
 

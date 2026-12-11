@@ -599,7 +599,11 @@ def main(argv=None):
                 return 2
         keys = [stable_key(json.load(open(os.path.join(a.out, f"{tid}-s{seed}", f"run{k}", "gt_v3.json"),
                                           encoding="utf-8"))) for k in range(1, a.runs + 1)]
-        summary.append({"variant": f"{tid}-s{seed}", "stable": len(set(keys)) == 1, "keys": keys})
+        import gt_v3_apply as AP                            # nhat ky A-E -> gt_v3_final.json (offline, cung ham)
+        fkeys = [AP.apply_run(os.path.join(a.out, f"{tid}-s{seed}", f"run{k}"), f"{tid}-s{seed}")["final_key"]
+                 for k in range(1, a.runs + 1)]
+        summary.append({"variant": f"{tid}-s{seed}", "stable": len(set(keys)) == 1 and len(set(fkeys)) == 1,
+                        "keys": keys, "final_keys": fkeys})
         print(json.dumps(summary[-1]), flush=True)
     with open(os.path.join(a.out, "summary.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(summary, fh, indent=1)
