@@ -312,3 +312,21 @@ def test_ram_gate_waits_then_passes_or_stops(tmp_path):
                       runner=lambda j, lp: 0, probe={"disk": lambda: 100, "ram": lambda: 2.0}, commit="c" * 40,
                       machine="may-nha", log=lambda *a: None, sleep=slept2.append)
     assert rc == 3 and sum(slept2) == RQ.GATE_WAIT_S == 600 and RQ.GATE_POLL_S == 30   # het 10 phut -> dung ma 3
+
+
+def test_export_keeps_failed_run_separately(tmp_path):
+    exp = tmp_path / "p4"
+    for v in ("t02-s1", "t02-s2"):
+        (exp / v).mkdir(parents=True)
+        (exp / v / "lib_result.json").write_text("{}")
+    (exp / "variants.json").write_text(json.dumps([{"template": "t02", "seed": 1, "status": "invalid_rate"},
+                                                   {"template": "t02", "seed": 2, "status": "ok"}]))
+    q = {"round": "round1", "machine": "oracle", "commit": C,
+         "jobs": [{"id": "t02-s1/lib", "variant": "t02-s1"}, {"id": "t02-s2/lib", "variant": "t02-s2"}]}
+    st = {"jobs": {"t02-s1/lib": {"status": "failed", "rc": 1}, "t02-s2/lib": {"status": "done"}}}
+    meta = ER.bundle(q, st, str(tmp_path / "out"), exp=str(exp), allow_partial=True, include_failed=True)
+    base = tmp_path / "out" / "results" / "oracle"
+    assert meta["variants"] == ["t02-s2"] and meta["invalid"] == {"t02-s1": {"job": "t02-s1/lib", "label": "invalid_rate",
+                                                                          "rc": 1}}
+    assert (base / "variants" / "t02-s2").is_dir() and not (base / "variants" / "t02-s1").exists()
+    assert json.load(open(base / "invalid" / "t02-s1" / "INVALID.json"))["label"] == "invalid_rate"

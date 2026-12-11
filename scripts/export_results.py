@@ -1,6 +1,7 @@
 """Dong goi ket qua cua MAY NAY thanh nhanh git rieng results/<machine_id>-<YYYYMMDD> (nhanh mo coi, chi chua ket qua).
 
     python scripts/export_results.py queues/round1/azure.yaml [--push] [--date 20261210] [--allow-partial]
+                                     [--include-failed]   # goi run hong vao results/<may>/invalid/<v> + INVALID.json
 
 Noi dung nhanh (thu muc results/<may>/):
   meta.json            may, vong, commit, library_config_sha256 (phai giong nhau giua cac run), bien the, trang thai
@@ -49,7 +50,7 @@ def variant_source(exp, v, started=None):
     return runs[-1]
 
 
-def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False):
+def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False, include_failed=False):
     """Chep ket qua vao dest/results/<may>/ ; -> meta. Thieu job done ma khong allow_partial -> ValueError."""
     m = q["machine"]
     pending = [j["id"] for j in q["jobs"] if state["jobs"].get(j["id"], {}).get("status") not in ("done", "withdrawn")]   # withdrawn: may khac nhan
@@ -72,6 +73,21 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
         ST.write_json_atomic(os.path.join(dst, "variant_row.json"), row[-1] if row else None)
         c, h = run_meta(src)
         runs[v] = {"commit": c, "library_config_sha256": h}
+    invalid = {}
+    if include_failed:                             # GIU goi run hong (vd invalid_rate) - thu muc RIENG, khong vao merge
+        for j in q["jobs"]:
+            if (state["jobs"].get(j["id"]) or {}).get("status") != "failed":
+                continue
+            v = j["variant"]
+            src = variant_source(exp, v, started.get(v))
+            if not os.path.isdir(src):
+                continue
+            dst = os.path.join(base, "invalid", v)
+            shutil.copytree(src, dst, dirs_exist_ok=True)
+            row = [r for r in rows if f"{r['template']}-s{r['seed']}" == v]
+            label = (row[-1] if row else {}).get("status") or "failed"
+            invalid[v] = {"job": j["id"], "label": label, "rc": (state["jobs"].get(j["id"]) or {}).get("rc")}
+            ST.write_json_atomic(os.path.join(dst, "INVALID.json"), invalid[v])
     if qdir and os.path.isdir(qdir):
         shutil.copytree(qdir, os.path.join(base, "queue"), dirs_exist_ok=True)
     if profile and os.path.exists(profile):
@@ -80,7 +96,7 @@ def bundle(q, state, dest, exp=EXP, profile=None, qdir=None, allow_partial=False
     CA.copy_machine_private(m, base)
     meta = {"machine": m, "round": q["round"], "commit": q["commit"], "variants": variants, "runs": runs,
             "jobs": {j["id"]: state["jobs"].get(j["id"], {}).get("status", "pending") for j in q["jobs"]},
-            "partial": bool(pending), "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "partial": bool(pending), "invalid": invalid, "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "library_config_sha256": sorted({r["library_config_sha256"] for r in runs.values()} - {None})}
     ST.write_json_atomic(os.path.join(base, "meta.json"), meta)
     return meta
@@ -137,7 +153,8 @@ def main(argv):
 
     def fill(wt):
         meta.update(bundle(q, state, wt, profile=os.path.join(ROOT, "exports", "machine_profile.json"),
-                           qdir=os.path.dirname(sp), allow_partial="--allow-partial" in argv))
+                           qdir=os.path.dirname(sp), allow_partial="--allow-partial" in argv,
+                           include_failed="--include-failed" in argv))
 
     sha = commit_branch(ROOT, br, fill, f"results({q['round']}): {q['machine']} {date} @ {q['commit'][:12]}",
                         push="--push" in argv)
