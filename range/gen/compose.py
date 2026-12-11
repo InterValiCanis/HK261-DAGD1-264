@@ -13,7 +13,7 @@ _DOCROOT   = {"nginx": "/usr/share/nginx/html", "apache": "/usr/local/apache2/ht
 _APACHE_NOINDEX = '<Directory "/usr/local/apache2/htdocs">\n    Options -Indexes\n</Directory>\n'
 _COREDNS   = "coredns/coredns@sha256:9caabbf6238b189a65d0d6e6ac138de60d6a1c419e5a341fbbb7c78382559c6e"
 _SURICATA  = "jasonish/suricata@sha256:b76d6bc42a572757d01b9289f1da250c6414ae69183505f694f75cd14025129f"
-_ZEEK      = "zeek/zeek@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0"
+_ZEEK      = "zeek/zeek@sha256:0e2627b9cdad9a3c6f130f67693f79da822cfff61d7c995b575d104454f0f070"  # 6.0.4 LTS (con policy/misc/scan.zeek; xem range/catalog/defense_changelog.md)
 # ET Open (Suricata 7.0.7) tai ngay 2026-12-06, ghim sha256; luat KHONG sua, chi noi file.
 ET_OPEN_TAR    = os.path.join(HERE, "..", "rules", "et-open", "emerging.rules.tar.gz")
 ET_OPEN_SHA256 = "314652ab080d3116c87dabbc68bf31f716b28add6377b8fb09e79cbfe62e442c"
@@ -191,7 +191,7 @@ def sensor_services(network, et_open=False, names=("range_ids", "range_zeek"), s
     route_hex = "".join("%02X" % b for b in reversed(ipaddress.ip_network(spec["network"]).network_address.packed))
     zeek_cmd = ("IFACE=$$(awk '$$2==\"%s\"{print $$1; exit}' /proc/net/route); "
                 "echo \"zeek iface=$$IFACE\"; "
-                "cd /logs && exec zeek -i \"$$IFACE\" -C -f \"net %s\"") % (route_hex, spec["network"])
+                "cd /logs && exec zeek -i \"$$IFACE\" -C -f \"net %s\" misc/scan") % (route_hex, spec["network"])
     services["zeek"] = {
         "image": _ZEEK, "container_name": names[1],
         "network_mode": "host",

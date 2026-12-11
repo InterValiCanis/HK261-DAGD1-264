@@ -37,4 +37,7 @@ Kiểm tự động: ngân sách không bao giờ vượt; tính tiền tố cho
 ## Hiện thực (11/12)
 - `src/reconf/lib/policies.py` (#7–#12 + thứ tự #1, #4), `runner.run_chooser` / `run_policy(order=...)`; test `tests/test_policies.py`.
 - `scripts/p7_policy_tables.py` → `exports/p7/policy_tables.json` (#3, #6, #8, #10, #12) từ log chạy hết thư viện; chạy lại trên log vòng 1.
-- CHƯA: runner chạy lab cho chính sách ở mức B (dựng topology, oracle, cảm biến đầy đủ, chấm, hạch toán) — cần Docker.
+- `scripts/p7_run.py` (12/12): runner lab cho 1 chính sách ở 1 mức B trên 1 biến thể (hạ tầng p4_run: topology, oracle,
+  cảm biến, Gateway, chấm Q3, hạch toán); tiền tố chạy B_MAX rồi cắt; hàng đợi `shard_jobs.py pilot --policies p7` (288 job);
+  ước lượng giờ máy `scripts/p7_estimate.py` → `exports/p7/pilot_estimate.md`. Test offline `tests/test_p7_run.py` (FakeLab).
+  Chạy lab chỉ sau khi vòng 2 đóng băng thư viện và bảng chính sách được dựng lại từ log vòng 2.

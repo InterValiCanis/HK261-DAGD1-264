@@ -12,14 +12,18 @@ import json, os, subprocess, sys
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [os.path.join(ROOT, "src")]
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "scripts"), os.path.join(ROOT, "range", "gen")]
 from reconf.lib import storage as ST  # noqa: E402
 
-HELD_OUT = {"t05", "t06"}
+HELD_OUT = {"t05", "t06", "n01"}
 PLANS = {
     "round1": {"may-nha": [("t01", 1), ("t01", 2), ("t03", 1), ("t03", 2)],
                "azure": [("t04", 1), ("t04", 2)],
                "oracle": [("t02", 1), ("t02", 2)]},
+    # pilot P7 (de xuat, can bang theo uoc luong gio may tu vong 1: scripts/p7_estimate.py): 3/3/2 bien the
+    "pilot": {"may-nha": [("t01", 1), ("t01", 2), ("t03", 1)],
+              "azure": [("t04", 1), ("t04", 2), ("t03", 2)],
+              "oracle": [("t02", 1), ("t02", 2)]},
 }
 # chinh sach -> tham so p4_run (moi job = 1 tien trinh `python scripts/p4_run.py <mode> t:s [...]`)
 # do tran vong 1 = CUNG che do vong 0 (--mode ceiling: tat Suricata, nhu exports/p4 vong 0)
@@ -43,9 +47,24 @@ def validate(plan):
     return plan
 
 
+def p7_jobs(t, s):
+    """Pilot: 4 chinh sach tien to x 1 (B_MAX, cat sau) + 8 chinh sach fill x |B_GRID| -> 36 job / bien the."""
+    from p7_policy_tables import B_GRID
+    from reconf.lib import policies as PO
+    v = variant(t, s)
+    out = [{"id": f"{v}/{p}", "variant": v, "policy": p, "argv": ["scripts/p7_run.py", p, f"{t}:{s}"]}
+           for p in PO.PREFIX_POLICIES]
+    out += [{"id": f"{v}/{p}_B{b}", "variant": v, "policy": p, "B": b,
+             "argv": ["scripts/p7_run.py", p, f"{t}:{s}", "--B", str(b)]} for p in PO.PER_B_POLICIES for b in B_GRID]
+    return out
+
+
 def jobs_for(t, s, policies):
     out = []
     for p in policies:
+        if p == "p7":
+            out += p7_jobs(t, s)
+            continue
         if p not in POLICIES:
             raise ValueError(f"chinh sach la: {p}")
         out.append({"id": f"{variant(t, s)}/{p}", "variant": variant(t, s), "policy": p,

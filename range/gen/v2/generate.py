@@ -154,6 +154,8 @@ def _resolve_once(tpl, seed, draw):
     if tpl.get("split") == "heldout":           # ten app held-out: file rieng (khong doi phep rut cua bien the dev)
         extra = load_yaml(os.path.join(HERE, "hostnames_heldout.yaml"))["names"]
         words = {**words, "names": {**words["names"], **extra}}
+    if tpl.get("split") == "negative":          # doi chung am: ten co dinh khai trong template (khong rut)
+        words = {**words, "names": {**words["names"], **tpl["fixed_names"]}}
     rng = random.Random(f"{tpl['id']}:{seed}" if draw == 0 else f"{tpl['id']}:{seed}:d{draw}")
     domain = tpl["domain"]
     tnet = ipaddress.ip_network(tpl["target_cidr"])
@@ -307,6 +309,8 @@ def _resolve_once(tpl, seed, draw):
         "sensors": {"suricata": "ET Open (sha256 ghim trong compose.py)", "zeek": "base scripts",
                     "crs": "PL1 chan / PL2 phat hien"},
     }
+    if tpl.get("split") == "negative":
+        manifest["negative"] = True
     if any(s["kind"] == "pdns" for s in sources):
         manifest["pdns"] = _pdns_dataset(manifest, tpl, seed, front_pool, words)
     return manifest
@@ -319,6 +323,9 @@ class _Redraw(Exception):
 def _pdns_dataset(m, tpl, seed, front_pool, words):
     """Tap passive DNS gia lap (nhu du lieu lich su cua dich vu pDNS): mot phan ban ghi that (ten da tung duoc
     phan giai cong khai) + vai ban ghi cu khong con ton tai. RNG rieng -> khong lam lech cac lua chon khac."""
+    if tpl.get("split") == "negative":          # doi chung am: pDNS CHI co ten that (khong ban ghi cu)
+        return {"records": [{"name": r["name"], "ip": r["ip"], "status": "current"}
+                            for r in sorted(m["dns"]["records"], key=lambda r: r["name"])]}
     rng = random.Random(f"{tpl['id']}:{seed}:pdns")
     seen = [r for r in m["dns"]["records"] if rng.random() < 0.7]
     used = {r["name"].split(".")[0] for r in m["dns"]["records"]}
@@ -365,7 +372,7 @@ def resolve(template_id, seed):
             m = _resolve_once(tpl, seed, draw)
         except _Redraw:
             continue
-        if ev7(m) and position_vector(m) not in prev:
+        if (ev7(m) or m.get("negative")) and position_vector(m) not in prev:   # doi chung am: 1 host, mien EV7
             _CACHE[key] = m
             return json.loads(json.dumps(m))
     raise ValueError(f"{template_id} s{seed}: khong tim duoc bien the hop le sau {MAX_DRAWS} lan rut")
@@ -462,6 +469,10 @@ def render_nginx_proxy(m, out):
     lines = [f"server_tokens {tokens};", NGINX_LOG, "",
              "server {", "    listen 80 default_server;", "    server_name _;",
              "    root /usr/share/nginx/html;", "}"]
+    if m.get("negative"):                       # doi chung am: Host la / theo IP -> CUNG noi dung voi ten duy nhat
+        (_, _, up), = list(proxy_routes(m))
+        lines = lines[:-2] + ["    location / {", f"        proxy_pass {up};", "        proxy_set_header Host $host;",
+                              "    }", "}"]
     loc = ["    location / {", "        proxy_pass {up};", "        proxy_set_header Host $host;",
            "        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;",
            "        proxy_set_header X-Forwarded-Proto $scheme;",
@@ -525,6 +536,9 @@ def render_dns(m, out):
     _w(os.path.join(out, "dns", "Corefile"), "\n".join(blocks) + "\n")
 
 
+NEG_404 = "<!doctype html><html><head><title>404</title></head><body></body></html>"
+
+
 def render_static(m, out, host):
     names = [v["fqdn"] for v in host["vhosts"]] or [host.get("fqdn")]
     title = names[0]
@@ -532,6 +546,9 @@ def render_static(m, out, host):
        f"<!doctype html><html><head><title>{title}</title></head><body><h1>{title}</h1></body></html>\n")
     conf = [f"server_tokens {host['options'].get('server_tokens', 'on')};", "server {", "    listen 80 default_server;",
             "    root /usr/share/nginx/html;", "}"]
+    if m.get("negative"):                       # doi chung am: CHI '/' (khong /index.html), moi duong dan khac 404 cung than
+        conf = conf[:-1] + ["    location = / { try_files /index.html =404; }",
+                            "    location / { default_type text/html; return 404 '" + NEG_404 + "'; }", "}"]
     _w(os.path.join(out, "www", f"{host['role']}.conf"), "\n".join(conf) + "\n")
 
 
