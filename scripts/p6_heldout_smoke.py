@@ -54,7 +54,7 @@ def seal(tid, seed):
                 "template_sha256": _sha(os.path.join(gen.TEMPLATES, tid + ".yaml")),
                 "catalog_heldout_sha256": _sha(os.path.join(gen.RANGE, "catalog_heldout.yaml")),
                 "ev7": ok, "negative_checks": checks, "apps": ["nginx"], "gt_sha256": None,
-                "gt_status": "GT ky vong (dac ta): domain_dns 1, ip 1, service 1; technology/endpoint/exposure rong"}
+                "gt_status": "GT ky vong (dac ta, 16c): domain_dns 1, ip 1, service 1, technology {nginx}; endpoint/exposure rong"}
     return {"variant": f"{tid}-s{seed}", "manifest_sha256": gen.manifest_hash(m),
             "template_sha256": _sha(os.path.join(gen.TEMPLATES, tid + ".yaml")),
             "catalog_heldout_sha256": _sha(os.path.join(gen.RANGE, "catalog_heldout.yaml")),
