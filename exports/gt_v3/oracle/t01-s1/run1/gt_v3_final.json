@@ -1,0 +1,3423 @@
+{
+ "counts": {
+  "domain_dns": 7,
+  "endpoint": 66,
+  "exposure": 3,
+  "ip": 4,
+  "service": 6,
+  "technology": 6
+ },
+ "exposure_status": {
+  "applied": [
+   "metrics_unauth",
+   "version_disclosure"
+  ],
+  "header_table_sha256": "b8470e2f04e99ef0fa3939a561ec69fad16d619c593d959a52253f57277cc4df",
+  "tag_khong_nguon_chua_ap_dung": [
+   "admin_login:http://metrics.example.lab:3000/login",
+   "dir_listing:https://store.example.lab/encryptionkeys",
+   "dir_listing:https://store.example.lab/ftp",
+   "dir_listing:https://store.example.lab/support/logs",
+   "version_disclosure:https://store.example.lab/rest/admin/application-version"
+  ],
+  "tagged_not_main_v3": [
+   "http://metrics.example.lab:3000/api/health",
+   "http://metrics.example.lab:3000/metrics",
+   "http://metrics.example.lab:3000/public/api-merged.json",
+   "http://metrics.example.lab:3000/public/openapi3.json",
+   "http://metrics.example.lab:3000/swagger",
+   "http://s3-console.example.lab:9001/",
+   "http://s3-console.example.lab:9001/login",
+   "https://store.example.lab/ftp/quarantine"
+  ]
+ },
+ "facts": [
+  {
+   "attributes": {
+    "a": "10.10.0.237",
+    "ns": "ns.example.lab",
+    "wildcard": false,
+    "wildcard_target": null,
+    "zone": true
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.237"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "home.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.208"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "metrics.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.68"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "objects.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.68"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "s3-console.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.237"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "store.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.53"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "ns.example.lab"
+  },
+  {
+   "attributes": {
+    "names": [
+     "metrics.example.lab"
+    ],
+    "roles": [
+     "grafana"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.208"
+  },
+  {
+   "attributes": {
+    "names": [
+     "example.lab",
+     "home.example.lab",
+     "store.example.lab"
+    ],
+    "roles": [
+     "proxy:traefik"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.237"
+  },
+  {
+   "attributes": {
+    "names": [],
+    "roles": [
+     "dns"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.53"
+  },
+  {
+   "attributes": {
+    "names": [
+     "objects.example.lab",
+     "s3-console.example.lab"
+    ],
+    "roles": [
+     "minio"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.68"
+  },
+  {
+   "attributes": {
+    "port_name": "http",
+    "product": "grafana",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.208:3000/http"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "tls": true,
+    "tls_sans": [
+     "store.example.lab"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.237:443/https"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.237:80/http"
+  },
+  {
+   "attributes": {
+    "product": "coredns",
+    "transport": [
+     "udp",
+     "tcp"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.53:53/dns"
+  },
+  {
+   "attributes": {
+    "port_name": "api",
+    "product": "minio",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.68:9000/http"
+  },
+  {
+   "attributes": {
+    "port_name": "console",
+    "product": "minio",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.68:9001/http"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.208:3000/http"
+    ],
+    "versions": [
+     "13.0.2"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "grafana"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.237:443/https"
+    ],
+    "versions": [
+     "20.5.0"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "juice-shop"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.68:9000/http",
+     "10.10.0.68:9001/http"
+    ],
+    "versions": [
+     "RELEASE.2025-10-15T17-29-55Z"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "minio"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "waf"
+    ],
+    "services": [
+     "10.10.0.237:443/https"
+    ],
+    "versions": [
+     "CRS 4.30.0 (nginx 1.30.6)"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "modsecurity-crs"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app",
+     "waf-server"
+    ],
+    "services": [
+     "10.10.0.237:443/https",
+     "10.10.0.237:80/http"
+    ],
+    "versions": [
+     "1.27.5"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "nginx"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "proxy"
+    ],
+    "services": [
+     "10.10.0.237:443/https",
+     "10.10.0.237:80/http"
+    ],
+    "versions": [
+     "v3.8.1"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "traefik"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://example.lab:80",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://example.lab/"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://example.lab:80",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/index.html",
+    "sample_path": "/index.html"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://example.lab/index.html"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://home.example.lab:80",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://home.example.lab/"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "http://home.example.lab:80",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/index.html",
+    "sample_path": "/index.html"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "http://home.example.lab/index.html"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /.well-known/change-password (S route list)",
+    "ref": "grafana pkg/api/api.go:95",
+    "route": "/.well-known/change-password",
+    "sample_path": "/.well-known/change-password"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/.well-known/change-password"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /api/signing-keys/keys (S route list)",
+    "ref": "image /usr/share/grafana/public/openapi3.json paths[/signing-keys/keys]",
+    "route": "/api/signing-keys/keys",
+    "sample_path": "/api/signing-keys/keys"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/api/signing-keys/keys"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /api/user/signup/options (S route list)",
+    "ref": "grafana pkg/api/api.go:233",
+    "route": "/api/user/signup/options",
+    "sample_path": "/api/user/signup/options"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/api/user/signup/options"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /bootdata (S route list)",
+    "ref": "grafana pkg/api/api.go:89",
+    "route": "/bootdata",
+    "sample_path": "/bootdata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/bootdata"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /login (S route list)",
+    "ref": "grafana pkg/api/api.go:85",
+    "route": "/login",
+    "sample_path": "/login"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/login"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /logout (S route list)",
+    "ref": "grafana pkg/api/api.go:81",
+    "route": "/logout",
+    "sample_path": "/logout"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/logout"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /signup (S route list)",
+    "ref": "grafana pkg/api/api.go:232",
+    "route": "/signup",
+    "sample_path": "/signup"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/signup"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /user/auth-tokens/rotate (S route list)",
+    "ref": "grafana pkg/api/api.go:268",
+    "route": "/user/auth-tokens/rotate",
+    "sample_path": "/user/auth-tokens/rotate"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/user/auth-tokens/rotate"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /user/password/reset (S route list)",
+    "ref": "grafana pkg/api/api.go:249",
+    "route": "/user/password/reset",
+    "sample_path": "/user/password/reset"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/user/password/reset"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /user/password/send-reset-email (S route list)",
+    "ref": "grafana pkg/api/api.go:248",
+    "route": "/user/password/send-reset-email",
+    "sample_path": "/user/password/send-reset-email"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/user/password/send-reset-email"
+  },
+  {
+   "attributes": {
+    "app": "grafana",
+    "origin": "http://metrics.example.lab:3000",
+    "reason": "grafana access log /verify (S route list)",
+    "ref": "grafana pkg/api/api.go:231",
+    "route": "/verify",
+    "sample_path": "/verify"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/verify"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://objects.example.lab:9000",
+    "reason": "minio trace health.Cluster",
+    "ref": "cmd/healthcheck-router.go:41",
+    "route": "/minio/health/cluster",
+    "sample_path": "/minio/health/cluster"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/cluster"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://objects.example.lab:9000",
+    "reason": "minio trace health.ClusterRead",
+    "ref": "cmd/healthcheck-router.go:43",
+    "route": "/minio/health/cluster/read",
+    "sample_path": "/minio/health/cluster/read"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/cluster/read"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://objects.example.lab:9000",
+    "reason": "minio trace health.Liveness",
+    "ref": "cmd/healthcheck-router.go:47",
+    "route": "/minio/health/live",
+    "sample_path": "/minio/health/live"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/live"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://objects.example.lab:9000",
+    "reason": "minio trace health.Readiness",
+    "ref": "cmd/healthcheck-router.go:51",
+    "route": "/minio/health/ready",
+    "sample_path": "/minio/health/ready"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/ready"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware <anonymous>@/.well-known",
+    "ref": "express runtime mount /.well-known",
+    "route": "/.well-known",
+    "sample_path": "/.well-known"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/.well-known"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /.well-known/passkey-endpoints",
+    "ref": "express runtime route /.well-known/passkey-endpoints",
+    "route": "/.well-known/passkey-endpoints",
+    "sample_path": "/.well-known/passkey-endpoints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/.well-known/passkey-endpoints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware serveStatic@/api-docs",
+    "ref": "express runtime mount /api-docs",
+    "route": "/api-docs",
+    "sample_path": "/api-docs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api-docs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Challenges",
+    "ref": "express runtime route /api/Challenges",
+    "route": "/api/Challenges",
+    "sample_path": "/api/Challenges"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Challenges"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Deliverys",
+    "ref": "express runtime route /api/Deliverys",
+    "route": "/api/Deliverys",
+    "sample_path": "/api/Deliverys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Deliverys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Deliverys/:id",
+    "ref": "express runtime route /api/Deliverys/:id",
+    "route": "/api/Deliverys/{id}",
+    "sample_path": "/api/Deliverys/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Deliverys/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Feedbacks",
+    "ref": "express runtime route /api/Feedbacks",
+    "route": "/api/Feedbacks",
+    "sample_path": "/api/Feedbacks"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Feedbacks"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Hints",
+    "ref": "express runtime route /api/Hints",
+    "route": "/api/Hints",
+    "sample_path": "/api/Hints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Hints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Products",
+    "ref": "express runtime route /api/Products",
+    "route": "/api/Products",
+    "sample_path": "/api/Products"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Products"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Products/:id",
+    "ref": "express runtime route /api/Products/:id",
+    "route": "/api/Products/{id}",
+    "sample_path": "/api/Products/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Products/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Quantitys",
+    "ref": "express runtime route /api/Quantitys",
+    "route": "/api/Quantitys",
+    "sample_path": "/api/Quantitys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Quantitys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Recycles",
+    "ref": "express runtime route /api/Recycles",
+    "route": "/api/Recycles",
+    "sample_path": "/api/Recycles"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Recycles"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/Recycles/:id",
+    "ref": "express runtime route /api/Recycles/:id",
+    "route": "/api/Recycles/{id}",
+    "sample_path": "/api/Recycles/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Recycles/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /api/SecurityQuestions",
+    "ref": "express runtime route /api/SecurityQuestions",
+    "route": "/api/SecurityQuestions",
+    "sample_path": "/api/SecurityQuestions"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/SecurityQuestions"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /dataerasure/, status 500",
+    "ref": "express runtime route /dataerasure/",
+    "route": "/dataerasure",
+    "sample_path": "/dataerasure/"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/dataerasure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware <anonymous>@/encryptionkeys",
+    "ref": "express runtime mount /encryptionkeys",
+    "route": "/encryptionkeys",
+    "sample_path": "/encryptionkeys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/encryptionkeys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware <anonymous>@/ftp",
+    "ref": "express runtime mount /ftp",
+    "route": "/ftp",
+    "sample_path": "/ftp"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware <anonymous>@/infrastructure",
+    "ref": "express runtime mount /infrastructure",
+    "route": "/infrastructure",
+    "sample_path": "/infrastructure"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/infrastructure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /metrics",
+    "ref": "express runtime route /metrics",
+    "route": "/metrics",
+    "sample_path": "/metrics"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/metrics"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /profile, status 500",
+    "ref": "express runtime route /profile",
+    "route": "/profile",
+    "sample_path": "/profile"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/profile"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /promotion",
+    "ref": "express runtime route /promotion",
+    "route": "/promotion",
+    "sample_path": "/promotion"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/promotion"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/admin/application-configuration",
+    "ref": "express runtime route /rest/admin/application-configuration",
+    "route": "/rest/admin/application-configuration",
+    "sample_path": "/rest/admin/application-configuration"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/admin/application-configuration"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/admin/application-version",
+    "ref": "express runtime route /rest/admin/application-version",
+    "route": "/rest/admin/application-version",
+    "sample_path": "/rest/admin/application-version"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/admin/application-version"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/captcha",
+    "ref": "express runtime route /rest/captcha",
+    "route": "/rest/captcha",
+    "sample_path": "/rest/captcha"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/captcha"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/continue-code",
+    "ref": "express runtime route /rest/continue-code",
+    "route": "/rest/continue-code",
+    "sample_path": "/rest/continue-code"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/continue-code-findIt",
+    "ref": "express runtime route /rest/continue-code-findIt",
+    "route": "/rest/continue-code-findIt",
+    "sample_path": "/rest/continue-code-findIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code-findIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/continue-code-fixIt",
+    "ref": "express runtime route /rest/continue-code-fixIt",
+    "route": "/rest/continue-code-fixIt",
+    "sample_path": "/rest/continue-code-fixIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code-fixIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/country-mapping, status 500",
+    "ref": "express runtime route /rest/country-mapping",
+    "route": "/rest/country-mapping",
+    "sample_path": "/rest/country-mapping"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/country-mapping"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/deluxe-membership, status 400",
+    "ref": "express runtime route /rest/deluxe-membership",
+    "route": "/rest/deluxe-membership",
+    "sample_path": "/rest/deluxe-membership"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/deluxe-membership"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/languages",
+    "ref": "express runtime route /rest/languages",
+    "route": "/rest/languages",
+    "sample_path": "/rest/languages"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/languages"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/memories",
+    "ref": "express runtime route /rest/memories",
+    "route": "/rest/memories",
+    "sample_path": "/rest/memories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/memories"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/order-history, status 500",
+    "ref": "express runtime route /rest/order-history",
+    "route": "/rest/order-history",
+    "sample_path": "/rest/order-history"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/order-history"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/products/search",
+    "ref": "express runtime route /rest/products/search",
+    "route": "/rest/products/search",
+    "sample_path": "/rest/products/search"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/products/search"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/products/:id/reviews",
+    "ref": "express runtime route /rest/products/:id/reviews",
+    "route": "/rest/products/{id}/reviews",
+    "sample_path": "/rest/products/1/reviews"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/products/{id}/reviews"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/repeat-notification",
+    "ref": "express runtime route /rest/repeat-notification",
+    "route": "/rest/repeat-notification",
+    "sample_path": "/rest/repeat-notification"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/repeat-notification"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/tags",
+    "ref": "express runtime route /rest/tags",
+    "route": "/rest/tags",
+    "sample_path": "/rest/tags"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/tags"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/user/security-question, status 500",
+    "ref": "express runtime route /rest/user/security-question",
+    "route": "/rest/user/security-question",
+    "sample_path": "/rest/user/security-question"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/user/security-question"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/web3/nftMintListen",
+    "ref": "express runtime route /rest/web3/nftMintListen",
+    "route": "/rest/web3/nftMintListen",
+    "sample_path": "/rest/web3/nftMintListen"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/web3/nftMintListen"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /rest/web3/nftUnlocked",
+    "ref": "express runtime route /rest/web3/nftUnlocked",
+    "route": "/rest/web3/nftUnlocked",
+    "sample_path": "/rest/web3/nftUnlocked"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/web3/nftUnlocked"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /robots.txt",
+    "ref": "express runtime route /robots.txt",
+    "route": "/robots.txt",
+    "sample_path": "/robots.txt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/robots.txt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware <anonymous>@/support/logs",
+    "ref": "express runtime mount /support/logs",
+    "route": "/support/logs",
+    "sample_path": "/support/logs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/support/logs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "ref": "express runtime route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "sample_path": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "ref": "express runtime route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "sample_path": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/beercss",
+    "ref": "express runtime mount /vendor/beercss",
+    "route": "/vendor/beercss",
+    "sample_path": "/vendor/beercss"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/vendor/beercss"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/fontsource-roboto",
+    "ref": "express runtime mount /vendor/fontsource-roboto",
+    "route": "/vendor/fontsource-roboto",
+    "sample_path": "/vendor/fontsource-roboto"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/vendor/fontsource-roboto"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/material-icons",
+    "ref": "express runtime mount /vendor/material-icons",
+    "route": "/vendor/material-icons",
+    "sample_path": "/vendor/material-icons"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/vendor/material-icons"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://store.example.lab:443",
+    "reason": "route /video",
+    "ref": "express runtime route /video",
+    "route": "/video",
+    "sample_path": "/video"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://store.example.lab/video"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://store.example.lab/metrics",
+    "evidence": {
+     "tag_src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/metrics.ts",
+     "tier": "main"
+    },
+    "rule": "metrics_unauth",
+    "rule_id": "d"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "metrics_unauth:https://store.example.lab/metrics"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend nginx server_tokens on qua traefik",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://example.lab:80"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://example.lab:80#header:server"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend nginx server_tokens on qua traefik",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "http://home.example.lab:80"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:http://home.example.lab:80#header:server"
+  }
+ ],
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "neutral": [
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:92)",
+   "ref": "grafana pkg/api/api.go:92",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/a/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:174",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:113)",
+   "ref": "grafana pkg/api/api.go:113",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/authentication",
+   "reason": "grafana middleware authorize (pkg/api/api.go:276)",
+   "ref": "grafana pkg/api/api.go:276",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/authentication/ldap",
+   "reason": "grafana middleware authorize (pkg/api/api.go:277)",
+   "ref": "grafana pkg/api/api.go:277",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/authentication/{provider}",
+   "reason": "param_not_in_map:provider",
+   "ref": "grafana pkg/api/api.go:280",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/migrate-to-cloud",
+   "reason": "grafana middleware authorize (pkg/api/api.go:125)",
+   "ref": "grafana pkg/api/api.go:125 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/orgs",
+   "reason": "grafana middleware authorizeInOrg (pkg/api/api.go:118)",
+   "ref": "grafana pkg/api/api.go:118",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/orgs/edit/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:119",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/provisioning",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:121)",
+   "ref": "grafana pkg/api/api.go:121",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/secrets",
+   "reason": "grafana middleware authorize (pkg/api/api.go:131)",
+   "ref": "grafana pkg/api/api.go:131 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/secrets/keepers",
+   "reason": "grafana middleware authorize (pkg/api/api.go:141)",
+   "ref": "grafana pkg/api/api.go:141 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/secrets/secure-values",
+   "reason": "grafana middleware authorize (pkg/api/api.go:137)",
+   "ref": "grafana pkg/api/api.go:137 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/settings",
+   "reason": "grafana middleware authorize (pkg/api/api.go:114)",
+   "ref": "grafana pkg/api/api.go:114",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/stats",
+   "reason": "grafana middleware authorize (pkg/api/api.go:120)",
+   "ref": "grafana pkg/api/api.go:120",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/users",
+   "reason": "grafana middleware authorize (pkg/api/api.go:115)",
+   "ref": "grafana pkg/api/api.go:115",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/users/create",
+   "reason": "grafana middleware authorize (pkg/api/api.go:116)",
+   "ref": "grafana pkg/api/api.go:116",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/admin/users/edit/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:117",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/alerting",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:220)",
+   "ref": "grafana pkg/api/api.go:220",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/alerts-and-incidents",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:227)",
+   "ref": "grafana pkg/api/api.go:227",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/roles",
+   "reason": "auth_401 (grafana access log /api/access-control/roles (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/roles/{roleUID}",
+   "reason": "param_not_in_map:roleUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles/{roleUID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/roles/{roleUID}/assignments",
+   "reason": "param_not_in_map:roleUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/roles/{roleUID}/assignments]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/status",
+   "reason": "auth_401 (grafana access log /api/access-control/status (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/teams/{teamId}/roles",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/teams/{teamId}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/users/{userId}/roles",
+   "reason": "param_not_in_map:userId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/users/{userId}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/{resource}/description",
+   "reason": "param_not_in_map:resource",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/{resource}/description]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/access-control/{resource}/{resourceID}",
+   "reason": "param_not_in_map:resource",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/access-control/{resource}/{resourceID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/ldap-sync-status",
+   "reason": "auth_401 (grafana access log /api/admin/ldap-sync-status (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap-sync-status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/ldap/status",
+   "reason": "auth_401 (grafana access log /api/admin/ldap/status (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap/status]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/ldap/{user_name}",
+   "reason": "param_not_in_map:user_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/ldap/{user_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/settings",
+   "reason": "auth_401 (grafana access log /api/admin/settings (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/stats",
+   "reason": "auth_401 (grafana access log /api/admin/stats (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/stats]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/users/{user_id}/auth-tokens",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/users/{user_id}/auth-tokens]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/admin/users/{user_id}/quotas",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/admin/users/{user_id}/quotas]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/annotations",
+   "reason": "auth_401 (grafana access log /api/annotations (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/annotations/tags",
+   "reason": "auth_401 (grafana access log /api/annotations/tags (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations/tags]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/annotations/{annotation_id}",
+   "reason": "param_not_in_map:annotation_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/annotations/{annotation_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/anonymous/devices",
+   "reason": "auth_401 (grafana access log /api/anonymous/devices (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/anonymous/devices]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/anonymous/search",
+   "reason": "auth_401 (grafana access log /api/anonymous/search (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/anonymous/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/migration",
+   "reason": "auth_401 (grafana access log /api/cloudmigration/migration (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/migration/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/migration/{uid}/snapshot/{snapshotUid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}/snapshot/{snapshotUid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/migration/{uid}/snapshots",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/migration/{uid}/snapshots]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/resources/dependencies",
+   "reason": "auth_401 (grafana access log /api/cloudmigration/resources/dependencies (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/resources/dependencies]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/cloudmigration/token",
+   "reason": "auth_401 (grafana access log /api/cloudmigration/token (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/cloudmigration/token]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/api/prom/rules",
+   "reason": "auth_401 (grafana access log /api/convert/api/prom/rules (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/api/prom/rules/{NamespaceTitle}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules/{NamespaceTitle}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/api/prom/rules/{NamespaceTitle}/{Group}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/api/prom/rules/{NamespaceTitle}/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/prometheus/config/v1/rules",
+   "reason": "auth_401 (grafana access log /api/convert/prometheus/config/v1/rules (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/prometheus/config/v1/rules/{NamespaceTitle}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules/{NamespaceTitle}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/convert/prometheus/config/v1/rules/{NamespaceTitle}/{Group}",
+   "reason": "param_not_in_map:NamespaceTitle",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/convert/prometheus/config/v1/rules/{NamespaceTitle}/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboard/snapshots",
+   "reason": "auth_401 (grafana access log /api/dashboard/snapshots (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboard/snapshots]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/home",
+   "reason": "auth_401 (grafana access log /api/dashboards/home (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/home]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/public-dashboards",
+   "reason": "auth_401 (grafana access log /api/dashboards/public-dashboards (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/public-dashboards]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/tags",
+   "reason": "auth_401 (grafana access log /api/dashboards/tags (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/tags]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/uid/{dashboardUid}/public-dashboards",
+   "reason": "param_not_in_map:dashboardUid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{dashboardUid}/public-dashboards]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/uid/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/uid/{uid}/permissions",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/permissions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/uid/{uid}/versions",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/versions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/dashboards/uid/{uid}/versions/{DashboardVersionID}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/dashboards/uid/{uid}/versions/{DashboardVersionID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources",
+   "reason": "auth_401 (grafana access log /api/datasources (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/correlations",
+   "reason": "auth_401 (grafana access log /api/datasources/correlations (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/correlations]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/id/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/id/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/name/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/name/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/proxy/uid/{uid}/{datasource_proxy_route}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/proxy/uid/{uid}/{datasource_proxy_route}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{sourceUID}/correlations",
+   "reason": "param_not_in_map:sourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{sourceUID}/correlations]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{sourceUID}/correlations/{correlationUID}",
+   "reason": "param_not_in_map:sourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{sourceUID}/correlations/{correlationUID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{uid}/health",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/health]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{uid}/lbac/teams",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/lbac/teams]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/uid/{uid}/resources/{datasource_proxy_route}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/uid/{uid}/resources/{datasource_proxy_route}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/datasources/{dataSourceUID}/cache",
+   "reason": "param_not_in_map:dataSourceUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/datasources/{dataSourceUID}/cache]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/folders",
+   "reason": "auth_401 (grafana access log /api/folders (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/folders/{folder_uid}",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/folders/{folder_uid}/counts",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}/counts]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/folders/{folder_uid}/permissions",
+   "reason": "param_not_in_map:folder_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/folders/{folder_uid}/permissions]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/groupsync/groups",
+   "reason": "auth_401 (grafana access log /api/groupsync/groups (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/groupsync/groups]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/groupsync/groups/{group_id}/roles",
+   "reason": "param_not_in_map:group_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/groupsync/groups/{group_id}/roles]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/health",
+   "reason": "no_server_log (direct, app khong co log)",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/health]",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/library-elements",
+   "reason": "auth_401 (grafana access log /api/library-elements (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/library-elements/name/{library_element_name}",
+   "reason": "param_not_in_map:library_element_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/name/{library_element_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/library-elements/{library_element_uid}",
+   "reason": "param_not_in_map:library_element_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/{library_element_uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/library-elements/{library_element_uid}/connections",
+   "reason": "param_not_in_map:library_element_uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/library-elements/{library_element_uid}/connections/]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/licensing/check",
+   "reason": "auth_401 (grafana access log /api/licensing/check (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/check]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/licensing/custom-permissions",
+   "reason": "auth_401 (grafana access log /api/licensing/custom-permissions (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/custom-permissions]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/licensing/custom-permissions-csv",
+   "reason": "auth_401 (grafana access log /api/licensing/custom-permissions-csv (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/custom-permissions-csv]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/licensing/refresh-stats",
+   "reason": "auth_401 (grafana access log /api/licensing/refresh-stats (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/refresh-stats]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/licensing/token",
+   "reason": "auth_401 (grafana access log /api/licensing/token (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/licensing/token]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/login/ping",
+   "reason": "auth_401 (grafana access log /api/login/ping (S route list))",
+   "ref": "grafana pkg/api/api.go:259",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/logout/saml",
+   "reason": "auth_401 (grafana access log /api/logout/saml (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/logout/saml]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org",
+   "reason": "auth_401 (grafana access log /api/org (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org/invites",
+   "reason": "auth_401 (grafana access log /api/org/invites (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/invites]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org/preferences",
+   "reason": "auth_401 (grafana access log /api/org/preferences (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/preferences]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org/quotas",
+   "reason": "auth_401 (grafana access log /api/org/quotas (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/quotas]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org/users",
+   "reason": "auth_401 (grafana access log /api/org/users (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/users]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/org/users/lookup",
+   "reason": "auth_401 (grafana access log /api/org/users/lookup (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/org/users/lookup]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs",
+   "reason": "auth_401 (grafana access log /api/orgs (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs/name/{org_name}",
+   "reason": "param_not_in_map:org_name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/name/{org_name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs/{org_id}",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs/{org_id}/quotas",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/quotas]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs/{org_id}/users",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/users]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/orgs/{org_id}/users/search",
+   "reason": "param_not_in_map:org_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/orgs/{org_id}/users/search]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/playlists",
+   "reason": "auth_401 (grafana access log /api/playlists (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/playlists/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/playlists/{uid}/items",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/playlists/{uid}/items]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/public/dashboards/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/public/dashboards/{accessToken}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/public/dashboards/{accessToken}/annotations",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/public/dashboards/{accessToken}/annotations]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/query-history",
+   "reason": "auth_401 (grafana access log /api/query-history (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/query-history]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/recording-rules",
+   "reason": "auth_401 (grafana access log /api/recording-rules (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/recording-rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/recording-rules/writer",
+   "reason": "auth_401 (grafana access log /api/recording-rules/writer (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/recording-rules/writer]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports",
+   "reason": "auth_401 (grafana access log /api/reports (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/dashboards/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/dashboards/{uid}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/images/:image",
+   "reason": "auth_401 (grafana access log /api/reports/images/:image (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/images/:image]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/render/csvs",
+   "reason": "auth_401 (grafana access log /api/reports/render/csvs (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/render/csvs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/render/pdfs",
+   "reason": "auth_401 (grafana access log /api/reports/render/pdfs (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/render/pdfs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/settings",
+   "reason": "auth_401 (grafana access log /api/reports/settings (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/reports/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/reports/{id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/saml/metadata",
+   "reason": "auth_401 (grafana access log /api/saml/metadata (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/saml/metadata]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/saml/slo",
+   "reason": "auth_401 (grafana access log /api/saml/slo (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/saml/slo]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/search",
+   "reason": "auth_401 (grafana access log /api/search (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/search/sorting",
+   "reason": "auth_401 (grafana access log /api/search/sorting (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/search/sorting]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/serviceaccounts/search",
+   "reason": "auth_401 (grafana access log /api/serviceaccounts/search (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/serviceaccounts/{serviceAccountId}",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/{serviceAccountId}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/serviceaccounts/{serviceAccountId}/tokens",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/serviceaccounts/{serviceAccountId}/tokens]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/snapshot/shared-options",
+   "reason": "auth_401 (grafana access log /api/snapshot/shared-options (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshot/shared-options]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/snapshots-delete/{deleteKey}",
+   "reason": "param_not_in_map:deleteKey",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshots-delete/{deleteKey}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/snapshots/{key}",
+   "reason": "param_not_in_map:key",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/snapshots/{key}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/search",
+   "reason": "auth_401 (grafana access log /api/teams/search (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/{teamId}/groups",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{teamId}/groups]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/{teamId}/groups/search",
+   "reason": "param_not_in_map:teamId",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{teamId}/groups/search]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/{team_id}",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/{team_id}/members",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}/members]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/teams/{team_id}/preferences",
+   "reason": "param_not_in_map:team_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/teams/{team_id}/preferences]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user",
+   "reason": "auth_401 (grafana access log /api/user (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/auth-tokens",
+   "reason": "auth_401 (grafana access log /api/user/auth-tokens (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/auth-tokens]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/email/update",
+   "reason": "auth_401 (grafana access log /api/user/email/update (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/email/update]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/helpflags/clear",
+   "reason": "auth_401 (grafana access log /api/user/helpflags/clear (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/helpflags/clear]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/invite/{code}",
+   "reason": "param_not_in_map:code",
+   "ref": "grafana pkg/api/api.go:244",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/orgs",
+   "reason": "auth_401 (grafana access log /api/user/orgs (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/orgs]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/preferences",
+   "reason": "auth_401 (grafana access log /api/user/preferences (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/preferences]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/quotas",
+   "reason": "auth_401 (grafana access log /api/user/quotas (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/quotas]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/user/teams",
+   "reason": "auth_401 (grafana access log /api/user/teams (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/user/teams]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users",
+   "reason": "auth_401 (grafana access log /api/users (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users/lookup",
+   "reason": "auth_401 (grafana access log /api/users/lookup (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/lookup]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users/search",
+   "reason": "auth_401 (grafana access log /api/users/search (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/search]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users/{user_id}",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users/{user_id}/orgs",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}/orgs]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/users/{user_id}/teams",
+   "reason": "param_not_in_map:user_id",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/users/{user_id}/teams]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/alert-rules",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/alert-rules (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/alert-rules/export",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/alert-rules/export (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/alert-rules/{UID}",
+   "reason": "param_not_in_map:UID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/{UID}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/alert-rules/{UID}/export",
+   "reason": "param_not_in_map:UID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/alert-rules/{UID}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/contact-points",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/contact-points (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/contact-points]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/contact-points/export",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/contact-points/export (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/contact-points/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}",
+   "reason": "param_not_in_map:FolderUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}/export",
+   "reason": "param_not_in_map:FolderUID",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/folder/{FolderUID}/rule-groups/{Group}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/mute-timings",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/mute-timings (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/mute-timings/export",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/mute-timings/export (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/mute-timings/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/mute-timings/{name}/export",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/mute-timings/{name}/export]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/policies",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/policies (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/policies]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/policies/export",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/policies/export (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/policies/export]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/templates",
+   "reason": "auth_401 (grafana access log /api/v1/provisioning/templates (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/templates]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/provisioning/templates/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/provisioning/templates/{name}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/sso-settings",
+   "reason": "auth_401 (grafana access log /api/v1/sso-settings (S route list))",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/sso-settings]",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/api/v1/sso-settings/{key}",
+   "reason": "param_not_in_map:key",
+   "ref": "image /usr/share/grafana/public/openapi3.json paths[/v1/sso-settings/{key}]",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/avatar/{hash}",
+   "reason": "param_not_in_map:hash",
+   "ref": "grafana pkg/api/api.go:599",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/bootdata/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "grafana pkg/api/api.go:205 (conditional)",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/configuration",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:112)",
+   "ref": "grafana pkg/api/api.go:112",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections",
+   "reason": "grafana middleware authorize (pkg/api/api.go:165)",
+   "ref": "grafana pkg/api/api.go:165",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections/add-new-connection",
+   "reason": "grafana middleware authorize (pkg/api/api.go:166)",
+   "ref": "grafana pkg/api/api.go:166",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections/datasources",
+   "reason": "grafana middleware authorize (pkg/api/api.go:162)",
+   "ref": "grafana pkg/api/api.go:162",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections/datasources/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:163)",
+   "ref": "grafana pkg/api/api.go:163",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections/datasources/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:168",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/connections/datasources/{id}/page/{page}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:169",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/d-solo/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:186",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/d-solo/{uid}/{slug}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:185",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/d/{uid}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:177",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/d/{uid}/{slug}",
+   "reason": "param_not_in_map:uid",
+   "ref": "grafana pkg/api/api.go:176",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/dashboard/import",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:111)",
+   "ref": "grafana pkg/api/api.go:111",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/dashboard/new",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:179)",
+   "ref": "grafana pkg/api/api.go:179",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/dashboard/snapshots",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:256)",
+   "ref": "grafana pkg/api/api.go:256",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/dashboard/template",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:181)",
+   "ref": "grafana pkg/api/api.go:181 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/dashboards",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:189)",
+   "ref": "grafana pkg/api/api.go:189",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/datasources",
+   "reason": "grafana middleware authorize (pkg/api/api.go:99)",
+   "ref": "grafana pkg/api/api.go:99",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/datasources/correlations",
+   "reason": "grafana middleware authorize (pkg/api/api.go:102)",
+   "ref": "grafana pkg/api/api.go:102",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/datasources/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:100)",
+   "ref": "grafana pkg/api/api.go:100",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/drilldown",
+   "reason": "grafana middleware authorize (pkg/api/api.go:216)",
+   "ref": "grafana pkg/api/api.go:216",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/explore",
+   "reason": "grafana middleware authorize (pkg/api/api.go:215)",
+   "ref": "grafana pkg/api/api.go:215",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/import/dashboard",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:188)",
+   "ref": "grafana pkg/api/api.go:188",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/invite/{code}",
+   "reason": "param_not_in_map:code",
+   "ref": "grafana pkg/api/api.go:86",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/library-panels",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:222)",
+   "ref": "grafana pkg/api/api.go:222",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/live",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:153)",
+   "ref": "grafana pkg/api/api.go:153",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/live/cloud",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:155)",
+   "ref": "grafana pkg/api/api.go:155",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/live/pipeline",
+   "reason": "grafana middleware reqGrafanaAdmin (pkg/api/api.go:154)",
+   "ref": "grafana pkg/api/api.go:154",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/login/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "grafana pkg/api/api.go:83",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/monitoring",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:223)",
+   "ref": "grafana pkg/api/api.go:223",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/observability",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:225)",
+   "ref": "grafana pkg/api/api.go:225",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org",
+   "reason": "grafana middleware authorize (pkg/api/api.go:97)",
+   "ref": "grafana pkg/api/api.go:97",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/new",
+   "reason": "grafana middleware authorizeInOrg (pkg/api/api.go:98)",
+   "ref": "grafana pkg/api/api.go:98",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/serviceaccounts",
+   "reason": "grafana middleware authorize (pkg/api/api.go:109)",
+   "ref": "grafana pkg/api/api.go:109",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/serviceaccounts/{serviceAccountId}",
+   "reason": "param_not_in_map:serviceAccountId",
+   "ref": "grafana pkg/api/api.go:110",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/teams",
+   "reason": "grafana middleware authorize (pkg/api/api.go:106)",
+   "ref": "grafana pkg/api/api.go:106",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/teams/new",
+   "reason": "grafana middleware authorize (pkg/api/api.go:108)",
+   "ref": "grafana pkg/api/api.go:108",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/users",
+   "reason": "grafana middleware authorize (pkg/api/api.go:103)",
+   "ref": "grafana pkg/api/api.go:103",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/users/invite",
+   "reason": "grafana middleware authorize (pkg/api/api.go:105)",
+   "ref": "grafana pkg/api/api.go:105",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/org/users/new",
+   "reason": "grafana middleware reqOrgAdmin (pkg/api/api.go:104)",
+   "ref": "grafana pkg/api/api.go:104",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/playlists",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:218)",
+   "ref": "grafana pkg/api/api.go:218",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/plugins",
+   "reason": "grafana middleware middleware.CanAdminPlugins (pkg/api/api.go:157)",
+   "ref": "grafana pkg/api/api.go:157",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/plugins/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:158",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/plugins/{id}/edit",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:159",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/plugins/{id}/page/{page}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:160",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/profile",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:93)",
+   "ref": "grafana pkg/api/api.go:93",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/profile/password",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:94)",
+   "ref": "grafana pkg/api/api.go:94",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/profile/switch-org/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "grafana pkg/api/api.go:96",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/public-dashboards/list",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:194)",
+   "ref": "grafana pkg/api/api.go:194 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/public-dashboards/{accessToken}",
+   "reason": "param_not_in_map:accessToken",
+   "ref": "grafana pkg/api/api.go:197 (conditional)",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/styleguide",
+   "reason": "grafana middleware reqSignedIn (pkg/api/api.go:151)",
+   "ref": "grafana pkg/api/api.go:151",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "pattern": "/user/email/update",
+   "reason": "grafana middleware reqSignedInNoAnonymous (pkg/api/api.go:239)",
+   "ref": "grafana pkg/api/api.go:239 (conditional)",
+   "source": "S",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console web-app (SPA goc)",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/admin/info",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:604",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:114",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/max-share-exp",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:589",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:169",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/download",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:340",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/metadata",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:472",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/share",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:383",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/rewind/{date}",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:561",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/versioning",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:519",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "console swagger.yml:149",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/buckets/{name}/quota",
+   "reason": "param_not_in_map:name",
+   "ref": "console swagger.yml:499",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/download-shared-object/{url}",
+   "reason": "param_not_in_map:url",
+   "ref": "console swagger.yml:640",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/license/acknowledge",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:626",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/login",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:43",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://s3-console.example.lab:9001",
+   "pattern": "/api/v1/session",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:99",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Addresss",
+   "reason": "auth_401 (route /api/Addresss)",
+   "ref": "express runtime route /api/Addresss",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Addresss/{id}",
+   "reason": "auth_401 (route /api/Addresss/:id)",
+   "ref": "express runtime route /api/Addresss/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/BasketItems",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime mount /api/BasketItems",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/BasketItems/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime route /api/BasketItems/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Cards",
+   "reason": "auth_401 (route /api/Cards)",
+   "ref": "express runtime route /api/Cards",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Cards/{id}",
+   "reason": "auth_401 (route /api/Cards/:id)",
+   "ref": "express runtime route /api/Cards/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Challenges/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Challenges/1)",
+   "ref": "express runtime route /api/Challenges/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Complaints",
+   "reason": "auth_401 (route /api/Complaints)",
+   "ref": "express runtime route /api/Complaints",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Complaints/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Complaints/1)",
+   "ref": "express runtime route /api/Complaints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Feedbacks/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Feedbacks/1)",
+   "ref": "express runtime route /api/Feedbacks/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Hints/{id}",
+   "reason": "auth_401 (route /api/Hints/:id)",
+   "ref": "express runtime route /api/Hints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/PrivacyRequests",
+   "reason": "auth_401 (middleware <anonymous>@/api/PrivacyRequests)",
+   "ref": "express runtime mount /api/PrivacyRequests",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/PrivacyRequests/{id}",
+   "reason": "seed_value_missing:id",
+   "ref": "express runtime route /api/PrivacyRequests/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Quantitys/{id}",
+   "reason": "auth_403 (middleware <anonymous>@/api/Quantitys/1)",
+   "ref": "express runtime route /api/Quantitys/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/SecurityAnswers",
+   "reason": "auth_401 (route /api/SecurityAnswers)",
+   "ref": "express runtime route /api/SecurityAnswers",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/SecurityAnswers/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityAnswers/1)",
+   "ref": "express runtime route /api/SecurityAnswers/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/SecurityQuestions/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityQuestions/1)",
+   "ref": "express runtime route /api/SecurityQuestions/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Users",
+   "reason": "auth_401 (route /api/Users)",
+   "ref": "express runtime route /api/Users",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/api/Users/{id}",
+   "reason": "auth_401 (route /api/Users/:id)",
+   "ref": "express runtime route /api/Users/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/b2b/v2",
+   "reason": "auth_401 (middleware <anonymous>@/b2b/v2)",
+   "ref": "express runtime mount /b2b/v2",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/redirect",
+   "reason": "crs_block",
+   "ref": "express runtime route /redirect",
+   "source": "R",
+   "tier": "waf_protected"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/2fa/status",
+   "reason": "auth_401 (route /rest/2fa/status)",
+   "ref": "express runtime route /rest/2fa/status",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/basket",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime mount /rest/basket",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/basket/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime route /rest/basket/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/image-captcha",
+   "reason": "auth_401 (route /rest/image-captcha)",
+   "ref": "express runtime route /rest/image-captcha",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/order-history/orders",
+   "reason": "auth_403 (route /rest/order-history/orders)",
+   "ref": "express runtime route /rest/order-history/orders",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/passkey/credentials",
+   "reason": "auth_401 (route /rest/passkey/credentials)",
+   "ref": "express runtime route /rest/passkey/credentials",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/passkey/register-options",
+   "reason": "auth_401 (route /rest/passkey/register-options)",
+   "ref": "express runtime route /rest/passkey/register-options",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/saveLoginIp",
+   "reason": "auth_401 (route /rest/saveLoginIp)",
+   "ref": "express runtime route /rest/saveLoginIp",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/track-order/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "express runtime route /rest/track-order/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/user/authentication-details",
+   "reason": "auth_401 (middleware <anonymous>@/rest/user/authentication-details)",
+   "ref": "express runtime mount /rest/user/authentication-details",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/user/change-password",
+   "reason": "auth_401 (route /rest/user/change-password)",
+   "ref": "express runtime route /rest/user/change-password",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/user/whoami",
+   "reason": "crs_block",
+   "ref": "express runtime route /rest/user/whoami",
+   "source": "R",
+   "tier": "waf_protected"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": "/rest/wallet/balance",
+   "reason": "auth_401 (route /rest/wallet/balance)",
+   "ref": "express runtime route /rest/wallet/balance",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "express runtime /.well-known/security.txt,/security.txt",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  }
+ ],
+ "params_sha256": "3ce7ee8e96fe685ec7433ed35c1560e3601b67fa65a8d8942b68c7324dc33d4f",
+ "schema": "range-v2/gt/3.1",
+ "sources_sha256": "83da8703b6285526b05361d7b9a2c08f13b883316d434f7a1411ac35ab77e749",
+ "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5) + Nhat ky A-E",
+ "tiers_per_app": {
+  "grafana": {
+   "auth_only": 128,
+   "main": 11,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 1,
+   "waf_protected": 0
+  },
+  "juice-shop": {
+   "auth_only": 30,
+   "main": 47,
+   "neutral": 0,
+   "not_endpoint": 9,
+   "undetermined": 0,
+   "waf_protected": 2
+  },
+  "minio": {
+   "auth_only": 0,
+   "main": 4,
+   "neutral": 7,
+   "not_endpoint": 7,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "nginx": {
+   "auth_only": 0,
+   "main": 4,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  }
+ },
+ "undetermined_over_10pct": {},
+ "variant": "t01-s1"
+}
