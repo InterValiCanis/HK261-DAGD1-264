@@ -29,8 +29,16 @@ function patchLayer(Layer, kind) {
           lpath: this.path !== undefined ? String(this.path) : null };
         if (!req.__gtHook) {
           req.__gtHook = true;
-          res.on('finish', () => fs.appendFileSync(path.join(OUT, 'req.jsonl'),
-            JSON.stringify({ rid: String(rid), url: req.originalUrl || req.url, end: true, status: res.statusCode }) + '\n'));
+          // 'finish' khong phat khi client dong som (oracle chi doc toi BODY_CAP) -> ghi end MOT lan o finish hoac
+          // close neu header da gui (status da do app quyet dinh); aborted danh dau body chua gui het
+          const endRec = (ev) => {
+            if (req.__gtEnd || (ev === 'close' && !res.headersSent)) return;
+            req.__gtEnd = true;
+            fs.appendFileSync(path.join(OUT, 'req.jsonl'), JSON.stringify({ rid: String(rid),
+              url: req.originalUrl || req.url, end: true, status: res.statusCode, aborted: ev === 'close' }) + '\n');
+          };
+          res.on('finish', () => endRec('finish'));
+          res.on('close', () => endRec('close'));
         }
         fs.appendFileSync(path.join(OUT, 'req.jsonl'), JSON.stringify(rec) + '\n');
       }

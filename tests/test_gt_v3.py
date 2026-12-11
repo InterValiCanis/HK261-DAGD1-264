@@ -173,7 +173,11 @@ def test_v3_sources_pinned_and_referenced():
     import json
     d = json.load(open(os.path.join(ROOT, "range", "catalog", "gt", "v3_sources.json"), encoding="utf-8"))
     assert d["pins"]["minio-console"]["go_sum_h1"].startswith("h1:")
-    assert all(len(d["pins"][k]["sha256"]) == 64 for k in ("prometheus", "traefik", "minio-console"))
+    assert all(len(d["pins"][k]["sha256"]) == 64 for k in ("prometheus", "traefik", "minio-console", "grafana"))
+    g = d["apps"]["grafana"]                                 # route UI tu pkg/api/api.go (tag ghim cua image)
+    assert d["pins"]["grafana"]["revision"] in d["pins"]["grafana"]["url"]
+    assert {"/login", "/", "/explore"} <= {x["pattern"] for x in g}
+    assert all(x["ref"].startswith("pkg/api/api.go:") for x in g) and any(x.get("conditional") for x in g)
     for app, items in d["apps"].items():
         assert items and all(x["pattern"].startswith("/") and "*" not in x["pattern"] and re.search(r":\d+|\(|\[", x["ref"])
                              for x in items), app
@@ -193,3 +197,9 @@ def test_instance_rules_g1_g3():
              "index.php?year=$matches[1]&monthnum=$matches[2]&name=$matches[3]&page=$matches[4]", q)[0] == "/2026/12/hello-world"
     assert w("page/?([0-9]{1,})/?$", "index.php?&paged=$matches[1]", q) == (None, "query_var_not_in_map:paged")
     assert w("^wp-sitemap\\.xml$", "index.php?sitemap=index", q) == ("/wp-sitemap.xml", None)
+
+
+def test_express_preload_logs_end_on_early_close():
+    """Oracle chi doc toi BODY_CAP roi dong: 'finish' co the khong phat -> end phai ghi ca o 'close' (mot lan)."""
+    js = open(os.path.join(ROOT, "range", "gen", "v2", "gt", "runtime", "express_preload.js"), encoding="utf-8").read()
+    assert "res.on('close'" in js and "res.on('finish'" in js and "__gtEnd" in js and "headersSent" in js

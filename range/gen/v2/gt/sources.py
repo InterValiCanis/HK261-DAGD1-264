@@ -29,6 +29,10 @@ PINS = {   # G4: nguon dung tag ghim cua image (catalog.yaml); sha256 cua goi ta
                       "go_sum_h1": "h1:jOW1ggtITn8sreTzUjcdYE/ZffxeVmWstXNlBLOE6j4=", "archive": "minio-console.zip",
                       "url": "https://proxy.golang.org/github.com/minio/console/@v/"
                       "v1.7.7-0.20250905210349-2017f33b26e1.zip"},
+    # route UI (khong co trong openapi3.json cua image): pkg/api/api.go dung tag v13.0.2 cua image (nhat ky dac ta 21c)
+    "grafana": {"image_version": "13.0.2", "revision": "3fcdbc5a6e5c955bd42bd3715dd03cbad2b078c1",
+                "archive": "grafana/api.go", "url": "https://raw.githubusercontent.com/grafana/grafana/"
+                "3fcdbc5a6e5c955bd42bd3715dd03cbad2b078c1/pkg/api/api.go"},
 }
 
 
@@ -106,6 +110,18 @@ def minio(root):
     return items
 
 
+def grafana(root):
+    """r.Get(...) tren RouteRegister goc (r := hs.RouteRegister, api.go:78; khong tien to nhom). Dong thut > 1 tab nam
+    trong khoi if (co feature flag) -> danh dau conditional; tier do log app quyet dinh (route khong dang ky -> 404)."""
+    items = []
+    for i, line in enumerate(_lines(os.path.join(root, "grafana", "api.go")), 1):
+        mo = re.match(r'(\t+)r\.Get\("(/[^"]*)"', line)
+        if mo:
+            items.append({"pattern": mo.group(2), "port": None, "ref": f"pkg/api/api.go:{i}",
+                          **({"conditional": True} if len(mo.group(1)) > 1 else {})})
+    return items
+
+
 def grafana_openapi(doc, ref="public/openapi3.json"):
     """Spec OpenAPI 3 DONG GOI trong image Grafana -> route GET (server url thuong la /api)."""
     base = ((doc.get("servers") or [{}])[0].get("url") or "").rstrip("/")
@@ -126,7 +142,7 @@ def build(root):
     out = {"schema": "range-v2/gt3-sources/1", "pins": {}, "apps": {}}
     for k, v in PINS.items():
         out["pins"][k] = dict(v, **({"sha256": _sha(os.path.join(root, v["archive"]))} if v.get("archive") else {}))
-    for app, fn in (("prometheus", prometheus), ("traefik", traefik), ("minio", minio)):
+    for app, fn in (("prometheus", prometheus), ("traefik", traefik), ("minio", minio), ("grafana", grafana)):
         seen, items = set(), []
         for it in fn(root):
             pat = _go_param(it["pattern"])

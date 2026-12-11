@@ -1,5 +1,456 @@
 {
  "apps": {
+  "grafana": [
+   {
+    "pattern": "/logout",
+    "port": null,
+    "ref": "pkg/api/api.go:81"
+   },
+   {
+    "pattern": "/login/{name}",
+    "port": null,
+    "ref": "pkg/api/api.go:83"
+   },
+   {
+    "pattern": "/login",
+    "port": null,
+    "ref": "pkg/api/api.go:85"
+   },
+   {
+    "pattern": "/invite/{code}",
+    "port": null,
+    "ref": "pkg/api/api.go:86"
+   },
+   {
+    "pattern": "/bootdata",
+    "port": null,
+    "ref": "pkg/api/api.go:89"
+   },
+   {
+    "pattern": "/",
+    "port": null,
+    "ref": "pkg/api/api.go:92"
+   },
+   {
+    "pattern": "/profile/",
+    "port": null,
+    "ref": "pkg/api/api.go:93"
+   },
+   {
+    "pattern": "/profile/password",
+    "port": null,
+    "ref": "pkg/api/api.go:94"
+   },
+   {
+    "pattern": "/.well-known/change-password",
+    "port": null,
+    "ref": "pkg/api/api.go:95"
+   },
+   {
+    "pattern": "/profile/switch-org/{id}",
+    "port": null,
+    "ref": "pkg/api/api.go:96"
+   },
+   {
+    "pattern": "/org/",
+    "port": null,
+    "ref": "pkg/api/api.go:97"
+   },
+   {
+    "pattern": "/org/new",
+    "port": null,
+    "ref": "pkg/api/api.go:98"
+   },
+   {
+    "pattern": "/datasources/",
+    "port": null,
+    "ref": "pkg/api/api.go:99"
+   },
+   {
+    "pattern": "/datasources/new",
+    "port": null,
+    "ref": "pkg/api/api.go:100"
+   },
+   {
+    "pattern": "/datasources/correlations",
+    "port": null,
+    "ref": "pkg/api/api.go:102"
+   },
+   {
+    "pattern": "/org/users",
+    "port": null,
+    "ref": "pkg/api/api.go:103"
+   },
+   {
+    "pattern": "/org/users/new",
+    "port": null,
+    "ref": "pkg/api/api.go:104"
+   },
+   {
+    "pattern": "/org/users/invite",
+    "port": null,
+    "ref": "pkg/api/api.go:105"
+   },
+   {
+    "pattern": "/org/teams",
+    "port": null,
+    "ref": "pkg/api/api.go:106"
+   },
+   {
+    "pattern": "/org/teams/new",
+    "port": null,
+    "ref": "pkg/api/api.go:108"
+   },
+   {
+    "pattern": "/org/serviceaccounts",
+    "port": null,
+    "ref": "pkg/api/api.go:109"
+   },
+   {
+    "pattern": "/org/serviceaccounts/{serviceAccountId}",
+    "port": null,
+    "ref": "pkg/api/api.go:110"
+   },
+   {
+    "pattern": "/dashboard/import/",
+    "port": null,
+    "ref": "pkg/api/api.go:111"
+   },
+   {
+    "pattern": "/configuration",
+    "port": null,
+    "ref": "pkg/api/api.go:112"
+   },
+   {
+    "pattern": "/admin",
+    "port": null,
+    "ref": "pkg/api/api.go:113"
+   },
+   {
+    "pattern": "/admin/settings",
+    "port": null,
+    "ref": "pkg/api/api.go:114"
+   },
+   {
+    "pattern": "/admin/users",
+    "port": null,
+    "ref": "pkg/api/api.go:115"
+   },
+   {
+    "pattern": "/admin/users/create",
+    "port": null,
+    "ref": "pkg/api/api.go:116"
+   },
+   {
+    "pattern": "/admin/users/edit/{id}",
+    "port": null,
+    "ref": "pkg/api/api.go:117"
+   },
+   {
+    "pattern": "/admin/orgs",
+    "port": null,
+    "ref": "pkg/api/api.go:118"
+   },
+   {
+    "pattern": "/admin/orgs/edit/{id}",
+    "port": null,
+    "ref": "pkg/api/api.go:119"
+   },
+   {
+    "pattern": "/admin/stats",
+    "port": null,
+    "ref": "pkg/api/api.go:120"
+   },
+   {
+    "pattern": "/admin/provisioning",
+    "port": null,
+    "ref": "pkg/api/api.go:121"
+   },
+   {
+    "conditional": true,
+    "pattern": "/admin/migrate-to-cloud",
+    "port": null,
+    "ref": "pkg/api/api.go:125"
+   },
+   {
+    "conditional": true,
+    "pattern": "/admin/secrets",
+    "port": null,
+    "ref": "pkg/api/api.go:131"
+   },
+   {
+    "conditional": true,
+    "pattern": "/admin/secrets/secure-values",
+    "port": null,
+    "ref": "pkg/api/api.go:137"
+   },
+   {
+    "conditional": true,
+    "pattern": "/admin/secrets/keepers",
+    "port": null,
+    "ref": "pkg/api/api.go:141"
+   },
+   {
+    "pattern": "/styleguide",
+    "port": null,
+    "ref": "pkg/api/api.go:151"
+   },
+   {
+    "pattern": "/live",
+    "port": null,
+    "ref": "pkg/api/api.go:153"
+   },
+   {
+    "pattern": "/live/pipeline",
+    "port": null,
+    "ref": "pkg/api/api.go:154"
+   },
+   {
+    "pattern": "/live/cloud",
+    "port": null,
+    "ref": "pkg/api/api.go:155"
+   },
+   {
+    "pattern": "/plugins",
+    "port": null,
+    "ref": "pkg/api/api.go:157"
+   },
+   {
+    "pattern": "/plugins/{id}/",
+    "port": null,
+    "ref": "pkg/api/api.go:158"
+   },
+   {
+    "pattern": "/plugins/{id}/edit",
+    "port": null,
+    "ref": "pkg/api/api.go:159"
+   },
+   {
+    "pattern": "/plugins/{id}/page/{page}",
+    "port": null,
+    "ref": "pkg/api/api.go:160"
+   },
+   {
+    "pattern": "/connections/datasources",
+    "port": null,
+    "ref": "pkg/api/api.go:162"
+   },
+   {
+    "pattern": "/connections/datasources/new",
+    "port": null,
+    "ref": "pkg/api/api.go:163"
+   },
+   {
+    "pattern": "/connections",
+    "port": null,
+    "ref": "pkg/api/api.go:165"
+   },
+   {
+    "pattern": "/connections/add-new-connection",
+    "port": null,
+    "ref": "pkg/api/api.go:166"
+   },
+   {
+    "pattern": "/connections/datasources/{id}",
+    "port": null,
+    "ref": "pkg/api/api.go:168"
+   },
+   {
+    "pattern": "/connections/datasources/{id}/page/{page}",
+    "port": null,
+    "ref": "pkg/api/api.go:169"
+   },
+   {
+    "pattern": "/a/{id}",
+    "port": null,
+    "ref": "pkg/api/api.go:174"
+   },
+   {
+    "pattern": "/d/{uid}/{slug}",
+    "port": null,
+    "ref": "pkg/api/api.go:176"
+   },
+   {
+    "pattern": "/d/{uid}",
+    "port": null,
+    "ref": "pkg/api/api.go:177"
+   },
+   {
+    "pattern": "/dashboard/new",
+    "port": null,
+    "ref": "pkg/api/api.go:179"
+   },
+   {
+    "conditional": true,
+    "pattern": "/dashboard/template",
+    "port": null,
+    "ref": "pkg/api/api.go:181"
+   },
+   {
+    "pattern": "/d-solo/{uid}/{slug}",
+    "port": null,
+    "ref": "pkg/api/api.go:185"
+   },
+   {
+    "pattern": "/d-solo/{uid}",
+    "port": null,
+    "ref": "pkg/api/api.go:186"
+   },
+   {
+    "pattern": "/import/dashboard",
+    "port": null,
+    "ref": "pkg/api/api.go:188"
+   },
+   {
+    "pattern": "/dashboards/",
+    "port": null,
+    "ref": "pkg/api/api.go:189"
+   },
+   {
+    "conditional": true,
+    "pattern": "/public-dashboards/list",
+    "port": null,
+    "ref": "pkg/api/api.go:194"
+   },
+   {
+    "conditional": true,
+    "pattern": "/public-dashboards/{accessToken}",
+    "port": null,
+    "ref": "pkg/api/api.go:197"
+   },
+   {
+    "conditional": true,
+    "pattern": "/bootdata/{accessToken}",
+    "port": null,
+    "ref": "pkg/api/api.go:205"
+   },
+   {
+    "pattern": "/explore",
+    "port": null,
+    "ref": "pkg/api/api.go:215"
+   },
+   {
+    "pattern": "/drilldown",
+    "port": null,
+    "ref": "pkg/api/api.go:216"
+   },
+   {
+    "pattern": "/playlists/",
+    "port": null,
+    "ref": "pkg/api/api.go:218"
+   },
+   {
+    "pattern": "/alerting/",
+    "port": null,
+    "ref": "pkg/api/api.go:220"
+   },
+   {
+    "pattern": "/library-panels/",
+    "port": null,
+    "ref": "pkg/api/api.go:222"
+   },
+   {
+    "pattern": "/monitoring/",
+    "port": null,
+    "ref": "pkg/api/api.go:223"
+   },
+   {
+    "pattern": "/observability/",
+    "port": null,
+    "ref": "pkg/api/api.go:225"
+   },
+   {
+    "pattern": "/alerts-and-incidents",
+    "port": null,
+    "ref": "pkg/api/api.go:227"
+   },
+   {
+    "pattern": "/verify",
+    "port": null,
+    "ref": "pkg/api/api.go:231"
+   },
+   {
+    "pattern": "/signup",
+    "port": null,
+    "ref": "pkg/api/api.go:232"
+   },
+   {
+    "pattern": "/api/user/signup/options",
+    "port": null,
+    "ref": "pkg/api/api.go:233"
+   },
+   {
+    "conditional": true,
+    "pattern": "/user/email/update",
+    "port": null,
+    "ref": "pkg/api/api.go:239"
+   },
+   {
+    "pattern": "/api/user/invite/{code}",
+    "port": null,
+    "ref": "pkg/api/api.go:244"
+   },
+   {
+    "pattern": "/user/password/send-reset-email",
+    "port": null,
+    "ref": "pkg/api/api.go:248"
+   },
+   {
+    "pattern": "/user/password/reset",
+    "port": null,
+    "ref": "pkg/api/api.go:249"
+   },
+   {
+    "pattern": "/dashboard/snapshots/",
+    "port": null,
+    "ref": "pkg/api/api.go:256"
+   },
+   {
+    "pattern": "/api/login/ping",
+    "port": null,
+    "ref": "pkg/api/api.go:259"
+   },
+   {
+    "pattern": "/user/auth-tokens/rotate",
+    "port": null,
+    "ref": "pkg/api/api.go:268"
+   },
+   {
+    "pattern": "/admin/authentication",
+    "port": null,
+    "ref": "pkg/api/api.go:276"
+   },
+   {
+    "pattern": "/admin/authentication/ldap",
+    "port": null,
+    "ref": "pkg/api/api.go:277"
+   },
+   {
+    "pattern": "/admin/authentication/{provider}",
+    "port": null,
+    "ref": "pkg/api/api.go:280"
+   },
+   {
+    "pattern": "/avatar/{hash}",
+    "port": null,
+    "ref": "pkg/api/api.go:599"
+   },
+   {
+    "pattern": "/api/snapshot/shared-options/",
+    "port": null,
+    "ref": "pkg/api/api.go:602"
+   },
+   {
+    "pattern": "/api/snapshots/{key}",
+    "port": null,
+    "ref": "pkg/api/api.go:605"
+   },
+   {
+    "pattern": "/api/snapshots-delete/{deleteKey}",
+    "port": null,
+    "ref": "pkg/api/api.go:609"
+   }
+  ],
   "minio": [
    {
     "pattern": "/minio/health/cluster",
@@ -528,6 +979,13 @@
   ]
  },
  "pins": {
+  "grafana": {
+   "archive": "grafana/api.go",
+   "image_version": "13.0.2",
+   "revision": "3fcdbc5a6e5c955bd42bd3715dd03cbad2b078c1",
+   "sha256": "1c17fc445352f256ebb00907dd33dc12f16c9188037292221172778aa82b8f23",
+   "url": "https://raw.githubusercontent.com/grafana/grafana/3fcdbc5a6e5c955bd42bd3715dd03cbad2b078c1/pkg/api/api.go"
+  },
   "minio": {
    "archive": null,
    "image_version": "RELEASE.2025-10-15T17-29-55Z",

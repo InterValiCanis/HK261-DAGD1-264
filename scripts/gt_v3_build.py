@@ -153,6 +153,12 @@ def candidates_for_host(m, h, sec, pmap, src_lists, raw):
         for it in S.grafana_openapi(doc):
             params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
             add(it["pattern"], params, "S", "image /usr/share/grafana/" + it["ref"])
+        have = {c["pattern"] for c in out}
+        for it in src_lists["apps"].get("grafana", []):      # route UI tu ma nguon tag ghim (pkg/api/api.go)
+            if v3.norm_pattern(it["pattern"]) in have:
+                continue
+            params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+            add(it["pattern"], params, "S", "grafana " + it["ref"] + (" (conditional)" if it.get("conditional") else ""))
     elif app in S_APPS:
         for it in src_lists["apps"][app]:
             params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
@@ -172,6 +178,59 @@ def a2_candidates(m, cat):
 
 
 # ---------------------------------------------------------------- log phia may chu
+TRACE_C = "v2_gt3trace"
+
+
+def minio_trace_start(m, sec, out_dir):
+    """Nhat ky dac ta 11/12 ~20:40: trace HTTP cua chinh MinIO (admin API, khoa root lab). Khong doi cau hinh MinIO."""
+    hs = [h for h in m["hosts"] if h["app"] == "minio"]
+    if not hs:
+        return None
+    sl = gt_oracle.slot_of(m)
+    tdir = os.path.join(out_dir, "gt3_trace")
+    os.makedirs(tdir, exist_ok=True)
+    sh(["docker", "rm", "-f", TRACE_C], check=False)
+    h = hs[0]
+    net = sl.net if h["net"] == "front" else sl.backend
+    sh(["docker", "run", "-d", "--name", TRACE_C, "--network", net, "--cap-drop", "NET_RAW", *HE.user_args(),
+        "-v", os.path.join(ROOT, "scripts") + ":/w:ro", "-v", tdir + ":/o", gt_oracle.IMAGE, "sleep", "infinity"])
+    for hh in hs:
+        sh(["docker", "exec", "-d", TRACE_C, "python", "/w/gt_minio_trace.py", hh["ip"], str(hh["ports"]["api"]),
+            "rangeadmin", sec[f"{hh['role']}_root_pw"], f"/o/{hh['role']}.jsonl", "/o/STOP", "3600"])
+    for _ in range(50):
+        if all(os.path.exists(os.path.join(tdir, f"{hh['role']}.jsonl.ready")) for hh in hs):
+            return tdir
+        time.sleep(0.2)
+    raise RuntimeError("minio trace khong san sang (fail-fast)")
+
+
+def minio_trace_stop(m, tdir):
+    if not tdir:
+        return {}
+    open(os.path.join(tdir, "STOP"), "w").close()
+    for h in m["hosts"]:                       # 1 request noi bo de luong trace doc toi STOP
+        if h["app"] == "minio":
+            sh(["docker", "exec", TRACE_C, "python", "-c", "import sys;sys.path.insert(0,'/w');from labhttp import fetch;"
+                f"fetch('http','{h['ip']}',{h['ports']['api']},'/minio/health/live')"], check=False)
+    time.sleep(2)
+    recs = {}
+    for f in os.listdir(tdir):
+        if not f.endswith(".jsonl"):
+            continue
+        for ln in open(os.path.join(tdir, f), encoding="utf-8", errors="replace"):
+            try:
+                d = json.loads(ln)
+            except ValueError:
+                continue
+            hd = ((d.get("http") or {}).get("request") or {}).get("headers") or {}
+            rid = next((v[0] if isinstance(v, list) else v for k, v in hd.items() if k.lower() == "x-gt-rid"), None)
+            if rid and rid.startswith("gt3-"):
+                recs[rid] = {"funcname": d.get("funcname"), "path": d.get("path"),
+                             "status": ((d.get("http") or {}).get("response") or {}).get("statuscode"),
+                             "location": (((d.get("http") or {}).get("response") or {}).get("headers") or {}).get("Location")}
+    return recs
+
+
 def proxy_records(m, out_dir):
     path = os.path.join(out_dir, "logs", "proxy", "access.log")
     recs = {}
@@ -270,6 +329,12 @@ def decide(app, origin, cand, rid, applog, prox, waf):
         if recs:
             t, why = v3.decide_wp(recs[-1])
             return t, why, {"app_log": recs[-1]}
+    elif app == "minio" and cand.get("port_name", origin.get("port_name")) == "api" and applog.get(rid):
+        t = applog[rid]                                      # trace HTTP cua chinh MinIO: funcname = route khop
+        loc = t.get("location")
+        t2, why = v3._tier(t.get("funcname") not in (None, "", "<unknown>"), t.get("status") or 0,
+                           loc[0] if isinstance(loc, list) else loc, f"minio trace {t.get('funcname')}")
+        return t2, why, {"minio_trace": t}
     elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx"):
         sts = applog.get(cand["path"]) or applog.get(cand["path"].split("?")[0]) or []
         if sts:                       # access log cua chinh app (khop theo duong dan: moi duong dan 1 lan / origin)
@@ -285,6 +350,8 @@ def decide(app, origin, cand, rid, applog, prox, waf):
         st = int(p["status"])         # trang mac dinh do CHINH proxy phuc vu (khong co upstream)
         t, why = v3._tier(True, st, None, f"proxy default server {st} ({cand['source']} route list)", app_log=False)
         return t, why, {"proxy": p}
+    if app == "minio" and origin.get("port_name") == "console":
+        return "undetermined", "no_server_log (minio console: server rieng, khong nam trong trace MinIO)", {"proxy": p}
     return "undetermined", "no_server_log" + ("" if origin["via"] != "direct" else " (direct, app khong co log)"), \
         {"proxy": p}
 
@@ -348,13 +415,16 @@ def build_once(tid, seed, run_dir):
             rid_of[rid] = (o, c)
             reqs.append({"rid": rid, "scheme": o["scheme"], "connect": o["host"], "port": o["port"], "path": c["path"],
                          "host": o["host"], "headers": {"X-GT-RID": rid}})
+        tdir = minio_trace_start(m, sec, out)
         with gt_oracle.Oracle(out, m) as orc:
             resp = orc.run(reqs)
             res["oracle_requests"] = orc.requests
         time.sleep(3)
+        mtrace = minio_trace_stop(m, tdir)
+        res["minio_trace_events"] = len(mtrace) if tdir else None
         prox = proxy_records(m, out)
         waf = waf_records(m, tw0)
-        logs = {h["role"]: app_log(h, h["app"]) for h in m["hosts"]}
+        logs = {h["role"]: (mtrace if h["app"] == "minio" else app_log(h, h["app"])) for h in m["hosts"]}
         audit, endpoints, neutral = [], {}, []
         for o, c in items:
             k = R.origin_key(o)
@@ -415,7 +485,7 @@ def build_once(tid, seed, run_dir):
         res["status"] = "error"
         res["error"] = traceback.format_exc()[-2000:] + (getattr(ex, "stderr", "") or "")[-800:]
     finally:
-        sh(["docker", "rm", "-f", "v2_prober", gt_oracle.NAME], check=False)
+        sh(["docker", "rm", "-f", "v2_prober", gt_oracle.NAME, TRACE_C], check=False)
         sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "5"], check=False)
         left = sh(["docker", "ps", "-a", "--filter", "name=v2_", "-q"]).stdout.split()
         res["clean"] = not left

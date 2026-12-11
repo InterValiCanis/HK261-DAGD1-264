@@ -38,3 +38,14 @@ def test_decide_priority_waf_then_app_log_then_proxy():
     assert GB.decide("phpmyadmin", o_direct, c, "gt3-e", {"/x": [200]}, {}, {})[0] == "main"
     assert GB.decide("nginx", {"via": "proxy-default"}, c, "gt3-f", {}, {"gt3-f": {"status": 200, "upstream_status": None}},
                      {})[0] == "main"
+
+
+def test_decide_minio_trace_funcname():
+    o = {"via": "direct", "port_name": "api"}
+    c = {"path": "/minio/health/live", "source": "S", "port_name": "api"}
+    tr = {"gt3-m": {"funcname": "health.Liveness", "status": 200}, "gt3-u": {"funcname": "<unknown>", "status": 307}}
+    assert GB.decide("minio", o, c, "gt3-m", tr, {}, {})[0] == "main"
+    assert GB.decide("minio", o, c, "gt3-u", tr, {}, {})[0] == "not_endpoint"
+    oc = {"via": "direct", "port_name": "console"}
+    assert GB.decide("minio", oc, dict(c, port_name="console"), "gt3-x", tr, {}, {})[1].startswith(
+        "no_server_log (minio console")
