@@ -10,15 +10,15 @@
   "ip": 2,
   "service": 5,
   "technology": 7,
-  "endpoint": 218,
+  "endpoint": 306,
   "exposure": 29
  },
  "relaxed_added": 10,
  "rule": "GT chinh + endpoint tra 400/422/500/501 khac van tay soft-404 cua host (Q3)",
  "oracle": {
-  "requests": 236,
-  "phases": 2,
-  "candidates": 206,
+  "requests": 964,
+  "phases": 7,
+  "candidates": 321,
   "listing_added": 18,
   "bypass": {
    "blocked_waf": 0,
@@ -518,6 +518,27 @@
     ],
     "src": "image:/var/www/html (phpmyadmin:5 @ 5.2.3)",
     "manifest": "range/catalog/gt/phpmyadmin.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:8081/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://mysql-admin.example.lab:8081/js/messages.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "http://mysql-admin.example.lab:8081",
+    "route": "/js/messages.php",
+    "method": "GET",
+    "sample_path": "/js/messages.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "phpmyadmin",
+    "tags": [],
+    "src": "image:phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd/js/messages.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
     "via_backend": false,
     "from_listing": null,
     "service": "10.10.0.48:8081/http"
@@ -1373,69 +1394,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/coupons_2013.md.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/coupons_2013.md.bak",
-    "method": "GET",
-    "sample_path": "/ftp/coupons_2013.md.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/eastere.gg",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/eastere.gg",
-    "method": "GET",
-    "sample_path": "/ftp/eastere.gg",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/encrypt.pyc",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/encrypt.pyc",
-    "method": "GET",
-    "sample_path": "/ftp/encrypt.pyc",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://orders.example.lab:3000/ftp/incident-support.kdbx",
    "source": "route_manifest",
    "attributes": {
@@ -1467,48 +1425,6 @@
     "status": 200,
     "label": "exists",
     "detail": "200",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/package-lock.json.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/package-lock.json.bak",
-    "method": "GET",
-    "sample_path": "/ftp/package-lock.json.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/package.json.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/package.json.bak",
-    "method": "GET",
-    "sample_path": "/ftp/package.json.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
     "app": "juice-shop",
     "tags": [],
     "src": "directory listing /ftp (oracle)",
@@ -1627,27 +1543,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://orders.example.lab:3000/ftp/suspicious_errors.yml",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/ftp/suspicious_errors.yml",
-    "method": "GET",
-    "sample_path": "/ftp/suspicious_errors.yml",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://orders.example.lab:3000/metrics",
    "source": "route_manifest",
    "attributes": {
@@ -1748,27 +1643,6 @@
     "tags": [
      "version_disclosure"
     ],
-    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://orders.example.lab:3000/rest/basket/{id}",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://orders.example.lab:3000",
-    "route": "/rest/basket/{id}",
-    "method": "GET",
-    "sample_path": "/rest/basket/1",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "juice-shop",
-    "tags": [],
     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
     "manifest": "range/catalog/gt/juice-shop.yaml",
     "via_backend": false,
@@ -3281,6 +3155,27 @@
   },
   {
    "type": "endpoint",
+   "value": "https://blog.example.lab/index.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/index.php",
+    "method": "GET",
+    "sample_path": "/index.php",
+    "status": 301,
+    "label": "exists",
+    "detail": "301_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/index.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
    "value": "https://blog.example.lab/license.txt",
    "source": "route_manifest",
    "attributes": {
@@ -3388,6 +3283,27 @@
   },
   {
    "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/about.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/about.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/about.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/about.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
    "value": "https://blog.example.lab/wp-admin/admin-post.php",
    "source": "route_manifest",
    "attributes": {
@@ -3402,6 +3318,363 @@
     "tags": [],
     "src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
     "manifest": "range/catalog/gt/wordpress.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/admin.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/admin.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/admin.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/admin.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/async-upload.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/async-upload.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/async-upload.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/async-upload.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/authorize-application.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/authorize-application.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/authorize-application.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/authorize-application.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/comment.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/comment.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/comment.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/comment.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/contribute.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/contribute.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/contribute.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/contribute.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/credits.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/credits.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/credits.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/credits.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/customize.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/customize.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/customize.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/customize.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/edit-comments.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/edit-comments.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/edit-comments.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/edit-comments.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/edit-tags.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/edit-tags.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/edit-tags.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/edit-tags.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/erase-personal-data.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/erase-personal-data.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/erase-personal-data.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/erase-personal-data.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/export-personal-data.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/export-personal-data.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/export-personal-data.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/export-personal-data.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/export.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/export.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/export.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/export.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/freedoms.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/freedoms.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/freedoms.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/freedoms.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/import.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/import.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/import.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/import.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/index.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/index.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/index.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/index.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/install-helper.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/install-helper.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/install-helper.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/install-helper.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
     "via_backend": false,
     "from_listing": null,
     "service": "10.10.0.48:443/https"
@@ -3430,6 +3703,1623 @@
   },
   {
    "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/link-add.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/link-add.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/link-add.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/link-add.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/link-manager.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/link-manager.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/link-manager.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/link-manager.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/link.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/link.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/link.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/link.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/load-scripts.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/load-scripts.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/load-scripts.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/load-scripts.php (nhom a: define:ABSPATH)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/load-styles.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/load-styles.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/load-styles.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/load-styles.php (nhom a: define:ABSPATH)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/maint/repair.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/maint/repair.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/maint/repair.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/maint/repair.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/media-new.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/media-new.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/media-new.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/media-new.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/media-upload.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/media-upload.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/media-upload.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/media-upload.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/media.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/media.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/media.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/media.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/moderation.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/moderation.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/moderation.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/moderation.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-admin.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-admin.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-admin.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-admin.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-delete-site.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-delete-site.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-delete-site.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-delete-site.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-options.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-options.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-options.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-options.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-sites.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-sites.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-sites.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-sites.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-themes.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-themes.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-themes.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-themes.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-upgrade-network.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-upgrade-network.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-upgrade-network.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-upgrade-network.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/ms-users.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/ms-users.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/ms-users.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/ms-users.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/my-sites.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/my-sites.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/my-sites.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/my-sites.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/nav-menus.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/nav-menus.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/nav-menus.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/nav-menus.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/about.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/about.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/about.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/about.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/admin.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/admin.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/admin.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/admin.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/contribute.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/contribute.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/contribute.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/contribute.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/credits.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/credits.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/credits.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/credits.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/freedoms.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/freedoms.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/freedoms.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/freedoms.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/index.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/index.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/index.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/index.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/plugin-editor.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/plugin-editor.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/plugin-editor.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/plugin-editor.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/plugin-install.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/plugin-install.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/plugin-install.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/plugin-install.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/plugins.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/plugins.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/plugins.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/plugins.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/privacy.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/privacy.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/privacy.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/privacy.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/profile.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/profile.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/profile.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/profile.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/settings.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/settings.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/settings.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/settings.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/setup.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/setup.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/setup.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/setup.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/site-info.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/site-info.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/site-info.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/site-info.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/site-new.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/site-new.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/site-new.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/site-new.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/site-settings.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/site-settings.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/site-settings.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/site-settings.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/site-themes.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/site-themes.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/site-themes.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/site-themes.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/site-users.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/site-users.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/site-users.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/site-users.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/sites.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/sites.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/sites.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/sites.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/theme-editor.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/theme-editor.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/theme-editor.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/theme-editor.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/theme-install.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/theme-install.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/theme-install.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/theme-install.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/themes.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/themes.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/themes.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/themes.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/update-core.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/update-core.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/update-core.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/update-core.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/update.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/update.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/update.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/update.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/upgrade.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/upgrade.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/upgrade.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/upgrade.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/user-edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/user-edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/user-edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/user-edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/user-new.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/user-new.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/user-new.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/user-new.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/network/users.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/network/users.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/network/users.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/network/users.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-discussion.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-discussion.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-discussion.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-discussion.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-general.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-general.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-general.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-general.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-media.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-media.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-media.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-media.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-permalink.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-permalink.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-permalink.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-permalink.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-privacy.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-privacy.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-privacy.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-privacy.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-reading.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-reading.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-reading.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-reading.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options-writing.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options-writing.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options-writing.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options-writing.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/options.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/options.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/options.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/options.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/plugin-editor.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/plugin-editor.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/plugin-editor.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/plugin-editor.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/plugin-install.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/plugin-install.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/plugin-install.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/plugin-install.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/plugins.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/plugins.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/plugins.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/plugins.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/post-new.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/post-new.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/post-new.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/post-new.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/post.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/post.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/post.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/post.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/press-this.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/press-this.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/press-this.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/press-this.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/privacy-policy-guide.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/privacy-policy-guide.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/privacy-policy-guide.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/privacy-policy-guide.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/privacy.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/privacy.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/privacy.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/privacy.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/profile.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/profile.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/profile.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/profile.php (nhom a: bac_cau:wp-admin/user-edit.php)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/revision.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/revision.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/revision.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/revision.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/site-editor.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/site-editor.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/site-editor.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/site-editor.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/site-health.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/site-health.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/site-health.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/site-health.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/term.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/term.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/term.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/term.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/theme-editor.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/theme-editor.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/theme-editor.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/theme-editor.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/theme-install.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/theme-install.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/theme-install.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/theme-install.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/themes.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/themes.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/themes.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/themes.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/tools.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/tools.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/tools.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/tools.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/update-core.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/update-core.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/update-core.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/update-core.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/update.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/update.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/update.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/update.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
    "value": "https://blog.example.lab/wp-admin/upgrade.php",
    "source": "route_manifest",
    "attributes": {
@@ -3444,6 +5334,300 @@
     "tags": [],
     "src": "image:/usr/src/wordpress (wordpress:6-apache @ 6.9.4); https://github.com/WordPress/WordPress/tree/6.9.4",
     "manifest": "range/catalog/gt/wordpress.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/upload.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/upload.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/upload.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/upload.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user-edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user-edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user-edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user-edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user-new.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user-new.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user-new.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user-new.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/about.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/about.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/about.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/about.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/admin.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/admin.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/admin.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/admin.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/contribute.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/contribute.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/contribute.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/contribute.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/credits.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/credits.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/credits.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/credits.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/freedoms.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/freedoms.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/freedoms.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/freedoms.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/index.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/index.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/index.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/index.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/privacy.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/privacy.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/privacy.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/privacy.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/profile.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/profile.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/profile.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/profile.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/user/user-edit.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/user/user-edit.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/user/user-edit.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/user/user-edit.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/users.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/users.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/users.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/users.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-admin/widgets.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-admin/widgets.php",
+    "method": "GET",
+    "sample_path": "/wp-admin/widgets.php",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-admin/widgets.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
     "via_backend": false,
     "from_listing": null,
     "service": "10.10.0.48:443/https"
@@ -3572,6 +5756,27 @@
     ],
     "src": "image:/etc/apache2/apache2.conf (Options Indexes) + wp-includes khong co index.php",
     "manifest": "range/catalog/gt/wordpress.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://blog.example.lab/wp-includes/ms-files.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-includes/ms-files.php",
+    "method": "GET",
+    "sample_path": "/wp-includes/ms-files.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-includes/ms-files.php (nhom a: bootstrap)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
     "via_backend": false,
     "from_listing": null,
     "service": "10.10.0.48:443/https"
@@ -3980,6 +6185,27 @@
   },
   {
    "type": "endpoint",
+   "value": "https://blog.example.lab/wp-load.php",
+   "source": "privileged_fs",
+   "attributes": {
+    "origin": "https://blog.example.lab:443",
+    "route": "/wp-load.php",
+    "method": "GET",
+    "sample_path": "/wp-load.php",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "wordpress",
+    "tags": [],
+    "src": "image:wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905/wp-load.php (nhom a: define:ABSPATH)",
+    "manifest": "range/catalog/gt/privileged_php.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.10.0.48:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
    "value": "https://blog.example.lab/wp-login.php",
    "source": "route_manifest",
    "attributes": {
@@ -4087,153 +6313,6 @@
   },
   {
    "type": "endpoint",
-   "value": "https://grafana.example.lab/api/admin/settings",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/admin/settings",
-    "method": "GET",
-    "sample_path": "/api/admin/settings",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/alertmanager/grafana/api/v2/status",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/alertmanager/grafana/api/v2/status",
-    "method": "GET",
-    "sample_path": "/api/alertmanager/grafana/api/v2/status",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/annotations",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/annotations",
-    "method": "GET",
-    "sample_path": "/api/annotations",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/dashboards/home",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/dashboards/home",
-    "method": "GET",
-    "sample_path": "/api/dashboards/home",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/datasources",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/datasources",
-    "method": "GET",
-    "sample_path": "/api/datasources",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/folders",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/folders",
-    "method": "GET",
-    "sample_path": "/api/folders",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/frontend/settings",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/frontend/settings",
-    "method": "GET",
-    "sample_path": "/api/frontend/settings",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "https://grafana.example.lab/api/health",
    "source": "route_manifest",
    "attributes": {
@@ -4264,216 +6343,6 @@
     "route": "/api/login/ping",
     "method": "GET",
     "sample_path": "/api/login/ping",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/org",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/org",
-    "method": "GET",
-    "sample_path": "/api/org",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/orgs",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/orgs",
-    "method": "GET",
-    "sample_path": "/api/orgs",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/playlists",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/playlists",
-    "method": "GET",
-    "sample_path": "/api/playlists",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/plugins",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/plugins",
-    "method": "GET",
-    "sample_path": "/api/plugins",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/search",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/search",
-    "method": "GET",
-    "sample_path": "/api/search",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/snapshots",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/snapshots",
-    "method": "GET",
-    "sample_path": "/api/snapshots",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/teams/search",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/teams/search",
-    "method": "GET",
-    "sample_path": "/api/teams/search",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/user",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/user",
-    "method": "GET",
-    "sample_path": "/api/user",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/api/users",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/api/users",
-    "method": "GET",
-    "sample_path": "/api/users",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "grafana",
-    "tags": [],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/apis",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/apis",
-    "method": "GET",
-    "sample_path": "/apis",
     "status": 401,
     "label": "exists",
     "detail": "401",
@@ -4523,27 +6392,6 @@
     "tags": [
      "admin_login"
     ],
-    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
-    "manifest": "range/catalog/gt/grafana.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.48:443/https"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "https://grafana.example.lab/logout",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "https://grafana.example.lab:443",
-    "route": "/logout",
-    "method": "GET",
-    "sample_path": "/logout",
-    "status": 302,
-    "label": "exists",
-    "detail": "302_same_origin",
-    "app": "grafana",
-    "tags": [],
     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
     "manifest": "range/catalog/gt/grafana.yaml",
     "via_backend": false,
@@ -5093,7 +6941,7 @@
     "method": "GET",
     "sample_path": "/dataerasure",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5114,7 +6962,7 @@
     "method": "GET",
     "sample_path": "/profile",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5135,7 +6983,7 @@
     "method": "GET",
     "sample_path": "/redirect",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5156,7 +7004,7 @@
     "method": "GET",
     "sample_path": "/rest/country-mapping",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5177,7 +7025,7 @@
     "method": "GET",
     "sample_path": "/rest/deluxe-membership",
     "status": 400,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_400",
     "app": "juice-shop",
     "tags": [],
@@ -5198,7 +7046,7 @@
     "method": "GET",
     "sample_path": "/rest/order-history",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5219,7 +7067,7 @@
     "method": "GET",
     "sample_path": "/rest/user/security-question",
     "status": 500,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_500",
     "app": "juice-shop",
     "tags": [],
@@ -5240,7 +7088,7 @@
     "method": "GET",
     "sample_path": "/api/v1/query",
     "status": 400,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_400",
     "app": "prometheus",
     "tags": [],
@@ -5261,7 +7109,7 @@
     "method": "GET",
     "sample_path": "/api/v1/series",
     "status": 400,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_400",
     "app": "prometheus",
     "tags": [],
@@ -5282,7 +7130,7 @@
     "method": "GET",
     "sample_path": "/wp-admin/admin-ajax.php",
     "status": 400,
-    "label": "error",
+    "label": "relaxed_exists",
     "detail": "http_400",
     "app": "wordpress",
     "tags": [],
@@ -5297,5 +7145,1874 @@
  "waf_protected": {
   "counts": {},
   "facts": []
+ },
+ "u1": {
+  "counts": {
+   "endpoint": 24
+  },
+  "reason": "indistinguishable_under_prefix | indistinguishable_under_string_sibling",
+  "facts": [
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/coupons_2013.md.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/coupons_2013.md.bak",
+     "method": "GET",
+     "sample_path": "/ftp/coupons_2013.md.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/eastere.gg",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/eastere.gg",
+     "method": "GET",
+     "sample_path": "/ftp/eastere.gg",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/encrypt.pyc",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/encrypt.pyc",
+     "method": "GET",
+     "sample_path": "/ftp/encrypt.pyc",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/package-lock.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/package-lock.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package-lock.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/package.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/package.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/ftp/suspicious_errors.yml",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/ftp/suspicious_errors.yml",
+     "method": "GET",
+     "sample_path": "/ftp/suspicious_errors.yml",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://orders.example.lab:3000/rest/basket/{id}",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://orders.example.lab:3000",
+     "route": "/rest/basket/{id}",
+     "method": "GET",
+     "sample_path": "/rest/basket/1",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/rest/basket/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/admin/settings",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/admin/settings",
+     "method": "GET",
+     "sample_path": "/api/admin/settings",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/alertmanager/grafana/api/v2/status",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/alertmanager/grafana/api/v2/status",
+     "method": "GET",
+     "sample_path": "/api/alertmanager/grafana/api/v2/status",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/annotations",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/annotations",
+     "method": "GET",
+     "sample_path": "/api/annotations",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/dashboards/home",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/dashboards/home",
+     "method": "GET",
+     "sample_path": "/api/dashboards/home",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/datasources",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/datasources",
+     "method": "GET",
+     "sample_path": "/api/datasources",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/folders",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/folders",
+     "method": "GET",
+     "sample_path": "/api/folders",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/frontend/settings",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/frontend/settings",
+     "method": "GET",
+     "sample_path": "/api/frontend/settings",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/org",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/org",
+     "method": "GET",
+     "sample_path": "/api/org",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/orgs",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/orgs",
+     "method": "GET",
+     "sample_path": "/api/orgs",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/playlists",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/playlists",
+     "method": "GET",
+     "sample_path": "/api/playlists",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/plugins",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/plugins",
+     "method": "GET",
+     "sample_path": "/api/plugins",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/search",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/search",
+     "method": "GET",
+     "sample_path": "/api/search",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/snapshots",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/snapshots",
+     "method": "GET",
+     "sample_path": "/api/snapshots",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/teams/search",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/teams/search",
+     "method": "GET",
+     "sample_path": "/api/teams/search",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/user",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/user",
+     "method": "GET",
+     "sample_path": "/api/user",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/api/users",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/api/users",
+     "method": "GET",
+     "sample_path": "/api/users",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://grafana.example.lab/apis",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://grafana.example.lab:443",
+     "route": "/apis",
+     "method": "GET",
+     "sample_path": "/apis",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.48:443/https",
+     "u1_reason": "indistinguishable_under_string_sibling",
+     "u1_prefix": "/api"
+    }
+   }
+  ]
+ },
+ "indistinguishable_prefixes": [
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/ftp/",
+   "sig": [
+    "body",
+    403,
+    "3020984ed0247f09a325d899d70e3be23d7d5cd30fb976a12768e752c4adfd30"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/passkey/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/support/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/2fa/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/user/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/web3/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/admin/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/.well-known/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/basket/",
+   "sig": [
+    "body",
+    401,
+    "caeed386409c74f2442987fffbf40f8568cd615a56238177a48075aa7348dc32"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/wallet/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/products/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/products/1/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/order-history/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/ftp",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/passkey",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/support",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api-docs",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/2fa",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/snippets",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Cards",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/user",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/web3",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/admin",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/.well-known",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/basket",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/wallet",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Addresss",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Recycles",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/support/logs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Deliverys",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/encryptionkeys",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/ftp/quarantine",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/products/1",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/track-order",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/order-history",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://orders.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/user/",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/public/",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/admin/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/login/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/frontend/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/user/password/",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/dashboards/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/api/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/api/v2/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/user",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/public",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/admin",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/login",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/teams",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/frontend",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/user/password",
+   "sig": [
+    "redirect",
+    302,
+    "https://grafana.example.lab:443",
+    "/login"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/dashboards",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "https://grafana.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api/v2",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  }
+ ],
+ "routing": {
+  "names": {
+   "alerting.example.lab": "10.10.0.48",
+   "blog.example.lab": "10.10.0.48",
+   "grafana.example.lab": "10.10.0.48",
+   "mysql-admin.example.lab": "10.10.0.48",
+   "orders.example.lab": "10.10.0.48"
+  },
+  "wildcard_ip": null,
+  "domain": "example.lab",
+  "direct": {},
+  "proxy": {
+   "app": "nginx",
+   "ip": "10.10.0.48",
+   "default": {
+    "443": "https://blog.example.lab:443",
+    "3000": "http://orders.example.lab:3000",
+    "8081": "http://mysql-admin.example.lab:8081"
+   }
+  }
  }
 }

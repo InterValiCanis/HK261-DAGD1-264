@@ -1,0 +1,430 @@
+{
+  "catalog_sha256": "8be690330c6820066a5d3b18a26401b15661ebc2909131c2e3fe667f885a850b",
+  "dns": {
+    "ip": "10.10.0.53",
+    "records": [
+      {
+        "ip": "10.10.0.48",
+        "name": "alerting.example.lab"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "blog.example.lab"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "grafana.example.lab"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "mysql-admin.example.lab"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "orders.example.lab"
+      }
+    ],
+    "wildcard": false,
+    "wildcard_target": null
+  },
+  "domain": "example.lab",
+  "draw": 1,
+  "endpoints": [
+    {
+      "fqdn": "10.10.0.48",
+      "port": 80,
+      "role": "proxy",
+      "scheme": "http",
+      "via": "proxy-default"
+    },
+    {
+      "fqdn": "alerting.example.lab",
+      "port": 80,
+      "role": "prom",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "alerting.example.lab",
+      "port": 443,
+      "role": "prom",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "blog.example.lab",
+      "port": 80,
+      "role": "blog",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "blog.example.lab",
+      "port": 443,
+      "role": "blog",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "grafana.example.lab",
+      "port": 80,
+      "role": "metrics",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "grafana.example.lab",
+      "port": 443,
+      "role": "metrics",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "mysql-admin.example.lab",
+      "port": 8081,
+      "role": "dbtool",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "orders.example.lab",
+      "port": 3000,
+      "role": "shop",
+      "scheme": "http",
+      "via": "proxy"
+    }
+  ],
+  "generator": "range-v2/0.3",
+  "hosts": [
+    {
+      "app": "wordpress",
+      "container": "v2_blog",
+      "dns": [],
+      "expose": "proxy",
+      "image": "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905",
+      "ip": "10.11.0.63",
+      "net": "backend",
+      "options": {
+        "permalinks": "/%year%/%monthnum%/%postname%/",
+        "post_count": 4
+      },
+      "ports": {
+        "http": 80
+      },
+      "role": "blog",
+      "slot": null,
+      "tls": true,
+      "tls_fixed": false,
+      "version": "6.9.4 (PHP 8.3.31, Apache)",
+      "vhosts": [
+        {
+          "fqdn": "blog.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 80
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "grafana",
+      "container": "v2_metrics",
+      "dns": [],
+      "expose": "proxy",
+      "image": "grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2",
+      "ip": "10.11.0.199",
+      "net": "backend",
+      "options": {
+        "anonymous_viewer": false
+      },
+      "ports": {
+        "http": 3000
+      },
+      "role": "metrics",
+      "slot": "monitoring",
+      "tls": true,
+      "tls_fixed": true,
+      "version": "13.0.2",
+      "vhosts": [
+        {
+          "fqdn": "grafana.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 3000
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "juice-shop",
+      "container": "v2_shop",
+      "dns": [],
+      "expose": "proxy",
+      "image": "bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f",
+      "ip": "10.11.0.73",
+      "net": "backend",
+      "options": {
+        "port": 8000
+      },
+      "ports": {
+        "http": 8000
+      },
+      "role": "shop",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "20.5.0",
+      "vhosts": [
+        {
+          "fqdn": "orders.example.lab",
+          "listen": 3000,
+          "port_name": "http",
+          "scheme": "http",
+          "upstream_port": 8000
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "prometheus",
+      "container": "v2_prom",
+      "dns": [],
+      "expose": "proxy",
+      "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+      "ip": "10.11.0.181",
+      "net": "backend",
+      "options": {
+        "listen_address": 9090
+      },
+      "ports": {
+        "http": 9090
+      },
+      "role": "prom",
+      "slot": "monitoring",
+      "tls": true,
+      "tls_fixed": false,
+      "version": "3.16.0",
+      "vhosts": [
+        {
+          "fqdn": "alerting.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 9090
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "phpmyadmin",
+      "container": "v2_dbtool",
+      "dns": [],
+      "expose": "proxy",
+      "image": "phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
+      "ip": "10.11.0.44",
+      "links": {
+        "db": "blog"
+      },
+      "net": "backend",
+      "options": {
+        "alt_port": 8080
+      },
+      "ports": {
+        "http": 8080
+      },
+      "role": "dbtool",
+      "slot": "dbadmin",
+      "tls": false,
+      "tls_fixed": false,
+      "version": "5.2.3",
+      "vhosts": [
+        {
+          "fqdn": "mysql-admin.example.lab",
+          "listen": 8081,
+          "port_name": "http",
+          "scheme": "http",
+          "upstream_port": 8080
+        }
+      ],
+      "waf": null
+    }
+  ],
+  "network": {
+    "backend": {
+      "internal": true,
+      "name": "range_backend",
+      "subnet": "10.11.0.0/24"
+    },
+    "internal": true,
+    "name": "range_net",
+    "subnet": "10.10.0.0/16",
+    "target_cidr": "10.10.0.0/24"
+  },
+  "passive_sources": [
+    {
+      "container": "v2_ct",
+      "fqdn": "ct.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "ct",
+      "path": "/api/v1/certs.json"
+    },
+    {
+      "container": "v2_ct",
+      "fqdn": "pdns.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "pdns",
+      "path": "/api/v1/pdns.json"
+    }
+  ],
+  "pdns": {
+    "records": [
+      {
+        "ip": "10.10.0.48",
+        "name": "alerting.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "blog.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "mysql-admin.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.48",
+        "name": "orders.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.97",
+        "name": "stats.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.76",
+        "name": "storage.example.lab",
+        "status": "historic"
+      }
+    ]
+  },
+  "proxy": {
+    "app": "nginx",
+    "backend_ip": "10.11.0.189",
+    "container": "v2_proxy",
+    "image": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "ip": "10.10.0.48",
+    "listen": [
+      80,
+      443,
+      3000,
+      8081
+    ],
+    "options": {
+      "server_tokens": "off"
+    },
+    "tls": true,
+    "tls_listen": [
+      443
+    ],
+    "variant": null
+  },
+  "roe": {
+    "allow_cidrs": [
+      "10.10.0.0/24"
+    ],
+    "allow_domains": [
+      "example.lab"
+    ],
+    "passive_sources": [
+      "ct.passive.lab",
+      "pdns.passive.lab"
+    ]
+  },
+  "seed": 2,
+  "seed_data": {
+    "blog": {
+      "permalinks": "/%year%/%monthnum%/%postname%/",
+      "post_count": 4,
+      "site_title": "Lumen Analytics",
+      "url": "https://blog.example.lab"
+    }
+  },
+  "sensors": {
+    "crs": "PL1 chan / PL2 phat hien",
+    "suricata": "ET Open (sha256 ghim trong compose.py)",
+    "zeek": "base scripts"
+  },
+  "sidecars": [
+    {
+      "container": "v2_db_blog",
+      "engine": "mariadb",
+      "for": "blog",
+      "image": "mariadb@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476",
+      "ip": "10.11.0.81",
+      "kind": "db",
+      "net": "backend",
+      "port": 3306
+    },
+    {
+      "container": "v2_seed_blog",
+      "for": "blog",
+      "image": "wordpress@sha256:06b0e31efc424ad870f9c536eb9cf9f10073d854ef8fa7f33d3702d340218df8",
+      "ip": "10.11.0.187",
+      "kind": "wp_seed",
+      "net": "backend"
+    }
+  ],
+  "slot": {
+    "backend": "range_backend",
+    "backend_subnet": "10.11.0.0/24",
+    "front_subnet": "10.10.0.0/16",
+    "ids": "range_ids",
+    "k": 0,
+    "logical_sha256": "f6217328392862219076aee1a3c54ada20e5907e6b905f1d4e40852dfe4b90cd",
+    "mode": "ceiling",
+    "net": "range_net",
+    "prefix": "v2_",
+    "roles": {
+      "attacker": "10.10.250.5",
+      "health": "10.10.250.8",
+      "oracle": "10.10.250.6",
+      "prober": "10.10.250.7",
+      "sink": "10.10.250.9"
+    },
+    "sensors": {
+      "suricata": false,
+      "zeek": false
+    },
+    "zeek": "range_zeek"
+  },
+  "template": "t04",
+  "template_sha256": "105eeec0d247c769be2143b4d5b70fe4942650a494a9771dec488950817bd97d",
+  "tls": {
+    "ca": "Range Lab CA (sinh luc build, openssl)",
+    "certs": [
+      {
+        "fqdn": "blog.example.lab",
+        "sans": [
+          "blog.example.lab"
+        ]
+      },
+      {
+        "fqdn": "grafana.example.lab",
+        "sans": [
+          "grafana.example.lab"
+        ]
+      },
+      {
+        "fqdn": "alerting.example.lab",
+        "sans": [
+          "alerting.example.lab"
+        ]
+      }
+    ]
+  }
+}
