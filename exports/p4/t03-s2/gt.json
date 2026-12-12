@@ -10,17 +10,17 @@
   "ip": 4,
   "service": 5,
   "technology": 5,
-  "endpoint": 154,
+  "endpoint": 144,
   "exposure": 19
  },
  "oracle": {
-  "requests": 183,
-  "phases": 2,
+  "requests": 704,
+  "phases": 3,
   "candidates": 155,
   "listing_added": 18,
   "bypass": {
    "blocked_waf": 0,
-   "rate_limited": 0
+   "rate_limited": 6
   },
   "oracle_ip": "10.10.250.6",
   "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"
@@ -288,69 +288,6 @@
      "admin_login"
     ],
     "src": "https://github.com/minio/console/tree/2017f33b26e1",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.77:80/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://objects-admin.example.lab/api/v1/buckets",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://objects-admin.example.lab:80",
-    "route": "/api/v1/buckets",
-    "method": "GET",
-    "sample_path": "/api/v1/buckets",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "minio",
-    "tags": [],
-    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.77:80/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://objects-admin.example.lab/api/v1/login",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://objects-admin.example.lab:80",
-    "route": "/api/v1/login",
-    "method": "GET",
-    "sample_path": "/api/v1/login",
-    "status": 200,
-    "label": "exists",
-    "detail": "200",
-    "app": "minio",
-    "tags": [],
-    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
-    "manifest": "range/catalog/gt/minio.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.77:80/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://objects-admin.example.lab/api/v1/session",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://objects-admin.example.lab:80",
-    "route": "/api/v1/session",
-    "method": "GET",
-    "sample_path": "/api/v1/session",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "minio",
-    "tags": [],
-    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
     "manifest": "range/catalog/gt/minio.yaml",
     "via_backend": false,
     "from_listing": null,
@@ -974,69 +911,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/coupons_2013.md.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/coupons_2013.md.bak",
-    "method": "GET",
-    "sample_path": "/ftp/coupons_2013.md.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/eastere.gg",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/eastere.gg",
-    "method": "GET",
-    "sample_path": "/ftp/eastere.gg",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/encrypt.pyc",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/encrypt.pyc",
-    "method": "GET",
-    "sample_path": "/ftp/encrypt.pyc",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://shop.example.lab:3000/ftp/incident-support.kdbx",
    "source": "route_manifest",
    "attributes": {
@@ -1068,48 +942,6 @@
     "status": 200,
     "label": "exists",
     "detail": "200",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/package-lock.json.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/package-lock.json.bak",
-    "method": "GET",
-    "sample_path": "/ftp/package-lock.json.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/package.json.bak",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/package.json.bak",
-    "method": "GET",
-    "sample_path": "/ftp/package.json.bak",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
     "app": "juice-shop",
     "tags": [],
     "src": "directory listing /ftp (oracle)",
@@ -1228,27 +1060,6 @@
   },
   {
    "type": "endpoint",
-   "value": "http://shop.example.lab:3000/ftp/suspicious_errors.yml",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/ftp/suspicious_errors.yml",
-    "method": "GET",
-    "sample_path": "/ftp/suspicious_errors.yml",
-    "status": 403,
-    "label": "exists",
-    "detail": "403",
-    "app": "juice-shop",
-    "tags": [],
-    "src": "directory listing /ftp (oracle)",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": "/ftp",
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
    "value": "http://shop.example.lab:3000/metrics",
    "source": "route_manifest",
    "attributes": {
@@ -1349,27 +1160,6 @@
     "tags": [
      "version_disclosure"
     ],
-    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
-    "manifest": "range/catalog/gt/juice-shop.yaml",
-    "via_backend": false,
-    "from_listing": null,
-    "service": "10.10.0.90:3000/http"
-   }
-  },
-  {
-   "type": "endpoint",
-   "value": "http://shop.example.lab:3000/rest/basket/{id}",
-   "source": "route_manifest",
-   "attributes": {
-    "origin": "http://shop.example.lab:3000",
-    "route": "/rest/basket/{id}",
-    "method": "GET",
-    "sample_path": "/rest/basket/1",
-    "status": 401,
-    "label": "exists",
-    "detail": "401",
-    "app": "juice-shop",
-    "tags": [],
     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
     "manifest": "range/catalog/gt/juice-shop.yaml",
     "via_backend": false,
@@ -3792,7 +3582,1294 @@
   }
  ],
  "waf_protected": {
-  "counts": {},
-  "facts": []
+  "counts": {
+   "endpoint": 3
+  },
+  "facts": [
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/buckets",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://objects-admin.example.lab:80",
+     "route": "/api/v1/buckets",
+     "method": "GET",
+     "sample_path": "/api/v1/buckets",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "minio",
+     "tags": [],
+     "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+     "manifest": "range/catalog/gt/minio.yaml",
+     "via_backend": true,
+     "from_listing": null,
+     "service": "10.10.0.77:80/http"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/login",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://objects-admin.example.lab:80",
+     "route": "/api/v1/login",
+     "method": "GET",
+     "sample_path": "/api/v1/login",
+     "status": 200,
+     "label": "exists",
+     "detail": "200",
+     "app": "minio",
+     "tags": [],
+     "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+     "manifest": "range/catalog/gt/minio.yaml",
+     "via_backend": true,
+     "from_listing": null,
+     "service": "10.10.0.77:80/http"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://objects-admin.example.lab/api/v1/session",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://objects-admin.example.lab:80",
+     "route": "/api/v1/session",
+     "method": "GET",
+     "sample_path": "/api/v1/session",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "minio",
+     "tags": [],
+     "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+     "manifest": "range/catalog/gt/minio.yaml",
+     "via_backend": true,
+     "from_listing": null,
+     "service": "10.10.0.77:80/http"
+    }
+   }
+  ]
+ },
+ "u1": {
+  "counts": {
+   "endpoint": 7
+  },
+  "reason": "indistinguishable_under_prefix | indistinguishable_under_string_sibling",
+  "facts": [
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/coupons_2013.md.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/coupons_2013.md.bak",
+     "method": "GET",
+     "sample_path": "/ftp/coupons_2013.md.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/eastere.gg",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/eastere.gg",
+     "method": "GET",
+     "sample_path": "/ftp/eastere.gg",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/encrypt.pyc",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/encrypt.pyc",
+     "method": "GET",
+     "sample_path": "/ftp/encrypt.pyc",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/package-lock.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/package-lock.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package-lock.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/package.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/package.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/ftp/suspicious_errors.yml",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/ftp/suspicious_errors.yml",
+     "method": "GET",
+     "sample_path": "/ftp/suspicious_errors.yml",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://shop.example.lab:3000/rest/basket/{id}",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://shop.example.lab:3000",
+     "route": "/rest/basket/{id}",
+     "method": "GET",
+     "sample_path": "/rest/basket/1",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.10.0.90:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/rest/basket/"
+    }
+   }
+  ]
+ },
+ "indistinguishable_prefixes": [
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/ftp/",
+   "sig": [
+    "body",
+    403,
+    "3020984ed0247f09a325d899d70e3be23d7d5cd30fb976a12768e752c4adfd30"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/passkey/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/support/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/2fa/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/user/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/web3/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/admin/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/.well-known/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/basket/",
+   "sig": [
+    "body",
+    401,
+    "caeed386409c74f2442987fffbf40f8568cd615a56238177a48075aa7348dc32"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/wallet/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/products/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/products/1/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/rest/order-history/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/ftp",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/passkey",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/support",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api-docs",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/2fa",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/snippets",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Cards",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/user",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/web3",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/admin",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/.well-known",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/basket",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/wallet",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Addresss",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Recycles",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/support/logs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/Deliverys",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/encryptionkeys",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/ftp/quarantine",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/products/1",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/track-order",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/rest/order-history",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "http://shop.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  }
+ ],
+ "routing": {
+  "names": {
+   "grafana.example.lab": "10.10.0.77",
+   "objects-admin.example.lab": "10.10.0.77",
+   "shop.example.lab": "10.10.0.90",
+   "storage.example.lab": "10.10.0.77",
+   "tsdb.example.lab": "10.10.0.41"
+  },
+  "wildcard_ip": null,
+  "domain": "example.lab",
+  "direct": {
+   "http|10.10.0.90|3000": "http://shop.example.lab:3000",
+   "http|10.10.0.41|9090": "http://tsdb.example.lab:9090"
+  },
+  "proxy": {
+   "app": "caddy",
+   "ip": "10.10.0.77",
+   "default": {}
+  }
  }
 }
