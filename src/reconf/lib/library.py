@@ -115,9 +115,10 @@ SLASH_COST = SLASH_PROBES
 
 
 def step_cost(action):
-    """Chi phi CO DINH cua buoc hieu chuan sau lo chinh (cong vao c_max): tien to + anh em chuoi + dang '/' cuoi."""
-    return ((PREFIX_COST + SIBLING_COST) if action in PREFIX_ACTIONS else 0) + \
-        (SLASH_COST if action in SLASH_ACTIONS else 0)
+    """Chi phi CO DINH cua buoc hieu chuan sau lo chinh (cong vao c_max): tien to + anh em chuoi + dang '/' cuoi.
+    TASK 28: x RETRY_MULT (moi request cua buoc co the bi 429 va thu lai 1 lan)."""
+    return (((PREFIX_COST + SIBLING_COST) if action in PREFIX_ACTIONS else 0) +
+            (SLASH_COST if action in SLASH_ACTIONS else 0)) * RETRY_MULT
 
 
 # VONG 2 (TASK 14): Nuclei -rl NUCLEI_RL = (R - NUCLEI_DNS_MAX) // 2: cua so co dinh -> 2 cum <= 2*19 = 38 + DNS cua
@@ -166,7 +167,7 @@ CODE_SHA256 = _code_sha256()
 
 def nuclei_rl(rate=None):
     r = int(rate if rate is not None else RATE_LIMIT)
-    return (r - NUCLEI_DNS_MAX) // 2
+    return max(1, (r - NUCLEI_DNS_MAX) // 2)          # TASK 28: origin da giam toc -> -rl >= 1
 
 
 def rate_threshold(action, rate=None):
@@ -192,6 +193,8 @@ def library_config():
             "nuclei_run": nuclei_flags(),
             "js_v2": {"js_cap_rule": JS_CAP_RULE, "doc_ext": list(DOC_EXT), "combo_max": JS_COMBO_MAX, "param_max": JS_PARAM_MAX,
                       "extract_sha256": JS_EXTRACT_SHA256},
+            "aimd": {"decrease": AIMD_DECREASE, "min_rate": AIMD_MIN_RATE, "recover_n": AIMD_RECOVER_N,
+                     "increase": AIMD_INCREASE, "retry_after_cap_s": RETRY_AFTER_CAP_S, "retry_429": RETRY_429},
             "code_sha256": CODE_SHA256, "short": {"max": SHORT_MAX, "retries": SHORT_RETRIES,
                                                    "groups": list(SHORT_GROUPS)}}
 
@@ -265,6 +268,7 @@ class State:
         self.xdocs = {}                 # okey -> set(path) tai lieu API can tai DOC_CAP va doc
         self.xdocs_done = {}            # okey -> set(path) tai lieu da tai (khong tai lai)
         self.x_refused = set()          # okey bi Gateway tu choi extracted_verify -> khong de xuat lai
+        self.origin_rates = {}          # TASK 28: okey -> toc do AIMD hien thoi (< R) sau 429; vang = R
         self.listings = {}              # okey -> {duong dan thu muc: [muc con]} (trang liet ke da nhan dien)
         self.seen = {}                  # (okey, path) -> nhan
         self.facts = {}                 # (type, value) -> {"step", "action", "attrs"}
@@ -476,6 +480,10 @@ def params(state, action, target):
 # may): worker hoi lai DUNG SHORT_RETRIES lan cho <= SHORT_MAX phan hoi ngan / lan goi, giu than dai nhat. Chi phi
 # du phong co dinh SHORT_COST cong vao c_max cua moi action HTTP chay qua worker (_get).
 SHORT_MAX, SHORT_RETRIES = 8, 2
+# TASK 28 (+ bo sung, changelog muc 25): AIMD theo origin khi 429 (= scripts/attack_worker, test dong nhat)
+AIMD_DECREASE, AIMD_MIN_RATE, AIMD_RECOVER_N, AIMD_INCREASE = 0.5, 1.0, 20, 1.25
+RETRY_AFTER_CAP_S, RETRY_429 = 60.0, 1
+RETRY_MULT = 1 + RETRY_429                  # c_max moi action HTTP qua worker nhan he so nay (bien: moi request 429 1 lan)
 SHORT_COST = SHORT_MAX * SHORT_RETRIES
 SHORT_GROUPS = ("http", "crawl", "js", "cd", "dirlist")
 
@@ -484,12 +492,16 @@ def short_cost(action):
     return SHORT_COST if GROUP.get(action) in SHORT_GROUPS else 0
 
 
+def retry_mult(action):
+    return RETRY_MULT if GROUP.get(action) in SHORT_GROUPS else 1
+
+
 def c_max(p):
     return _c_max(p) + step_cost(p["action"])
 
 
 def _c_max(p):
-    return _c_max_base(p) + short_cost(p["action"])
+    return (_c_max_base(p) + short_cost(p["action"])) * retry_mult(p["action"])
 
 
 def _c_max_base(p):
@@ -938,7 +950,7 @@ def calib_step(state, action, k, kind, res):
     if not plan_:
         return None, None
     reqs = [_origin_req(k, pth, ip, rid=f"{key}|{i}") for key, _, _, _, ps in plan_ for i, pth in enumerate(ps)]
-    spec = {"kind": "http", "cap": len(reqs), "requests": reqs}
+    spec = {"kind": "http", "cap": len(reqs) * RETRY_MULT, "requests": reqs}
 
     def finish(res2):
         byrid = {r["rid"]: r["resp"] for r in res2 or []}

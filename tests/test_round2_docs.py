@@ -99,7 +99,7 @@ def test_extracted_verify_budget_separate_from_crawl():
     st = _st()
     st.js[K] = {f"/js/{i}.js" for i in range(784)}                      # 25a: khong tran so file JS
     p = L.params(st, "js_link_extract", K)
-    assert len(p["files"]) == 784 and L.c_max(p) == 784 + L.short_cost("js_link_extract")
+    assert len(p["files"]) == 784 and L.c_max(p) == (784 + L.short_cost("js_link_extract")) * L.RETRY_MULT
     pl = L.plan(st, "js_link_extract", K, p, {})
     pl.apply([{"path": "/js/0.js", "resp": {"status": 200}, "paths": ["/zz/a", "/zz/b", "/zzconf/c.json"],
                "params": [("/zz/items", "")], "js": [f"/js/c{i}.js" for i in range(300)]}])
@@ -109,9 +109,9 @@ def test_extracted_verify_budget_separate_from_crawl():
     assert L.targets(st, "extracted_verify") == [K]
     p = L.params(st, "extracted_verify", K)
     assert p["docs"] == ["/zzconf/c.json"] and p["paths"] == ["/zz/a", "/zz/b", "/zz/items/1"]
-    assert L.c_max(p) == 4 + L.step_cost("extracted_verify") + L.short_cost("extracted_verify")
+    assert L.c_max(p) == (4 + L.short_cost("extracted_verify")) * L.RETRY_MULT + L.step_cost("extracted_verify")
     pl = L.plan(st, "extracted_verify", K, p, {})
-    assert pl.spec["kind"] == "http" and pl.spec["cap"] == 4 + L.SHORT_COST and pl.spec["short_max"] == L.SHORT_MAX
+    assert pl.spec["kind"] == "http" and pl.spec["cap"] == (4 + L.SHORT_COST) * L.RETRY_MULT and pl.spec["short_max"] == L.SHORT_MAX
     assert pl.spec["requests"][0]["head"] == L.DOC_CAP and "head" not in pl.spec["requests"][1]
     spec = json.dumps(OAS3)
     pl.apply([{"rid": "doc:/zzconf/c.json", "path": "/zzconf/c.json", "resp": {"status": 200, "body_head": spec}},

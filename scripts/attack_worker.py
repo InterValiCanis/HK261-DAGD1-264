@@ -28,6 +28,27 @@ class TargetDown(Cap):
     """Ngat mach: target khong phan hoi lien tiep (vd app crash) -> tra ket qua tung phan nhu khi cham tran."""
 
 
+# TASK 28 (+ bo sung): toc do THEO ORIGIN kieu AIMD khi muc tieu tra 429 (= reconf.lib.library, test dong nhat)
+AIMD_DECREASE, AIMD_MIN_RATE, AIMD_RECOVER_N, AIMD_INCREASE = 0.5, 1.0, 20, 1.25
+RETRY_AFTER_CAP_S, RETRY_429 = 60.0, 1
+
+
+def retry_after_s(v, now=None):
+    """Header Retry-After (giay hoac HTTP-date) -> so giay cho, trong [0, RETRY_AFTER_CAP_S]; khong doc duoc -> None."""
+    if v is None:
+        return None
+    v = str(v).strip()
+    try:
+        s = float(v)
+    except ValueError:
+        try:
+            from email.utils import parsedate_to_datetime
+            s = parsedate_to_datetime(v).timestamp() - (now if now is not None else time.time())
+        except (TypeError, ValueError, IndexError, OverflowError):
+            return None
+    return max(0.0, min(RETRY_AFTER_CAP_S, s))
+
+
 class Meter:
     """Dem don vi gui + tran c_max + TRAN TOC DO ROE (token bucket dung luong 1, nap `rate` token/s):
     moi don vi cho toi luot -> trong MOI cua so 1 s co <= rate+1 don vi. Ghi dau thoi gian de bao toc do thuc."""
@@ -41,6 +62,10 @@ class Meter:
         self.clock, self.sleep = clock, sleep
         self.next_at = None
         self.stamps = []
+        self.orate = {}             # origin -> toc do hien thoi (< rate) sau 429; vang = rate (khong nhip rieng)
+        self.onext = {}
+        self.okrun = {}
+        self.n429 = 0
 
     def outcome(self, ok):
         self.fail_run = 0 if ok else self.fail_run + 1
@@ -48,7 +73,7 @@ class Meter:
             self.down = True
             raise TargetDown()
 
-    def take(self):
+    def take(self, origin=None):
         if self.sent >= self.cap:
             raise Cap()
         if self.rate:
@@ -57,8 +82,40 @@ class Meter:
                 self.sleep(self.next_at - now)
                 now = self.clock()
             self.next_at = max(now, self.next_at or now) + 1.0 / self.rate
+        r = self.orate.get(origin) if origin is not None else None
+        if r is not None and (not self.rate or r < self.rate):     # chi origin da bi 429: nhip rieng cham hon
+            now = self.clock()
+            nx = self.onext.get(origin)
+            if nx is not None and now < nx:
+                self.sleep(nx - now)
+                now = self.clock()
+            self.onext[origin] = max(now, nx or now) + 1.0 / r
         self.sent += 1
         self.stamps.append(self.clock())
+
+    def on_status(self, origin, resp):
+        """AIMD theo origin. -> True neu la 429 (da giam toc + cho Retry-After): nguoi goi thu lai dung 1 lan."""
+        if resp.get("status") == 429:
+            self.n429 += 1
+            base = self.rate or 40.0
+            self.orate[origin] = max(AIMD_MIN_RATE, self.orate.get(origin, base) * AIMD_DECREASE)
+            self.okrun[origin] = 0
+            w = retry_after_s((resp.get("headers") or {}).get("retry-after"))
+            if w:
+                self.sleep(w)
+                self.onext[origin] = self.clock()
+            return True
+        if resp.get("status") is not None and origin in self.orate:
+            self.okrun[origin] = self.okrun.get(origin, 0) + 1
+            if self.okrun[origin] >= AIMD_RECOVER_N:
+                self.okrun[origin] = 0
+                nr = self.orate[origin] * AIMD_INCREASE
+                if self.rate and nr >= self.rate:
+                    del self.orate[origin]                      # hoi ve R: bo nhip rieng
+                    self.onext.pop(origin, None)
+                else:
+                    self.orate[origin] = nr
+        return False
 
     def rate_stats(self):
         """So don vi lon nhat trong MOI cua so 1 s (phia client) + phan bo so don vi theo tung giay."""
@@ -252,20 +309,34 @@ def do_tls(spec, meter):
 SHORT_RETRIES = 2           # = reconf.lib.library.SHORT_RETRIES (test dong nhat)
 
 
+def origin_key(r):
+    return f"{r['scheme']}://{(r.get('host') or r['connect']).lower()}:{int(r['port'])}"
+
+
 def _get(meter, r, head=BODY_CAP):
-    meter.take()
+    okey = origin_key(r)
+    meter.take(okey)
     path = r["path"].rstrip("\r\n")         # khong bao gio gui \r/\n cuoi dong (wordlist CRLF lot vao)
     res = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
                 head=head)
     meter.outcome(res.get("status") is not None)
+    if meter.on_status(okey, res):            # 429: da giam toc / cho Retry-After -> thu lai DUNG RETRY_429 lan
+        for _ in range(RETRY_429):
+            meter.take(okey)
+            res2 = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
+                         head=head)
+            meter.on_status(okey, res2)
+            res2["retried_429"] = True
+            res = res2
     # than NGAN hon Content-Length da khai (muc tieu/proxy cat giua chung, so byte nhan duoc thay doi theo lan): hoi lai
     # DUNG SHORT_RETRIES lan (chi phi co dinh, <= meter.short_left phan hoi ngan / lan goi) va giu than DAI NHAT
     if res.get("short") and getattr(meter, "short_left", 0) > 0:
         meter.short_left -= 1
         for _ in range(SHORT_RETRIES):
-            meter.take()
+            meter.take(okey)
             r2 = fetch(r["scheme"], r["connect"], int(r["port"]), path, r.get("host"), headers={"User-Agent": UA},
                        head=head)
+            meter.on_status(okey, r2)                 # AIMD tinh ca lan doc lai (khong thu lai them)
             if r2.get("status") == res.get("status") and (r2.get("length") or 0) > (res.get("length") or 0):
                 res = r2
         res["short_retried"] = SHORT_RETRIES
@@ -521,6 +592,7 @@ def main():
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
     meter = Meter(spec["cap"], spec.get("rate"))
     meter.short_left = int(spec.get("short_max", 0))
+    meter.orate = {k: float(v) for k, v in (spec.get("origin_rates") or {}).items()}
     t0 = time.monotonic()
     cap_hit = False
     try:
@@ -529,6 +601,7 @@ def main():
         res, cap_hit = None, True
     json.dump({"result": res, "sent": meter.sent, "cap": meter.cap, "target_down": meter.down,
                "cap_hit": cap_hit or meter.sent >= meter.cap, "rate": meter.rate_stats(),
+               "origin_rates": meter.orate, "n429": meter.n429,
                "seconds": round(time.monotonic() - t0, 3)}, open(sys.argv[2], "w", encoding="utf-8"))
 
 

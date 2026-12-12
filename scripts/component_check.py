@@ -483,10 +483,50 @@ def check_caddy_log_readable():
     return res
 
 
+def check_aimd_429():
+    """TASK 28 (t03-s1, Caddy rate_limit that): CHINH attack_worker._get + Meter. Baseline (khong AIMD, khong thu lai)
+    vs AIMD: cung N request toi mot vhost qua Caddy. Dat: baseline co 429; AIMD giam toc, ton trong Retry-After, ty le
+    429 CUOI thap hon baseline; khong vuot R."""
+    b, res = Budget(), {"variant": "t03-s1"}
+    env = Env("t03", 1, None)
+    px = env.m["proxy"]
+    h = next(x for x in env.m["hosts"] if x.get("expose") == "proxy" and x.get("vhosts"))
+    vh = h["vhosts"][0]
+    env.services = [px["container"], h["container"]]
+    with env:
+        sc = vh.get("scheme", "https")
+        port = vh.get("listen") or (443 if sc == "https" else 80)
+        while b.left() > 0 and PV.http_fetch(px["ip"], port, "/", sc, env.prober, host_header=vh["fqdn"]).get("status") \
+                in (None, 502, 503, 504):
+            time.sleep(2)
+        code = ("import json,sys,time;sys.path.insert(0,'/w');import attack_worker as A\n"
+                f"r={{'scheme':'{sc}','connect':'{px['ip']}','port':{port},'path':'/zz-aimd','host':'{vh['fqdn']}'}}\n"
+                "def run(aimd,n):\n"
+                " m=A.Meter(10*n,40)\n"
+                " if not aimd:\n"
+                "  m.on_status=lambda o,x:False\n"
+                " st=[];t0=time.time()\n"
+                " for i in range(n):\n"
+                "  r['path']='/zz-aimd-%d'%i; st.append(A._get(m,r).get('status'))\n"
+                " return {'final429':st.count(429),'n':n,'sent':m.sent,'n429_seen':m.n429,'orate':m.orate,"
+                "'secs':round(time.time()-t0,1),'max_1s':m.rate_stats()['max_1s']}\n"
+                "a=run(False,400); time.sleep(65); bb=run(True,400)\n"
+                "print(json.dumps({'baseline':a,'aimd':bb}))")
+        out = json.loads(sh(["docker", "exec", env.prober, "python", "-c", code], timeout=560).stdout.strip().splitlines()[-1])
+        r = PV.http_fetch(px["ip"], port, "/zz-ra", sc, env.prober, host_header=vh["fqdn"])
+        res["retry_after_header"] = (r.get("headers") or {}).get("retry-after")
+    res.update(out)
+    a, x = out["baseline"], out["aimd"]
+    res["ok"] = bool(a["final429"] > 0 and x["n429_seen"] > 0 and x["final429"] < a["final429"]
+                     and x["max_1s"] <= 41 and a["max_1s"] <= 41)
+    res["seconds"] = b.used()
+    return res
+
+
 CHECKS = {"juice": check_juice, "ghost": check_ghost, "wordpress": check_wordpress, "oracle": check_oracle,
           "grafana_spec": check_grafana_spec, "traefik_cert": check_traefik_cert,
           "gateway_scope": check_gateway_scope, "short_listing": check_short_listing,
-          "caddy_log_readable": check_caddy_log_readable}
+          "caddy_log_readable": check_caddy_log_readable, "aimd_429": check_aimd_429}
 
 
 def render(out):

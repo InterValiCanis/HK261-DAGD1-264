@@ -609,8 +609,13 @@ def _attempt(lab, state, a, t, p, i, k):
     lab.mark()
     t0 = time.monotonic()
     if pl.kind == "worker":
+        pl.spec["origin_rates"] = dict(getattr(state, "origin_rates", {}) or {})    # TASK 28: AIMD giu qua action
         out = lab.worker(pl.spec, f"a{i}" + (f"r{k}" if k else ""))
+        _keep_rates(state, pl.spec, out)
     else:
+        orate = (getattr(state, "origin_rates", {}) or {}).get(pl.spec.get("url"))
+        if orate is not None:                            # Nuclei theo toc do hien thoi cua origin (khong vuot R)
+            pl.spec["rate"] = min(pl.spec["rate"], orate)
         out = lab.nuclei(pl.spec, state, f"a{i}" + (f"r{k}" if k else ""))
     wall = round(time.monotonic() - t0, 3)
     t1 = time.monotonic()
@@ -619,7 +624,20 @@ def _attempt(lab, state, a, t, p, i, k):
     return pl, out, wall, meas
 
 
-def run_prefix_step(lab, pl, out, a, i, meas):
+def _keep_rates(state, spec, out):
+    """Worker tra toc do AIMD cac origin (chi muc < R) -> state.origin_rates (origin co trong spec ma vang -> da hoi R)."""
+    if not hasattr(state, "origin_rates"):
+        return
+    got = (out or {}).get("origin_rates")
+    if got is None:
+        return
+    for k in list(spec.get("origin_rates") or {}):
+        if k not in got:
+            state.origin_rates.pop(k, None)
+    state.origin_rates.update({k: float(v) for k, v in got.items()})
+
+
+def run_prefix_step(lab, pl, out, a, i, meas, state=None):
     """Buoc van tay theo tien to (L.PREFIX_ACTIONS) sau lo chinh: gui duong dan ngau nhien duoi tien to ung vien, cong
     don vi do duoc vao `meas` (chi phi cua chinh action, <= L.PREFIX_COST, da nam trong c_max)."""
     if not pl.followup:
@@ -628,8 +646,10 @@ def run_prefix_step(lab, pl, out, a, i, meas):
     if not spec:
         return None
     spec["rate"] = pl.spec.get("rate", L.RATE_LIMIT)
+    spec["origin_rates"] = dict(getattr(state, "origin_rates", {}) or {})
     lab.mark()
     out2 = lab.worker(spec, f"a{i}p")
+    _keep_rates(state, spec, out2)
     m2 = lab.measure(L.GROUP[a])
     for key in ("units", "http_proxy", "http_direct"):
         meas[key] = (meas.get(key) or 0) + (m2.get(key) or 0)
@@ -672,7 +692,7 @@ def execute(lab, state, a, t, p, gw, i):
     finally:
         state.observed = None
     apply_s = round(time.monotonic() - t_ap, 4)
-    prefix = run_prefix_step(lab, pl, out, a, i, meas)
+    prefix = run_prefix_step(lab, pl, out, a, i, meas, state)
     state.done.add((a, t))                                # sau apply: js_pending do apply dat duoc GIU (chunk moi)
     actual = 1 if a in L.PASSIVE else meas["units"]       # thu dong: 1 request toi nguon thu dong (0 phia muc tieu)
     gw.charge({"requests": actual})

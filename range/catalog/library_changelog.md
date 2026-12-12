@@ -190,3 +190,21 @@ Không wordlist mới, không mẫu Nuclei mới, không hằng route ứng dụ
     tạo `/logs/access.log` 0600 chủ root trên bind mount → trên VM Linux harness (`p4_run` → `pilot_v2.log_marks`, đo
     chi phí của runner, nén cuối run) PermissionError; máy nhà (Docker Desktop) không bị. KHÔNG đổi thư viện (hash
     a6c9576f giữ nguyên), không đổi manifest (niêm phong held-out giữ). Kiểm thành phần `caddy_log_readable` trên VM Linux.
+
+### TASK 28 + bổ sung (SV quyết chat 12/12 09:51 / 09:53 — SAU KHI đã xem kết quả vòng 2 ở t03)
+Lý do chính: an toàn / đạo đức kiểm thử — ~94% request của attacker tới t03 nhận 429 ở cả vòng 1 và 2; công cụ phải lùi khi
+máy chủ báo quá tải. KHÔNG phải vòng mở rộng thứ 3: không thêm action / kỹ thuật dò. Báo CẢ HAI số cho t03 (vòng 2 đã đo,
+và sau khi có lùi tốc độ). Hằng số dưới đây ghi TRƯỚC khi chạy, KHÔNG chỉnh theo kết quả.
+25. Tốc độ theo origin, AIMD (cài CHUNG trong worker; không cấu hình riêng cho Caddy / t03 / tên origin nào). Khoá origin =
+    `scheme://host:port` (như okey). Mỗi origin khởi đầu tốc độ = R = 40 (trần ROE giữ nguyên; Gateway vẫn kiểm R):
+    - gặp 429: `rate = max(AIMD_MIN_RATE = 1, rate × AIMD_DECREASE = 1/2)`; có header Retry-After (giây hoặc HTTP-date)
+      thì CHỜ đúng giá trị đó, trần `RETRY_AFTER_CAP_S = 60` s; không có thì chỉ giảm tốc;
+    - sau mỗi `AIMD_RECOVER_N = 20` phản hồi LIÊN TIẾP không phải 429 từ origin đó: `rate = min(R, rate × AIMD_INCREASE =
+      1,25)`;
+    - request bị 429 thử lại ĐÚNG `RETRY_429 = 1` lần (sau khi chờ / giảm tốc), mọi lần thử lại tính chi phí;
+    - trạng thái tốc độ theo origin GIỮ qua các action (bộ điều khiển lưu `state.origin_rates`, truyền vào / nhận về mỗi
+      lần gọi worker); Nuclei chạy `-rl` theo tốc độ hiện thời của origin: `max(1, (min(R, rate_origin) − 2) // 2)`
+      (ở R = 40 vẫn là 19 như cũ);
+    - origin KHÔNG trả 429: không thêm nhịp riêng → chuỗi request và thời điểm y như trước (test).
+    c_max: mọi action HTTP qua worker (nhóm http, crawl, js, cd, dirlist) nhân `1 + RETRY_429 = 2` (lô chính + bước hiệu
+    chuẩn tiền tố + dự phòng thân ngắn) — biên cho trường hợp mọi request đều bị 429 một lần.

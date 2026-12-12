@@ -189,7 +189,7 @@ def test_library_config_declares_prefix_constants():
     assert c == {"k": Q1.PREFIX_K, "max": Q1.PREFIX_MAX, "probes": Q1.PREFIX_PROBES, "actions": sorted(L.PREFIX_ACTIONS)}
     st = L.State("example.lab", "10.10.0.53", ["10.10.0.0/16"])
     p = L.params(st, "cd_api", "http://a.example.lab:80")
-    assert L.c_max(p) - L._c_max(p) == L.step_cost("cd_api") == Q1.PREFIX_PROBES * Q1.PREFIX_MAX + Q1.SIBLING_PROBES * Q1.SIBLING_MAX + Q1.SLASH_PROBES
+    assert L.c_max(p) - L._c_max(p) == L.step_cost("cd_api") == (Q1.PREFIX_PROBES * Q1.PREFIX_MAX + Q1.SIBLING_PROBES * Q1.SIBLING_MAX + Q1.SLASH_PROBES) * L.RETRY_MULT
     assert json.dumps(c)
 
 
@@ -352,6 +352,6 @@ def test_calibration_constants_and_costs_declared():
     c = L.library_config()
     assert c["sibling"] == {"k": Q1.SIBLING_K, "max": Q1.SIBLING_MAX, "probes": Q1.SIBLING_PROBES}
     assert c["slash"]["probes"] == Q1.SLASH_PROBES == 3
-    assert c["step_cost"]["cd_api"] == 12 + 12 + 3 and c["step_cost"]["crawl_deep"] == 24
-    assert c["step_cost"]["tech_fingerprint"] == 3 and "http_probe" not in c["step_cost"]
+    assert c["step_cost"]["cd_api"] == (12 + 12 + 3) * L.RETRY_MULT and c["step_cost"]["crawl_deep"] == 24 * L.RETRY_MULT
+    assert c["step_cost"]["tech_fingerprint"] == 3 * L.RETRY_MULT and "http_probe" not in c["step_cost"]
 
