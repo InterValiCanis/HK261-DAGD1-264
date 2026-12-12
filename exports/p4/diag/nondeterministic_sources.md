@@ -33,3 +33,10 @@ Juice Shop (serve-index) khai `Content-Length` lớn hơn số byte gửi thật
 - Kết quả in hai phần: "đạt tuyệt đối ngoài nguồn đã khai" + bảng lệch thuộc nguồn đã khai (số request, fact) theo máy.
 - Giữ bản sửa đọc lại thân ngắn (round2-prep ba2dbea). KHÔNG áp ngược cho các lần hiệu chuẩn trước.
 - Bản máy đọc: `nondeterministic_sources.json` (`exempt_calib: true` ở nguồn `juice_truncated_listing`).
+
+## KHÔNG hiệu chuẩn lại cho thay đổi 429 (SV quyết chat 12/12 10:09) — thay bằng bằng chứng
+
+Thư viện TASK 28 (AIMD theo origin khi 429, round2-prep 3afbe59, hash 6f995179…) KHÔNG hiệu chuẩn lại; phạm vi: máy nhà +
+Azure. Lý do: (a) run hiệu chuẩn lần 3 t01-s1 @ba2dbea có 0 phản hồi 429 (máy nhà 0/85 929, Azure 0/85 940) → cơ chế mới
+không kích hoạt trên biến thể hiệu chuẩn; (b) test `tests/test_aimd_429.py`: origin không trả 429 → chuỗi request, thời
+điểm và chi phí thực không đổi. Nếu (a) sai thì phải DỪNG và báo SV (không xảy ra).

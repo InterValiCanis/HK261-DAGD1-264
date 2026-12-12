@@ -208,3 +208,9 @@ và sau khi có lùi tốc độ). Hằng số dưới đây ghi TRƯỚC khi ch
     - origin KHÔNG trả 429: không thêm nhịp riêng → chuỗi request và thời điểm y như trước (test).
     c_max: mọi action HTTP qua worker (nhóm http, crawl, js, cd, dirlist) nhân `1 + RETRY_429 = 2` (lô chính + bước hiệu
     chuẩn tiền tố + dự phòng thân ngắn) — biên cho trường hợp mọi request đều bị 429 một lần.
+    KHÔNG hiệu chuẩn lại cho thay đổi 429 theo quyết định SV 12/12 10:09; lý do (a) + (b); phạm vi: máy nhà + Azure
+    (Oracle không có). (a) Run hiệu chuẩn lần 3 t01-s1 @ba2dbea: attacker nhận 0 phản hồi 429 (máy nhà 0 / 85 929
+    request có log, build t01-s1@s1@ceiling-20261211T192809; Azure 0 / 85 940, build …T192842) → cơ chế AIMD không kích hoạt
+    trên biến thể hiệu chuẩn. (b) `tests/test_aimd_429.py`: origin không trả 429 → chuỗi request, thời điểm gửi và chi phí
+    THỰC (số request) không đổi, kể cả khi spec mang tốc độ giảm của một origin khác (c_max — biên — thì nhân 2). Run vòng
+    2 có 429 = 0 (t01-s1, t01-s2, t02-s1, t04-s1, t04-s2) giữ nguyên; chạy lại t03-s1, t03-s2 (`exports/p4/round2/429_table`).

@@ -118,3 +118,20 @@ def test_c_max_doubles_for_http_worker_actions():
     p = L.params(st, "crawl_shallow", k)
     assert L.c_max(p) == (20 + L.SHORT_COST) * 2 + L.step_cost("crawl_shallow")
     assert L.step_cost("crawl_shallow") % 2 == 0 and L.retry_mult("ip_sweep") == 1
+
+
+def test_no_429_do_http_requests_timing_cost_unchanged_even_with_other_origin_throttled(monkeypatch):
+    """(b) TASK 28 sua: origin khong tra 429 -> chuoi request, thoi diem va chi phi THUC KHONG doi (ke ca khi spec mang
+    toc do giam cua MOT origin khac)."""
+    paths = []
+    monkeypatch.setattr(AW, "fetch", lambda s, c, p, path, h=None, **k: paths.append(path) or {"status": 200, "headers": {}})
+    reqs = [dict(R, path=f"/p{i}") for i in range(60)]
+    runs = []
+    for rates in ({}, {"http://other.zz.lab:80": 2.0}):
+        paths.clear()
+        m, c = _meter()
+        m.orate = dict(rates)
+        AW.do_http({"requests": reqs}, m)
+        runs.append((list(paths), [round(s, 9) for s in m.stamps], m.sent, m.n429))
+    assert runs[0] == runs[1] and runs[0][2] == 60 and runs[0][3] == 0
+    assert runs[0][1] == [round(i / 40.0, 9) for i in range(60)]
