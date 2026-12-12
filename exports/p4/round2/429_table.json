@@ -76,5 +76,43 @@
   "build": "t02-s1@ceiling-20261212T001240",
   "decision": "giu (hanh vi y het)",
   "machine": "azure"
+ },
+ "t02-s2": {
+  "attacker_requests_logged": 108807,
+  "n429": 0,
+  "share429": 0.0,
+  "by_host": {},
+  "proxy": "nginx",
+  "build": "build",
+  "decision": "giu (hanh vi y het)",
+  "machine": "azure"
+ },
+ "t03-s1_aimd": {
+  "attacker_requests_logged": 126621,
+  "n429": 1986,
+  "share429": 0.0157,
+  "by_host": {
+   "tsdb.example.lab": 839,
+   "grafana.example.lab": 810,
+   "store.example.lab": 337
+  },
+  "proxy": "caddy",
+  "build": "build",
+  "decision": "run SAU TASK 28 (AIMD) - so sanh",
+  "machine": "azure"
+ },
+ "t03-s2_aimd": {
+  "attacker_requests_logged": 88209,
+  "n429": 904,
+  "share429": 0.0102,
+  "by_host": {
+   "storage.example.lab": 418,
+   "objects-admin.example.lab": 312,
+   "grafana.example.lab": 174
+  },
+  "proxy": "caddy",
+  "build": "t03-s2@ceiling-20261212T031644",
+  "decision": "run SAU TASK 28 (AIMD) - so sanh",
+  "machine": "may-nha"
  }
 }

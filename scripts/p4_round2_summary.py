@@ -82,6 +82,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--v3", default=os.path.join(ROOT, "exports", "gt_v3", "may-nha"))
+    ap.add_argument("--out", default=OUT)
+    ap.add_argument("--title", default=None)
     a = ap.parse_args(argv)
     rec = _j(os.path.join(ROOT, "exports", "gt_v3", "recompute.json"))
     bnd = _j(os.path.join(ROOT, "exports", "gt_v3", "r2_bound_v3_task26.json"))
@@ -103,8 +105,10 @@ def main(argv=None):
     res["min_C_lib"] = min((x["C_lib"] for x in done.values() if x["C_lib"]), default=None)
     res["ev5_ok"] = res["min_C_lib"] is not None and res["min_C_lib"] >= EV5_MIN
     res["hashes"] = sorted({x["library_config_sha256"] for x in done.values()})
-    ST.write_json_atomic(OUT + ".json", res)
-    ST.write_text_atomic(OUT + ".md", render(res))
+    if a.title:
+        res["title"] = a.title
+    ST.write_json_atomic(a.out + ".json", res)
+    ST.write_text_atomic(a.out + ".md", render(res))
 
 
 def _f(x):
@@ -112,7 +116,7 @@ def _f(x):
 
 
 def render(res):
-    L = ["# Vòng 2 (cuối) — recall theo GT v3 (RESULT 24)", "",
+    L = ["# " + res.get("title", "Vòng 2 (cuối) — recall theo GT v3 (RESULT 24)"), "",
          f"Bộ chấm: score.recall (Q1) + neutral/routing như 21d; GT v3 = exports/gt_v3/may-nha/<v>/run1/gt_v3_final.json. "
          f"A′ không dùng. Hash thư viện: {', '.join(h[:8] for h in res['hashes'])}. Đạt: macro ≥ {res['threshold']} "
          f"và run hợp lệ (0 vi phạm tốc độ, 0 restart, 0 bước đồng hồ, 0 gói rớt).", "",
