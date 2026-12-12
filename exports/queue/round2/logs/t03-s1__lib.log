@@ -1,0 +1,19 @@
+# 2026-12-11T21:54:02 scripts/p4_run.py lib --mode ceiling t03:1
+== t03 s1 (lib)
+{"status": "error", "startup_s": 32.1, "ram_mib_total": 553.5, "no_default_route": true, "clean": true, "gt_counts": null, "relaxed_added": null, "waf_protected": null, "coverage_oracle": null, "restarts": {}, "error": "Traceback (most recent call last):\n  File \"/home/azureuser/recon/scripts/p4_run.py\", line 462, in one\n    mark0 = PV.log_marks(out)\n            ^^^^^^^^^^^^^^^^^\n  File \"/home/azureuser/recon/scripts/pilot_v2.py\", line 146, in log_marks\n    return {\"proxy\": _lines(os.path.join(out, \"logs\", \"proxy\", \"access.log\"))[1],\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/azureuser/recon/scripts/pilot_v2.py\", line 140, in _lines\n    with open(path, encoding=\"utf-8\", errors=\"replace\") as fh:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/home/azureuser/recon/build/t03-s1@ceiling-20261211T215402/logs/proxy/access.log'\n"}
+!! FAIL-FAST: t03 s1 status=error -> dung ca lo
+Traceback (most recent call last):
+  File "/home/azureuser/recon/scripts/p4_run.py", line 462, in one
+    mark0 = PV.log_marks(out)
+            ^^^^^^^^^^^^^^^^^
+  File "/home/azureuser/recon/scripts/pilot_v2.py", line 146, in log_marks
+    return {"proxy": _lines(os.path.join(out, "logs", "proxy", "access.log"))[1],
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/azureuser/recon/scripts/pilot_v2.py", line 140, in _lines
+    with open(path, encoding="utf-8", errors="replace") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/home/azureuser/recon/build/t03-s1@ceiling-20261211T215402/logs/proxy/access.log'
+
+# 2026-12-11T22:03:58 scripts/p4_run.py lib --mode ceiling t03:1
+== t03 s1 (lib)
+{"status": "ok", "startup_s": 32.5, "ram_mib_total": 513.3, "no_default_route": true, "clean": true, "gt_counts": {"domain_dns": 7, "ip": 3, "service": 6, "technology": 5, "endpoint": 129, "exposure": 19}, "relaxed_added": 10, "waf_protected": {}, "coverage_oracle": {"covered": 129, "total": 129, "ratio": 1.0}, "restarts": {}, "error": null, "lib": {"C_lib_actual": 93619, "C_lib_cmax": 148188, "n_invocations": 215, "wall_s": 4475.5, "not_run": [], "macro_main": 0.7808, "macro_relaxed": 0.78, "listing_truncated": 2, "violations": {}}}
