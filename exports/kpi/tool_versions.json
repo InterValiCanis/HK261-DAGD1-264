@@ -1,0 +1,9 @@
+{"nuclei (engine)": {"version": "v3.11.1", "how": "docker run --network none projectdiscovery/nuclei@sha256:582d55… -version -duc (Azure, 13/12)"},
+ "nuclei-templates": {"version": "v10.5.4 @ e7a2f7f0267cc447568b0463bf398a85685e6793", "how": "src/reconf/lib/resources.py + exports/p4/nuclei_allowlist.json"},
+ "Python (image worker/oracle)": {"version": "3.12.16", "how": "docker run --network none python@sha256:f78d4a… python --version"},
+ "attack_worker (HTTP/DNS/cổng, thay ffuf/naabu/httpx trong thư viện v2)": {"version": "mã trong repo, băm vào library_config.code_sha256", "how": "scripts/attack_worker.py + src/reconf/lib/library.py"},
+ "Suricata": {"version": "7.0.7 RELEASE", "how": "docker run --network none --entrypoint suricata jasonish/suricata@sha256:b76d6b… -V"},
+ "Zeek": {"version": "6.0.4", "how": "docker run --network none --entrypoint zeek zeek/zeek@sha256:0e2627… --version"},
+ "CoreDNS": {"version": "1.11.3 (tag nguồn)", "how": "range/gen/TOOLS.md (image không có shell để in phiên bản)"},
+ "naabu / httpx / dnsx": {"version": "ghim digest (tag latest lúc ghim)", "how": "chỉ adapter baseline v1 (range/gen/TOOLS.md); thư viện v2 không dùng"},
+ "Docker Engine": {"version": "27.5.1 (máy nhà, Docker Desktop) / 29.10.1 (Azure)", "how": "docker version"}}
