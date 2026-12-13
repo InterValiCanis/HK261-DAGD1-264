@@ -1,6 +1,6 @@
 # KPI tái lập (TASK 30e)
 
-Commit range-v2: `84fe75af985d7181d86d1c9fa472af9f0e760d3c`; commit thư viện (round2-prep, pilot): `8c5fa251fdbc3548512932733d13bc0e8c313139`. Image ghim theo digest; image tự build (minio, petclinic, caddy-ratelimit) là digest OCI index trên kho containerd — phân phối bản gốc qua scripts/export_canon_images.py (không tái lập bit-cho-bit bằng build lại).
+Commit range-v2: `f43ad9cd74822108f45f41c09bd830b506c61ce2`; commit thư viện (round2-prep, pilot): `8c5fa251fdbc3548512932733d13bc0e8c313139`. Image ghim theo digest; image tự build (minio, petclinic, caddy-ratelimit) là digest OCI index trên kho containerd — phân phối bản gốc qua scripts/export_canon_images.py (không tái lập bit-cho-bit bằng build lại).
 
 **Thí nghiệm GĐ1 có script + cấu hình trong repo: 12/12 = 100.0%**.
 

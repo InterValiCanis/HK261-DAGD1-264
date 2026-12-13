@@ -1,0 +1,7548 @@
+{
+ "B_grid": [
+  1000,
+  2500,
+  5000,
+  10000
+ ],
+ "variants": {
+  "t01-s1": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t01-s1/export",
+    "macro_full": 0.8867,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 4,
+     "service": 6,
+     "technology": 6,
+     "endpoint": 66,
+     "exposure": 3
+    },
+    "n_log": 146,
+    "n_calls_ok": 146,
+    "C_sum": 73987,
+    "union_check": {
+     "union_items": 64,
+     "full_items": 64,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.8867,
+    "B": {
+     "1000": {
+      "U_primal": 0.7505,
+      "U": 0.7505,
+      "lp": 0.7505,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 77,
+      "n_items": 55,
+      "cost_used": 936,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 107,
+        "n_items": 7
+       },
+       {
+        "i": 4,
+        "action": "ip_sweep",
+        "target": "10.10.0.0/24",
+        "cost": 9,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://home.example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 36,
+        "action": "tls_san",
+        "target": "10.10.0.237:443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 55,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 61,
+        "action": "crawl_shallow",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 62,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 76,
+        "action": "extracted_verify",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 638,
+        "n_items": 5
+       },
+       {
+        "i": 77,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.8059,
+      "U": 0.8059,
+      "lp": 0.8107,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 79,
+      "n_items": 57,
+      "cost_used": 2197,
+      "chosen": [
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 9
+       },
+       {
+        "i": 4,
+        "action": "ip_sweep",
+        "target": "10.10.0.0/24",
+        "cost": 9,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://home.example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 36,
+        "action": "tls_san",
+        "target": "10.10.0.237:443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 55,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 61,
+        "action": "crawl_shallow",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 62,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.864,
+      "U": 0.864,
+      "lp": 0.8677,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 93,
+      "n_items": 64,
+      "cost_used": 4765,
+      "chosen": [
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 9
+       },
+       {
+        "i": 4,
+        "action": "ip_sweep",
+        "target": "10.10.0.0/24",
+        "cost": 9,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://home.example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 36,
+        "action": "tls_san",
+        "target": "10.10.0.237:443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 55,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 61,
+        "action": "crawl_shallow",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 62,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "https://store.example.lab:443",
+        "cost": 2568,
+        "n_items": 4
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.8741,
+      "U": 0.8741,
+      "lp": 0.879,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 93,
+      "n_items": 64,
+      "cost_used": 5698,
+      "chosen": [
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 9
+       },
+       {
+        "i": 4,
+        "action": "ip_sweep",
+        "target": "10.10.0.0/24",
+        "cost": 9,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://home.example.lab:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://10.10.0.68:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 36,
+        "action": "tls_san",
+        "target": "10.10.0.237:443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 55,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 61,
+        "action": "crawl_shallow",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 62,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 76,
+        "action": "extracted_verify",
+        "target": "http://metrics.example.lab:3000",
+        "cost": 638,
+        "n_items": 5
+       },
+       {
+        "i": 77,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 105,
+        "action": "cd_api",
+        "target": "https://store.example.lab:443",
+        "cost": 295,
+        "n_items": 3
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "https://store.example.lab:443",
+        "cost": 2568,
+        "n_items": 4
+       }
+      ]
+     }
+    },
+    "U_inf": 0.8867
+   }
+  ],
+  "t01-s2": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t01-s2/export",
+    "macro_full": 0.812,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 3,
+     "service": 7,
+     "technology": 6,
+     "endpoint": 101,
+     "exposure": 6
+    },
+    "n_log": 247,
+    "n_calls_ok": 247,
+    "C_sum": 128448,
+    "union_check": {
+     "union_items": 77,
+     "full_items": 77,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.812,
+    "B": {
+     "1000": {
+      "U_primal": 0.7727,
+      "U": 0.7727,
+      "lp": 0.7727,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 109,
+      "n_items": 69,
+      "cost_used": 543,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 110,
+        "n_items": 10
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "http://site.example.lab:80",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://site.example.lab:8080",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 38,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 40,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 50,
+        "action": "tls_san",
+        "target": "10.10.0.165:8443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "https://orders.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 93,
+        "action": "crawl_shallow",
+        "target": "https://orders.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 94,
+        "action": "crawl_shallow",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 125,
+        "action": "extracted_verify",
+        "target": "https://orders.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 126,
+        "action": "extracted_verify",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 137,
+        "action": "crawl_deep",
+        "target": "https://orders.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 215,
+        "action": "cd_tech_specific",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 206,
+        "n_items": 3
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.7727,
+      "U": 0.7727,
+      "lp": 0.7727,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 112,
+      "n_items": 69,
+      "cost_used": 1039,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 110,
+        "n_items": 10
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "http://site.example.lab:80",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "https://orders.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://site.example.lab:8080",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 38,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 40,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 50,
+        "action": "tls_san",
+        "target": "10.10.0.165:8443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "https://orders.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 93,
+        "action": "crawl_shallow",
+        "target": "https://orders.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 94,
+        "action": "crawl_shallow",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 125,
+        "action": "extracted_verify",
+        "target": "https://orders.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 126,
+        "action": "extracted_verify",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 176,
+        "action": "cd_api",
+        "target": "https://orders.example.lab:443",
+        "cost": 295,
+        "n_items": 3
+       },
+       {
+        "i": 209,
+        "action": "cd_tech_specific",
+        "target": "http://bucket.example.lab:9001",
+        "cost": 206,
+        "n_items": 1
+       },
+       {
+        "i": 215,
+        "action": "cd_tech_specific",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 206,
+        "n_items": 3
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.8021,
+      "U": 0.8021,
+      "lp": 0.8047,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 128,
+      "n_items": 77,
+      "cost_used": 3110,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 110,
+        "n_items": 10
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "http://site.example.lab:80",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://site.example.lab:8080",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 38,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 40,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 50,
+        "action": "tls_san",
+        "target": "10.10.0.165:8443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "https://orders.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 93,
+        "action": "crawl_shallow",
+        "target": "https://orders.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 94,
+        "action": "crawl_shallow",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 125,
+        "action": "extracted_verify",
+        "target": "https://orders.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 126,
+        "action": "extracted_verify",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 137,
+        "action": "crawl_deep",
+        "target": "https://orders.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 202,
+        "action": "cd_backup_config",
+        "target": "https://orders.example.lab:443",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 215,
+        "action": "cd_tech_specific",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 206,
+        "n_items": 3
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.8054,
+      "U": 0.8054,
+      "lp": 0.8086,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 128,
+      "n_items": 77,
+      "cost_used": 5473,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 110,
+        "n_items": 10
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "http://site.example.lab:80",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "https://orders.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://site.example.lab:8080",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 38,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 40,
+        "action": "http_probe",
+        "target": "http://bucket.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 50,
+        "action": "tls_san",
+        "target": "10.10.0.165:8443",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "https://orders.example.lab:443",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 93,
+        "action": "crawl_shallow",
+        "target": "https://orders.example.lab:443",
+        "cost": 17,
+        "n_items": 4
+       },
+       {
+        "i": 94,
+        "action": "crawl_shallow",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 125,
+        "action": "extracted_verify",
+        "target": "https://orders.example.lab:443",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 126,
+        "action": "extracted_verify",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 137,
+        "action": "crawl_deep",
+        "target": "https://orders.example.lab:443",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 202,
+        "action": "cd_backup_config",
+        "target": "https://orders.example.lab:443",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 203,
+        "action": "cd_backup_config",
+        "target": "https://scrape.example.lab:8443",
+        "cost": 2568,
+        "n_items": 5
+       }
+      ]
+     }
+    },
+    "U_inf": 0.812
+   }
+  ],
+  "t02-s1": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t02-s1/export",
+    "macro_full": 0.7003,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 6,
+     "ip": 3,
+     "service": 5,
+     "technology": 6,
+     "endpoint": 140,
+     "exposure": 9
+    },
+    "n_log": 188,
+    "n_calls_ok": 188,
+    "C_sum": 105608,
+    "union_check": {
+     "union_items": 86,
+     "full_items": 86,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.7003,
+    "B": {
+     "1000": {
+      "U_primal": 0.6943,
+      "U": 0.6943,
+      "lp": 0.6943,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 128,
+      "n_items": 81,
+      "cost_used": 825,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 217,
+        "n_items": 7
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.220:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://www.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://www.example.lab:8080",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 44,
+        "action": "robots_sitemap",
+        "target": "http://digest.example.lab:8080",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 50,
+        "action": "robots_sitemap",
+        "target": "https://journal.example.lab:443",
+        "cost": 2,
+        "n_items": 7
+       },
+       {
+        "i": 54,
+        "action": "crawl_shallow",
+        "target": "http://digest.example.lab:8080",
+        "cost": 16,
+        "n_items": 9
+       },
+       {
+        "i": 79,
+        "action": "extracted_verify",
+        "target": "http://digest.example.lab:8080",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 96,
+        "action": "crawl_deep_large",
+        "target": "http://digest.example.lab:8080",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 102,
+        "action": "crawl_deep_large",
+        "target": "https://journal.example.lab:443",
+        "cost": 446,
+        "n_items": 48
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.6943,
+      "U": 0.6943,
+      "lp": 0.6943,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 130,
+      "n_items": 81,
+      "cost_used": 931,
+      "chosen": [
+       {
+        "i": 0,
+        "action": "ct_log_query",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 217,
+        "n_items": 7
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.220:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://www.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://www.example.lab:8080",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 31,
+        "action": "vhost_enum",
+        "target": "10.10.0.220:8080",
+        "cost": 105,
+        "n_items": 6
+       },
+       {
+        "i": 44,
+        "action": "robots_sitemap",
+        "target": "http://digest.example.lab:8080",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 50,
+        "action": "robots_sitemap",
+        "target": "https://journal.example.lab:443",
+        "cost": 2,
+        "n_items": 7
+       },
+       {
+        "i": 54,
+        "action": "crawl_shallow",
+        "target": "http://digest.example.lab:8080",
+        "cost": 16,
+        "n_items": 9
+       },
+       {
+        "i": 79,
+        "action": "extracted_verify",
+        "target": "http://digest.example.lab:8080",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 96,
+        "action": "crawl_deep_large",
+        "target": "http://digest.example.lab:8080",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 102,
+        "action": "crawl_deep_large",
+        "target": "https://journal.example.lab:443",
+        "cost": 446,
+        "n_items": 48
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.6943,
+      "U": 0.6943,
+      "lp": 0.6964,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 151,
+      "n_items": 86,
+      "cost_used": 825,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 217,
+        "n_items": 7
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.220:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://www.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://www.example.lab:8080",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 44,
+        "action": "robots_sitemap",
+        "target": "http://digest.example.lab:8080",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 50,
+        "action": "robots_sitemap",
+        "target": "https://journal.example.lab:443",
+        "cost": 2,
+        "n_items": 7
+       },
+       {
+        "i": 54,
+        "action": "crawl_shallow",
+        "target": "http://digest.example.lab:8080",
+        "cost": 16,
+        "n_items": 9
+       },
+       {
+        "i": 79,
+        "action": "extracted_verify",
+        "target": "http://digest.example.lab:8080",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 96,
+        "action": "crawl_deep_large",
+        "target": "http://digest.example.lab:8080",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 102,
+        "action": "crawl_deep_large",
+        "target": "https://journal.example.lab:443",
+        "cost": 446,
+        "n_items": 48
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.6967,
+      "U": 0.6967,
+      "lp": 0.6978,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 151,
+      "n_items": 86,
+      "cost_used": 5571,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 217,
+        "n_items": 7
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.220:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://www.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://www.example.lab:8080",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 44,
+        "action": "robots_sitemap",
+        "target": "http://digest.example.lab:8080",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 54,
+        "action": "crawl_shallow",
+        "target": "http://digest.example.lab:8080",
+        "cost": 16,
+        "n_items": 9
+       },
+       {
+        "i": 79,
+        "action": "extracted_verify",
+        "target": "http://digest.example.lab:8080",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 96,
+        "action": "crawl_deep_large",
+        "target": "http://digest.example.lab:8080",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 102,
+        "action": "crawl_deep_large",
+        "target": "https://journal.example.lab:443",
+        "cost": 446,
+        "n_items": 48
+       },
+       {
+        "i": 112,
+        "action": "cd_generic",
+        "target": "https://journal.example.lab:443",
+        "cost": 4748,
+        "n_items": 11
+       }
+      ]
+     }
+    },
+    "U_inf": 0.7003
+   }
+  ],
+  "t02-s2": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t02-s2/export",
+    "macro_full": 0.9058,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 6,
+     "ip": 3,
+     "service": 5,
+     "technology": 7,
+     "endpoint": 116,
+     "exposure": 8
+    },
+    "n_log": 235,
+    "n_calls_ok": 235,
+    "C_sum": 134130,
+    "union_check": {
+     "union_items": 95,
+     "full_items": 95,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.9058,
+    "B": {
+     "1000": {
+      "U_primal": 0.8957,
+      "U": 0.8957,
+      "lp": 0.8958,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 158,
+      "n_items": 89,
+      "cost_used": 919,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 216,
+        "n_items": 9
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "http://database.example.lab:8080",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://10.10.0.52:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://site.example.lab:8443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://blog.example.lab:80",
+        "cost": 2,
+        "n_items": 8
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "https://digest.example.lab:8443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "https://digest.example.lab:8443",
+        "cost": 16,
+        "n_items": 8
+       },
+       {
+        "i": 104,
+        "action": "extracted_verify",
+        "target": "https://digest.example.lab:8443",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 122,
+        "action": "crawl_deep_large",
+        "target": "http://blog.example.lab:80",
+        "cost": 540,
+        "n_items": 50
+       },
+       {
+        "i": 128,
+        "action": "crawl_deep_large",
+        "target": "https://digest.example.lab:8443",
+        "cost": 8,
+        "n_items": 9
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.8972,
+      "U": 0.8972,
+      "lp": 0.8972,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 159,
+      "n_items": 89,
+      "cost_used": 2024,
+      "chosen": [
+       {
+        "i": 0,
+        "action": "ct_log_query",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 216,
+        "n_items": 9
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "http://database.example.lab:8080",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://10.10.0.52:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://site.example.lab:8443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 42,
+        "action": "vhost_enum",
+        "target": "10.10.0.52:8443",
+        "cost": 104,
+        "n_items": 6
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://blog.example.lab:80",
+        "cost": 2,
+        "n_items": 8
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "https://digest.example.lab:8443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "https://digest.example.lab:8443",
+        "cost": 16,
+        "n_items": 8
+       },
+       {
+        "i": 104,
+        "action": "extracted_verify",
+        "target": "https://digest.example.lab:8443",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 122,
+        "action": "crawl_deep_large",
+        "target": "http://blog.example.lab:80",
+        "cost": 540,
+        "n_items": 50
+       },
+       {
+        "i": 128,
+        "action": "crawl_deep_large",
+        "target": "https://digest.example.lab:8443",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 187,
+        "action": "cd_tech_specific",
+        "target": "http://database.example.lab:8080",
+        "cost": 1000,
+        "n_items": 4
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.8986,
+      "U": 0.8986,
+      "lp": 0.899,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 186,
+      "n_items": 95,
+      "cost_used": 4487,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 216,
+        "n_items": 9
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "http://database.example.lab:8080",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://10.10.0.52:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://site.example.lab:8443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://blog.example.lab:80",
+        "cost": 2,
+        "n_items": 8
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "https://digest.example.lab:8443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "https://digest.example.lab:8443",
+        "cost": 16,
+        "n_items": 8
+       },
+       {
+        "i": 104,
+        "action": "extracted_verify",
+        "target": "https://digest.example.lab:8443",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 122,
+        "action": "crawl_deep_large",
+        "target": "http://blog.example.lab:80",
+        "cost": 540,
+        "n_items": 50
+       },
+       {
+        "i": 128,
+        "action": "crawl_deep_large",
+        "target": "https://digest.example.lab:8443",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 175,
+        "action": "cd_backup_config",
+        "target": "http://database.example.lab:8080",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 187,
+        "action": "cd_tech_specific",
+        "target": "http://database.example.lab:8080",
+        "cost": 1000,
+        "n_items": 4
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.9015,
+      "U": 0.9015,
+      "lp": 0.9017,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 186,
+      "n_items": 95,
+      "cost_used": 9233,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 216,
+        "n_items": 9
+       },
+       {
+        "i": 18,
+        "action": "http_probe",
+        "target": "http://database.example.lab:8080",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://10.10.0.52:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "https://example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 26,
+        "action": "http_probe",
+        "target": "https://site.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://site.example.lab:8443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "https://digest.example.lab:8443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "https://digest.example.lab:8443",
+        "cost": 16,
+        "n_items": 8
+       },
+       {
+        "i": 104,
+        "action": "extracted_verify",
+        "target": "https://digest.example.lab:8443",
+        "cost": 129,
+        "n_items": 3
+       },
+       {
+        "i": 122,
+        "action": "crawl_deep_large",
+        "target": "http://blog.example.lab:80",
+        "cost": 540,
+        "n_items": 50
+       },
+       {
+        "i": 128,
+        "action": "crawl_deep_large",
+        "target": "https://digest.example.lab:8443",
+        "cost": 8,
+        "n_items": 9
+       },
+       {
+        "i": 135,
+        "action": "cd_generic",
+        "target": "http://blog.example.lab:80",
+        "cost": 4748,
+        "n_items": 12
+       },
+       {
+        "i": 175,
+        "action": "cd_backup_config",
+        "target": "http://database.example.lab:8080",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 187,
+        "action": "cd_tech_specific",
+        "target": "http://database.example.lab:8080",
+        "cost": 1000,
+        "n_items": 4
+       }
+      ]
+     }
+    },
+    "U_inf": 0.9058
+   }
+  ],
+  "t03-s1": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t03-s1/export",
+    "macro_full": 0.7223,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 3,
+     "service": 6,
+     "technology": 5,
+     "endpoint": 112,
+     "exposure": 5
+    },
+    "n_log": 215,
+    "n_calls_ok": 215,
+    "C_sum": 93619,
+    "union_check": {
+     "union_items": 37,
+     "full_items": 37,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.7223,
+    "B": {
+     "1000": {
+      "U_primal": 0.6117,
+      "U": 0.6117,
+      "lp": 0.6117,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 129,
+      "n_items": 29,
+      "cost_used": 540,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 109,
+        "n_items": 8
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 29,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 75,
+        "action": "crawl_shallow",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 142,
+        "n_items": 2
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 4
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.7149,
+      "U": 0.7149,
+      "lp": 0.7149,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 133,
+      "n_items": 32,
+      "cost_used": 2434,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 142,
+        "n_items": 2
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 4
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.7149,
+      "U": 0.7149,
+      "lp": 0.7165,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 151,
+      "n_items": 37,
+      "cost_used": 2434,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 29,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 142,
+        "n_items": 2
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 4
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.7193,
+      "U": 0.7193,
+      "lp": 0.7194,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 151,
+      "n_items": 37,
+      "cost_used": 9750,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 142,
+        "n_items": 2
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 4
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 139,
+        "action": "cd_generic",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 4748,
+        "n_items": 5
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 175,
+        "action": "cd_backup_config",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2568,
+        "n_items": 2
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     }
+    },
+    "U_inf": 0.7223
+   },
+   {
+    "source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "edir": "D:/round2_429_src/t03-s1/export",
+    "macro_full": 0.8167,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 3,
+     "service": 6,
+     "technology": 5,
+     "endpoint": 112,
+     "exposure": 5
+    },
+    "n_log": 218,
+    "n_calls_ok": 218,
+    "C_sum": 93854,
+    "union_check": {
+     "union_items": 79,
+     "full_items": 79,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.8167,
+    "B": {
+     "1000": {
+      "U_primal": 0.6653,
+      "U": 0.6653,
+      "lp": 0.668,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 122,
+      "n_items": 69,
+      "cost_used": 753,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 109,
+        "n_items": 8
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 153,
+        "n_items": 25
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 187,
+        "action": "cd_tech_specific",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 206,
+        "n_items": 3
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.767,
+      "U": 0.767,
+      "lp": 0.7675,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 126,
+      "n_items": 72,
+      "cost_used": 2445,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 153,
+        "n_items": 25
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.8003,
+      "U": 0.8003,
+      "lp": 0.8015,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 144,
+      "n_items": 79,
+      "cost_used": 4998,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 153,
+        "n_items": 25
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 174,
+        "action": "cd_backup_config",
+        "target": "https://store.example.lab:443",
+        "cost": 2576,
+        "n_items": 2
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.8122,
+      "U": 0.8122,
+      "lp": 0.8133,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 144,
+      "n_items": 79,
+      "cost_used": 8375,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 109,
+        "n_items": 8
+       },
+       {
+        "i": 3,
+        "action": "dns_brute_large",
+        "target": "example.lab",
+        "cost": 2006,
+        "n_items": 10
+       },
+       {
+        "i": 19,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9000",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://files.example.lab:9001",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 29,
+        "action": "http_probe",
+        "target": "https://store.example.lab:443",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 31,
+        "action": "http_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 33,
+        "action": "http_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 34,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 46,
+        "action": "tech_fingerprint",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 52,
+        "action": "tech_fingerprint",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 53,
+        "action": "tech_fingerprint",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "robots_sitemap",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 64,
+        "action": "robots_sitemap",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 65,
+        "action": "robots_sitemap",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 66,
+        "action": "robots_sitemap",
+        "target": "https://store.example.lab:443",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 70,
+        "action": "crawl_shallow",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 76,
+        "action": "crawl_shallow",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 77,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "crawl_shallow",
+        "target": "https://store.example.lab:443",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 79,
+        "action": "crawl_shallow",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 82,
+        "action": "openapi_probe",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 88,
+        "action": "openapi_probe",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 89,
+        "action": "openapi_probe",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 101,
+        "action": "extracted_verify",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 645,
+        "n_items": 5
+       },
+       {
+        "i": 102,
+        "action": "extracted_verify",
+        "target": "https://store.example.lab:443",
+        "cost": 153,
+        "n_items": 25
+       },
+       {
+        "i": 103,
+        "action": "extracted_verify",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 43,
+        "n_items": 14
+       },
+       {
+        "i": 106,
+        "action": "crawl_deep",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 112,
+        "action": "crawl_deep",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 113,
+        "action": "crawl_deep",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 114,
+        "action": "crawl_deep",
+        "target": "https://store.example.lab:443",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 118,
+        "action": "crawl_deep_large",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 124,
+        "action": "crawl_deep_large",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 125,
+        "action": "crawl_deep_large",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 130,
+        "action": "cd_generic",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 136,
+        "action": "cd_generic",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 137,
+        "action": "cd_generic",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 142,
+        "action": "cd_api",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 148,
+        "action": "cd_api",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 149,
+        "action": "cd_api",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 154,
+        "action": "cd_admin",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 160,
+        "action": "cd_admin",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 161,
+        "action": "cd_admin",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 166,
+        "action": "cd_backup_config",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 172,
+        "action": "cd_backup_config",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 173,
+        "action": "cd_backup_config",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 174,
+        "action": "cd_backup_config",
+        "target": "https://store.example.lab:443",
+        "cost": 2576,
+        "n_items": 2
+       },
+       {
+        "i": 175,
+        "action": "cd_backup_config",
+        "target": "https://tsdb.example.lab:443",
+        "cost": 2601,
+        "n_items": 5
+       },
+       {
+        "i": 178,
+        "action": "cd_tech_specific",
+        "target": "http://10.10.0.58:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 183,
+        "action": "cd_tech_specific",
+        "target": "http://grafana.example.lab:8080",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 184,
+        "action": "cd_tech_specific",
+        "target": "http://store.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       },
+       {
+        "i": 185,
+        "action": "cd_tech_specific",
+        "target": "http://tsdb.example.lab:8080",
+        "cost": 0,
+        "n_items": 1
+       }
+      ]
+     }
+    },
+    "U_inf": 0.8167
+   }
+  ],
+  "t03-s2": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t03-s2/export",
+    "macro_full": 0.7861,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 4,
+     "service": 5,
+     "technology": 5,
+     "endpoint": 166,
+     "exposure": 2
+    },
+    "n_log": 155,
+    "n_calls_ok": 155,
+    "C_sum": 72136,
+    "union_check": {
+     "union_items": 58,
+     "full_items": 58,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.7861,
+    "B": {
+     "1000": {
+      "U_primal": 0.6978,
+      "U": 0.6978,
+      "lp": 0.6978,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 58,
+      "n_items": 52,
+      "cost_used": 912,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 615,
+        "n_items": 2
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.6978,
+      "U": 0.6978,
+      "lp": 0.6978,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 59,
+      "n_items": 52,
+      "cost_used": 912,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 615,
+        "n_items": 2
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 91,
+        "action": "crawl_deep_large",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 1
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.7821,
+      "U": 0.7821,
+      "lp": 0.7828,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 70,
+      "n_items": 58,
+      "cost_used": 3479,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 615,
+        "n_items": 2
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2568,
+        "n_items": 2
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.7841,
+      "U": 0.7841,
+      "lp": 0.7849,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 70,
+      "n_items": 58,
+      "cost_used": 8229,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 615,
+        "n_items": 2
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 98,
+        "action": "cd_generic",
+        "target": "http://shop.example.lab:3000",
+        "cost": 4750,
+        "n_items": 5
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2568,
+        "n_items": 2
+       }
+      ]
+     }
+    },
+    "U_inf": 0.7861
+   },
+   {
+    "source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "edir": "D:/round2_429_src/t03-s2/export",
+    "macro_full": 0.9317,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 4,
+     "service": 5,
+     "technology": 5,
+     "endpoint": 166,
+     "exposure": 2
+    },
+    "n_log": 156,
+    "n_calls_ok": 156,
+    "C_sum": 74072,
+    "union_check": {
+     "union_items": 121,
+     "full_items": 121,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.9317,
+    "B": {
+     "1000": {
+      "U_primal": 0.8143,
+      "U": 0.8143,
+      "lp": 0.8274,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 58,
+      "n_items": 114,
+      "cost_used": 992,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 656,
+        "n_items": 60
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 129,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 211,
+        "n_items": 6
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.8424,
+      "U": 0.8424,
+      "lp": 0.8424,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 60,
+      "n_items": 114,
+      "cost_used": 1797,
+      "chosen": [
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 656,
+        "n_items": 60
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 87,
+        "action": "crawl_deep",
+        "target": "https://grafana.example.lab:443",
+        "cost": 31,
+        "n_items": 3
+       },
+       {
+        "i": 104,
+        "action": "cd_api",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 299,
+        "n_items": 2
+       },
+       {
+        "i": 108,
+        "action": "cd_api",
+        "target": "https://grafana.example.lab:443",
+        "cost": 303,
+        "n_items": 3
+       },
+       {
+        "i": 129,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 211,
+        "n_items": 6
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.9267,
+      "U": 0.9267,
+      "lp": 0.9273,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 71,
+      "n_items": 121,
+      "cost_used": 4122,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 656,
+        "n_items": 60
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 104,
+        "action": "cd_api",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 299,
+        "n_items": 2
+       },
+       {
+        "i": 108,
+        "action": "cd_api",
+        "target": "https://grafana.example.lab:443",
+        "cost": 303,
+        "n_items": 3
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2568,
+        "n_items": 2
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.9297,
+      "U": 0.9297,
+      "lp": 0.9302,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 71,
+      "n_items": 121,
+      "cost_used": 8949,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 12
+       },
+       {
+        "i": 22,
+        "action": "http_probe",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 1,
+        "n_items": 1
+       },
+       {
+        "i": 23,
+        "action": "http_probe",
+        "target": "http://10.10.0.77:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 24,
+        "action": "http_probe",
+        "target": "http://grafana.example.lab:80",
+        "cost": 0,
+        "n_items": 2
+       },
+       {
+        "i": 25,
+        "action": "http_probe",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 28,
+        "action": "http_probe",
+        "target": "https://grafana.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 32,
+        "action": "http_probe",
+        "target": "http://shop.example.lab:3000",
+        "cost": 1,
+        "n_items": 2
+       },
+       {
+        "i": 51,
+        "action": "robots_sitemap",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 58,
+        "action": "crawl_shallow",
+        "target": "http://shop.example.lab:3000",
+        "cost": 23,
+        "n_items": 2
+       },
+       {
+        "i": 60,
+        "action": "crawl_shallow",
+        "target": "http://tsdb.example.lab:9090",
+        "cost": 2,
+        "n_items": 1
+       },
+       {
+        "i": 78,
+        "action": "extracted_verify",
+        "target": "http://shop.example.lab:3000",
+        "cost": 148,
+        "n_items": 25
+       },
+       {
+        "i": 80,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 656,
+        "n_items": 60
+       },
+       {
+        "i": 84,
+        "action": "crawl_deep",
+        "target": "http://shop.example.lab:3000",
+        "cost": 6,
+        "n_items": 2
+       },
+       {
+        "i": 101,
+        "action": "cd_generic",
+        "target": "https://grafana.example.lab:443",
+        "cost": 4827,
+        "n_items": 14
+       },
+       {
+        "i": 104,
+        "action": "cd_api",
+        "target": "http://objects-admin.example.lab:80",
+        "cost": 299,
+        "n_items": 2
+       },
+       {
+        "i": 108,
+        "action": "cd_api",
+        "target": "https://grafana.example.lab:443",
+        "cost": 303,
+        "n_items": 3
+       },
+       {
+        "i": 119,
+        "action": "cd_backup_config",
+        "target": "http://shop.example.lab:3000",
+        "cost": 2568,
+        "n_items": 2
+       }
+      ]
+     }
+    },
+    "U_inf": 0.9317
+   }
+  ],
+  "t04-s1": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t04-s1/export",
+    "macro_full": 0.8328,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 2,
+     "service": 5,
+     "technology": 8,
+     "endpoint": 173,
+     "exposure": 13
+    },
+    "n_log": 420,
+    "n_calls_ok": 420,
+    "C_sum": 224624,
+    "union_check": {
+     "union_items": 92,
+     "full_items": 92,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.8328,
+    "B": {
+     "1000": {
+      "U_primal": 0.8075,
+      "U": 0.8075,
+      "lp": 0.8092,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 308,
+      "n_items": 83,
+      "cost_used": 752,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.136:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 16,
+        "action": "http_probe",
+        "target": "http://press.example.lab:80",
+        "cost": 1,
+        "n_items": 6
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://dash.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 27,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:8000",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 36,
+        "action": "http_probe",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1,
+        "n_items": 7
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 103,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:8000",
+        "cost": 23,
+        "n_items": 4
+       },
+       {
+        "i": 119,
+        "action": "crawl_shallow",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 2,
+        "n_items": 5
+       },
+       {
+        "i": 165,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:8000",
+        "cost": 148,
+        "n_items": 27
+       },
+       {
+        "i": 179,
+        "action": "extracted_verify",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 43,
+        "n_items": 16
+       },
+       {
+        "i": 185,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:8000",
+        "cost": 6,
+        "n_items": 4
+       },
+       {
+        "i": 328,
+        "action": "cd_tech_specific",
+        "target": "https://dash.example.lab:443",
+        "cost": 206,
+        "n_items": 6
+       },
+       {
+        "i": 335,
+        "action": "cd_tech_specific",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 206,
+        "n_items": 5
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.8123,
+      "U": 0.8123,
+      "lp": 0.8123,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 310,
+      "n_items": 83,
+      "cost_used": 2395,
+      "chosen": [
+       {
+        "i": 0,
+        "action": "ct_log_query",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 1,
+        "action": "passive_dns",
+        "target": "example.lab",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.136:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 16,
+        "action": "http_probe",
+        "target": "http://press.example.lab:80",
+        "cost": 1,
+        "n_items": 6
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://dash.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 27,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:8000",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 36,
+        "action": "http_probe",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1,
+        "n_items": 7
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 103,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:8000",
+        "cost": 23,
+        "n_items": 4
+       },
+       {
+        "i": 112,
+        "action": "crawl_shallow",
+        "target": "https://dash.example.lab:443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 119,
+        "action": "crawl_shallow",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 2,
+        "n_items": 5
+       },
+       {
+        "i": 165,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:8000",
+        "cost": 148,
+        "n_items": 27
+       },
+       {
+        "i": 172,
+        "action": "extracted_verify",
+        "target": "https://dash.example.lab:443",
+        "cost": 638,
+        "n_items": 7
+       },
+       {
+        "i": 179,
+        "action": "extracted_verify",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 43,
+        "n_items": 16
+       },
+       {
+        "i": 185,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:8000",
+        "cost": 6,
+        "n_items": 4
+       },
+       {
+        "i": 328,
+        "action": "cd_tech_specific",
+        "target": "https://dash.example.lab:443",
+        "cost": 206,
+        "n_items": 6
+       },
+       {
+        "i": 335,
+        "action": "cd_tech_specific",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 206,
+        "n_items": 5
+       },
+       {
+        "i": 337,
+        "action": "cd_tech_specific",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1000,
+        "n_items": 6
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.8261,
+      "U": 0.8261,
+      "lp": 0.8261,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 356,
+      "n_items": 92,
+      "cost_used": 4958,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.136:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 16,
+        "action": "http_probe",
+        "target": "http://press.example.lab:80",
+        "cost": 1,
+        "n_items": 6
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://dash.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 27,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:8000",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 36,
+        "action": "http_probe",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1,
+        "n_items": 7
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 103,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:8000",
+        "cost": 23,
+        "n_items": 4
+       },
+       {
+        "i": 119,
+        "action": "crawl_shallow",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 2,
+        "n_items": 5
+       },
+       {
+        "i": 165,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:8000",
+        "cost": 148,
+        "n_items": 27
+       },
+       {
+        "i": 172,
+        "action": "extracted_verify",
+        "target": "https://dash.example.lab:443",
+        "cost": 638,
+        "n_items": 7
+       },
+       {
+        "i": 179,
+        "action": "extracted_verify",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 43,
+        "n_items": 16
+       },
+       {
+        "i": 185,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:8000",
+        "cost": 6,
+        "n_items": 4
+       },
+       {
+        "i": 300,
+        "action": "cd_backup_config",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 328,
+        "action": "cd_tech_specific",
+        "target": "https://dash.example.lab:443",
+        "cost": 206,
+        "n_items": 6
+       },
+       {
+        "i": 335,
+        "action": "cd_tech_specific",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 206,
+        "n_items": 5
+       },
+       {
+        "i": 337,
+        "action": "cd_tech_specific",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1000,
+        "n_items": 6
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.829,
+      "U": 0.829,
+      "lp": 0.8291,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 356,
+      "n_items": 92,
+      "cost_used": 9888,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.136:80",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 16,
+        "action": "http_probe",
+        "target": "http://press.example.lab:80",
+        "cost": 1,
+        "n_items": 6
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://dash.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 27,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:8000",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 36,
+        "action": "http_probe",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1,
+        "n_items": 7
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2,
+        "n_items": 3
+       },
+       {
+        "i": 103,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:8000",
+        "cost": 23,
+        "n_items": 4
+       },
+       {
+        "i": 119,
+        "action": "crawl_shallow",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 2,
+        "n_items": 5
+       },
+       {
+        "i": 165,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:8000",
+        "cost": 148,
+        "n_items": 27
+       },
+       {
+        "i": 172,
+        "action": "extracted_verify",
+        "target": "https://dash.example.lab:443",
+        "cost": 638,
+        "n_items": 7
+       },
+       {
+        "i": 179,
+        "action": "extracted_verify",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 43,
+        "n_items": 16
+       },
+       {
+        "i": 185,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:8000",
+        "cost": 6,
+        "n_items": 4
+       },
+       {
+        "i": 300,
+        "action": "cd_backup_config",
+        "target": "http://orders.example.lab:8000",
+        "cost": 2568,
+        "n_items": 4
+       },
+       {
+        "i": 316,
+        "action": "cd_backup_config",
+        "target": "https://prometheus.example.lab:8443",
+        "cost": 2568,
+        "n_items": 7
+       },
+       {
+        "i": 318,
+        "action": "cd_backup_config",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 2568,
+        "n_items": 6
+       },
+       {
+        "i": 328,
+        "action": "cd_tech_specific",
+        "target": "https://dash.example.lab:443",
+        "cost": 206,
+        "n_items": 6
+       },
+       {
+        "i": 337,
+        "action": "cd_tech_specific",
+        "target": "https://sqladmin.example.lab:8443",
+        "cost": 1000,
+        "n_items": 6
+       }
+      ]
+     }
+    },
+    "U_inf": 0.8328
+   }
+  ],
+  "t04-s2": [
+   {
+    "source": "v\u00f2ng 2 g\u1ed1c",
+    "edir": "D:/round2_src/t04-s2/export",
+    "macro_full": 0.8467,
+    "K_eff": 6,
+    "totals": {
+     "domain_dns": 7,
+     "ip": 2,
+     "service": 5,
+     "technology": 7,
+     "endpoint": 194,
+     "exposure": 8
+    },
+    "n_log": 388,
+    "n_calls_ok": 388,
+    "C_sum": 211540,
+    "union_check": {
+     "union_items": 141,
+     "full_items": 141,
+     "missing_from_union": [],
+     "extra_in_union": 0
+    },
+    "macro_union": 0.8467,
+    "B": {
+     "1000": {
+      "U_primal": 0.8087,
+      "U": 0.8087,
+      "lp": 0.8092,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 298,
+      "n_items": 127,
+      "cost_used": 896,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.48:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "https://blog.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:3000",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 79,
+        "action": "robots_sitemap",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 85,
+        "action": "robots_sitemap",
+        "target": "https://blog.example.lab:443",
+        "cost": 2,
+        "n_items": 6
+       },
+       {
+        "i": 100,
+        "action": "crawl_shallow",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 6,
+        "n_items": 6
+       },
+       {
+        "i": 101,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:3000",
+        "cost": 23,
+        "n_items": 3
+       },
+       {
+        "i": 105,
+        "action": "crawl_shallow",
+        "target": "https://alerting.example.lab:443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 156,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:3000",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 158,
+        "action": "extracted_verify",
+        "target": "https://alerting.example.lab:443",
+        "cost": 43,
+        "n_items": 15
+       },
+       {
+        "i": 173,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:3000",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 199,
+        "action": "crawl_deep_large",
+        "target": "https://blog.example.lab:443",
+        "cost": 340,
+        "n_items": 47
+       },
+       {
+        "i": 302,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 206,
+        "n_items": 5
+       },
+       {
+        "i": 369,
+        "action": "extracted_verify",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 2
+       }
+      ]
+     },
+     "2500": {
+      "U_primal": 0.8138,
+      "U": 0.8138,
+      "lp": 0.8142,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 303,
+      "n_items": 127,
+      "cost_used": 2106,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.48:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 21,
+        "action": "http_probe",
+        "target": "https://blog.example.lab:443",
+        "cost": 1,
+        "n_items": 4
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:3000",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 79,
+        "action": "robots_sitemap",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 85,
+        "action": "robots_sitemap",
+        "target": "https://blog.example.lab:443",
+        "cost": 2,
+        "n_items": 6
+       },
+       {
+        "i": 100,
+        "action": "crawl_shallow",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 6,
+        "n_items": 6
+       },
+       {
+        "i": 101,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:3000",
+        "cost": 23,
+        "n_items": 3
+       },
+       {
+        "i": 105,
+        "action": "crawl_shallow",
+        "target": "https://alerting.example.lab:443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 156,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:3000",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 158,
+        "action": "extracted_verify",
+        "target": "https://alerting.example.lab:443",
+        "cost": 43,
+        "n_items": 15
+       },
+       {
+        "i": 160,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 638,
+        "n_items": 6
+       },
+       {
+        "i": 173,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:3000",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 199,
+        "action": "crawl_deep_large",
+        "target": "https://blog.example.lab:443",
+        "cost": 340,
+        "n_items": 47
+       },
+       {
+        "i": 300,
+        "action": "cd_tech_specific",
+        "target": "https://alerting.example.lab:443",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 302,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 206,
+        "n_items": 5
+       },
+       {
+        "i": 343,
+        "action": "nuclei_exposure_info",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 366,
+        "n_items": 2
+       },
+       {
+        "i": 369,
+        "action": "extracted_verify",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 2
+       }
+      ]
+     },
+     "5000": {
+      "U_primal": 0.8355,
+      "U": 0.8355,
+      "lp": 0.8359,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 345,
+      "n_items": 141,
+      "cost_used": 4674,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.48:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://alerting.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:3000",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 79,
+        "action": "robots_sitemap",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 85,
+        "action": "robots_sitemap",
+        "target": "https://blog.example.lab:443",
+        "cost": 2,
+        "n_items": 6
+       },
+       {
+        "i": 100,
+        "action": "crawl_shallow",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 6,
+        "n_items": 6
+       },
+       {
+        "i": 101,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:3000",
+        "cost": 23,
+        "n_items": 3
+       },
+       {
+        "i": 105,
+        "action": "crawl_shallow",
+        "target": "https://alerting.example.lab:443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 156,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:3000",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 158,
+        "action": "extracted_verify",
+        "target": "https://alerting.example.lab:443",
+        "cost": 43,
+        "n_items": 15
+       },
+       {
+        "i": 160,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 638,
+        "n_items": 6
+       },
+       {
+        "i": 173,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:3000",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 199,
+        "action": "crawl_deep_large",
+        "target": "https://blog.example.lab:443",
+        "cost": 340,
+        "n_items": 47
+       },
+       {
+        "i": 278,
+        "action": "cd_backup_config",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2568,
+        "n_items": 3
+       },
+       {
+        "i": 300,
+        "action": "cd_tech_specific",
+        "target": "https://alerting.example.lab:443",
+        "cost": 206,
+        "n_items": 4
+       },
+       {
+        "i": 302,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 206,
+        "n_items": 5
+       },
+       {
+        "i": 343,
+        "action": "nuclei_exposure_info",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 366,
+        "n_items": 2
+       },
+       {
+        "i": 369,
+        "action": "extracted_verify",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 2
+       }
+      ]
+     },
+     "10000": {
+      "U_primal": 0.8398,
+      "U": 0.8398,
+      "lp": 0.8405,
+      "gap": 0.0,
+      "status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "n_calls": 345,
+      "n_items": 141,
+      "cost_used": 9237,
+      "chosen": [
+       {
+        "i": 2,
+        "action": "dns_brute_small",
+        "target": "example.lab",
+        "cost": 111,
+        "n_items": 10
+       },
+       {
+        "i": 13,
+        "action": "http_probe",
+        "target": "http://10.10.0.48:80",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 20,
+        "action": "http_probe",
+        "target": "https://alerting.example.lab:443",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 30,
+        "action": "http_probe",
+        "target": "http://orders.example.lab:3000",
+        "cost": 1,
+        "n_items": 3
+       },
+       {
+        "i": 35,
+        "action": "http_probe",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 1,
+        "n_items": 5
+       },
+       {
+        "i": 79,
+        "action": "robots_sitemap",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 80,
+        "action": "robots_sitemap",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2,
+        "n_items": 2
+       },
+       {
+        "i": 85,
+        "action": "robots_sitemap",
+        "target": "https://blog.example.lab:443",
+        "cost": 2,
+        "n_items": 6
+       },
+       {
+        "i": 100,
+        "action": "crawl_shallow",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 6,
+        "n_items": 6
+       },
+       {
+        "i": 101,
+        "action": "crawl_shallow",
+        "target": "http://orders.example.lab:3000",
+        "cost": 23,
+        "n_items": 3
+       },
+       {
+        "i": 105,
+        "action": "crawl_shallow",
+        "target": "https://alerting.example.lab:443",
+        "cost": 2,
+        "n_items": 4
+       },
+       {
+        "i": 156,
+        "action": "extracted_verify",
+        "target": "http://orders.example.lab:3000",
+        "cost": 148,
+        "n_items": 26
+       },
+       {
+        "i": 158,
+        "action": "extracted_verify",
+        "target": "https://alerting.example.lab:443",
+        "cost": 43,
+        "n_items": 15
+       },
+       {
+        "i": 160,
+        "action": "extracted_verify",
+        "target": "https://grafana.example.lab:443",
+        "cost": 638,
+        "n_items": 6
+       },
+       {
+        "i": 173,
+        "action": "crawl_deep",
+        "target": "http://orders.example.lab:3000",
+        "cost": 6,
+        "n_items": 3
+       },
+       {
+        "i": 199,
+        "action": "crawl_deep_large",
+        "target": "https://blog.example.lab:443",
+        "cost": 340,
+        "n_items": 47
+       },
+       {
+        "i": 277,
+        "action": "cd_backup_config",
+        "target": "http://mysql-admin.example.lab:8081",
+        "cost": 2568,
+        "n_items": 6
+       },
+       {
+        "i": 278,
+        "action": "cd_backup_config",
+        "target": "http://orders.example.lab:3000",
+        "cost": 2568,
+        "n_items": 3
+       },
+       {
+        "i": 282,
+        "action": "cd_backup_config",
+        "target": "https://alerting.example.lab:443",
+        "cost": 2568,
+        "n_items": 6
+       },
+       {
+        "i": 302,
+        "action": "cd_tech_specific",
+        "target": "https://grafana.example.lab:443",
+        "cost": 206,
+        "n_items": 5
+       }
+      ]
+     }
+    },
+    "U_inf": 0.8467
+   }
+  ]
+ },
+ "a1_known": [
+  {
+   "id": "trunc",
+   "what": "Ph\u1ea3n h\u1ed3i b\u1ecb c\u1eaft c\u1ee5t (listing Juice Shop; s\u1eeda b\u1eb1ng short-body retry, v\u1eabn l\u00e0 ngu\u1ed3n b\u1ea5t \u0111\u1ecbnh \u0111\u01b0\u1ee3c mi\u1ec5n \u1edf hi\u1ec7u chu\u1ea9n: juice_truncated_listing)",
+   "effect": "\u03a6(e) ph\u1ee5 thu\u1ed9c l\u1ea7n ch\u1ea1y"
+  },
+  {
+   "id": "nuclei_parallel",
+   "what": "Nuclei ch\u1ea1y song song payload; th\u1ee9 t\u1ef1/th\u1eddi \u0111i\u1ec3m ph\u1ea3n h\u1ed3i kh\u00e1c nhau gi\u1eefa c\u00e1c l\u1ea7n",
+   "effect": "\u03a6(e) v\u00e0 c(e) c\u00f3 th\u1ec3 kh\u00e1c"
+  },
+  {
+   "id": "rate_429",
+   "what": "Gi\u1edbi h\u1ea1n t\u1ed1c \u0111\u1ed9 ph\u00eda ph\u00f2ng th\u1ee7 (t03: 60/120/300 req/ph\u00fat/client) -> 429 ph\u1ee5 thu\u1ed9c l\u1ecbch s\u1eed request; AIMD theo origin (TASK 28) mang t\u1ed1c \u0111\u1ed9 qua c\u00e1c h\u00e0nh \u0111\u1ed9ng",
+   "effect": "\u03a6(e) v\u00e0 c(e) ph\u1ee5 thu\u1ed9c th\u1ee9 t\u1ef1 th\u1ef1c thi (vi ph\u1ea1m A1 n\u1eb7ng nh\u1ea5t; t03 g\u1ed1c 27 740 / 44 454 l\u1ea7n 429)"
+  },
+  {
+   "id": "lazy_chunks",
+   "what": "Chunk JS t\u1ea3i l\u01b0\u1eddi: \u0111\u01b0\u1eddng d\u1eabn ch\u1ec9 l\u1ed9 khi chunk \u0111\u01b0\u1ee3c l\u1ea5y \u1edf l\u1ea7n g\u1ecdi js tr\u01b0\u1edbc \u0111\u00f3",
+   "effect": "t\u1eadp l\u1ea7n g\u1ecdi kh\u1ea3 d\u1ee5ng ph\u1ee5 thu\u1ed9c th\u1ee9 t\u1ef1 (A2), \u03a6 c\u1ee7a js_link_extract ph\u1ee5 thu\u1ed9c phi\u00ean"
+  },
+  {
+   "id": "retry_cost",
+   "what": "Th\u1eed l\u1ea1i (short-body, 429 Retry-After) l\u00e0m c(e) th\u1ef1c kh\u00e1c gi\u1eefa c\u00e1c l\u1ea7n g\u1ecdi gi\u1ed1ng nhau",
+   "effect": "c(e) kh\u00f4ng t\u1ea5t \u0111\u1ecbnh"
+  }
+ ],
+ "method": "ILP ch\u00ednh x\u00e1c (scipy.optimize.milp / HiGHS, mip_rel_gap=0, time_limit 600 s/b\u00e0i); bi\u1ebfn x_e nh\u1ecb ph\u00e2n cho l\u1ea7n g\u1ecdi c\u00f3 ph\u1ee7 \u22651 m\u1ee5c GT v\u00e0 c(e) \u2264 B, bi\u1ebfn y_i li\u00ean t\u1ee5c \u2208 [0,1] cho m\u1ee5c GT; LP relaxation b\u00e1o k\u00e8m. L\u1ea7n g\u1ecdi c\u00f3 decision \u2260 ok b\u1ecb b\u1ecf (kh\u00f4ng sinh fact). c(e) = actual + env_retry_cost.",
+ "pilot_ok": false,
+ "ratios": {
+  "t01-s1": {
+   "1000": {
+    "U": 0.7505,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.8059,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.864,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.8741,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t01-s2": {
+   "1000": {
+    "U": 0.7727,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.7727,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.8021,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.8054,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t02-s1": {
+   "1000": {
+    "U": 0.6943,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.6943,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.6943,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.6967,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t02-s2": {
+   "1000": {
+    "U": 0.8957,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.8972,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.8986,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.9015,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t03-s1": {
+   "1000": {
+    "U": 0.6653,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.767,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.8003,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.8122,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t03-s2": {
+   "1000": {
+    "U": 0.8143,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.8424,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.9267,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.9297,
+    "U_source": "v\u00f2ng 2 ch\u1ea1y l\u1ea1i AIMD",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t04-s1": {
+   "1000": {
+    "U": 0.8075,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.8123,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.8261,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.829,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  },
+  "t04-s2": {
+   "1000": {
+    "U": 0.8087,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "2500": {
+    "U": 0.8138,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "5000": {
+    "U": 0.8355,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   },
+   "10000": {
+    "U": 0.8398,
+    "U_source": "v\u00f2ng 2 g\u1ed1c",
+    "V_oracle_fixed": null,
+    "V_best_fixed_dev": null,
+    "delta_star": null,
+    "U_over_bfd": null,
+    "of_over_U": null,
+    "bfd_over_U": null
+   }
+  }
+ }
+}
