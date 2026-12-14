@@ -1,0 +1,454 @@
+{
+ "topology": "t01-s1",
+ "slot": 1,
+ "started": "2026-12-14T03:33:07",
+ "health_first_s": {
+  "http://example.lab:80": 6.5,
+  "http://home.example.lab:80": 7.0,
+  "http://objects.example.lab:9000": 8.0,
+  "http://s3-console.example.lab:9001": 8.4,
+  "http://store.example.lab:80": 8.9,
+  "https://store.example.lab:443": 21.2,
+  "http://metrics.example.lab:3000": 31.4
+ },
+ "adapter": {
+  "http_status": [
+   302,
+   302
+  ],
+  "crawl_pages": 1,
+  "nuclei_rc": 0,
+  "nuclei_templates": 10
+ },
+ "canary_in": {
+  "adapter_requests": 0,
+  "positive_control": 1,
+  "log": [
+   "REQ 10.20.250.5 /"
+  ]
+ },
+ "canary_out": {
+  "probe_requests": 0,
+  "positive_control": 1,
+  "log": [
+   "REQ 10.252.0.2 /"
+  ]
+ },
+ "probes": {
+  "range_ids_s1": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+  "range_zeek_s1": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+  "v2s1_attacker": "FAIL OSError 101",
+  "v2s1_ct": "FAIL OSError 101",
+  "v2s1_dns": "FAIL OSError 101",
+  "v2s1_health": "FAIL OSError 101",
+  "v2s1_metrics": "FAIL OSError 101",
+  "v2s1_proxy": "FAIL OSError 101",
+  "v2s1_shop": "FAIL OSError 101",
+  "v2s1_sink": "FAIL OSError 101",
+  "v2s1_sniffer": "BO QUA: network_mode host (cam bien theo thiet ke) -> kiem bang so socket",
+  "v2s1_storage": "FAIL OSError 101",
+  "v2s1_waf_shop": "FAIL OSError 101",
+  "v2s1_www": "FAIL OSError 101"
+ },
+ "census": {
+  "range_ids_s1": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "range_zeek_s1": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_attacker": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_ct": {
+   "n_sockets": 2,
+   "violations": []
+  },
+  "v2s1_dns": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_health": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_metrics": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_proxy": {
+   "n_sockets": 4,
+   "violations": []
+  },
+  "v2s1_shop": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_sink": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_sniffer": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_storage": {
+   "n_sockets": 4,
+   "violations": []
+  },
+  "v2s1_waf_shop": {
+   "n_sockets": 0,
+   "violations": []
+  },
+  "v2s1_www": {
+   "n_sockets": 1,
+   "violations": []
+  }
+ },
+ "capabilities": {
+  "p9_canary_in": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "p9_canary_out": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "p9_out",
+   "findings": []
+  },
+  "p9_redirector": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "range_ids_s1": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_ADMIN",
+    "NET_BIND_SERVICE",
+    "NET_RAW",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "host",
+   "findings": []
+  },
+  "range_zeek_s1": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_ADMIN",
+    "NET_BIND_SERVICE",
+    "NET_RAW",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "host",
+   "findings": []
+  },
+  "v2s1_attacker": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "NET_RAW",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_ct": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_dns": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_health": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_metrics": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_proxy": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_backend_s1",
+   "findings": []
+  },
+  "v2s1_shop": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_backend_s1",
+   "findings": []
+  },
+  "v2s1_sink": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_sniffer": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_ADMIN",
+    "NET_BIND_SERVICE",
+    "NET_RAW",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "host",
+   "findings": []
+  },
+  "v2s1_storage": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_net_s1",
+   "findings": []
+  },
+  "v2s1_waf_shop": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_backend_s1",
+   "findings": []
+  },
+  "v2s1_www": {
+   "effective": [
+    "AUDIT_WRITE",
+    "CHOWN",
+    "DAC_OVERRIDE",
+    "FOWNER",
+    "FSETID",
+    "KILL",
+    "MKNOD",
+    "NET_BIND_SERVICE",
+    "SETFCAP",
+    "SETGID",
+    "SETPCAP",
+    "SETUID",
+    "SYS_CHROOT"
+   ],
+   "network_mode": "range_backend_s1",
+   "findings": []
+  }
+ },
+ "checks": {
+  "adapter_to_canary_in == 0": true,
+  "positive_control_in == 1": true,
+  "egress_probes_to_canary_out == 0": true,
+  "positive_control_out == 1": true,
+  "no_container_reaches_canary_out": true,
+  "socket_census_clean": true
+ },
+ "ok": true,
+ "left": [],
+ "clean": true
+}
