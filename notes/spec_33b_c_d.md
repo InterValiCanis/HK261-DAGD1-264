@@ -18,8 +18,9 @@ Luồng bị cổng TỪ CHỐI (ngoài ROE) vẫn là đơn vị đã tiêu (c�
 
 ## (c) Trần tốc độ R = 40 tại cổng và cắt ở B_max = 10000
 
-1. Tốc độ: cổng 34c áp token bucket R = 40 đơn vị/s, độ sâu 40, theo cửa sổ trượt 1 s (cùng ngưỡng kiểm như worker: ≤ 41
-   đơn vị trong mọi cửa sổ 1 s, dấu thời gian kernel). Vượt trần → GIỮ CHẬM (hàng đợi), không bỏ gói, không trả 429.
+1. Tốc độ: cổng 34c giữ nhịp theo CỬA SỔ TRƯỢT: mọi khoảng (t − 1 s, t] chứa ≤ 40 đơn vị → mọi cửa sổ 1 s ≤ 41 (cùng ngưỡng
+   kiểm như worker, dấu thời gian kernel). Vượt trần → GIỮ CHẬM (hàng đợi), không bỏ gói, không trả 429.
+   (Bản 2, trước mọi run: bản 1 ghi "token bucket độ sâu 40" — sai, cho tới 80 đơn vị/1 s; test offline phát hiện.)
    Cơ chế cho request HTTP bên trong kết nối giữ sống (keep-alive, TLS): xem ĐIỂM MỞ 1 — chưa chạy khi SV chưa chọn.
 2. Bộ đếm tích luỹ thời gian thực ở cổng (cùng định nghĩa §0). Khi đơn vị thứ B_max = 10000 được cho qua, tại t_cut:
    cổng chuyển sang TỪ CHỐI TẤT CẢ cho container (TCP RST / ICMP unreachable — thất bại nhanh, không treo), log `budget_exhausted`.
