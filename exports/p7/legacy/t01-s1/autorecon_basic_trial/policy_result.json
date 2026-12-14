@@ -1,0 +1,141 @@
+{
+ "tool": "autorecon",
+ "preset": "basic",
+ "variant": "t01-s1",
+ "B_max": 10000,
+ "trial": true,
+ "images": {
+  "range/legacy-gate:33b": "sha256:718624c9e3cfbd275bb1b355ae1edb8083fc3299c5325af72a8ae9c951390535",
+  "range/autorecon:da835ab1-lab": "sha256:c5477136f577810b966f5ea7bdd881a4a64011b265180cd8fd23e364fe5693db"
+ },
+ "gate_cfg": {
+  "roe": {
+   "allow_cidrs": [
+    "10.10.0.0/24"
+   ],
+   "resolver": "10.10.0.53"
+  },
+  "passive_ips": [
+   "10.10.200.10",
+   "10.10.200.11"
+  ],
+  "endpoints": [
+   {
+    "ip": "10.10.0.208",
+    "port": 3000,
+    "tls": false,
+    "cert": null
+   },
+   {
+    "ip": "10.10.0.237",
+    "port": 80,
+    "tls": false,
+    "cert": null
+   },
+   {
+    "ip": "10.10.0.237",
+    "port": 443,
+    "tls": true,
+    "cert": null
+   },
+   {
+    "ip": "10.10.200.11",
+    "port": 80,
+    "tls": false,
+    "cert": null
+   },
+   {
+    "ip": "10.10.200.11",
+    "port": 443,
+    "tls": true,
+    "cert": null
+   }
+  ],
+  "certs_dir": "/gcerts",
+  "default_crt": "/gcerts/default.crt",
+  "default_key": "/gcerts/default.key",
+  "ca": "/gcerts/ca.crt",
+  "out": "/out",
+  "b_max": 10000,
+  "rate": 40,
+  "uid": 1000,
+  "default_via": "10.10.250.9",
+  "lab_if": "eth0",
+  "proxy_port": 15001
+ },
+ "per_action": {},
+ "label": "TASK 33b \u2014 b\u1ed5 sung sau pilot; spec notes/spec_33b_c_d.md",
+ "attack_start_wall": 1797252486.0799234,
+ "tool_oom": false,
+ "attack_end_wall": 1797255076.98547,
+ "wall_s": 2590.9,
+ "tool_exit": 0,
+ "output_copy_rc": 0,
+ "checks": {
+  "i_no_egress": {
+   "ok": false,
+   "sniffer_events": 10487,
+   "outside_lab": 3150,
+   "gate_denied": 25607,
+   "denied_reasons": {
+    "dns_outside_lab": 22,
+    "budget_exhausted": 25585
+   }
+  },
+  "ii_dns_redirect": {
+   "ok": true,
+   "redirected": 5873,
+   "coredns_lines_from_gate_ip": 3387
+  },
+  "iii_fake_passive": {
+   "ok": false,
+   "requests": 0,
+   "hosts": [],
+   "paths": []
+  },
+  "iv_rate": {
+   "ok": false,
+   "gate_units_max_1s": 40,
+   "sniffer_max_1s": 549
+  },
+  "v_budget_cut_and_output": {
+   "ok": true,
+   "spent": 10000,
+   "b_max": 10000,
+   "exhausted": true,
+   "t_cut": 1797252735.841789,
+   "tool_exit": 0,
+   "output_written": true
+  },
+  "all_ok": false
+ },
+ "gate_summary": {
+  "spent": 10000,
+  "b_max": 10000,
+  "exhausted": true,
+  "t_cut": 1797252735.841789,
+  "counts": {
+   "nfq_allow": 9978,
+   "nfq_deny": 25607,
+   "redirect": 5873,
+   "synack": 32,
+   "budget_reject": 25585
+  },
+  "l7": {
+   "requests": 0,
+   "probe_no_http": 0,
+   "denied": 0,
+   "budget_closed": 0
+  },
+  "audit_head": "a1a152b1e1b0c48472d98d219c3b442773749dba111b15f5f19a6df0e87c9acd",
+  "t_end": 1797255077.1491005
+ },
+ "rate_observed": {
+  "limit": 40,
+  "threshold_worker": 41,
+  "worker_net_max_1s": 549,
+  "gate_max_1s": 40,
+  "violations": []
+ },
+ "spent": 10000
+}

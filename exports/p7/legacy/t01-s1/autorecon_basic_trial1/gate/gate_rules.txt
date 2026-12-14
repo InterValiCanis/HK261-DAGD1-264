@@ -1,0 +1,49 @@
+*mangle
+:PREROUTING ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.208/32 -p tcp --dport 3000 -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 80 -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 443 -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.200.11/32 -p tcp --dport 80 -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.200.11/32 -p tcp --dport 443 -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -o lo -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -p udp --dport 53 -j NFQUEUE --queue-num 0
+-A OUTPUT -m owner --uid-owner 1000 -p tcp --dport 53 -m conntrack --ctstate NEW -j NFQUEUE --queue-num 0
+-A OUTPUT -m owner --uid-owner 1000 -m conntrack --ctstate NEW -j NFQUEUE --queue-num 0
+-A PREROUTING -i eth0 -p tcp --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num 1
+COMMIT
+*nat
+:PREROUTING ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [0:0]
+-A OUTPUT -m owner --uid-owner 1000 -d 8.8.8.8/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 8.8.8.8/32 -p tcp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 8.8.4.4/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 8.8.4.4/32 -p tcp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 1.1.1.1/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 1.1.1.1/32 -p tcp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 76.76.19.19/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 76.76.19.19/32 -p tcp --dport 53 -j DNAT --to-destination 10.10.0.53:53
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.208/32 -p tcp --dport 3000 -j REDIRECT --to-ports 15001
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 80 -j REDIRECT --to-ports 15001
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 443 -j REDIRECT --to-ports 15001
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.200.11/32 -p tcp --dport 80 -j REDIRECT --to-ports 15001
+-A OUTPUT -m owner --uid-owner 1000 -d 10.10.200.11/32 -p tcp --dport 443 -j REDIRECT --to-ports 15001
+COMMIT
+*filter
+:INPUT ACCEPT [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+:BUDGET - [0:0]
+:TOOL - [0:0]
+-A BUDGET -j RETURN
+-A OUTPUT -m owner --uid-owner 1000 -j TOOL
+-A TOOL -o lo -p tcp --dport 15001 -j ACCEPT
+-A TOOL -o lo -j REJECT
+-A TOOL -j BUDGET
+-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A TOOL -m mark --mark 1 -p tcp -j REJECT --reject-with tcp-reset
+-A TOOL -m mark --mark 1 -j REJECT --reject-with icmp-port-unreachable
+-A TOOL -m mark --mark 2 -j ACCEPT
+-A TOOL -j REJECT --reject-with icmp-port-unreachable
+COMMIT

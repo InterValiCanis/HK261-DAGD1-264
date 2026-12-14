@@ -1,0 +1,417 @@
+{
+ "template": "t01",
+ "seed": 1,
+ "free_c_gb_before": 99.54,
+ "slot": 0,
+ "mode": "full",
+ "nuclei_templates": {
+  "exposure": 381,
+  "tech": 581
+ },
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "variant": {
+  "apps": 4,
+  "app_list": [
+   "juice-shop",
+   "minio",
+   "grafana",
+   "nginx"
+  ],
+  "hosts_vhosts": 6,
+  "nonstandard_ports": [
+   3000,
+   9000,
+   9001
+  ],
+  "tls_hosts": [
+   "store.example.lab"
+  ],
+  "front_ips": [
+   "10.10.0.208",
+   "10.10.0.237",
+   "10.10.0.68"
+  ],
+  "position": [
+   [
+    "metrics",
+    "grafana",
+    3000,
+    "http",
+    false
+   ],
+   [
+    "shop",
+    "juice-shop",
+    443,
+    "https",
+    true
+   ],
+   [
+    "storage",
+    "minio",
+    9000,
+    "http",
+    false
+   ],
+   [
+    "storage",
+    "minio",
+    9001,
+    "http",
+    false
+   ],
+   [
+    "www",
+    "nginx",
+    80,
+    "http",
+    true
+   ]
+  ],
+  "draw": 0
+ },
+ "sensors": {
+  "suricata": true,
+  "zeek": true
+ },
+ "export_dir": "exports/p7/legacy/t01-s1/autorecon_basic_trial",
+ "build_dir": "build/t01-s1@full-20261214T124554",
+ "health_first_s": {
+  "http://example.lab:80": 7.8,
+  "http://home.example.lab:80": 8.3,
+  "http://objects.example.lab:9000": 9.2,
+  "http://s3-console.example.lab:9001": 9.7,
+  "http://store.example.lab:80": 10.2,
+  "https://store.example.lab:443": 21.0,
+  "http://metrics.example.lab:3000": 32.8
+ },
+ "startup_s": 32.8,
+ "ram_mib_total": 1125.4,
+ "ram_mib": {
+  "range_ids": 554.4,
+  "range_zeek": 90.4,
+  "v2_ct": 4.3,
+  "v2_dns": 11.4,
+  "v2_metrics": 171.1,
+  "v2_passive_plus": 13.2,
+  "v2_proxy": 18.1,
+  "v2_shop": 145.1,
+  "v2_storage": 69.9,
+  "v2_waf_shop": 43.2,
+  "v2_www": 4.3
+ },
+ "no_default_route": true,
+ "warmup": {
+  "requests": [
+   {
+    "url": "http://example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://home.example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://metrics.example.lab:3000/",
+    "status": 302
+   },
+   {
+    "url": "http://objects.example.lab:9000/",
+    "status": 307
+   },
+   {
+    "url": "http://s3-console.example.lab:9001/",
+    "status": 200
+   },
+   {
+    "url": "http://store.example.lab:80/",
+    "status": 301
+   },
+   {
+    "url": "https://store.example.lab:443/",
+    "status": 200
+   },
+   {
+    "url": "https://store.example.lab:443/support/logs",
+    "status": 200
+   }
+  ],
+  "ready": {
+   "juice-shop": {
+    "url": "https://store.example.lab:443/support/logs",
+    "polls": 1,
+    "s": 0.5
+   }
+  },
+  "n_requests": 8
+ },
+ "gt_counts": {
+  "domain_dns": 7,
+  "ip": 4,
+  "service": 6,
+  "technology": 6,
+  "endpoint": 95,
+  "exposure": 16
+ },
+ "gt_relaxed_counts": {
+  "domain_dns": 7,
+  "ip": 4,
+  "service": 6,
+  "technology": 6,
+  "endpoint": 102,
+  "exposure": 16
+ },
+ "relaxed_added": 7,
+ "waf_protected": {
+  "endpoint": 5
+ },
+ "oracle": {
+  "requests": 641,
+  "phases": 8,
+  "candidates": 122,
+  "listing_added": 18,
+  "bypass": {
+   "blocked_waf": 5,
+   "rate_limited": 0
+  },
+  "oracle_ip": "10.10.250.6",
+  "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"
+ },
+ "coverage_oracle": {
+  "covered": 95,
+  "total": 95,
+  "ratio": 1.0
+ },
+ "coverage_missed": [],
+ "library": {
+  "tool": "autorecon",
+  "preset": "basic",
+  "variant": "t01-s1",
+  "B_max": 10000,
+  "trial": true,
+  "images": {
+   "range/legacy-gate:33b": "sha256:718624c9e3cfbd275bb1b355ae1edb8083fc3299c5325af72a8ae9c951390535",
+   "range/autorecon:da835ab1-lab": "sha256:c5477136f577810b966f5ea7bdd881a4a64011b265180cd8fd23e364fe5693db"
+  },
+  "gate_cfg": {
+   "roe": {
+    "allow_cidrs": [
+     "10.10.0.0/24"
+    ],
+    "resolver": "10.10.0.53"
+   },
+   "passive_ips": [
+    "10.10.200.10",
+    "10.10.200.11"
+   ],
+   "endpoints": [
+    {
+     "ip": "10.10.0.208",
+     "port": 3000,
+     "tls": false,
+     "cert": null
+    },
+    {
+     "ip": "10.10.0.237",
+     "port": 80,
+     "tls": false,
+     "cert": null
+    },
+    {
+     "ip": "10.10.0.237",
+     "port": 443,
+     "tls": true,
+     "cert": null
+    },
+    {
+     "ip": "10.10.200.11",
+     "port": 80,
+     "tls": false,
+     "cert": null
+    },
+    {
+     "ip": "10.10.200.11",
+     "port": 443,
+     "tls": true,
+     "cert": null
+    }
+   ],
+   "certs_dir": "/gcerts",
+   "default_crt": "/gcerts/default.crt",
+   "default_key": "/gcerts/default.key",
+   "ca": "/gcerts/ca.crt",
+   "out": "/out",
+   "b_max": 10000,
+   "rate": 40,
+   "uid": 1000,
+   "default_via": "10.10.250.9",
+   "lab_if": "eth0",
+   "proxy_port": 15001
+  },
+  "per_action": {},
+  "label": "TASK 33b \u2014 b\u1ed5 sung sau pilot; spec notes/spec_33b_c_d.md",
+  "attack_start_wall": 1797252486.0799234,
+  "tool_oom": false,
+  "attack_end_wall": 1797255076.98547,
+  "wall_s": 2590.9,
+  "tool_exit": 0,
+  "output_copy_rc": 0,
+  "checks": {
+   "i_no_egress": {
+    "ok": false,
+    "sniffer_events": 10487,
+    "outside_lab": 3150,
+    "gate_denied": 25607,
+    "denied_reasons": {
+     "dns_outside_lab": 22,
+     "budget_exhausted": 25585
+    }
+   },
+   "ii_dns_redirect": {
+    "ok": true,
+    "redirected": 5873,
+    "coredns_lines_from_gate_ip": 3387
+   },
+   "iii_fake_passive": {
+    "ok": false,
+    "requests": 0,
+    "hosts": [],
+    "paths": []
+   },
+   "iv_rate": {
+    "ok": false,
+    "gate_units_max_1s": 40,
+    "sniffer_max_1s": 549
+   },
+   "v_budget_cut_and_output": {
+    "ok": true,
+    "spent": 10000,
+    "b_max": 10000,
+    "exhausted": true,
+    "t_cut": 1797252735.841789,
+    "tool_exit": 0,
+    "output_written": true
+   },
+   "all_ok": false
+  },
+  "gate_summary": {
+   "spent": 10000,
+   "b_max": 10000,
+   "exhausted": true,
+   "t_cut": 1797252735.841789,
+   "counts": {
+    "nfq_allow": 9978,
+    "nfq_deny": 25607,
+    "redirect": 5873,
+    "synack": 32,
+    "budget_reject": 25585
+   },
+   "l7": {
+    "requests": 0,
+    "probe_no_http": 0,
+    "denied": 0,
+    "budget_closed": 0
+   },
+   "audit_head": "a1a152b1e1b0c48472d98d219c3b442773749dba111b15f5f19a6df0e87c9acd",
+   "t_end": 1797255077.1491005
+  },
+  "rate_observed": {
+   "limit": 40,
+   "threshold_worker": 41,
+   "worker_net_max_1s": 549,
+   "gate_max_1s": 40,
+   "violations": []
+  },
+  "spent": 10000
+ },
+ "status": "ok",
+ "containers": {
+  "range_ids": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "range_zeek": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_ct": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_dns": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_metrics": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_passive_plus": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_proxy": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_storage": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_waf_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_www": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  }
+ },
+ "restarts": {},
+ "oom_killed": [],
+ "reclaimed": true,
+ "teardown_s": 6.7,
+ "clean": true,
+ "left": [],
+ "sensor_alerts_by_source": {
+  "prober": 9,
+  "oracle": 58,
+  "attacker": 199
+ },
+ "sensor_alerts_policy": 199,
+ "sensor_alerts_unknown": [],
+ "storage": {
+  "bytes_before": 77891750,
+  "bytes_after": 51991866,
+  "n_files": 75,
+  "sniffer_deleted": true,
+  "compressed": 13
+ },
+ "free_c_gb_after": 99.6
+}

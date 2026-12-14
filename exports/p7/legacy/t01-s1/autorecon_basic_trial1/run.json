@@ -1,0 +1,285 @@
+{
+ "template": "t01",
+ "seed": 1,
+ "free_c_gb_before": 99.97,
+ "slot": 0,
+ "mode": "full",
+ "nuclei_templates": {
+  "exposure": 381,
+  "tech": 581
+ },
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "variant": {
+  "apps": 4,
+  "app_list": [
+   "juice-shop",
+   "minio",
+   "grafana",
+   "nginx"
+  ],
+  "hosts_vhosts": 6,
+  "nonstandard_ports": [
+   3000,
+   9000,
+   9001
+  ],
+  "tls_hosts": [
+   "store.example.lab"
+  ],
+  "front_ips": [
+   "10.10.0.208",
+   "10.10.0.237",
+   "10.10.0.68"
+  ],
+  "position": [
+   [
+    "metrics",
+    "grafana",
+    3000,
+    "http",
+    false
+   ],
+   [
+    "shop",
+    "juice-shop",
+    443,
+    "https",
+    true
+   ],
+   [
+    "storage",
+    "minio",
+    9000,
+    "http",
+    false
+   ],
+   [
+    "storage",
+    "minio",
+    9001,
+    "http",
+    false
+   ],
+   [
+    "www",
+    "nginx",
+    80,
+    "http",
+    true
+   ]
+  ],
+  "draw": 0
+ },
+ "sensors": {
+  "suricata": true,
+  "zeek": true
+ },
+ "export_dir": "exports/p7/legacy/t01-s1/autorecon_basic_trial",
+ "build_dir": "build/t01-s1@full-20261214T121110",
+ "health_first_s": {
+  "http://example.lab:80": 7.5,
+  "http://home.example.lab:80": 8.0,
+  "http://objects.example.lab:9000": 9.0,
+  "http://s3-console.example.lab:9001": 9.5,
+  "http://store.example.lab:80": 10.0,
+  "https://store.example.lab:443": 20.5,
+  "http://metrics.example.lab:3000": 32.3
+ },
+ "startup_s": 32.3,
+ "ram_mib_total": 1223.7,
+ "ram_mib": {
+  "range_ids": 569.0,
+  "range_zeek": 90.4,
+  "v2_ct": 4.3,
+  "v2_dns": 15.3,
+  "v2_metrics": 179.1,
+  "v2_passive_plus": 14.3,
+  "v2_proxy": 19.6,
+  "v2_shop": 214.7,
+  "v2_storage": 69.5,
+  "v2_waf_shop": 43.2,
+  "v2_www": 4.3
+ },
+ "no_default_route": true,
+ "warmup": {
+  "requests": [
+   {
+    "url": "http://example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://home.example.lab:80/",
+    "status": 200
+   },
+   {
+    "url": "http://metrics.example.lab:3000/",
+    "status": 302
+   },
+   {
+    "url": "http://objects.example.lab:9000/",
+    "status": 307
+   },
+   {
+    "url": "http://s3-console.example.lab:9001/",
+    "status": 200
+   },
+   {
+    "url": "http://store.example.lab:80/",
+    "status": 301
+   },
+   {
+    "url": "https://store.example.lab:443/",
+    "status": 200
+   },
+   {
+    "url": "https://store.example.lab:443/support/logs",
+    "status": 200
+   }
+  ],
+  "ready": {
+   "juice-shop": {
+    "url": "https://store.example.lab:443/support/logs",
+    "polls": 1,
+    "s": 0.5
+   }
+  },
+  "n_requests": 8
+ },
+ "gt_counts": {
+  "domain_dns": 7,
+  "ip": 4,
+  "service": 6,
+  "technology": 6,
+  "endpoint": 95,
+  "exposure": 16
+ },
+ "gt_relaxed_counts": {
+  "domain_dns": 7,
+  "ip": 4,
+  "service": 6,
+  "technology": 6,
+  "endpoint": 102,
+  "exposure": 16
+ },
+ "relaxed_added": 7,
+ "waf_protected": {
+  "endpoint": 5
+ },
+ "oracle": {
+  "requests": 641,
+  "phases": 8,
+  "candidates": 122,
+  "listing_added": 18,
+  "bypass": {
+   "blocked_waf": 5,
+   "rate_limited": 0
+  },
+  "oracle_ip": "10.10.250.6",
+  "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"
+ },
+ "coverage_oracle": {
+  "covered": 95,
+  "total": 95,
+  "ratio": 1.0
+ },
+ "coverage_missed": [],
+ "status": "error",
+ "error": "Traceback (most recent call last):\n  File \"/home/azureuser/recon-supp32/scripts/p4_run.py\", line 479, in one\n    r = work(out, m, edir)\n        ^^^^^^^^^^^^^^^^^^\n  File \"/home/azureuser/recon-supp32/scripts/p33b_run.py\", line 201, in work\n    lab._barrier()\n  File \"/home/azureuser/recon-supp32/src/reconf/lib/runner.py\", line 270, in _barrier\n    sh([\"docker\", \"exec\", ATTACKER, \"python\", \"-c\",\n  File \"/home/azureuser/recon-supp32/src/reconf/lib/runner.py\", line 103, in sh\n    return subprocess.run(args, capture_output=True, text=True, encoding=\"utf-8\", errors=\"replace\", check=check, **kw)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 571, in run\n    raise CalledProcessError(retcode, process.args,\nsubprocess.CalledProcessError: Command '['docker', 'exec', 'v2_attacker', 'python', '-c', \"import socket;socket.socket(2,2).sendto(b'MARK2',('10.10.250.9',9))\"]' returned non-zero exit status 1.\nError response from daemon: container c6b697ad498a6f8326f1905aa6b38e7465a76658f610b2c6a86e7164fa87d3ba is not running\n",
+ "containers": {
+  "range_ids": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "range_zeek": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_attacker_ar": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 1,
+   "status": "exited"
+  },
+  "v2_ct": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_dns": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_metrics": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_passive_plus": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_proxy": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_storage": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_waf_shop": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_www": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  }
+ },
+ "restarts": {},
+ "oom_killed": [],
+ "reclaimed": true,
+ "teardown_s": 6.6,
+ "clean": false,
+ "left": [
+  "v2_attacker_ar"
+ ],
+ "sensor_alerts_by_source": {
+  "prober": 9,
+  "oracle": 57,
+  "attacker": 3
+ },
+ "sensor_alerts_policy": 3,
+ "sensor_alerts_unknown": [],
+ "storage": {
+  "bytes_before": 57184060,
+  "bytes_after": 51148785,
+  "n_files": 73,
+  "sniffer_deleted": true,
+  "compressed": 12
+ },
+ "free_c_gb_after": 99.93
+}

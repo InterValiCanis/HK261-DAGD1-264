@@ -1,0 +1,55 @@
+{
+ "roe": {
+  "allow_cidrs": [
+   "10.10.0.0/24"
+  ],
+  "resolver": "10.10.0.53"
+ },
+ "passive_ips": [
+  "10.10.200.10",
+  "10.10.200.11"
+ ],
+ "endpoints": [
+  {
+   "ip": "10.10.0.208",
+   "port": 3000,
+   "tls": false,
+   "cert": null
+  },
+  {
+   "ip": "10.10.0.237",
+   "port": 80,
+   "tls": false,
+   "cert": null
+  },
+  {
+   "ip": "10.10.0.237",
+   "port": 443,
+   "tls": true,
+   "cert": null
+  },
+  {
+   "ip": "10.10.200.11",
+   "port": 80,
+   "tls": false,
+   "cert": null
+  },
+  {
+   "ip": "10.10.200.11",
+   "port": 443,
+   "tls": true,
+   "cert": null
+  }
+ ],
+ "certs_dir": "/gcerts",
+ "default_crt": "/gcerts/default.crt",
+ "default_key": "/gcerts/default.key",
+ "ca": "/gcerts/ca.crt",
+ "out": "/out",
+ "b_max": 10000,
+ "rate": 40,
+ "uid": 1000,
+ "default_via": "10.10.250.9",
+ "lab_if": "eth0",
+ "proxy_port": 15001
+}
