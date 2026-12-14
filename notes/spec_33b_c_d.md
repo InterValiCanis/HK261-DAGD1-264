@@ -94,3 +94,26 @@ build the pool of untrusted resolvers")` thoát CẢ tiến trình. Kiểm thàn
 2. Giữ 3 bản sửa của 2328f94: DNS hệ thống của công cụ đi thẳng tới CoreDNS qua cổng (không qua DNS nhúng 127.0.0.11 của Docker,
    vốn do dockerd chuyển tiếp bằng root nên lọt khỏi NFQUEUE); barrier sniffer trước khi dừng cổng; setcap sau chown trong ảnh.
 3. Run thử 2 là lần chạy lại DUY NHẤT; không đạt → ghi nhận C ("Auto-Recon không chạy được trong lab cô lập", nguyên nhân nguyên văn).
+
+## Sửa đổi 14/12/2026 (SV chat ~21:05, chọn "D: sửa cổng, thử lần 3") — bổ sung sau pilot, đã xem dữ liệu lần thử 2
+**Bảng quyết định hậu kiểm 33b** (mọi dòng đổi SAU khi xem dữ liệu chạy thử):
+| thời điểm | quyết định | căn cứ đã xem |
+|---|---|---|
+| 14/12 19:38 | Hướng A: vùng CoreDNS `o-o.myaddr.l.google.com` TXT chỉ cho build 33b; không vá thêm công cụ | thử 1: Amass ECS → `log.Fatalf` |
+| 14/12 21:05 | D: sửa cổng, thử lần 3 DUY NHẤT sau khi 32c/32d xong trên mọi máy; THAY điểm "không thử lần 3" của 19:38; (iii) tách (iii-a)/(iii-b) | thử 2: Auto-Recon chạy hết (rc=0, có output); lỗi ở cổng đo |
+
+1. Lỗi (a) — rò ở giây cạn ngân sách. Thử 2: giây cắt có 549 gói trên bridge, các giây khác đều 40.
+   Cơ chế: hàng gói xếp chờ NFQUEUE bị gắn nhãn DENY lúc cạn, nhưng `ESTABLISHED,RELATED → ACCEPT` đứng trước REJECT theo nhãn trong chain TOOL, nên gói UDP DNS của luồng đã có trả lời lọt ra.
+   Sửa: REJECT theo nhãn DENY đứng TRƯỚC `-j BUDGET` và ESTABLISHED; bước nạp BUDGET kiểm mã trả về và ghi vào audit/tóm tắt.
+   Test tái hiện: `tests/test_legacy_gate.py::test_a_old_rules_leak_at_budget_cut_reproduced` (bộ luật cũ lọt, > 41/1 s) và `test_a_new_rules_no_leak_at_budget_cut` (đúng B_max gói, ≤ 40/1 s kể cả giây cắt, 0 gói DENY ra dây, kể cả khi BUDGET không bao giờ nạp).
+2. Lỗi (b) — chuyển hướng DNS sót. Thử 2: 5823 truy vấn tới IP cứng, sniffer thấy 3150 gói mang đích 8.8.x trên bridge.
+   Cơ chế: nhiều gói cùng 5-tuple UDP xếp chờ NFQUEUE (mangle, trước nat) ở trạng thái conntrack NEW chưa xác nhận, nên một phần không được DNAT.
+   Sửa (thiết kế, không còn NAT): các IP 8.8.8.8, 8.8.4.4, 1.1.1.1, 76.76.19.19 gắn vào `lo` của netns cổng. Bộ chuyển tiếp DNS của cổng (`src/reconf/gate/dns_fwd.py`, UDP + TCP) nhận truy vấn, giữ nhịp + ngân sách bằng Pacer chung với L3/L7, ghi `redirect` (đích gốc, qname), hỏi CoreDNS rồi trả nguyên văn; sau B_max trả REFUSED (không bịa dữ liệu).
+   Lưới an toàn: gói công cụ mang đích IP cứng đi ra `eth0` → REJECT.
+   Test: `test_b_hardcoded_resolver_never_on_bridge` (mọi nhãn/trạng thái) và `tests/test_dns_fwd.py::test_forwarder_burst_same_5tuple` (1 socket, 200 truy vấn dồn: 100% có trả lời, đúng B_max qua DNS lab, ≤ 40/1 s kể cả giây cắt, 0 truy vấn tới DNS lab sau B_max).
+3. (iii) tách TRƯỚC thử 3 (nhãn "đã xem dữ liệu lần thử 2"):
+   - (iii-a) kiểm thành phần `scripts/cc_33b.py`: harness `range/legacy/autorecon/cc33b` gọi đúng `domain.DomainOSINTSubfinder` và `link.GetURL` của Auto-Recon (không sửa công cụ) trong netns cổng. Đạt khi crt.sh và CDX giả trả 200 có dữ liệu, harness thu được tên miền con và URL.
+   - (iii-b) trong run: mốc start/finish từng giai đoạn từ `docker logs -t` + chi phí cổng đã tiêu tại mốc. Không bắt buộc tới giai đoạn thụ động trong B_max; ghi đúng như đo.
+4. Kiểm thành phần (a), (b), (iii-a) bằng kernel thật trên azure2 sau khi azure2 xong 32c/32d. Thử lần 3 DUY NHẤT (t01-s1, basic) sau khi 32c/32d xong trên mọi máy; báo (i), (ii), (iii-a), (iii-b), (iv), (v).
+   Đạt → chờ SV "cho chạy" 24 run. Không đạt → C' ("Auto-Recon chạy hết trong lab nhưng 33b không đạt điều kiện đo do cổng"), dừng, không thử lần 4.
+Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive_plus: 52/52.
