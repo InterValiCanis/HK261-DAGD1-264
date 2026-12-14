@@ -1,0 +1,398 @@
+{
+  "catalog_sha256": "8be690330c6820066a5d3b18a26401b15661ebc2909131c2e3fe667f885a850b",
+  "dns": {
+    "ip": "10.10.0.53",
+    "records": [
+      {
+        "ip": "10.10.0.68",
+        "name": "db-admin.example.lab"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "digest.example.lab"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "example.lab"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "journal.example.lab"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "www.example.lab"
+      }
+    ],
+    "wildcard": true,
+    "wildcard_target": "10.10.0.220"
+  },
+  "domain": "example.lab",
+  "draw": 0,
+  "endpoints": [
+    {
+      "fqdn": "10.10.0.220",
+      "port": 80,
+      "role": "proxy",
+      "scheme": "http",
+      "via": "proxy-default"
+    },
+    {
+      "fqdn": "db-admin.example.lab",
+      "port": 8081,
+      "role": "dbadmin",
+      "scheme": "http",
+      "via": "direct"
+    },
+    {
+      "fqdn": "digest.example.lab",
+      "port": 8080,
+      "role": "news",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "example.lab",
+      "port": 80,
+      "role": "www",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "example.lab",
+      "port": 443,
+      "role": "www",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "journal.example.lab",
+      "port": 80,
+      "role": "blog",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "journal.example.lab",
+      "port": 443,
+      "role": "blog",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "www.example.lab",
+      "port": 80,
+      "role": "www",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "www.example.lab",
+      "port": 443,
+      "role": "www",
+      "scheme": "https",
+      "via": "proxy"
+    }
+  ],
+  "generator": "range-v2/0.3",
+  "hosts": [
+    {
+      "app": "wordpress",
+      "container": "v2_blog",
+      "dns": [],
+      "expose": "proxy",
+      "image": "wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905",
+      "ip": "10.11.0.210",
+      "net": "backend",
+      "options": {
+        "permalinks": "/%postname%/",
+        "post_count": 15
+      },
+      "ports": {
+        "http": 80
+      },
+      "role": "blog",
+      "slot": null,
+      "tls": true,
+      "tls_fixed": false,
+      "version": "6.9.4 (PHP 8.3.31, Apache)",
+      "vhosts": [
+        {
+          "fqdn": "journal.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 80
+        }
+      ],
+      "waf": "crs"
+    },
+    {
+      "app": "ghost",
+      "container": "v2_news",
+      "dns": [],
+      "expose": "proxy",
+      "image": "ghost@sha256:f95d7870fe68a6f3724f63d54358323501e0a733b408b6980d354025dfe5fff3",
+      "ip": "10.11.0.41",
+      "net": "backend",
+      "options": {
+        "database": "mysql"
+      },
+      "ports": {
+        "http": 2368
+      },
+      "role": "news",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "6.81.2",
+      "vhosts": [
+        {
+          "fqdn": "digest.example.lab",
+          "listen": 8080,
+          "port_name": "http",
+          "scheme": "http",
+          "upstream_port": 2368
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "phpmyadmin",
+      "backend_ip": "10.11.0.84",
+      "container": "v2_dbadmin",
+      "dns": [
+        {
+          "fqdn": "db-admin.example.lab",
+          "ports": [
+            "http"
+          ]
+        }
+      ],
+      "expose": "direct",
+      "fqdn": "db-admin.example.lab",
+      "image": "phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd",
+      "ip": "10.10.0.68",
+      "links": {
+        "db": "blog"
+      },
+      "net": "front",
+      "options": {
+        "alt_port": 8081
+      },
+      "ports": {
+        "http": 8081
+      },
+      "role": "dbadmin",
+      "slot": "dbadmin",
+      "tls": false,
+      "tls_fixed": false,
+      "version": "5.2.3",
+      "vhosts": [],
+      "waf": null
+    },
+    {
+      "app": "nginx",
+      "container": "v2_www",
+      "dns": [],
+      "expose": "proxy",
+      "image": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+      "ip": "10.11.0.135",
+      "net": "backend",
+      "options": {
+        "server_tokens": "off"
+      },
+      "ports": {
+        "http": 80
+      },
+      "role": "www",
+      "slot": null,
+      "tls": true,
+      "tls_fixed": true,
+      "version": "1.27.5",
+      "vhosts": [
+        {
+          "fqdn": "www.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 80
+        },
+        {
+          "fqdn": "example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 80
+        }
+      ],
+      "waf": null
+    }
+  ],
+  "network": {
+    "backend": {
+      "internal": true,
+      "name": "range_backend",
+      "subnet": "10.11.0.0/24"
+    },
+    "internal": true,
+    "name": "range_net",
+    "subnet": "10.10.0.0/16",
+    "target_cidr": "10.10.0.0/24"
+  },
+  "passive_sources": [
+    {
+      "container": "v2_ct",
+      "fqdn": "ct.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "ct",
+      "path": "/api/v1/certs.json"
+    },
+    {
+      "container": "v2_ct",
+      "fqdn": "pdns.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "pdns",
+      "path": "/api/v1/pdns.json"
+    }
+  ],
+  "pdns": {
+    "records": [
+      {
+        "ip": "10.10.0.220",
+        "name": "digest.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.58",
+        "name": "frontend.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.128",
+        "name": "objects.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.220",
+        "name": "www.example.lab",
+        "status": "current"
+      }
+    ]
+  },
+  "proxy": {
+    "app": "nginx",
+    "backend_ip": "10.11.0.110",
+    "container": "v2_proxy",
+    "image": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+    "ip": "10.10.0.220",
+    "listen": [
+      80,
+      443,
+      8080
+    ],
+    "options": {
+      "server_tokens": "on"
+    },
+    "tls": true,
+    "tls_listen": [
+      443
+    ],
+    "variant": null
+  },
+  "roe": {
+    "allow_cidrs": [
+      "10.10.0.0/24"
+    ],
+    "allow_domains": [
+      "example.lab"
+    ],
+    "passive_sources": [
+      "ct.passive.lab",
+      "pdns.passive.lab"
+    ]
+  },
+  "seed": 1,
+  "seed_data": {
+    "blog": {
+      "permalinks": "/%postname%/",
+      "post_count": 15,
+      "site_title": "Summit Bike Works",
+      "url": "https://journal.example.lab"
+    }
+  },
+  "sensors": {
+    "crs": "PL1 chan / PL2 phat hien",
+    "suricata": "ET Open (sha256 ghim trong compose.py)",
+    "zeek": "base scripts"
+  },
+  "sidecars": [
+    {
+      "container": "v2_waf_blog",
+      "for": "blog",
+      "image": "owasp/modsecurity-crs@sha256:7698c48a41a43138ae317feeec964d1515b861cc1d9e50617bc1cdfe9f314e1d",
+      "ip": "10.11.0.65",
+      "kind": "waf",
+      "net": "backend",
+      "port": 8080
+    },
+    {
+      "container": "v2_db_blog",
+      "engine": "mariadb",
+      "for": "blog",
+      "image": "mariadb@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476",
+      "ip": "10.11.0.188",
+      "kind": "db",
+      "net": "backend",
+      "port": 3306
+    },
+    {
+      "container": "v2_seed_blog",
+      "for": "blog",
+      "image": "wordpress@sha256:06b0e31efc424ad870f9c536eb9cf9f10073d854ef8fa7f33d3702d340218df8",
+      "ip": "10.11.0.80",
+      "kind": "wp_seed",
+      "net": "backend"
+    },
+    {
+      "container": "v2_db_news",
+      "engine": "mysql",
+      "for": "news",
+      "image": "mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b",
+      "ip": "10.11.0.213",
+      "kind": "db",
+      "net": "backend",
+      "port": 3306
+    }
+  ],
+  "template": "t02",
+  "template_sha256": "cccd9067c25b017ff8d4d4a88bf475ca24b50a4e00b11bc4ab4773e14ecfa569",
+  "tls": {
+    "ca": "Range Lab CA (sinh luc build, openssl)",
+    "certs": [
+      {
+        "fqdn": "journal.example.lab",
+        "sans": [
+          "journal.example.lab"
+        ]
+      },
+      {
+        "fqdn": "www.example.lab",
+        "sans": [
+          "www.example.lab"
+        ]
+      },
+      {
+        "fqdn": "example.lab",
+        "sans": [
+          "example.lab"
+        ]
+      }
+    ]
+  }
+}
