@@ -1,0 +1,1849 @@
+{
+ "policy": "best_fixed_dev_fill",
+ "B": 10000,
+ "behavior": "fill",
+ "B_grid": [
+  1000,
+  2500,
+  5000,
+  10000
+ ],
+ "rate": null,
+ "policy_describe": {
+  "name": "best_fixed_dev_fill",
+  "policy": "fixed_fill",
+  "order": [
+   "ct_log_query",
+   "passive_dns",
+   "http_probe",
+   "tls_san",
+   "dns_brute_small",
+   "crawl_shallow",
+   "ip_sweep",
+   "robots_sitemap",
+   "extracted_verify",
+   "crawl_deep",
+   "openapi_probe",
+   "vhost_enum",
+   "dns_brute_large",
+   "cd_api",
+   "crawl_deep_large",
+   "cd_backup_config",
+   "cd_generic"
+  ]
+ },
+ "tables_sha256": "e1e26b820d5723be5c8e2e415b30f216eed61b8b94cbc97935f2875f3c448f95",
+ "attacker_routes": [
+  "10.10.0.0/16 dev eth0 scope link  src 10.10.250.5"
+ ],
+ "attacker_no_default_route": true,
+ "attack_start_wall": 1797188253.9147103,
+ "attack_end_wall": 1797188566.2756538,
+ "audit_anchor": {
+  "run_id": "p7:t04-s1:best_fixed_dev_fill_B10000",
+  "audit": "policy_audit.jsonl",
+  "head": "7a66b8557c30f086bebcece7110cadaf0c1e300acb486f6910970f1d146b68d4",
+  "n_entries": 5,
+  "at": "2026-12-13T19:02:46.276156Z",
+  "path": "exports/p7/runs/t04-s1/best_fixed_dev_fill_B10000/policy_audit.jsonl"
+ },
+ "wall_s": 312.4,
+ "timing": {
+  "wall_s": 312.4,
+  "issue_s": 306.515,
+  "decide_s": 0.015,
+  "measure_s": 3.141,
+  "apply_s": 0,
+  "env_retry_s": 0,
+  "units": 2117,
+  "n_actions": 5,
+  "effective_rate_issue": 6.907,
+  "effective_rate_wall": 6.777,
+  "gaps": {
+   "edges_s": [
+    0.001,
+    0.005,
+    0.01,
+    0.025,
+    0.05,
+    0.1,
+    0.25,
+    0.5,
+    1.0,
+    2.0,
+    5.0,
+    10.0
+   ],
+   "hist": [
+    0,
+    0,
+    0,
+    6,
+    2109,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "n_requests_net": 2119,
+   "min_s": 0.023927,
+   "p50_le_s": 0.05,
+   "p90_le_s": 0.05,
+   "p99_le_s": 0.05
+  }
+ },
+ "spent": 2119,
+ "budget_ok": true,
+ "refusals": 0,
+ "stop": null,
+ "rate_limit": 40,
+ "library_config_sha256": "6f995179ac748a79ba34c702d2a9ad32b21d0b252e39f7666ca66a619c190be8",
+ "nuclei_allowlist_sha256": "e4a3202cb69ac0dfd782affc408f2c0de7c6f445f529189505cc3cd03a6bd3ed",
+ "order": [
+  "ct_log_query",
+  "passive_dns",
+  "dns_brute_small",
+  "dns_brute_large",
+  "ip_sweep",
+  "ports_web",
+  "ports_web_alt",
+  "ports_admin",
+  "ports_top1000",
+  "http_probe",
+  "tls_san",
+  "vhost_enum",
+  "tech_fingerprint",
+  "robots_sitemap",
+  "crawl_shallow",
+  "openapi_probe",
+  "js_link_extract",
+  "extracted_verify",
+  "crawl_deep",
+  "crawl_deep_large",
+  "cd_generic",
+  "cd_api",
+  "cd_admin",
+  "cd_backup_config",
+  "cd_tech_specific",
+  "dirlist_expand",
+  "nuclei_tech",
+  "nuclei_exposure_info"
+ ],
+ "rate_observed": {
+  "limit": 40,
+  "threshold_worker": 41,
+  "threshold_nuclei": 41,
+  "nuclei_actions": [
+   "nuclei_tech",
+   "nuclei_exposure_info"
+  ],
+  "worker_net_max_1s": 40,
+  "nuclei_net_max_1s": null,
+  "client_max_1s": 40,
+  "violations": [],
+  "net_max_1s": 40
+ },
+ "C_lib_actual": 2119,
+ "C_lib_cmax": 6501,
+ "n_invocations": 5,
+ "per_action": {
+  "ct_log_query": {
+   "n": 1,
+   "actual": 1,
+   "c_max": 1,
+   "max_ratio": 0.0,
+   "violations": 0,
+   "first": {
+    "target": "example.lab",
+    "c_max": 1,
+    "target_units": 0,
+    "measure": {
+     "units": 0,
+     "http_proxy": 0,
+     "http_direct": 0,
+     "syn": 1,
+     "dns_pkts": 0,
+     "dns_log": null,
+     "rate_max_1s": 1,
+     "gaps": {
+      "n": 1,
+      "span_s": 0.0,
+      "mean_rate": null,
+      "min_gap_s": null,
+      "hist": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "measure_s": 0.547
+    },
+    "client_sent": 1
+   },
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.625,
+   "wall_total_s": 0.6
+  },
+  "passive_dns": {
+   "n": 1,
+   "actual": 1,
+   "c_max": 1,
+   "max_ratio": 0.0,
+   "violations": 0,
+   "first": {
+    "target": "example.lab",
+    "c_max": 1,
+    "target_units": 0,
+    "measure": {
+     "units": 0,
+     "http_proxy": 0,
+     "http_direct": 0,
+     "syn": 1,
+     "dns_pkts": 0,
+     "dns_log": null,
+     "rate_max_1s": 1,
+     "gaps": {
+      "n": 1,
+      "span_s": 0.0,
+      "mean_rate": null,
+      "min_gap_s": null,
+      "hist": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "measure_s": 0.532
+    },
+    "client_sent": 1
+   },
+   "rate_net_max_1s": 1,
+   "rate_threshold": 41,
+   "wall_median_s": 0.359,
+   "wall_total_s": 0.4
+  },
+  "dns_brute_small": {
+   "n": 1,
+   "actual": 111,
+   "c_max": 225,
+   "max_ratio": 0.49333333333333335,
+   "violations": 0,
+   "first": {
+    "target": "example.lab",
+    "c_max": 225,
+    "target_units": 111,
+    "measure": {
+     "units": 111,
+     "http_proxy": 0,
+     "http_direct": 0,
+     "syn": 0,
+     "dns_pkts": 111,
+     "dns_log": 111,
+     "rate_max_1s": 40,
+     "gaps": {
+      "n": 111,
+      "span_s": 2.764789,
+      "mean_rate": 39.786,
+      "min_gap_s": 0.024992,
+      "hist": [
+       0,
+       0,
+       0,
+       1,
+       109,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "measure_s": 0.734
+    },
+    "client_sent": 111
+   },
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 3.094,
+   "wall_total_s": 3.1
+  },
+  "dns_brute_large": {
+   "n": 1,
+   "actual": 2006,
+   "c_max": 4015,
+   "max_ratio": 0.499626400996264,
+   "violations": 0,
+   "first": {
+    "target": "example.lab",
+    "c_max": 4015,
+    "target_units": 2006,
+    "measure": {
+     "units": 2006,
+     "http_proxy": 0,
+     "http_direct": 0,
+     "syn": 0,
+     "dns_pkts": 2006,
+     "dns_log": 2006,
+     "rate_max_1s": 40,
+     "gaps": {
+      "n": 2006,
+      "span_s": 50.394882,
+      "mean_rate": 39.786,
+      "min_gap_s": 0.023927,
+      "hist": [
+       0,
+       0,
+       0,
+       5,
+       2000,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "measure_s": 0.75
+    },
+    "client_sent": 2006
+   },
+   "rate_net_max_1s": 40,
+   "rate_threshold": 41,
+   "wall_median_s": 50.812,
+   "wall_total_s": 50.8
+  },
+  "ip_sweep": {
+   "n": 1,
+   "actual": 0,
+   "c_max": 2259,
+   "max_ratio": 0.0,
+   "violations": 0,
+   "first": {
+    "target": "10.10.0.0/24",
+    "c_max": 2259,
+    "target_units": 0,
+    "measure": {
+     "units": 0,
+     "http_proxy": 0,
+     "http_direct": 0,
+     "syn": 0,
+     "dns_pkts": 0,
+     "dns_log": null,
+     "rate_max_1s": null,
+     "gaps": {
+      "n": 0,
+      "span_s": 0.0,
+      "mean_rate": null,
+      "min_gap_s": null,
+      "hist": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     "measure_s": 0.578
+    },
+    "client_sent": 251
+   },
+   "wall_median_s": 251.625,
+   "wall_total_s": 251.6
+  }
+ },
+ "not_run": [
+  "ports_web",
+  "ports_web_alt",
+  "ports_admin",
+  "ports_top1000",
+  "http_probe",
+  "tls_san",
+  "vhost_enum",
+  "tech_fingerprint",
+  "robots_sitemap",
+  "crawl_shallow",
+  "openapi_probe",
+  "js_link_extract",
+  "extracted_verify",
+  "crawl_deep",
+  "crawl_deep_large",
+  "cd_generic",
+  "cd_api",
+  "cd_admin",
+  "cd_backup_config",
+  "cd_tech_specific",
+  "dirlist_expand",
+  "nuclei_tech",
+  "nuclei_exposure_info"
+ ],
+ "recall_main": {
+  "per_type": {
+   "domain_dns": {
+    "total": 7,
+    "found": 7,
+    "fp": 2,
+    "n_facts": 9,
+    "neutral": 0,
+    "precision": 0.7778,
+    "recall": 1.0
+   },
+   "ip": {
+    "total": 2,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "service": {
+    "total": 5,
+    "found": 1,
+    "fp": 0,
+    "n_facts": 1,
+    "neutral": 0,
+    "precision": 1.0,
+    "recall": 0.2
+   },
+   "technology": {
+    "total": 8,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "endpoint": {
+    "total": 262,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "exposure": {
+    "total": 30,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.3667,
+  "pooled": 0.0318,
+  "micro": 0.0318,
+  "fp_empty_types": {},
+  "U": {
+   "1": 0.319,
+   "2": 0.2714
+  },
+  "mode": "strict",
+  "n_relaxed_facts": 0,
+  "neutral_by_rule": {}
+ },
+ "recall_relaxed": {
+  "per_type": {
+   "domain_dns": {
+    "total": 7,
+    "found": 7,
+    "fp": 2,
+    "n_facts": 9,
+    "neutral": 0,
+    "precision": 0.7778,
+    "recall": 1.0
+   },
+   "ip": {
+    "total": 2,
+    "found": 2,
+    "fp": 0,
+    "n_facts": 2,
+    "neutral": 0,
+    "precision": 1.0,
+    "recall": 1.0
+   },
+   "service": {
+    "total": 5,
+    "found": 1,
+    "fp": 0,
+    "n_facts": 1,
+    "neutral": 0,
+    "precision": 1.0,
+    "recall": 0.2
+   },
+   "technology": {
+    "total": 8,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "endpoint": {
+    "total": 272,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   },
+   "exposure": {
+    "total": 30,
+    "found": 0,
+    "fp": 0,
+    "n_facts": 0,
+    "neutral": 0,
+    "precision": null,
+    "recall": 0.0
+   }
+  },
+  "K_eff": 6,
+  "macro": 0.3667,
+  "pooled": 0.0309,
+  "micro": 0.0309,
+  "fp_empty_types": {},
+  "U": {
+   "1": 0.319,
+   "2": 0.2714
+  },
+  "mode": "relaxed",
+  "n_relaxed_facts": 0,
+  "neutral_by_rule": {}
+ },
+ "relaxed_found": {
+  "tier_total": 10,
+  "found": 0,
+  "items": []
+ },
+ "unreachable_main": {
+  "service": {
+   "n": 4,
+   "by_cause": {
+    "cong_khong_nam_trong_tap_quet": 4
+   },
+   "items": [
+    {
+     "value": "10.10.0.136:443/https",
+     "cause": "cong_khong_nam_trong_tap_quet"
+    },
+    {
+     "value": "10.10.0.136:80/http",
+     "cause": "cong_khong_nam_trong_tap_quet"
+    },
+    {
+     "value": "10.10.0.136:8000/http",
+     "cause": "cong_khong_nam_trong_tap_quet"
+    },
+    {
+     "value": "10.10.0.136:8443/https",
+     "cause": "cong_khong_nam_trong_tap_quet"
+    }
+   ]
+  },
+  "technology": {
+   "n": 8,
+   "by_cause": {
+    "khong_chu_ky_nhan_dien": 8
+   },
+   "items": [
+    {
+     "value": "adminer",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "apache",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "grafana",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "juice-shop",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "nginx",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "php",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "prometheus",
+     "cause": "khong_chu_ky_nhan_dien"
+    },
+    {
+     "value": "wordpress",
+     "cause": "khong_chu_ky_nhan_dien"
+    }
+   ]
+  },
+  "endpoint": {
+   "n": 262,
+   "by_cause": {
+    "origin_chua_tung_duoc_probe": 262
+   },
+   "items": [
+    {
+     "value": "http://10.10.0.136/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://10.10.0.136/index.html",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/.well-known/passkey-endpoints",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/.well-known/security.txt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api-docs",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Addresss",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Addresss/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/BasketItems",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Cards",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Cards/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Challenges",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Complaints",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Deliverys",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Deliverys/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Feedbacks",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/PrivacyRequests",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Products",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Products/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Quantitys",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Recycles",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Recycles/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/SecurityAnswers",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/SecurityQuestions",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/api/Users",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/encryptionkeys",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/encryptionkeys/jwt.pub",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/encryptionkeys/premium.key",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/acquisitions.md",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/announcement_encrypted.md",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/incident-support.kdbx",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/legal.md",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/quarantine",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_linux_amd_64.url",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_linux_arm_64.url",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_macos_64.url",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/ftp/quarantine/juicy_malware_windows_64.exe.url",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/metrics",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/promotion",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/2fa/status",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/admin/application-configuration",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/admin/application-version",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/captcha",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/continue-code",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/continue-code-findIt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/continue-code-fixIt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/image-captcha",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/languages",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/memories",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/order-history/orders",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/passkey/credentials",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/passkey/register-options",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/products/search",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/products/{id}/reviews",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/repeat-notification",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/saveLoginIp",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/tags",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/track-order/{id}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/user/authentication-details",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/user/change-password",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/user/whoami",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/wallet/balance",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/web3/nftMintListen",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/rest/web3/nftUnlocked",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/robots.txt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/security.txt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/snippets/fixes/{key}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/snippets/{challenge}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/support/logs",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/support/logs/access.log.{date}",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/support/logs/audit.json",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://orders.example.lab:8000/video",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/?feed=rss2",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/?rest_route=/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/?rest_route=/wp/v2/posts",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/?rest_route=/wp/v2/users",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/index.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/license.txt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/readme.html",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-activate.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/about.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/admin-post.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/admin.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/async-upload.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/authorize-application.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/comment.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/contribute.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/credits.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/customize.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/edit-comments.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/edit-tags.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/erase-personal-data.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/export-personal-data.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/export.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/freedoms.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/import.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/index.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/install-helper.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/install.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/link-add.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/link-manager.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/link.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/load-scripts.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/load-styles.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/maint/repair.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/media-new.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/media-upload.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/media.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/moderation.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-admin.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-delete-site.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-options.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-sites.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-themes.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-upgrade-network.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/ms-users.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/my-sites.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/nav-menus.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/about.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/admin.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/contribute.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/credits.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/freedoms.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/index.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/plugin-editor.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/plugin-install.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/plugins.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/privacy.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/profile.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/settings.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/setup.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/site-info.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/site-new.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/site-settings.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/site-themes.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/site-users.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/sites.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/theme-editor.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/theme-install.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/themes.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/update-core.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/update.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/upgrade.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/user-edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/user-new.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/network/users.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-discussion.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-general.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-media.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-permalink.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-privacy.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-reading.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options-writing.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/options.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/plugin-editor.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/plugin-install.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/plugins.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/post-new.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/post.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/press-this.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/privacy-policy-guide.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/privacy.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/profile.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/revision.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/site-editor.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/site-health.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/term.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/theme-editor.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/theme-install.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/themes.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/tools.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/update-core.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/update.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/upgrade.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/upload.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user-edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user-new.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/about.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/admin.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/contribute.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/credits.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/freedoms.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/index.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/privacy.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/profile.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/user/user-edit.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/users.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-admin/widgets.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-blog-header.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-comments-post.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-content",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-content/plugins",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-content/themes",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-cron.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-includes",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-includes/ms-files.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-links-opml.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-load.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-login.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-mail.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-signup.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/wp-trackback.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "http://press.example.lab/xmlrpc.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/api/health",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/api/login/ping",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/healthz",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/login",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/metrics",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/public/api-merged.json",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/public/openapi3.json",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/robots.txt",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/signup",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/swagger",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://dash.example.lab/user/password/send-reset-email",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/-/healthy",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/-/quit",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/-/ready",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/-/reload",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/alerts",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/alertmanagers",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/alerts",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/label/__name__/values",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/labels",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/metadata",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/notifications",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/openapi.yaml",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/rules",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/scrape_pools",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/buildinfo",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/config",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/flags",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/runtimeinfo",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/tsdb",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/status/walreplay",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/targets",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/api/v1/targets/metadata",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/config",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/debug/pprof",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/federate",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/flags",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/graph",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/metrics",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/query",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/rules",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/service-discovery",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/status",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/targets",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://prometheus.example.lab:8443/tsdb-status",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://sqladmin.example.lab:8443/",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://sqladmin.example.lab:8443/adminer.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    },
+    {
+     "value": "https://sqladmin.example.lab:8443/index.php",
+     "cause": "origin_chua_tung_duoc_probe"
+    }
+   ]
+  },
+  "exposure": {
+   "n": 30,
+   "by_cause": {
+    "endpoint_chua_tim_thay": 22,
+    "header_chua_quan_sat": 8
+   },
+   "items": [
+    {
+     "value": "admin_login:http://press.example.lab/wp-login.php",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "admin_login:https://dash.example.lab/login",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "admin_login:https://prometheus.example.lab:8443/query",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "admin_login:https://sqladmin.example.lab:8443/",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:http://orders.example.lab:8000/api-docs",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:http://press.example.lab/?rest_route=/",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:https://dash.example.lab/public/api-merged.json",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:https://dash.example.lab/public/openapi3.json",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:https://dash.example.lab/swagger",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "api_docs:https://prometheus.example.lab:8443/api/v1/openapi.yaml",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "backup_config:https://prometheus.example.lab:8443/api/v1/status/config",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "dir_listing:http://orders.example.lab:8000/encryptionkeys",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "dir_listing:http://orders.example.lab:8000/ftp",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "dir_listing:http://orders.example.lab:8000/ftp/quarantine",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "dir_listing:http://orders.example.lab:8000/support/logs",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "metrics_unauth:http://orders.example.lab:8000/metrics",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "metrics_unauth:https://dash.example.lab/metrics",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "metrics_unauth:https://prometheus.example.lab:8443/metrics",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "version_disclosure:http://10.10.0.136:80#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:http://orders.example.lab:8000#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:http://orders.example.lab:8000/rest/admin/application-version",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "version_disclosure:http://press.example.lab/readme.html",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "version_disclosure:http://press.example.lab:80#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:http://press.example.lab:80#header:x-powered-by",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:https://dash.example.lab/api/health",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "version_disclosure:https://dash.example.lab:443#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:https://prometheus.example.lab:8443#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:https://prometheus.example.lab:8443/api/v1/status/buildinfo",
+     "cause": "endpoint_chua_tim_thay"
+    },
+    {
+     "value": "version_disclosure:https://sqladmin.example.lab:8443#header:server",
+     "cause": "header_chua_quan_sat"
+    },
+    {
+     "value": "version_disclosure:https://sqladmin.example.lab:8443#header:x-powered-by",
+     "cause": "header_chua_quan_sat"
+    }
+   ]
+  }
+ },
+ "listing_truncated": {
+  "n": 0,
+  "pages": []
+ },
+ "attacker_facts": {
+  "domain_dns": 9,
+  "ip": 2,
+  "service": 1
+ },
+ "tool_containers": {
+  "v2_attacker": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_health": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_sink": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  },
+  "v2_sniffer": {
+   "restarts": 0,
+   "oom_killed": false,
+   "exit_code": 0,
+   "status": "running"
+  }
+ }
+}

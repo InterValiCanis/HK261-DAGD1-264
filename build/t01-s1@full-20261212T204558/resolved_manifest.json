@@ -1,0 +1,332 @@
+{
+  "catalog_sha256": "8be690330c6820066a5d3b18a26401b15661ebc2909131c2e3fe667f885a850b",
+  "dns": {
+    "ip": "10.10.0.53",
+    "records": [
+      {
+        "ip": "10.10.0.237",
+        "name": "example.lab"
+      },
+      {
+        "ip": "10.10.0.237",
+        "name": "home.example.lab"
+      },
+      {
+        "ip": "10.10.0.208",
+        "name": "metrics.example.lab"
+      },
+      {
+        "ip": "10.10.0.68",
+        "name": "objects.example.lab"
+      },
+      {
+        "ip": "10.10.0.68",
+        "name": "s3-console.example.lab"
+      },
+      {
+        "ip": "10.10.0.237",
+        "name": "store.example.lab"
+      }
+    ],
+    "wildcard": false,
+    "wildcard_target": null
+  },
+  "domain": "example.lab",
+  "draw": 0,
+  "endpoints": [
+    {
+      "fqdn": "example.lab",
+      "port": 80,
+      "role": "www",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "home.example.lab",
+      "port": 80,
+      "role": "www",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "metrics.example.lab",
+      "port": 3000,
+      "role": "metrics",
+      "scheme": "http",
+      "via": "direct"
+    },
+    {
+      "fqdn": "objects.example.lab",
+      "port": 9000,
+      "role": "storage",
+      "scheme": "http",
+      "via": "direct"
+    },
+    {
+      "fqdn": "s3-console.example.lab",
+      "port": 9001,
+      "role": "storage",
+      "scheme": "http",
+      "via": "direct"
+    },
+    {
+      "fqdn": "store.example.lab",
+      "port": 80,
+      "role": "shop",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "store.example.lab",
+      "port": 443,
+      "role": "shop",
+      "scheme": "https",
+      "via": "proxy"
+    }
+  ],
+  "generator": "range-v2/0.3",
+  "hosts": [
+    {
+      "app": "juice-shop",
+      "container": "v2_shop",
+      "dns": [],
+      "expose": "proxy",
+      "image": "bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f",
+      "ip": "10.11.0.153",
+      "net": "backend",
+      "options": {
+        "port": 8000
+      },
+      "ports": {
+        "http": 8000
+      },
+      "role": "shop",
+      "slot": null,
+      "tls": true,
+      "tls_fixed": true,
+      "version": "20.5.0",
+      "vhosts": [
+        {
+          "fqdn": "store.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 8000
+        }
+      ],
+      "waf": "crs"
+    },
+    {
+      "app": "minio",
+      "container": "v2_storage",
+      "dns": [
+        {
+          "fqdn": "objects.example.lab",
+          "ports": [
+            "api"
+          ]
+        },
+        {
+          "fqdn": "s3-console.example.lab",
+          "ports": [
+            "console"
+          ]
+        }
+      ],
+      "expose": "direct",
+      "fqdn": "objects.example.lab",
+      "image": "range/minio@sha256:39b48eb4bec59bc5c96699166c063b3e271a1470bda7b8ae224c41324ba9c923",
+      "ip": "10.10.0.68",
+      "net": "front",
+      "options": {
+        "console": true
+      },
+      "ports": {
+        "api": 9000,
+        "console": 9001
+      },
+      "role": "storage",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "RELEASE.2025-10-15T17-29-55Z",
+      "vhosts": [],
+      "waf": null
+    },
+    {
+      "app": "grafana",
+      "container": "v2_metrics",
+      "dns": [
+        {
+          "fqdn": "metrics.example.lab",
+          "ports": [
+            "http"
+          ]
+        }
+      ],
+      "expose": "direct",
+      "fqdn": "metrics.example.lab",
+      "image": "grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2",
+      "ip": "10.10.0.208",
+      "net": "front",
+      "options": {
+        "anonymous_viewer": false
+      },
+      "ports": {
+        "http": 3000
+      },
+      "role": "metrics",
+      "slot": "monitoring",
+      "tls": false,
+      "tls_fixed": false,
+      "version": "13.0.2",
+      "vhosts": [],
+      "waf": null
+    },
+    {
+      "app": "nginx",
+      "container": "v2_www",
+      "dns": [],
+      "expose": "proxy",
+      "image": "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10",
+      "ip": "10.11.0.162",
+      "net": "backend",
+      "options": {
+        "server_tokens": "on"
+      },
+      "ports": {
+        "http": 80
+      },
+      "role": "www",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "1.27.5",
+      "vhosts": [
+        {
+          "fqdn": "home.example.lab",
+          "listen": 80,
+          "port_name": "http",
+          "scheme": "http",
+          "upstream_port": 80
+        },
+        {
+          "fqdn": "example.lab",
+          "listen": 80,
+          "port_name": "http",
+          "scheme": "http",
+          "upstream_port": 80
+        }
+      ],
+      "waf": null
+    }
+  ],
+  "network": {
+    "backend": {
+      "internal": true,
+      "name": "range_backend",
+      "subnet": "10.11.0.0/24"
+    },
+    "internal": true,
+    "name": "range_net",
+    "subnet": "10.10.0.0/16",
+    "target_cidr": "10.10.0.0/24"
+  },
+  "passive_sources": [
+    {
+      "container": "v2_ct",
+      "fqdn": "ct.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "ct",
+      "path": "/api/v1/certs.json"
+    },
+    {
+      "container": "v2_ct",
+      "fqdn": "pdns.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "pdns",
+      "path": "/api/v1/pdns.json"
+    }
+  ],
+  "pdns": {
+    "records": [
+      {
+        "ip": "10.10.0.211",
+        "name": "assets.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.138",
+        "name": "dash.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.237",
+        "name": "store.example.lab",
+        "status": "current"
+      }
+    ]
+  },
+  "proxy": {
+    "app": "traefik",
+    "backend_ip": "10.11.0.118",
+    "container": "v2_proxy",
+    "image": "traefik@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a",
+    "ip": "10.10.0.237",
+    "listen": [
+      80,
+      443
+    ],
+    "options": {
+      "dashboard": false
+    },
+    "tls": true,
+    "tls_listen": [
+      443
+    ],
+    "variant": null
+  },
+  "roe": {
+    "allow_cidrs": [
+      "10.10.0.0/24"
+    ],
+    "allow_domains": [
+      "example.lab"
+    ],
+    "passive_sources": [
+      "ct.passive.lab",
+      "pdns.passive.lab"
+    ]
+  },
+  "seed": 1,
+  "seed_data": {},
+  "sensors": {
+    "crs": "PL1 chan / PL2 phat hien",
+    "suricata": "ET Open (sha256 ghim trong compose.py)",
+    "zeek": "base scripts"
+  },
+  "sidecars": [
+    {
+      "container": "v2_waf_shop",
+      "for": "shop",
+      "image": "owasp/modsecurity-crs@sha256:7698c48a41a43138ae317feeec964d1515b861cc1d9e50617bc1cdfe9f314e1d",
+      "ip": "10.11.0.135",
+      "kind": "waf",
+      "net": "backend",
+      "port": 8080
+    }
+  ],
+  "template": "t01",
+  "template_sha256": "3722ca8c39aea9396dc2c23dce7ed78fc85c4e6adaf94895ab07c64815ace320",
+  "tls": {
+    "ca": "Range Lab CA (sinh luc build, openssl)",
+    "certs": [
+      {
+        "fqdn": "store.example.lab",
+        "sans": [
+          "store.example.lab"
+        ]
+      }
+    ]
+  }
+}
