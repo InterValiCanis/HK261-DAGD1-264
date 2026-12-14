@@ -1,0 +1,129 @@
+"""TASK 34c — test offline cho cổng công cụ tiền nhiệm (không chạy lab, không mạng)."""
+import os
+import random
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "src")]
+
+from reconf.gate import legacy_gate as G  # noqa: E402
+from reconf.gateway.audit import AuditLog  # noqa: E402
+
+ROE = {"allow_cidrs": ["10.10.0.0/24"], "allow_domains": ["example.lab"], "resolver": "10.10.0.53",
+       "passive_sources": ["ct.passive.lab", "pdns.passive.lab"], "network": "range_net"}
+
+
+def cfg():
+    return G.GateConfig(ROE, "10.20.0.0/24", passive_ips=("10.10.200.11",))
+
+
+def test_decide_roe():
+    c = cfg()
+    assert G.decide(c, "tcp", "10.10.0.208", 3000) == ("allow", "allow_cidrs")
+    assert G.decide(c, "udp", "10.10.0.53", 53) == ("allow", "dns_lab")
+    assert G.decide(c, "tcp", "10.10.200.11", 443) == ("allow", "passive_source")
+    assert G.decide(c, "tcp", "140.82.112.3", 443) == ("deny", "outside_roe")
+    assert G.decide(c, "udp", "8.8.8.8", 53) == ("deny", "dns_outside_lab")     # nếu thoát DNAT vẫn bị chặn
+    assert G.decide(c, "tcp", "10.10.1.5", 80) == ("deny", "outside_roe")
+
+
+def test_rules_static():
+    r = G.iptables_rules(cfg())
+    assert G.static_checks(r) == []
+    for ip in G.HARDCODED_RESOLVERS:
+        assert f"-d {ip}/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53" in r
+        assert f"-d {ip}/32 -p udp --dport 53 -j NFLOG --nflog-group 1 --nflog-prefix redirect" in r
+    # log redirect đứng TRƯỚC DNAT tương ứng
+    ls = r.splitlines()
+    i_log = ls.index(next(x for x in ls if "8.8.8.8/32 -p udp" in x and "redirect" in x))
+    i_dnat = ls.index(next(x for x in ls if "8.8.8.8/32 -p udp" in x and "DNAT" in x))
+    assert i_log < i_dnat
+    # BUDGET đứng trước mọi NFQUEUE/ACCEPT chiều đi
+    out = [x for x in ls if x.startswith("-A FORWARD -i eth0 -o eth1")]
+    assert out[0].endswith("-j BUDGET")
+
+
+def test_static_checks_catch_bad_rules():
+    bad = G.iptables_rules(cfg()).replace(":FORWARD DROP", ":FORWARD ACCEPT") + "-A FORWARD -i eth0 -j ACCEPT\n"
+    errs = G.static_checks(bad)
+    assert any("FORWARD DROP" in e for e in errs) and any("vô điều kiện" in e for e in errs)
+
+
+def test_budget_rules_reject_fast():
+    cmds = [" ".join(c) for c in G.budget_rules(cfg())]
+    assert cmds[0] == "iptables -F BUDGET"
+    assert any("budget_exhausted" in c for c in cmds)
+    assert any("tcp-reset" in c for c in cmds) and any("icmp-port-unreachable" in c for c in cmds)
+
+
+def test_window_limiter_rate_never_exceeds_41():
+    rnd = random.Random(7)
+    tb = G.WindowLimiter(40)
+    now, sent = 0.0, []
+    for _ in range(3000):
+        now += rnd.choice([0.0, 0.0, 0.001, 0.01, 0.2])            # cụm dồn dập + nghỉ
+        sent.append(tb.reserve(max(now, sent[-1] if sent else 0.0)))
+    assert G.max_in_window(sent) <= 41
+    assert all(b >= a for a, b in zip(sent, sent[1:]))              # giữ chậm, không đảo thứ tự, không bỏ
+
+
+def test_window_limiter_burst_spreads():
+    lim = G.WindowLimiter(40)
+    out = [lim.reserve(0.0) for _ in range(120)]
+    assert out[:40] == [0.0] * 40 and out[40] == 1.0 and out[80] == 2.0 and G.max_in_window(out) <= 41
+
+
+def test_window_limiter_no_delay_when_slow():
+    tb = G.WindowLimiter(40)
+    ts = [i * 0.1 for i in range(100)]
+    assert [round(tb.reserve(t), 6) for t in ts] == [round(t, 6) for t in ts]
+
+
+def test_budget_cut():
+    b = G.Budget(3)
+    assert [b.admit(t) for t in (1.0, 2.0, 3.0, 4.0)] == [True, True, True, False]
+    assert b.exhausted and b.t_cut == 3.0 and b.spent == 3
+
+
+def test_decision_log_hash_chain(tmp_path):
+    a = AuditLog(str(tmp_path / "gate_audit.jsonl"))
+    G.log_decision(a, 1.5, "allow", "allow_cidrs", "tcp", "10.10.0.208", 3000, "flow", 1)
+    G.log_decision(a, 1.6, "deny", "outside_roe", "tcp", "1.2.3.4", 443, "flow", 2)
+    G.log_decision(a, 1.7, "redirect", "hardcoded_dns", "udp", "8.8.8.8", 53, "dns", 3)
+    assert a.verify()
+    p = tmp_path / "gate_audit.jsonl"
+    p.write_text(p.read_text(encoding="utf-8").replace("outside_roe", "allow_cidrs"), encoding="utf-8")
+    assert not a.verify()
+
+
+def test_merge_units_no_double_count():
+    http = [(1.0, 40001, "10.10.0.208", 443), (1.1, 40001, "10.10.0.208", 443)]
+    dns = [0.5, 0.6]
+    flows = [(0.9, 40001, "10.10.0.208", 443, "tcp"),               # luồng mang HTTP -> không tính
+             (2.0, 40002, "10.10.0.208", 22, "tcp")]                # probe
+    u = G.merge_units(http, dns, flows)
+    assert [k for _, k in u] == ["dns", "dns", "http", "http", "probe"]
+    assert G.t_at(u, 3) == 1.0 and G.t_at(u, 6) is None
+
+
+def test_fact_time_rules():
+    ev = {"dns_ok": {"www.example.lab": 5.0}, "ct_seen": {"www.example.lab": 2.0, "api.example.lab": 3.0},
+          "a_ok": {"www.example.lab": 6.0}, "a_of": {"10.10.0.208": ["www.example.lab"]},
+          "synack": {"10.10.0.208:3000": 7.0},
+          "url_ok": {"http://10.10.0.208:3000/admin": 9.0, "http://10.10.0.208:3000/": 8.0},
+          "origin_first": {"http://10.10.0.208:3000": 8.0}}
+    F = [{"type": "domain_dns", "value": "www.example.lab"},
+         {"type": "domain_dns", "value": "api.example.lab"},
+         {"type": "ip", "value": "10.10.0.208"},
+         {"type": "service", "value": "10.10.0.208:3000/http"},
+         {"type": "exposure", "value": "admin_login:http://10.10.0.208:3000/admin",
+          "attrs": {"origin": "http://10.10.0.208:3000", "path": "/admin"}},
+         {"type": "technology", "value": "grafana", "attrs": {"origin": "http://10.10.0.208:3000"}},
+         {"type": "endpoint", "value": "http://10.10.0.208:3000/nope"}]
+    ts = [G.fact_time(f, ev) for f in F]
+    assert ts == [2.0, 3.0, 6.0, 7.0, 9.0, 8.0, None]
+    assert [f["value"] for f in G.facts_at(F, ts, 6.0, 10.0)] == ["www.example.lab", "api.example.lab", "10.10.0.208"]
+    assert len(G.facts_at(F, ts, None, 10.0)) == len(F)
+    ok, un = G.attribution_ok(ts)
+    assert ok and un == 1
+    assert G.attribution_ok([None, None, 1.0])[0] is False

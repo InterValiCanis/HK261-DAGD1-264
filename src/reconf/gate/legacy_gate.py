@@ -1,0 +1,233 @@
+"""TASK 34c — cổng mạng L3 cho công cụ tiền nhiệm (Auto-Recon, TASK 33b), phần THUẦN (không IO mạng, test offline).
+
+Kiến trúc (đặc tả notes/spec_33b_c_d.md, SV duyệt (a)–(d) 14/12 ~11:15):
+  container công cụ ── legacy_net (--internal) ── [cổng: 2 giao diện, ip_forward, iptables + NFQUEUE] ── range_net (lab)
+  - FORWARD mặc định DROP; mọi luồng MỚI và mọi gói truy vấn DNS từ legacy_net đi qua NFQUEUE -> userspace:
+    quyết định theo ROE (allow_cidrs, resolver, nguồn thụ động; còn lại deny), giữ nhịp cửa sổ trượt R = 40/1 s (CHẬM, không
+    bỏ), đếm đơn vị, ghi log quyết định chuỗi băm (AuditLog).
+  - (b) UDP/TCP 53 tới IP DNS cứng (8.8.8.8, 8.8.4.4, 1.1.1.1, 76.76.19.19) -> DNAT về CoreDNS lab, log "redirect".
+  - (c) đơn vị thứ B_max được cho qua -> chuỗi BUDGET chuyển sang từ chối tất cả (REJECT nhanh), log "budget_exhausted".
+  - SNAT (MASQUERADE) ra range_net: phía lab thấy IP cổng = danh tính công cụ trong run (proxy/sniffer lọc theo IP này).
+  - SYN-ACK chiều về được NFLOG "synack" -> bằng chứng service cho (d).
+Phần L7 (giữ nhịp từng request HTTP trong keep-alive/TLS) = ĐIỂM MỞ 1 của đặc tả, CHƯA làm.
+"""
+import ipaddress
+import json
+from collections import deque
+
+HARDCODED_RESOLVERS = ("8.8.8.8", "8.8.4.4", "1.1.1.1", "76.76.19.19")   # legacy_audit_code.md §1.5 (dns.go, amass)
+B_MAX = 10000
+RATE = 40
+NFQ_NUM = 0
+
+
+# ------------------------------------------------------------------ cấu hình + quyết định ROE
+class GateConfig:
+    def __init__(self, roe, legacy_cidr, legacy_if="eth0", lab_if="eth1", passive_ips=(), b_max=B_MAX, rate=RATE):
+        self.allow = [ipaddress.ip_network(c) for c in roe["allow_cidrs"]]
+        self.resolver = roe["resolver"]
+        self.passive_ips = tuple(passive_ips)
+        self.legacy_cidr = legacy_cidr
+        self.legacy_if, self.lab_if = legacy_if, lab_if
+        self.b_max, self.rate = int(b_max), int(rate)
+
+
+def decide(cfg, proto, dst, dport):
+    """-> (decision, reason). dst đã qua DNAT (IP DNS cứng -> resolver). Thứ tự: DNS -> nguồn thụ động -> allow_cidrs."""
+    if dport == 53 and proto in ("udp", "tcp"):
+        return ("allow", "dns_lab") if dst == cfg.resolver else ("deny", "dns_outside_lab")
+    if dst in cfg.passive_ips:
+        return "allow", "passive_source"
+    ip = ipaddress.ip_address(dst)
+    if any(ip in n for n in cfg.allow):
+        return "allow", "allow_cidrs"
+    return "deny", "outside_roe"
+
+
+def unit_kind(proto, dport, flags=""):
+    """Đơn vị §0 của một gói đi vào NFQUEUE: dns (mọi gói truy vấn 53) | flow (luồng MỚI khác; có thể đổi thành http sau
+    khi ghép với access log — xem merge_units)."""
+    return "dns" if dport == 53 else "flow"
+
+
+# ------------------------------------------------------------------ iptables
+def iptables_rules(cfg):
+    """Văn bản iptables-restore (nat + filter) cho container cổng. BUDGET ban đầu RETURN; budget_rules() thay khi cạn."""
+    L, li, lo = [], cfg.legacy_if, cfg.lab_if
+    L += ["*nat", ":PREROUTING ACCEPT [0:0]", ":POSTROUTING ACCEPT [0:0]"]
+    for ip in HARDCODED_RESOLVERS:
+        for p in ("udp", "tcp"):
+            L.append(f"-A PREROUTING -i {li} -s {cfg.legacy_cidr} -d {ip}/32 -p {p} --dport 53 "
+                     f"-j NFLOG --nflog-group 1 --nflog-prefix redirect")
+            L.append(f"-A PREROUTING -i {li} -s {cfg.legacy_cidr} -d {ip}/32 -p {p} --dport 53 "
+                     f"-j DNAT --to-destination {cfg.resolver}:53")
+    L += [f"-A POSTROUTING -o {lo} -s {cfg.legacy_cidr} -j MASQUERADE", "COMMIT"]
+    L += ["*filter", ":INPUT DROP [0:0]", ":FORWARD DROP [0:0]", ":OUTPUT DROP [0:0]", ":BUDGET - [0:0]",
+          "-A BUDGET -j RETURN",
+          f"-A FORWARD -i {lo} -o {li} -p tcp --tcp-flags SYN,ACK SYN,ACK -j NFLOG --nflog-group 1 --nflog-prefix synack",
+          f"-A FORWARD -i {lo} -o {li} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+          f"-A FORWARD -i {li} -o {lo} -j BUDGET",
+          f"-A FORWARD -i {li} -o {lo} -p udp --dport 53 -j NFQUEUE --queue-num {NFQ_NUM}",
+          f"-A FORWARD -i {li} -o {lo} -p tcp --dport 53 -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",
+          f"-A FORWARD -i {li} -o {lo} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+          f"-A FORWARD -i {li} -o {lo} -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",
+          f"-A FORWARD -i {li} -j NFLOG --nflog-group 1 --nflog-prefix deny_invalid",
+          f"-A FORWARD -i {li} -j DROP",
+          "COMMIT"]
+    return "\n".join(L) + "\n"
+
+
+def budget_rules(cfg):
+    """Lệnh thay chuỗi BUDGET khi cạn ngân sách: mọi gói từ công cụ bị từ chối NHANH (RST/ICMP), có log."""
+    li = cfg.legacy_if
+    return [["iptables", "-F", "BUDGET"],
+            ["iptables", "-A", "BUDGET", "-i", li, "-j", "NFLOG", "--nflog-group", "1",
+             "--nflog-prefix", "budget_exhausted"],
+            ["iptables", "-A", "BUDGET", "-p", "tcp", "-j", "REJECT", "--reject-with", "tcp-reset"],
+            ["iptables", "-A", "BUDGET", "-j", "REJECT", "--reject-with", "icmp-port-unreachable"]]
+
+
+def static_checks(rules):
+    """Kiểm tĩnh văn bản luật: mặc định DROP, không ACCEPT vô điều kiện chiều đi, DNAT chỉ tới resolver."""
+    lines = rules.splitlines()
+    errs = []
+    for need in (":FORWARD DROP", ":INPUT DROP", ":OUTPUT DROP"):
+        if not any(ln.startswith(need) for ln in lines):
+            errs.append(f"thiếu {need}")
+    for ln in lines:
+        if ln.startswith("-A FORWARD") and ln.endswith("-j ACCEPT") and "--ctstate" not in ln:
+            errs.append(f"ACCEPT vô điều kiện: {ln}")
+        if "-j DNAT" in ln and not ln.split("--to-destination ")[1].endswith(":53"):
+            errs.append(f"DNAT lạ: {ln}")
+    return errs
+
+
+# ------------------------------------------------------------------ (c) tốc độ + ngân sách
+class WindowLimiter:
+    """Giữ nhịp theo CỬA SỔ TRƯỢT: mọi khoảng (t - 1 s, t] chứa <= rate sự kiện -> mọi cửa sổ 1 s đóng <= rate + 1
+    (= 41, khớp ngưỡng worker). reserve(now) -> thời điểm được phép phát (>= now, không giảm); KHÔNG bỏ (giữ chậm).
+    (Token bucket độ sâu R cho tới 2R trong 1 s — không dùng.)"""
+
+    def __init__(self, rate=RATE, window=1.0):
+        self.rate, self.w = int(rate), int(round(window * 1e6))       # số nguyên micro giây: không lỗi làm tròn
+        self.q = deque()
+        self.last = None
+
+    def reserve(self, now):
+        t = int(round(now * 1e6))
+        if self.last is not None:
+            t = max(t, self.last)
+        while self.q and self.q[0] <= t - self.w:
+            self.q.popleft()
+        if len(self.q) >= self.rate:
+            t = self.q[0] + self.w
+            while self.q and self.q[0] <= t - self.w:
+                self.q.popleft()
+        self.q.append(t)
+        self.last = t
+        return t / 1e6
+
+
+def max_in_window(ts, w=1.0):
+    """Số sự kiện lớn nhất trong một cửa sổ (t - w, t] (micro giây nguyên)."""
+    q, best, w = deque(), 0, int(round(w * 1e6))
+    for t in sorted(int(round(x * 1e6)) for x in ts):
+        q.append(t)
+        while q and q[0] <= t - w:
+            q.popleft()
+        best = max(best, len(q))
+    return best
+
+
+class Budget:
+    """Đếm đơn vị đã cho qua; admit() trả True cho đơn vị 1..B_max, đơn vị thứ B_max đặt exhausted (t_cut)."""
+
+    def __init__(self, b_max=B_MAX):
+        self.b_max, self.spent, self.t_cut = int(b_max), 0, None
+
+    @property
+    def exhausted(self):
+        return self.spent >= self.b_max
+
+    def admit(self, t):
+        if self.exhausted:
+            return False
+        self.spent += 1
+        if self.exhausted:
+            self.t_cut = t
+        return True
+
+
+# ------------------------------------------------------------------ log quyết định (chuỗi băm)
+def log_decision(audit, t, decision, reason, proto, dst, dport, kind, spent, delay_s=0.0):
+    """Ghi 1 dòng vào AuditLog (reconf.gateway.audit) — cùng chuỗi băm + neo như audit Gateway."""
+    return audit.append({"t": round(float(t), 6), "decision": decision, "reason": reason, "proto": proto,
+                         "dst": dst, "dport": dport, "unit": kind, "spent": spent, "delay_s": round(delay_s, 6)})
+
+
+# ------------------------------------------------------------------ §0 chuỗi đơn vị (offline, sau run)
+def merge_units(http, dns, flows):
+    """http: [(t, client_port, dst, dport)] từ access log (IP nguồn = cổng); dns: [t] (sniffer D, trước DNAT);
+    flows: [(t, sport, dst, dport, proto)] luồng MỚI không phải DNS (log cổng). Luồng TCP mang >= 1 request HTTP KHÔNG
+    tính (request của nó đã tính). -> [(t, kind)] sắp theo thời gian."""
+    carrying = {(p, d, dp) for _, p, d, dp in http}
+    out = [(t, "http") for t, *_ in http] + [(t, "dns") for t in dns]
+    out += [(t, "probe") for t, sp, d, dp, proto in flows if not (proto == "tcp" and (sp, d, dp) in carrying)]
+    return sorted(out)
+
+
+def t_at(units, B):
+    """Dấu thời gian của đơn vị thứ B; tổng < B -> None (giá trị tại B = cuối run)."""
+    return units[B - 1][0] if len(units) >= B else None
+
+
+# ------------------------------------------------------------------ (d) thời điểm fact
+def _origin(url):
+    from urllib.parse import urlsplit
+    u = urlsplit(url)
+    return f"{u.scheme}://{u.netloc}"
+
+
+def fact_time(f, ev, norm=lambda u: u):
+    """f: fact {type, value, attrs}; ev: chỉ mục bằng chứng (chỉ sự kiện của công cụ):
+      dns_ok {name: t} (CoreDNS NOERROR), a_ok {name: t}, a_of {ip: [name]} (zone tĩnh), synack {"ip:port": t},
+      url_ok {norm(url): t} (request đầu, mã != 404), origin_first {origin: t}, ct_seen {name: t} (thân crt.sh/CDX giả).
+    -> t hoặc None (unattributed)."""
+    t, v, a = f["type"], f["value"], f.get("attrs") or {}
+    cands = []
+    if t == "domain_dns":
+        cands = [ev.get("dns_ok", {}).get(v), ev.get("ct_seen", {}).get(v)]
+    elif t == "ip":
+        cands = [ev.get("a_ok", {}).get(n) for n in ev.get("a_of", {}).get(v, [])]
+    elif t == "service":
+        cands = [ev.get("synack", {}).get(v.split("/", 1)[0])]
+    elif t in ("endpoint", "exposure"):
+        url = v.split(":", 1)[1] if t == "exposure" and not v.startswith("http") else v
+        if a.get("origin") and a.get("path") is not None:
+            url = a["origin"] + a["path"]
+        cands = [ev.get("url_ok", {}).get(norm(url))]
+    elif t == "technology":
+        m = a.get("matched")
+        cands = [ev.get("url_ok", {}).get(norm(m))] if m else []
+        if not any(c is not None for c in cands) and a.get("origin"):
+            cands = [ev.get("origin_first", {}).get(a["origin"])]
+    cands = [c for c in cands if c is not None]
+    return min(cands) if cands else None
+
+
+def facts_at(facts, times, t_B, t_end):
+    """Fact tính tại B nếu t_f <= t_B; t_B None (tổng < B) -> mọi fact; unattributed (t None) chỉ ở cuối run."""
+    if t_B is None:
+        return list(facts)
+    return [f for f, t in zip(facts, times) if t is not None and t <= t_B]
+
+
+def attribution_ok(times, limit=0.20):
+    """Luật đặc tả: > 20 % unattributed -> NA cho các B (chỉ báo giá trị toàn bộ chi phí)."""
+    n = len(times)
+    un = sum(1 for t in times if t is None)
+    return (un / n <= limit) if n else True, un
+
+
+def roe_json(path):
+    return json.load(open(path, encoding="utf-8"))
