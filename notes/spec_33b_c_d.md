@@ -59,3 +59,25 @@ Mỗi fact f trong đầu ra cuối được gán t_f = thời điểm của s�
      max HTTP/s thực tế như sai lệch.
    - Phương án B (L7, đề xuất): cổng chấm dứt TLS bằng CA lab (container Auto-Recon đã tin CA lab cho crt.sh giả), giữ nhịp từng
      request ≤ 40/s rồi chuyển tiếp tới Traefik; image proxy ghim digest; sai lệch: vân tay TLS/HTTP2 đổi, thêm một chặng.
+
+## SỬA ĐỔI 14/12/2026 ~13:00 (QĐ SV ~12:10 điểm 2) — ĐIỂM MỞ 1 chốt Phương án B. Trước mọi run 33b.
+
+1. Cổng có thêm tầng L7 (`src/reconf/gate/l7_proxy.py`, nhánh supp32-prep): chặn trong suốt (iptables REDIRECT) CHỈ các cặp
+   (ip, cổng) thực sự nói HTTP/HTTPS trong hạ tầng lab: entrypoint của proxy, cổng tên `http*` của host phơi trực tiếp, dịch vụ
+   giả 34a. Tập này tính từ manifest HẠ TẦNG của build (như compose/sniffer), không đưa cho công cụ. Cổng khác giữ ở L3.
+   Lý do: proxy trong suốt nhận kết nối trước khi nối upstream; nếu chặn mọi cổng, quét cổng của công cụ thấy mọi cổng "mở".
+2. HTTPS: cổng chấm dứt TLS bằng chính chứng chỉ CA lab của đích (`certs/<fqdn>.crt`) theo SNI; không SNI → chứng chỉ mặc định
+   của endpoint; tên lạ → chứng chỉ mặc định tự ký (như Traefik với host lạ). Upstream: TLS kiểm bằng CA lab, cùng SNI.
+   ALPN chỉ `http/1.1` (sai lệch: công cụ không dùng HTTP/2 qua cổng).
+3. Giữ nhịp TỪNG request HTTP (cả trong keep-alive/TLS) bằng CÙNG bộ giới hạn cửa sổ trượt với L3 (≤ 40 trong mọi (t − 1 s, t]),
+   cùng bộ đếm ngân sách. Request bị giữ chậm, không bỏ, không trả 429.
+4. §0 sửa: nguồn đếm đơn vị HTTP = log quyết định của cổng L7 (mỗi request được cho qua = 1 đơn vị, dấu thời gian = lúc
+   cho qua). Access log Traefik vẫn dùng cho bằng chứng (d) và kiểm chéo số request. Kết nối tới endpoint web KHÔNG mang request
+   nào (vd probe của nmap -sV) = 1 đơn vị probe. Kết nối gửi byte không phải HTTP → đóng, log `error`, = 1 đơn vị probe.
+   Phía lab, IP nguồn của mọi lưu lượng công cụ = IP của cổng trên range_net (SNAT/proxy); proxy/sniffer lọc theo IP này.
+5. Cắt ở B_max với L7: sau khi cạn, mọi request kế tiếp → đóng kết nối ngay (thất bại nhanh), log `budget_exhausted`.
+6. Kết nối treo giữa chừng: chờ tối đa 120 s cho request kế / phần còn lại của request, quá → đóng, log `TimeoutError`.
+7. Test offline (không lab): tests/test_l7_gate.py 7 + tests/test_legacy_gate.py 11 = 18/18 đạt (khung HTTP: content-length,
+   chunked, HEAD, 204, POST, đóng-kết-thúc; TLS + SNI + CA lab + ALPN; giữ nhịp ≤ 41/1 s trong một kết nối keep-alive; cắt
+   ngân sách; ngoài ROE bị từ chối; probe không HTTP; byte không phải HTTP; treo → timeout).
+
