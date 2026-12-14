@@ -141,6 +141,7 @@ def score_run(d, v, gtc, srcs, sroots):
     for row in log:
         dec[row.get("decision")] += 1
         if row.get("decision") != "ok":
+            curve.append((None, round(tsum, 2), None, None, False))
             continue
         tm = row.get("timing") or {}
         tsum += sum(float(tm.get(k) or 0) for k in ("issue_s", "measure_s", "decide_s", "apply_s", "env_retry_s"))
@@ -156,12 +157,17 @@ def score_run(d, v, gtc, srcs, sroots):
             got |= cover.get((t, um(val)), set())
         sp = int(row.get("spent_after") or 0)
         mac = sum(w[i] for i in got if i in w)
-        curve.append((sp, round(tsum, 2), round(mac, 6)))
+        need = sp - a + int(row.get("c_max") or 0)          # Gateway: C_trước + c_max <= B
+        curve.append((sp, round(tsum, 2), round(mac, 6), need, True))
         if nf and ttff is None:
             ttff = {"s": round(tsum, 2), "spent": sp, "action": row.get("action")}
         if mac > 0 and ttfgt is None:
             ttfgt = {"s": round(tsum, 2), "spent": sp, "action": row.get("action")}
-    curve_final = curve[-1][2] if curve else 0.0
+    okc = [c for c in curve if c[4]]
+    curve_final = okc[-1][2] if okc else 0.0
+    kchk = None
+    if L.get("behavior") == "prefix" and L.get("cuts"):
+        kchk = {str(B): (prefix_k(curve, B), (L["cuts"].get(str(B)) or {}).get("k")) for B in B_GRID}
     # proxy: trùng lặp + mã phản hồi
     bdir = run.get("build_dir") or ""
     prox = _find(srcs, os.path.join(bdir, "logs", "proxy", "access.log.zst"))
@@ -186,9 +192,11 @@ def score_run(d, v, gtc, srcs, sroots):
         px = {"n": n, "dup": dup, "dup_ratio": round(dup / n, 4) if n else None, "status": dict(st)}
     # cảm biến
     sens = {"suricata": None, "zeek": None, "crs": None}
+    alert_ts = {}
     eve = _zlines(_find(sroots, os.path.join(bdir, "suricata", "logs", "eve.json.zst")))
     if eve is not None:
-        c = Counter()
+        c, grp = Counter(), Counter()
+        alert_ts = {"suricata": [], "suricata_range": [], "suricata_etgpl": []}
         for ln in eve:
             try:
                 q = json.loads(ln)
@@ -197,16 +205,41 @@ def score_run(d, v, gtc, srcs, sroots):
             if q.get("event_type") == "alert" and RN.alert_role(q) == "attacker":
                 al = q.get("alert") or {}
                 c[f"{al.get('signature_id')}|{al.get('severity')}|{al.get('signature')}"] += 1
-        sens["suricata"] = {"total": sum(c.values()), "by_rule": dict(c),
+                g = sid_group(al.get("signature_id"))
+                grp[g] += 1
+                ts = _eve_ts(q.get("timestamp"))
+                alert_ts["suricata"].append(ts)
+                alert_ts[f"suricata_{g}"].append(ts)
+        sens["suricata"] = {"total": sum(c.values()), "by_rule": dict(c), "by_group": dict(grp),
                             "check_run_json": run.get("sensor_alerts_policy")}
     zd = os.path.join(bdir, "zeek", "logs")
     zc = _zeek(_find(sroots, os.path.join(zd, "conn.log.zst")))
     if zc is not None:
         nt = _zeek(_find(sroots, os.path.join(zd, "notice.log.zst"))) or []
-        c = Counter(f"{x.get('note')}|NA" for x in nt if att_ip in (x.get("src"), x.get("id.orig_h")))
+        mine_nt = [x for x in nt if att_ip in (x.get("src"), x.get("id.orig_h"))]
+        c = Counter(f"{x.get('note')}|NA" for x in mine_nt)
+        alert_ts["zeek"] = [float(x["ts"]) for x in mine_nt]
         wd = _zeek(_find(sroots, os.path.join(zd, "weird.log.zst"))) or []
         sens["zeek"] = {"total": sum(c.values()), "by_rule": dict(c),
                         "weird_info": dict(Counter(x.get("name") for x in wd if x.get("id.orig_h") == att_ip))}
+    cuts = None
+    if L.get("behavior") == "prefix":
+        if zc is None or eve is None:
+            cuts = {"na": "thiếu conn.log Zeek hoặc eve.json Suricata của run"}
+        else:
+            def _fl(x):
+                try:
+                    return float(x)
+                except (TypeError, ValueError):
+                    return 0.0
+            conns = [(float(x["ts"]), float(x["ts"]) + _fl(x.get("duration")))
+                     for x in zc if x.get("id.orig_h") == att_ip and x.get("proto") == "tcp"]
+            dl = _zeek(_find(sroots, os.path.join(zd, "dns.log.zst"))) or []
+            conns += [(float(x["ts"]), float(x["ts"]) + _fl(x.get("rtt")))
+                      for x in dl if x.get("id.orig_h") == att_ip]
+            conns.sort()
+            cuts = prefix_cuts(log, conns, alert_ts, L.get("attack_start_wall"), L.get("attack_end_wall"),
+                               ks={str(B): prefix_k(curve, B) for B in B_GRID})
     by = None
     if zc is not None:
         def _n(x):
@@ -228,24 +261,125 @@ def score_run(d, v, gtc, srcs, sroots):
             "nonew_ratio": round(act_nonew / act_tot, 4) if act_tot else None,
             "ttff": ttff, "ttf_gt": ttfgt, "decisions": dict(dec), "env_fault": env_fault,
             "env_retry_cost": env_retry, "target_down": tdown, "stop": L.get("stop"), "sensors": sens,
-            "ram_mib_target_startup": run.get("ram_mib_total"), "cpu": None}
+            "alert_cuts": cuts, "prefix_k_check": kchk, "ram_mib_target_startup": run.get("ram_mib_total"), "cpu": None}
+
+
+# ---------------------------------------------------------------- 31b/31c: cảnh báo theo thời điểm cắt, nhóm rule
+PASSIVE_SRC = ("ct_log_query", "passive_dns")     # nguồn thụ động: SYN đo trên bridge nhưng đích ngoài vùng Zeek thấy
+ALERT_SERIES = ("suricata", "suricata_range", "suricata_etgpl", "zeek")
+
+
+def sid_group(sid):
+    """31c: luật tự viết của range (sid 1 000 000–1 999 999) vs ET Open/GPL (còn lại)."""
+    try:
+        s = int(sid)
+    except (TypeError, ValueError):
+        return "etgpl"
+    return "range" if 1000000 <= s <= 1999999 else "etgpl"
+
+
+def _eve_ts(s):
+    from datetime import datetime
+    return datetime.strptime(s, "%Y-%m-%dT%H:%M:%S.%f%z").timestamp()
+
+
+def prefix_cuts(log, conns, alert_ts, t0, t1, ks=None):
+    """31b: số cảnh báo đến hết lần gọi cuối có spent_after <= B của run tiền tố.
+
+    Không có dấu thời gian theo lần gọi -> quy theo THỨ TỰ sự kiện mạng của attacker trong Zeek (kết nối TCP conn.log
+    + truy vấn dns.log): lần gọi tuần tự, lần gọi j sinh vis_j sự kiện = SYN đo trên bridge (trừ nguồn thụ động, Zeek
+    không thấy) + request tiền tố + gói DNS đo ở CoreDNS. Kiểm khớp: mismatch = số sự kiện Zeek − Σ vis_j. Cận dưới T_lo = thời điểm kết thúc muộn nhất của các kết nối thuộc lần gọi
+    <= k; cận trên T_hi = lúc bắt đầu kết nối đầu của lần gọi TCP kế tiếp. Cảnh báo trong (T_lo, T_hi) thuộc phần đuôi
+    lần gọi k hoặc lần gọi không-TCP (DNS) kề điểm cắt; chỉ gán được khi lần gọi không-TCP nằm về MỘT phía. Còn lại /
+    mismatch != 0 mà lo != hi -> điểm NA + lý do, giữ [lo, hi]."""
+    ok = [r for r in log if r.get("decision") == "ok"]
+    vis = []
+    for r in ok:
+        n = 0 if r.get("action") in PASSIVE_SRC else int((r.get("measure") or {}).get("syn") or 0)
+        if isinstance(r.get("prefix"), dict):
+            n += int(r["prefix"].get("requests") or 0)
+        n += int((r.get("measure") or {}).get("dns_pkts") or 0)
+        vis.append(n)
+    mm = len(conns) - sum(vis)
+    out = {"mismatch": mm, "n_conns": len(conns), "n_calls": len(ok)}
+    for B in B_GRID:
+        # k = chỉ số lần gọi cuối được giữ; ks[B] = số mục log giữ theo prefix_k (luật Gateway). Mục giữ đều ok.
+        k = (ks[str(B)] if ks else sum(1 for r in ok if int(r.get("spent_after") or 0) <= B)) - 1
+        cell_ = {"k": k + 1, "spent": int(ok[k]["spent_after"]) if k >= 0 else 0}
+        if k == len(ok) - 1:
+            cell_["full_run"] = True
+            for s_ in ALERT_SERIES:
+                n = len(alert_ts.get(s_) or [])
+                cell_[s_] = {"point": n, "lo": n, "hi": n, "na": None}
+            out[str(B)] = cell_
+            continue
+        E = sum(vis[:k + 1])
+        lo_idx, hi_idx = max(0, E - max(0, -mm)), E + max(0, mm)
+        T_lo = max((c[1] for c in conns[:lo_idx]), default=t0)
+        T_hi = conns[hi_idx][0] if hi_idx < len(conns) else t1
+        last_tcp = max((i for i in range(k + 1) if vis[i] > 0), default=-1)
+        trailing = any(vis[i] == 0 for i in range(last_tcp + 1, k + 1))
+        nxt = next((i for i in range(k + 1, len(ok)) if vis[i] > 0), len(ok))
+        leading = nxt > k + 1
+        cell_.update(T_lo=round(T_lo, 3), T_hi=round(T_hi, 3), trailing_nontcp=trailing, leading_nontcp=leading)
+        for s_ in ALERT_SERIES:
+            ts = alert_ts.get(s_) or []
+            lo = sum(1 for t in ts if t <= T_lo)
+            hi = sum(1 for t in ts if t < T_hi)
+            pt, na = None, None
+            if lo == hi:
+                pt = lo
+            elif mm != 0:
+                na = f"Zeek có {mm:+d} sự kiện không quy được cho lần gọi (t03: SYN chưa giải thích)"
+            elif leading and trailing:
+                na = "lần gọi không định vị được (nguồn thụ động) ở cả hai phía điểm cắt"
+            else:
+                pt = lo if leading else hi
+            cell_[s_] = {"point": pt, "lo": lo, "hi": hi, "na": na}
+        out[str(B)] = cell_
+    return out
+
+
+def spec_values(raw):
+    """31a (notes/baselines_spec.md #6, #12, khoá 11/12): giá trị BÁO CÁO.
+    raw: {chính sách: macro tại B (fill: run; tiền tố: cắt)}.
+    oracle_fixed = max(run, best_fixed_dev_fill, fixed_all); dp_privileged = max(run, mọi chính sách khác ở B).
+    Trả {chính sách: (giá trị, [các chính sách đạt max])}."""
+    out = {}
+    for p, cand in (("oracle_fixed", ["oracle_fixed", "best_fixed_dev_fill", "fixed_all"]),
+                    ("dp_privileged", list(raw))):
+        vals = {q: raw[q] for q in cand if raw.get(q) is not None}
+        if raw.get(p) is None or not vals:
+            out[p] = (None, [])
+            continue
+        m = max(vals.values())
+        out[p] = (m, [q for q in cand if vals.get(q) is not None and abs(vals[q] - m) < 1e-12])
+    return out
+
+
+def prefix_k(curve, B):
+    """Số mục log giữ khi cắt run tiền tố B_MAX về B — ĐÚNG luật p7_run.prefix_cut (khoá): dừng ở mục đầu tiên không ok,
+    hoặc ok nhưng spent_trước + c_max > B (Gateway: C + c_max <= B)."""
+    for i, c in enumerate(curve):
+        if not c[4] or c[3] > B:
+            return i
+    return len(curve)
 
 
 def at_budget(x, B):
-    """Giá trị tại B của run tiền tố: cắt theo spent_after <= B."""
-    mac, sp, s = 0.0, 0, 0.0
-    for spent, t, m in x["curve"]:
-        if spent > B:
-            break
-        mac, sp, s = m, spent, t
+    """Giá trị tại B của run tiền tố: tiền tố k = prefix_k (luật Gateway theo c_max, không theo chi phí thực)."""
+    k = prefix_k(x["curve"], B)
+    if k == 0:
+        return 0.0, 0, 0.0
+    sp, s, mac = x["curve"][k - 1][:3]
     return round(mac, 4), sp, s
 
 
 def reach(x, target):
     if target is None:
         return None
-    for spent, t, m in x["curve"]:
-        if m >= target - 1e-9:
+    for spent, t, m, _, ok in x["curve"]:
+        if ok and m >= target - 1e-9:
             return {"spent": spent, "s": t}
     return None
 
@@ -265,11 +399,14 @@ def stats(vals, rng_seed=0, n_boot=10000):
 
 
 def libcov(ustar_path):
+    """Độ phủ thư viện vòng 2 (U*(∞)) và U*(B) từ 30b; t03: hàng đầu = log gốc, hàng cuối = log AIMD."""
     u = _j(ustar_path)
     out = {}
     for v, rows in u["variants"].items():
         out[v] = {"round2": rows[0]["U_inf"], "denom": rows[-1]["U_inf"],
-                  "aimd": rows[-1]["U_inf"] if len(rows) > 1 else None}
+                  "aimd": rows[-1]["U_inf"] if len(rows) > 1 else None,
+                  "U": {str(B): rows[-1]["B"][str(B)]["U"] for B in B_GRID},
+                  "U_round2": {str(B): rows[0]["B"][str(B)]["U"] for B in B_GRID}}
     return out
 
 
@@ -278,6 +415,25 @@ def cell(x, B):
     if x["behavior"] == "fill":
         return x["macro"], x["spent"], x["active_s"]
     return at_budget(x, B)
+
+
+def _alerts_fill(x):
+    s = x["sensors"]
+    g = (s["suricata"] or {}).get("by_group") or {}
+    return {"suricata": (s["suricata"] or {}).get("total"), "zeek": (s["zeek"] or {}).get("total"), "crs": None,
+            "suricata_range": g.get("range", 0) if s["suricata"] else None,
+            "suricata_etgpl": g.get("etgpl", 0) if s["suricata"] else None}
+
+
+def _alerts_prefix(x, B):
+    cu = x.get("alert_cuts") or {}
+    if "na" in cu:
+        return {s_: None for s_ in ALERT_SERIES + ("crs",)}, {"na": cu["na"]}
+    c = cu[str(B)]
+    al = {s_: c[s_]["point"] for s_ in ALERT_SERIES}
+    al["crs"] = None
+    bounds = {s_: {"lo": c[s_]["lo"], "hi": c[s_]["hi"], "na": c[s_]["na"]} for s_ in ALERT_SERIES}
+    return al, dict(bounds, k=c["k"], full_run=bool(c.get("full_run")), mismatch=cu["mismatch"])
 
 
 # ---------------------------------------------------------------- tổng hợp
@@ -308,12 +464,16 @@ def collect(a):
     return runs, missing
 
 
+RATIO_POLICIES = ["greedy_static", "eps_greedy", "ucb", "linucb_cost_only", "random_fill", "fixed_all",
+                  "workflow_reproduced"]
+
+
 def build(runs, missing, lc):
     res = {"B_grid": B_GRID, "policies": POLICIES, "missing": missing, "variants": {}, "per_run": {},
-           "aggregate": {}, "delta_sel": {}, "pareto": {}, "invalid": []}
+           "aggregate": {}, "delta_sel": {}, "pareto": {}, "invalid": [], "invariants": {}, "ratios_ustar": {}}
     for v in VARIANTS:
         den = lc[v]["denom"]
-        res["variants"][v] = {"lib_coverage": lc[v]}
+        res["variants"][v] = {"lib_coverage": {k: lc[v][k] for k in ("round2", "denom", "aimd")}}
         for p in POLICIES:
             res["variants"][v][p] = {}
             for B in B_GRID:
@@ -321,19 +481,49 @@ def build(runs, missing, lc):
                 if not x:
                     continue
                 mac, sp, s = cell(x, B)
-                c = {"macro": mac, "spent": sp, "active_s": s, "valid": x["valid"],
-                     "rel_recall": round(mac / den, 4) if den else None,
-                     "rel_recall_round2": round(mac / lc[v]["round2"], 4) if lc[v]["round2"] else None}
+                c = {"macro": mac, "spent": sp, "active_s": s, "valid": x["valid"]}
                 if p in FILL:
                     c.update(U1=x["U1"], per_type={t: {k: x["per_type"][t].get(k) for k in
                                                        ("recall", "precision", "f1", "pf_na")} for t in TYPES},
-                             alerts={s_: (x["sensors"][s_] or {}).get("total") for s_ in SENSORS},
+                             alerts=_alerts_fill(x),
                              bytes=x["bytes"], dup_ratio=(x["proxy"] or {}).get("dup_ratio"),
                              nonew_ratio=x["nonew_ratio"], ttff=x["ttff"], status=(x["proxy"] or {}).get("status"),
                              t50=reach(x, 0.5 * den if den else None), t95=reach(x, 0.95 * den if den else None))
                 else:
-                    c["truncated_from_B"] = x["B"]
+                    al, bd = _alerts_prefix(x, B)
+                    c.update(truncated_from_B=x["B"], alerts=al, alerts_cut=bd)
                 res["variants"][v][p][str(B)] = c
+        # 31a: giá trị báo cáo theo đặc tả (#6, #12) + bất biến
+        for B in B_GRID:
+            cells = {p: res["variants"][v][p].get(str(B)) for p in POLICIES}
+            raw = {p: c_["macro"] for p, c_ in cells.items() if c_}
+            sv = spec_values(raw)
+            for p, c_ in cells.items():
+                if not c_:
+                    continue
+                if p in sv:
+                    c_["macro_run"] = c_["macro"]
+                    c_["macro_spec"], c_["spec_argmax"] = sv[p][0], sv[p][1]
+                else:
+                    c_["macro_spec"] = c_["macro"]
+                ms = c_["macro_spec"]
+                c_["rel_recall"] = round(ms / den, 4) if den else None
+                c_["rel_recall_round2"] = round(ms / lc[v]["round2"], 4) if lc[v]["round2"] else None
+                U, U2 = lc[v]["U"][str(B)], lc[v]["U_round2"][str(B)]
+                c_["V_over_Ustar"] = round(ms / U, 4) if U else None
+                c_["V_over_Ustar_round2"] = round(ms / U2, 4) if U2 else None
+            of, bfd = cells["oracle_fixed"], cells["best_fixed_dev"]
+            if of and bfd:
+                res["invariants"].setdefault("oracle_ge_bfd", []).append(
+                    {"variant": v, "B": B, "ok": of["macro_spec"] >= bfd["macro"] - 1e-12,
+                     "oracle_spec": of["macro_spec"], "bfd": bfd["macro"]})
+            dp = cells["dp_privileged"]
+            if dp:
+                feas = {p: c_["macro"] for p, c_ in cells.items() if c_ and c_["spent"] <= B}
+                worst = max(feas.values())
+                res["invariants"].setdefault("dp_ge_all", []).append(
+                    {"variant": v, "B": B, "ok": dp["macro_spec"] >= worst - 1e-12, "dp_spec": dp["macro_spec"],
+                     "max_feasible": worst})
         for name, x in runs[v].items():
             res["per_run"][f"{v}/{name}"] = {k: x[k] for k in x if k != "curve"}
             if not x["valid"]:
@@ -345,12 +535,14 @@ def build(runs, missing, lc):
         for B in B_GRID:
             cs = [res["variants"][v][p].get(str(B)) for v in VARIANTS]
             cs = [c for c in cs if c]
-            ag = {"macro": stats([c["macro"] for c in cs]), "rel_recall": stats([c["rel_recall"] for c in cs]),
-                  "spent": stats([c["spent"] for c in cs])}
+            ag = {"macro": stats([c["macro_spec"] for c in cs]), "macro_run": stats([c["macro"] for c in cs]),
+                  "rel_recall": stats([c["rel_recall"] for c in cs]), "spent": stats([c["spent"] for c in cs]),
+                  "V_over_Ustar": stats([c["V_over_Ustar"] for c in cs]),
+                  "V_over_Ustar_round2": stats([c["V_over_Ustar_round2"] for c in cs])}
+            for s_ in ALERT_SERIES:
+                ag[f"alerts_{s_}"] = stats([c["alerts"][s_] for c in cs])
             if p in FILL:
                 ag["U1"] = stats([c["U1"] for c in cs])
-                for s_ in SENSORS:
-                    ag[f"alerts_{s_}"] = stats([c["alerts"][s_] for c in cs])
                 for t in TYPES:
                     ag[f"recall_{t}"] = stats([c["per_type"][t]["recall"] for c in cs])
                 ag["dup_ratio"] = stats([c["dup_ratio"] for c in cs])
@@ -358,24 +550,36 @@ def build(runs, missing, lc):
                 ag["bytes_sent"] = stats([(c["bytes"] or {}).get("sent") for c in cs])
                 ag["bytes_recv"] = stats([(c["bytes"] or {}).get("recv") for c in cs])
             res["aggregate"][p][str(B)] = ag
-    for ref in ("best_fixed_dev", "best_fixed_dev_fill"):
-        res["delta_sel"][ref] = {}
+    for mode, key in (("spec", "macro_spec"), ("run", "macro")):
+        for ref in ("best_fixed_dev", "best_fixed_dev_fill"):
+            res["delta_sel"].setdefault(mode, {})[ref] = {}
+            for B in B_GRID:
+                per = {}
+                for v in VARIANTS:
+                    a_ = res["variants"][v]["oracle_fixed"].get(str(B))
+                    b_ = res["variants"][v][ref].get(str(B))
+                    if a_ and b_:
+                        per[v] = round(a_[key] - b_["macro"], 4)
+                res["delta_sel"][mode][ref][str(B)] = {"per_variant": per, "stats": stats(list(per.values()))}
+    for p in RATIO_POLICIES:
+        res["ratios_ustar"][p] = {}
         for B in B_GRID:
-            per = {}
-            for v in VARIANTS:
-                a_ = res["variants"][v]["oracle_fixed"].get(str(B))
-                b_ = res["variants"][v][ref].get(str(B))
-                if a_ and b_:
-                    per[v] = round(a_["macro"] - b_["macro"], 4)
-            res["delta_sel"][ref][str(B)] = {"per_variant": per, "stats": stats(list(per.values()))}
-    for s_ in SENSORS:
+            per = {v: {"V": res["variants"][v][p][str(B)]["macro_spec"],
+                       "U": lc[v]["U"][str(B)], "ratio": res["variants"][v][p][str(B)]["V_over_Ustar"],
+                       "U_round2": lc[v]["U_round2"][str(B)],
+                       "ratio_round2": res["variants"][v][p][str(B)]["V_over_Ustar_round2"]}
+                   for v in VARIANTS if res["variants"][v][p].get(str(B))}
+            res["ratios_ustar"][p][str(B)] = {"per_variant": per,
+                                              "stats": stats([x["ratio"] for x in per.values()]),
+                                              "stats_round2": stats([x["ratio_round2"] for x in per.values()])}
+    for s_ in ALERT_SERIES:
         res["pareto"][s_] = {}
         for B in B_GRID:
             pts = []
-            for p in FILL:
+            for p in POLICIES:
                 for v in VARIANTS:
                     c = res["variants"][v][p].get(str(B))
-                    if c and c["alerts"][s_] is not None:
+                    if c and c["alerts"].get(s_) is not None:
                         pts.append({"policy": p, "variant": v, "recall": c["macro"], "alerts": c["alerts"][s_]})
             res["pareto"][s_][str(B)] = pts
     return res
@@ -399,11 +603,16 @@ def figures(res, outdir):
     for p in FILL + PREFIX:
         ys = [res["aggregate"][p][str(B)]["macro"].get("median") for B in B_GRID]
         if p in FILL:
-            ax.plot(B_GRID, ys, color=col[p], lw=2, marker="o", ms=4, label=p)
+            spec = p in ("oracle_fixed", "dp_privileged")
+            ax.plot(B_GRID, ys, color=col[p], lw=2, marker="o", ms=4, label=p + (" (đặc tả: max)" if spec else ""))
+            if spec:
+                yr = [res["aggregate"][p][str(B)]["macro_run"].get("median") for B in B_GRID]
+                ax.plot(B_GRID, yr, color=col[p], lw=1, ls=":", marker="o", ms=2.5, mfc="white",
+                        label=f"{p} (run thuần)")
         else:
             k = PREFIX.index(p)
-            ax.plot(B_GRID, ys, color=["#555555", "#7a7a7a", "#9c9c9c", "#b8b8b8"][k], lw=1.2,
-                    ls=["--", "-.", ":", (0, (6, 2))][k], marker="sD^v"[k], ms=3.5, label=f"{p} (tiền tố)")
+            ax.plot(B_GRID, ys, color=["#555555", "#333333", "#777777", "#b8b8b8"][k], lw=[1.2, 1.8, 1.8, 1.2][k],
+                    ls=["--", "-.", ":", (0, (6, 2))][k], marker="sD^v"[k], ms=4, label=f"{p} (tiền tố)")
     ax.set_xscale("log")
     ax.set_xticks(B_GRID)
     ax.set_xticklabels([str(B) for B in B_GRID])
@@ -412,22 +621,26 @@ def figures(res, outdir):
     ax.set_ylim(0, 1)
     ax.grid(axis="y", color="#e6e6e6", lw=0.6)
     ax.legend(fontsize=6.5, frameon=False, loc="center left", bbox_to_anchor=(1.01, 0.5))
-    ax.annotate("oracle_fixed, best_fixed_dev(_fill), dp_privileged\ntrùng nhau (chỉ DNS/IP + ít dịch vụ)",
-                xy=(3000, 0.362), xytext=(1900, 0.24), fontsize=6.5, color="#333333",
-                arrowprops={"arrowstyle": "-", "color": "#9c9c9c", "lw": 0.6})
     fig.tight_layout()
     fig.savefig(os.path.join(outdir, "recall_budget.pdf"))
     plt.close(fig)
-    for s_ in SENSORS:
-        fig, axs = plt.subplots(1, 4, figsize=(9, 2.8), sharey=True)
+    names = {"suricata": "Suricata (tổng)", "suricata_etgpl": "Suricata (chỉ ET Open/GPL)", "zeek": "Zeek notice",
+             "crs": "CRS"}
+    for s_ in ("suricata", "suricata_etgpl", "zeek", "crs"):
+        fig, axs = plt.subplots(1, 4, figsize=(9, 3.0), sharey=True)
         for ax, B in zip(axs, B_GRID):
-            pts = res["pareto"][s_][str(B)]
-            for p in FILL:
+            pts = (res["pareto"].get(s_) or {}).get(str(B)) or []
+            for p in POLICIES:
                 xs = [q["alerts"] for q in pts if q["policy"] == p]
                 ys = [q["recall"] for q in pts if q["policy"] == p]
-                ax.scatter(xs, ys, s=12, color=col[p], edgecolors="white", linewidths=0.6, label=p)
+                if p in FILL:
+                    ax.scatter(xs, ys, s=12, color=col[p], edgecolors="white", linewidths=0.6, label=p)
+                else:
+                    k = PREFIX.index(p)
+                    ax.scatter(xs, ys, s=14, color=["#555555", "#333333", "#777777", "#b8b8b8"][k], marker="sD^v"[k],
+                               edgecolors="white", linewidths=0.6, label=f"{p} (tiền tố)")
             ax.set_title(f"B = {B}", fontsize=8)
-            ax.set_xlabel(f"Tổng cảnh báo {s_}")
+            ax.set_xlabel(f"Cảnh báo {names[s_]}", fontsize=7)
             ax.grid(color="#eeeeee", lw=0.5)
             if not pts:
                 ax.text(0.5, 0.5, "NA: không có log", ha="center", va="center", transform=ax.transAxes,
@@ -436,8 +649,8 @@ def figures(res, outdir):
         axs[0].set_ylim(0, 1)
         h, lab = axs[0].get_legend_handles_labels()
         if h:
-            fig.legend(h, lab, fontsize=6.5, frameon=False, loc="lower center", ncol=8, bbox_to_anchor=(0.5, -0.02))
-        fig.tight_layout(rect=(0, 0.08, 1, 1))
+            fig.legend(h, lab, fontsize=6.5, frameon=False, loc="lower center", ncol=6, bbox_to_anchor=(0.5, -0.01))
+        fig.tight_layout(rect=(0, 0.13, 1, 1))
         fig.savefig(os.path.join(outdir, f"pareto_{s_}.pdf"))
         plt.close(fig)
 
@@ -463,7 +676,7 @@ def _s(st):
 def render(res):
     agg = res["aggregate"]
     n_runs = len(res["per_run"])
-    L = ["# Pilot P7 — chấm theo GT v3 (TASK 30a)", "",
+    L = ["# Pilot P7 — chấm theo GT v3 (TASK 30a; sửa theo đặc tả TASK 31)", "",
          f"Run chấm: **{n_runs}** / {len(VARIANTS) * EXPECTED_DIRS} thư mục chính sách (8 biến thể × 36). "
          f"Thiếu: {', '.join(res['missing']) or 'không'}. Không hợp lệ: "
          f"{', '.join(r['run'] for r in res['invalid']) or 'không'}. "
@@ -474,9 +687,19 @@ def render(res):
          "seed cố định). Tổng hợp qua **n = 8 biến thể**: trung vị [IQR], trung bình và bootstrap 95% CI của trung bình "
          "(10 000 mẫu lặp, seed 0, đơn vị lặp = biến thể). n nhỏ: CI chỉ mang tính mô tả.", "",
          "**Chính sách tiền tố** (best_fixed_dev, fixed_all, workflow_reproduced, passive_only) chạy 1 lần với B = 10000; "
-         "giá trị tại B nhỏ hơn = tiền tố các lần gọi có spent_after ≤ B (cắt từ log).", "",
-         "**best_fixed_dev chỉ còn DNS** (ghi nhận 02:45 13/12): đây là hệ quả của đặc tả đã khoá (tập cố định chọn trên "
-         "biến thể dev). Baseline KHÔNG được sửa; số dưới đây là của đúng đặc tả đó.", "",
+         "giá trị tại B nhỏ hơn = tiền tố cắt ĐÚNG luật `p7_run.prefix_cut` (dừng ở mục đầu tiên không ok hoặc có "
+         "spent_trước + c_max > B — tiêu chí Gateway). Kiểm chéo số mục giữ k với `run.json.library.cuts`: "
+         + (lambda bad: "khớp mọi run × B" if not bad else "LỆCH " + "; ".join(bad))(
+             [f"{k} B={B}: {a}≠{b}" for k, x in res["per_run"].items() for B, (a, b) in (x.get("prefix_k_check") or {}).items()
+              if a != b]) + ". **Sửa so với bản 30a** (cắt theo spent_after ≤ B, sai luật).", "",
+         "**Giá trị báo cáo theo đặc tả (notes/baselines_spec.md #6, #12, khoá 11/12; SV 14/12).** "
+         "`oracle_fixed` = max(run, best_fixed_dev_fill, fixed_all) và `dp_privileged` = max(run, mọi chính sách khác ở "
+         "cùng B). Các bảng recall dưới đây dùng giá trị theo đặc tả; giá trị \"run thuần\" và chính sách đạt max ở "
+         "mục 1b. Không đổi luật, không chạy lại lab.", "",
+         "**Giới hạn đã biết — \"chỉ còn DNS\"** (ghi nhận 02:45 13/12; SV 14/12: GIỮ NGUYÊN số GĐ1, không phân tích độ "
+         "nhạy). Chuỗi của best_fixed_dev / oracle_fixed / dp_privileged xếp theo lợi ích biên, mà lợi ích gán cho action "
+         "ĐẦU TIÊN quan sát được fact; action mở đường (dò cổng, http_probe…) có lợi ích 0 nên bị bỏ, kéo theo mọi action "
+         "phụ thuộc không chạy được. Run thuần của ba chính sách này vì thế gần như chỉ có DNS/IP.", "",
          "## 1. Recall macro theo B — trung vị [IQR] qua 8 biến thể", "",
          "| chính sách | " + " | ".join(f"B={B}" for B in B_GRID) + " |", "|---|" + "---|" * len(B_GRID)]
     for p in POLICIES:
@@ -487,6 +710,26 @@ def render(res):
         L.append(f"| {p} | " + " | ".join(
             (lambda s: "NA" if not s.get("n") else f"{_f(s['mean'])} ({_f(s['ci95_mean'][0])}–{_f(s['ci95_mean'][1])})")(
                 agg[p][str(B)]["macro"]) for B in B_GRID) + " |")
+    L += ["", "### 1b. oracle_fixed và dp_privileged: run thuần vs theo đặc tả (max)", "",
+          "| biến thể | B | oracle_fixed run | oracle_fixed đặc tả | đạt max | dp_privileged run | dp_privileged đặc tả | đạt max |",
+          "|---|---|---|---|---|---|---|---|"]
+    for v in VARIANTS:
+        for B in B_GRID:
+            o = res["variants"][v]["oracle_fixed"].get(str(B)) or {}
+            d_ = res["variants"][v]["dp_privileged"].get(str(B)) or {}
+            L.append(f"| {v} | {B} | {_f(o.get('macro_run'))} | {_f(o.get('macro_spec'))} | "
+                     f"{', '.join(o.get('spec_argmax') or [])} | {_f(d_.get('macro_run'))} | {_f(d_.get('macro_spec'))} | "
+                     f"{', '.join(d_.get('spec_argmax') or [])} |")
+    L += ["", "Trung vị [IQR] run thuần: " + "; ".join(
+        f"{p} " + ", ".join(f"B={B} {_s(agg[p][str(B)]['macro_run'])}" for B in B_GRID)
+        for p in ("oracle_fixed", "dp_privileged")), ""]
+    inv = res.get("invariants") or {}
+    for key, lab in (("oracle_ge_bfd", "oracle_fixed(đặc tả) ≥ best_fixed_dev"),
+                     ("dp_ge_all", "dp_privileged(đặc tả) ≥ mọi chính sách khả thi")):
+        rows = inv.get(key) or []
+        bad = [r for r in rows if not r["ok"]]
+        L.append(f"Bất biến {lab}: {len(rows) - len(bad)}/{len(rows)} ô đạt"
+                 + ("" if not bad else " — VI PHẠM: " + "; ".join(f"{r['variant']} B={r['B']}" for r in bad)) + ".")
     L += ["", "## 2. Recall tương đối = recall / độ phủ thư viện vòng 2 (t03: mẫu số log AIMD; cả hai trong JSON)", "",
           "| chính sách | " + " | ".join(f"B={B}" for B in B_GRID) + " |", "|---|" + "---|" * len(B_GRID)]
     for p in POLICIES:
@@ -496,16 +739,31 @@ def render(res):
         + (f" / AIMD {_f(res['variants'][v]['lib_coverage']['aimd'])}" if res['variants'][v]['lib_coverage']['aimd']
            and v.startswith('t03') else "") for v in VARIANTS), ""]
     L += ["## 3. Δ_sel = oracle_fixed − best_fixed_dev (theo biến thể)", "",
-          "| B | " + " | ".join(VARIANTS) + " | trung vị [IQR] | TB (95% CI) |", "|---|" + "---|" * (len(VARIANTS) + 2)]
-    for ref in ("best_fixed_dev", "best_fixed_dev_fill"):
+          "| oracle_fixed | B | " + " | ".join(VARIANTS) + " | trung vị [IQR] | TB (95% CI) |",
+          "|---|---|" + "---|" * (len(VARIANTS) + 2)]
+    for mode, ref in (("spec", "best_fixed_dev"), ("run", "best_fixed_dev"), ("spec", "best_fixed_dev_fill"),
+                      ("run", "best_fixed_dev_fill")):
         for B in B_GRID:
-            d = res["delta_sel"][ref][str(B)]
+            d = res["delta_sel"][mode][ref][str(B)]
             s = d["stats"]
-            L.append(f"| {B}{' (vs fill)' if ref.endswith('fill') else ''} | "
+            L.append(f"| {'đặc tả' if mode == 'spec' else 'run thuần'} | {B}{' (vs fill)' if ref.endswith('fill') else ''} | "
                      + " | ".join(_f(d["per_variant"].get(v)) for v in VARIANTS)
                      + f" | {_s(s)} | {_f(s.get('mean'))} ({_f((s.get('ci95_mean') or [None])[0])}–"
                        f"{_f((s.get('ci95_mean') or [None, None])[1])}) |")
-    L += ["", "Dòng chính: best_fixed_dev theo đặc tả (tiền tố cắt tại B). Dòng (vs fill): best_fixed_dev_fill tại B.", "",
+    L += ["", "Dòng chính: oracle_fixed theo đặc tả − best_fixed_dev (tiền tố cắt tại B). (vs fill): − best_fixed_dev_fill "
+          "tại B. Bản run thuần giữ để đối chiếu.", "",
+          "## 3b. Tỉ số V_B(π) / U*(B) theo biến thể (31d; U* từ 30b; t03: mẫu số log AIMD, kèm log gốc)", ""]
+    for p in RATIO_POLICIES:
+        L += [f"**{p}**", "", "| B | " + " | ".join(VARIANTS) + " | trung vị [IQR] | trung vị [IQR] (t03 log gốc) |",
+              "|---|" + "---|" * (len(VARIANTS) + 2)]
+        for B in B_GRID:
+            r_ = res["ratios_ustar"][p][str(B)]
+            pv = r_["per_variant"]
+            L.append(f"| {B} | " + " | ".join(
+                (_f(pv[v]["ratio"]) + (f" / {_f(pv[v]['ratio_round2'])}" if v.startswith("t03") else "")) if v in pv
+                else "NA" for v in VARIANTS) + f" | {_s(r_['stats'])} | {_s(r_['stats_round2'])} |")
+        L.append("")
+    L += ["",
           "## 4. Recall theo loại fact — trung vị qua biến thể (chính sách fill)", "",
           "U1 = U_α (α = 1) của `score.summarize` = trung bình theo loại của (TP − α·FP)/|GT_k|; **âm** khi FP vượt TP — "
           "không phải lỗi.", ""]
@@ -584,12 +842,35 @@ def render(res):
                                                        if (x["sensors"]["suricata"] or {}).get("total") ==
                                                        (x["sensors"]["suricata"] or {}).get("check_run_json")))
           + f"/{n_runs} run.", "",
-          "Tổng cảnh báo — trung vị [IQR] qua biến thể:", "",
-          "| chính sách | B | Suricata | Zeek notice |", "|---|---|---|---|"]
-    for p in FILL:
+          "Tổng cảnh báo — trung vị [IQR] qua biến thể. Suricata tách (31c): luật tự viết của range (sid 1 000 000–1 999 999) "
+          "và ET Open/GPL (còn lại). Chính sách tiền tố (31b): cảnh báo đến hết lần gọi cuối có spent_after ≤ B (xem dưới).", "",
+          "| chính sách | B | Suricata tổng | Suricata range | Suricata ET/GPL | Zeek notice |", "|---|---|---|---|---|---|"]
+    for p in POLICIES:
         for B in B_GRID:
             a_ = agg[p][str(B)]
-            L.append(f"| {p} | {B} | {_s(a_['alerts_suricata'])} | {_s(a_['alerts_zeek'])} |")
+            L.append(f"| {p} | {B} | {_s(a_['alerts_suricata'])} | {_s(a_['alerts_suricata_range'])} | "
+                     f"{_s(a_['alerts_suricata_etgpl'])} | {_s(a_['alerts_zeek'])} |")
+    nacut = []
+    mmv = {}
+    for v in VARIANTS:
+        for p in PREFIX:
+            for B in B_GRID:
+                c = res["variants"][v][p].get(str(B)) or {}
+                bd = c.get("alerts_cut") or {}
+                if bd.get("mismatch") is not None:
+                    mmv[f"{v}/{p}"] = bd["mismatch"]
+                for s_ in ALERT_SERIES:
+                    if isinstance(bd.get(s_), dict) and bd[s_]["na"]:
+                        nacut.append(f"{v}/{p} B={B} {s_} [{bd[s_]['lo']}–{bd[s_]['hi']}]: {bd[s_]['na']}")
+    L += ["", "**Cách cắt cảnh báo cho chính sách tiền tố (31b).** Log không có dấu thời gian theo lần gọi; thời điểm cắt quy "
+          "theo THỨ TỰ sự kiện mạng của attacker trong Zeek (kết nối TCP conn.log + truy vấn dns.log; lần gọi tuần tự; "
+          "lần gọi j sinh SYN đo trên bridge + request tiền tố + gói DNS đo ở CoreDNS, trừ ct_log_query/passive_dns là "
+          "nguồn thụ động Zeek không thấy). Cận dưới = lúc kết thúc muộn nhất các sự kiện của lần gọi ≤ k; cận trên = lúc "
+          "bắt đầu sự kiện đầu của lần gọi kế tiếp có sự kiện. Khoảng giữa gán theo lần gọi không định vị được kề điểm cắt "
+          "nếu chỉ ở một phía. Độ lệch (số sự kiện Zeek − Σ lần gọi) theo run tiền tố: "
+          + (", ".join(f"{k} {n:+d}" for k, n in mmv.items() if n) or "0 ở mọi run") + ".", "",
+          "Ô NA (điểm không xác định; [cận dưới–cận trên] trong ngoặc): " + ("; ".join(nacut) if nacut else "không") + ".", "",
+          "Pareto: điểm của oracle_fixed / dp_privileged là run thuần (cảnh báo là của chính run đó).", ""]
     rules = defaultdict(Counter)
     for x in res["per_run"].values():
         for s_ in ("suricata", "zeek"):
@@ -613,9 +894,10 @@ def render(res):
           f"Hợp lệ (status ok, không restart/OOM, budget_ok, không vi phạm tốc độ, dọn sạch, không route mặc định): "
           f"{sum(1 for x in res['per_run'].values() if x['valid'])}/{n_runs}.", "",
           "## Hình", "", "- `figs/recall_budget.pdf`: trung vị recall macro theo B (8 chính sách fill màu cố định; "
-          "chính sách tiền tố xám đứt).",
-          "- `figs/pareto_suricata.pdf`, `figs/pareto_zeek.pdf`: recall vs tổng cảnh báo, mỗi điểm = 1 biến thể; "
-          "`pareto_crs.pdf`: NA.", "",
+          "oracle_fixed / dp_privileged: nét liền = đặc tả (max), chấm = run thuần; chính sách tiền tố xám, "
+          "fixed_all và workflow_reproduced nét đậm).",
+          "- `figs/pareto_suricata.pdf` (tổng), `figs/pareto_suricata_etgpl.pdf` (chỉ ET Open/GPL), `figs/pareto_zeek.pdf`: "
+          "recall vs cảnh báo, mỗi điểm = 1 biến thể, gồm cả chính sách tiền tố tại B cắt; `pareto_crs.pdf`: NA.", "",
           "Tái tạo: `python scripts/p7_pilot_summary.py --src <results may-nha-pilot> --src <results azure-pilot> "
           "--sensor-root <build máy nhà> --sensor-root <build azure>`."]
     return "\n".join(L) + "\n"

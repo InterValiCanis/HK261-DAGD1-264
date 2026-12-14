@@ -166,8 +166,10 @@ def pilot_values(path):
     for v, x in (p.get("variants") or {}).items():
         for pol in ("oracle_fixed", "best_fixed_dev"):
             for B in B_GRID:
-                r = ((x.get(pol) or {}).get(str(B)) or {}).get("macro")
-                out[v][(pol, B)] = r
+                c = (x.get(pol) or {}).get(str(B)) or {}
+                # TASK 31: giá trị báo cáo theo đặc tả (#6: oracle_fixed = max(run, bfd_fill, fixed_all)); giữ run thuần
+                out[v][(pol, B)] = c.get("macro_spec", c.get("macro"))
+                out[v][(pol + ":run", B)] = c.get("macro_run", c.get("macro"))
     return out
 
 
@@ -193,13 +195,16 @@ def render(res):
     L += ["", "## So với V_B(oracle_fixed), V_B(best_fixed_dev) (từ 30a)", ""]
     if not res.get("pilot_ok"):
         L.append("_Chưa có: pilot P7 chưa chấm xong (30a). Cột V_B và tỉ số sẽ điền khi chạy lại script với --pilot._")
-    L += ["", "| biến thể | B | U* | V_B(oracle_fixed) | V_B(best_fixed_dev) | Δ* = U* − V(bfd) | U*/V(bfd) | V(of)/U* | "
-          "V(bfd)/U* |", "|---|---|---|---|---|---|---|---|---|"]
+    L += ["V_B(oracle_fixed) = giá trị báo cáo theo đặc tả (notes/baselines_spec.md #6: max(run, best_fixed_dev_fill, "
+          "fixed_all); TASK 31). Cột \"run thuần\" giữ để đối chiếu. U* theo log AIMD cho t03 (cùng thư viện với pilot).", "",
+          "| biến thể | B | U* | V_B(oracle_fixed) đặc tả | V_B(oracle_fixed) run thuần | V_B(best_fixed_dev) | "
+          "Δ* = U* − V(bfd) | U*/V(bfd) | V(of)/U* | V(of run)/U* | V(bfd)/U* |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for v, x in res["ratios"].items():
         for B in B_GRID:
             r = x[str(B)]
-            L.append(f"| {v} | {B} | {_f(r['U'])} | {_f(r['V_oracle_fixed'])} | {_f(r['V_best_fixed_dev'])} | "
-                     f"{_f(r['delta_star'])} | {_f(r['U_over_bfd'])} | {_f(r['of_over_U'])} | {_f(r['bfd_over_U'])} |")
+            L.append(f"| {v} | {B} | {_f(r['U'])} | {_f(r['V_oracle_fixed'])} | {_f(r.get('V_oracle_fixed_run'))} | "
+                     f"{_f(r['V_best_fixed_dev'])} | {_f(r['delta_star'])} | {_f(r['U_over_bfd'])} | {_f(r['of_over_U'])} | "
+                     f"{_f(r.get('of_run_over_U'))} | {_f(r['bfd_over_U'])} |")
     L += ["", "## Kiểm hợp phủ theo lần gọi = phủ run đầy đủ", "",
           "| biến thể | nguồn | lần gọi ok | mục hợp | mục run | thiếu | thừa | macro run | macro hợp |",
           "|---|---|---|---|---|---|---|---|---|"]
@@ -246,8 +251,10 @@ def main(argv=None):
         for B in B_GRID:
             U = x["B"][str(B)]["U"]
             of, bfd = pv.get(v, {}).get(("oracle_fixed", B)), pv.get(v, {}).get(("best_fixed_dev", B))
+            ofr = pv.get(v, {}).get(("oracle_fixed:run", B))
             res["ratios"][v][str(B)] = {
-                "U": U, "U_source": x["source"], "V_oracle_fixed": of, "V_best_fixed_dev": bfd,
+                "U": U, "U_source": x["source"], "V_oracle_fixed": of, "V_oracle_fixed_run": ofr,
+                "V_best_fixed_dev": bfd, "of_run_over_U": round(ofr / U, 4) if ofr is not None and U else None,
                 "delta_star": round(U - bfd, 4) if None not in (U, bfd) else None,
                 "U_over_bfd": round(U / bfd, 4) if U is not None and bfd else None,
                 "of_over_U": round(of / U, 4) if of is not None and U else None,
