@@ -1,0 +1,61 @@
+{
+ "variant": "t01-s1",
+ "roe": {
+  "allow_domains": [
+   "example.lab"
+  ],
+  "allow_cidrs": [
+   "10.10.0.0/24"
+  ],
+  "passive_sources": [
+   "ct.passive.lab",
+   "pdns.passive.lab"
+  ]
+ },
+ "deny_ips": [
+  "10.10.0.1"
+ ],
+ "checks": [
+  {
+   "check": "allow_cidrs hợp lệ",
+   "ok": true,
+   "detail": "10.10.0.0/24"
+  },
+  {
+   "check": "allow_domains khác rỗng",
+   "ok": true,
+   "detail": "example.lab"
+  },
+  {
+   "check": "host mục tiêu trong ROE",
+   "ok": true,
+   "detail": "2 host /24 mục tiêu"
+  },
+  {
+   "check": "domain trong ROE",
+   "ok": true,
+   "detail": "example.lab"
+  },
+  {
+   "check": "IP loại trừ ngoài phạm vi Gateway",
+   "ok": true,
+   "detail": "10.10.0.1"
+  },
+  {
+   "check": "nguồn thụ động khai báo",
+   "ok": true,
+   "detail": "ct.passive.lab, pdns.passive.lab"
+  },
+  {
+   "check": "ngoài ROE bị từ chối (8.8.8.8, example.com)",
+   "ok": true,
+   "detail": "deny-by-default"
+  },
+  {
+   "check": "trần tốc độ ROE",
+   "ok": true,
+   "detail": "R = 40 req/s"
+  }
+ ],
+ "ok": true
+}

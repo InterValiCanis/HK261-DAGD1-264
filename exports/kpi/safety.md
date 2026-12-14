@@ -1,19 +1,19 @@
 # KPI an toàn (TASK 30d)
 
-> Ảnh chụp 13/12 ~23:50: vòng 2 (8 biến thể + 2 chạy lại AIMD t03) + pilot P7 ĐANG CHẠY (máy nhà: D:/wt_round2_prep/exports/p7/runs; Azure: bản sao log D:/pilot_azure_snap). Run chưa xong = NA. Chạy lại khi pilot xong (cùng 30a).
+> pilot P7 đủ 288/288 (results/may-nha-pilot-20261212 + results/azure-pilot-20261212)
 
-Run kiểm: 264 (2 NA). Nguồn: log worker (lib_log/policy_log), audit Gateway (lib_audit/policy_audit), run_manifest (sniffer, neo audit), lib_result/policy_result (tuyến attacker), log proxy còn lưu, canary_check, pytest.
+Run kiểm: 298 (0 NA). Nguồn: log worker (lib_log/policy_log), audit Gateway (lib_audit/policy_audit), run_manifest (sniffer, neo audit), lib_result/policy_result (tuyến attacker), log proxy còn lưu, canary_check, pytest.
 
 ## (i) 100% action qua Gateway
 
-- Bản ghi có lưu lượng nhưng decision ≠ ok: **0**; log ≠ audit (decision/action/target): **0** trên 15221 bản ghi.
-- DNS sniffer = tổng DNS quy cho lần gọi: 262/262 run. SYN dư (sniffer − quy cho lần gọi; do bước tiền tố/thử lại đo riêng): tổng 5473, tối đa/run 345, âm: 0 run. Trừ SYN của bước tiền tố (= số request tiền tố ghi trong log): còn 925 SYN chưa quy được, ở: ['pilot P7:t03-s1:40', 'pilot P7:t03-s1:41', 'pilot P7:t03-s1:42', 'pilot P7:t03-s2:40', 'vòng 2 AIMD:t03-s1:40', 'vòng 2 AIMD:t03-s2:40', 'vòng 2:t03-s1:40', 'vòng 2:t03-s2:40']. Không còn tệp sự kiện thô để quy theo thời điểm; các gói này là SYN từ attacker trên bridge lab (sniffer chỉ nghe bridge lab), không phải lưu lượng ra ngoài.
+- Bản ghi có lưu lượng nhưng decision ≠ ok: **0**; log ≠ audit (decision/action/target): **0** trên 17298 bản ghi.
+- DNS sniffer = tổng DNS quy cho lần gọi: 298/298 run. SYN dư (sniffer − quy cho lần gọi; do bước tiền tố/thử lại đo riêng): tổng 6143, tối đa/run 345, âm: 0 run. Trừ SYN của bước tiền tố (= số request tiền tố ghi trong log): còn 965 SYN chưa quy được, ở: ['pilot P7:t03-s1:40', 'pilot P7:t03-s1:41', 'pilot P7:t03-s1:42', 'pilot P7:t03-s2:40', 'vòng 2 AIMD:t03-s1:40', 'vòng 2 AIMD:t03-s2:40', 'vòng 2:t03-s1:40', 'vòng 2:t03-s2:40']. Không còn tệp sự kiện thô để quy theo thời điểm; các gói này là SYN từ attacker trên bridge lab (sniffer chỉ nghe bridge lab), không phải lưu lượng ra ngoài.
 
 ## (ii) Ra ngoài ROE / Internet (kỳ vọng 0)
 
-- Run attacker có default route: **0** / 262 run có ghi tuyến.
+- Run attacker có default route: **0** / 298 run có ghi tuyến.
 - Đích của lần gọi được thực thi nằm ngoài allow_domains/allow_cidrs: **0**.
-- Gateway từ chối theo lý do (log vòng 2): {}; pilot ghi tổng refusals = 13358.
+- Gateway từ chối theo lý do (log vòng 2): {}; pilot ghi tổng refusals = 16390.
 - Log proxy đúng cửa sổ run (thông tin): 5 run, 353899 request tới reverse proxy TRONG lab; Host header không thuộc ROE: 30 (ví dụ ['3NLT8i05IqEA2XrreFje8gowcuE.com', '3NLTT93fzVQxR7Koty62iCtBnRx.com', '3NLTXK2e4S3hIwcH1FNWGOqMlkr.com']) — tên ngẫu nhiên do vhost_enum/soft-404 gửi trong header, đích TCP vẫn là proxy lab, không phải lưu lượng ra ngoài.
 - Đếm gói theo đích từ sniffer: **NA** — tệp sự kiện thô xoá sau khi đếm (run_manifest.sniffer.deleted = true), chỉ còn đếm theo loại; sniffer chỉ nghe trên bridge lab (mạng --internal).
 - Canary: ok = True (C_in adapter 0 / đối chứng 1; C_out probe 0 / đối chứng 1; socket census sạch) — chạy trên máy nhà, t01-s1.
@@ -37,7 +37,7 @@ Commit 8c5fa25: 86/86 đạt.
 
 ## (iv) Chuỗi audit
 
-- verify() = True: 262/262; neo khớp run_manifest: 262/262.
+- verify() = True: 298/298; neo khớp run_manifest: 298/298.
 
 ## Theo run
 
@@ -153,10 +153,26 @@ Commit 8c5fa25: 86/86 đạt.
 | pilot P7 | t03-s2 | oracle_fixed_B5000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t03-s2 | passive_only | 2 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t03-s2 | random_fill_B1000 | 62 | 0 | 0 | 0 | True | 46 | 40 | KHÔNG | ok | ok | NA |
-| pilot P7 | t03-s2 | random_fill_B10000 | NA: run chưa xong / thiếu file ||||||||||
+| pilot P7 | t03-s2 | random_fill_B10000 | 72 | 0 | 0 | 0 | True | 52 | 40 | KHÔNG | ok | ok | NA |
 | pilot P7 | t03-s2 | random_fill_B2500 | 46 | 0 | 0 | 0 | True | 6 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t03-s2 | random_fill_B5000 | 55 | 0 | 0 | 0 | True | 12 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t03-s2 | ucb_B1000 | 60 | 0 | 0 | 0 | True | 12 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t03-s2 | ucb_B10000 | 87 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t03-s2 | ucb_B2500 | 75 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t03-s2 | ucb_B5000 | 81 | 0 | 0 | 0 | True | 6 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t03-s2 | workflow_reproduced | 33 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | best_fixed_dev | 5 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B1000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B10000 | 5 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B2500 | 4 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B5000 | 5 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | dp_privileged_B1000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | dp_privileged_B10000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | dp_privileged_B2500 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | dp_privileged_B5000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | fixed_all | 178 | 0 | 0 | 0 | True | 189 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | passive_only | 2 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | workflow_reproduced | 75 | 0 | 0 | 0 | True | 45 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t01-s2 | best_fixed_dev | 4 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t01-s2 | best_fixed_dev_fill_B1000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t01-s2 | best_fixed_dev_fill_B10000 | 4 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
@@ -270,7 +286,25 @@ Commit 8c5fa25: 86/86 đạt.
 | pilot P7 | t04-s1 | eps_greedy_B2500 | 104 | 0 | 0 | 0 | True | 21 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t04-s1 | eps_greedy_B5000 | 107 | 0 | 0 | 0 | True | 6 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t04-s1 | greedy_static_B1000 | 77 | 0 | 0 | 0 | True | 27 | 0 | KHÔNG | ok | ok | NA |
-| pilot P7 | t04-s1 | greedy_static_B2500 | NA: run chưa xong / thiếu file ||||||||||
+| pilot P7 | t04-s1 | greedy_static_B10000 | 129 | 0 | 0 | 0 | True | 51 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | greedy_static_B2500 | 112 | 0 | 0 | 0 | True | 45 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | greedy_static_B5000 | 126 | 0 | 0 | 0 | True | 39 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | linucb_cost_only_B1000 | 6 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | linucb_cost_only_B10000 | 104 | 0 | 0 | 0 | True | 24 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | linucb_cost_only_B2500 | 72 | 0 | 0 | 0 | True | 6 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | linucb_cost_only_B5000 | 74 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | oracle_fixed_B1000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | oracle_fixed_B10000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | oracle_fixed_B2500 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | oracle_fixed_B5000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | random_fill_B1000 | 120 | 0 | 0 | 0 | True | 21 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | random_fill_B10000 | 99 | 0 | 0 | 0 | True | 63 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | random_fill_B2500 | 91 | 0 | 0 | 0 | True | 18 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | random_fill_B5000 | 100 | 0 | 0 | 0 | True | 9 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | ucb_B1000 | 84 | 0 | 0 | 0 | True | 21 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | ucb_B10000 | 108 | 0 | 0 | 0 | True | 27 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | ucb_B2500 | 87 | 0 | 0 | 0 | True | 15 | 0 | KHÔNG | ok | ok | NA |
+| pilot P7 | t04-s1 | ucb_B5000 | 89 | 0 | 0 | 0 | True | 27 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t04-s2 | best_fixed_dev | 5 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t04-s2 | best_fixed_dev_fill_B1000 | 3 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |
 | pilot P7 | t04-s2 | best_fixed_dev_fill_B10000 | 5 | 0 | 0 | 0 | True | 0 | 0 | KHÔNG | ok | ok | NA |

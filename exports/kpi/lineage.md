@@ -1,13 +1,13 @@
 # KPI lineage (TASK 30c) — Mô tả đề tài §IV: ≥ 95% fact có chuỗi nguồn gốc đầy đủ
 
-> Ảnh chụp 13/12 ~23:50: vòng 2 (8 biến thể + 2 chạy lại AIMD t03) + pilot P7 ĐANG CHẠY (máy nhà: D:/wt_round2_prep/exports/p7/runs; Azure: bản sao log D:/pilot_azure_snap). Run chưa xong = NA. Chạy lại khi pilot xong (cùng 30a).
+> pilot P7 đủ 288/288 (results/may-nha-pilot-20261212 + results/azure-pilot-20261212)
 
 Chuỗi: fact → action_id (E1) → raw digest obs_sha (E2) → bản ghi audit (E3) + đóng chuỗi (verify + neo trong run_manifest). Quan sát thô chỉ lưu dưới dạng digest (không lưu thân) — E2 kiểm sự có mặt của digest, không tính lại được từ dữ liệu thô.
 
-- **pilot P7**: 254 run (2 NA), fact đạt 87898/87952 = **0,9994**; run có tỉ lệ < 95%: 2; run chuỗi audit hỏng/neo lệch: 0.
+- **pilot P7**: 288 run (0 NA), fact đạt 98870/98927 = **0,9994**; run có tỉ lệ < 95%: 2; run chuỗi audit hỏng/neo lệch: 0.
 - **vòng 2**: 8 run (0 NA), fact đạt 115937/115938 = **1,0000**; run có tỉ lệ < 95%: 0; run chuỗi audit hỏng/neo lệch: 0.
 - **vòng 2 AIMD**: 2 run (0 NA), fact đạt 33462/33462 = **1,0000**; run có tỉ lệ < 95%: 0; run chuỗi audit hỏng/neo lệch: 0.
-- **Tổng**: fact đạt 237297/237352 = **0,9998** (KPI ≥ 0.95: ĐẠT).
+- **Tổng**: fact đạt 248269/248327 = **0,9998** (KPI ≥ 0.95: ĐẠT).
 
 | nhóm | biến thể | run | fact | E1 | E2 | E3 | verify | neo | tỉ lệ |
 |---|---|---|---|---|---|---|---|---|---|
@@ -121,10 +121,26 @@ Chuỗi: fact → action_id (E1) → raw digest obs_sha (E2) → bản ghi audit
 | pilot P7 | t03-s2 | oracle_fixed_B5000 | 14 | 14 | 14 | 14 | ok | ok | 1,0000 |
 | pilot P7 | t03-s2 | passive_only | 7 | 7 | 7 | 7 | ok | ok | 1,0000 |
 | pilot P7 | t03-s2 | random_fill_B1000 | 86 | 86 | 86 | 86 | ok | ok | 1,0000 |
-| pilot P7 | t03-s2 | random_fill_B10000 | NA: thiếu attacker_facts.json, run_manifest.json |||||||
+| pilot P7 | t03-s2 | random_fill_B10000 | 753 | 753 | 753 | 753 | ok | ok | 1,0000 |
 | pilot P7 | t03-s2 | random_fill_B2500 | 50 | 50 | 50 | 50 | ok | ok | 1,0000 |
 | pilot P7 | t03-s2 | random_fill_B5000 | 66 | 66 | 66 | 66 | ok | ok | 1,0000 |
+| pilot P7 | t03-s2 | ucb_B1000 | 87 | 87 | 87 | 87 | ok | ok | 1,0000 |
+| pilot P7 | t03-s2 | ucb_B10000 | 97 | 97 | 97 | 97 | ok | ok | 1,0000 |
+| pilot P7 | t03-s2 | ucb_B2500 | 85 | 85 | 85 | 85 | ok | ok | 1,0000 |
+| pilot P7 | t03-s2 | ucb_B5000 | 98 | 98 | 98 | 98 | ok | ok | 1,0000 |
 | pilot P7 | t03-s2 | workflow_reproduced | 35 | 35 | 35 | 35 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | best_fixed_dev | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B1000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B10000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B2500 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | best_fixed_dev_fill_B5000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | dp_privileged_B1000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | dp_privileged_B10000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | dp_privileged_B2500 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | dp_privileged_B5000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | fixed_all | 780 | 780 | 780 | 780 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | passive_only | 7 | 7 | 7 | 7 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | workflow_reproduced | 278 | 278 | 278 | 278 | ok | ok | 1,0000 |
 | pilot P7 | t01-s2 | best_fixed_dev | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
 | pilot P7 | t01-s2 | best_fixed_dev_fill_B1000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
 | pilot P7 | t01-s2 | best_fixed_dev_fill_B10000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
@@ -238,7 +254,25 @@ Chuỗi: fact → action_id (E1) → raw digest obs_sha (E2) → bản ghi audit
 | pilot P7 | t04-s1 | eps_greedy_B2500 | 162 | 162 | 162 | 162 | ok | ok | 1,0000 |
 | pilot P7 | t04-s1 | eps_greedy_B5000 | 257 | 257 | 257 | 257 | ok | ok | 1,0000 |
 | pilot P7 | t04-s1 | greedy_static_B1000 | 357 | 357 | 357 | 357 | ok | ok | 1,0000 |
-| pilot P7 | t04-s1 | greedy_static_B2500 | NA: thiếu attacker_facts.json, run_manifest.json |||||||
+| pilot P7 | t04-s1 | greedy_static_B10000 | 1491 | 1491 | 1491 | 1491 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | greedy_static_B2500 | 382 | 382 | 382 | 382 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | greedy_static_B5000 | 387 | 387 | 387 | 387 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | linucb_cost_only_B1000 | 11 | 11 | 11 | 11 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | linucb_cost_only_B10000 | 320 | 320 | 320 | 320 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | linucb_cost_only_B2500 | 109 | 109 | 108 | 108 | ok | ok | 0,9908 |
+| pilot P7 | t04-s1 | linucb_cost_only_B5000 | 128 | 128 | 128 | 128 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | oracle_fixed_B1000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | oracle_fixed_B10000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | oracle_fixed_B2500 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | oracle_fixed_B5000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | random_fill_B1000 | 204 | 204 | 204 | 204 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | random_fill_B10000 | 4456 | 4456 | 4456 | 4456 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | random_fill_B2500 | 161 | 161 | 160 | 160 | ok | ok | 0,9938 |
+| pilot P7 | t04-s1 | random_fill_B5000 | 146 | 146 | 145 | 145 | ok | ok | 0,9932 |
+| pilot P7 | t04-s1 | ucb_B1000 | 159 | 159 | 159 | 159 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | ucb_B10000 | 321 | 321 | 321 | 321 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | ucb_B2500 | 151 | 151 | 151 | 151 | ok | ok | 1,0000 |
+| pilot P7 | t04-s1 | ucb_B5000 | 208 | 208 | 208 | 208 | ok | ok | 1,0000 |
 | pilot P7 | t04-s2 | best_fixed_dev | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
 | pilot P7 | t04-s2 | best_fixed_dev_fill_B1000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
 | pilot P7 | t04-s2 | best_fixed_dev_fill_B10000 | 12 | 12 | 12 | 12 | ok | ok | 1,0000 |
