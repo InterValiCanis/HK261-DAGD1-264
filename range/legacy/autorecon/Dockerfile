@@ -13,8 +13,10 @@ RUN apk add --no-cache nmap nmap-scripts libpcap libcap \
 COPY --from=build /out/recon /out/recon.sha256 /app/
 COPY --chown=1000:1000 pkg/data /app/pkg/data
 # công cụ chạy uid 1000 (cổng lọc theo owner); quét raw (nmap -O, naabu SYN) cần NET_RAW qua file capability
-RUN setcap cap_net_raw+eip /usr/bin/nmap && setcap cap_net_raw+eip /app/recon \
- && chown -R 1000:1000 /app
+# chown TRƯỚC setcap: chown xoá file capability (run thử 1, 14/12: /app/recon mất cap_net_raw)
+RUN chown -R 1000:1000 /app \
+ && setcap cap_net_raw+eip /usr/bin/nmap && setcap cap_net_raw+eip /app/recon \
+ && getcap /usr/bin/nmap /app/recon | grep -c cap_net_raw | grep -qx 2
 ENV NMAP_PRIVILEGED=1 HOME=/tmp
 USER 1000
 WORKDIR /app

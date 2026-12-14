@@ -158,6 +158,10 @@ def work_fn(preset, variant, b_max, trial):
                "ca": "/gcerts/ca.crt", "out": "/out", "b_max": b_max, "rate": G.RATE, "uid": G.TOOL_UID,
                "default_via": RN.SINK_IP, "lab_if": "eth0", "proxy_port": 15001}
         ST.write_json_atomic(os.path.join(cfg_dir, "gate.json"), cfg)
+        # DNS của công cụ đi THẲNG tới CoreDNS qua eth0 (uid 1000 -> NFQUEUE: tính ngân sách + giữ nhịp). Không dùng DNS
+        # nhúng 127.0.0.11 của Docker: dockerd chuyển tiếp bằng root -> lọt khỏi cổng (lỗi run thử 1, 14/12).
+        resolv = os.path.join(cfg_dir, "resolv.conf")
+        ST.write_text_atomic(resolv, f"nameserver {m['dns']['ip']}\noptions ndots:0\n")
         res = {"tool": "autorecon", "preset": preset, "variant": variant, "B_max": b_max, "trial": trial,
                "images": {GATE_IMG: image_id(GATE_IMG), AR_IMG: image_id(AR_IMG)}, "gate_cfg": cfg,
                "per_action": {}, "label": "TASK 33b — bổ sung sau pilot; spec notes/spec_33b_c_d.md"}
@@ -169,6 +173,7 @@ def work_fn(preset, variant, b_max, trial):
             res["attack_start_wall"] = t0
             sh(["docker", "run", "-d", "--name", arname, "--network", f"container:{RN.ATTACKER}",
                 "-e", "SSL_CERT_FILE=/labca/ca.crt", "-v", os.path.join(certs, "ca.crt") + ":/labca/ca.crt:ro",
+                "-v", resolv + ":/etc/resolv.conf:ro",
                 AR_IMG, f"-{preset}", domain])
             rc = None
             while time.time() - t0 < HARD_CAP_S:
@@ -191,6 +196,7 @@ def work_fn(preset, variant, b_max, trial):
             cp = sh(["docker", "cp", f"{arname}:/app/result_{domain}_{preset}.json", rp], check=False)
             res["tool_exit"] = rc
             res["output_copy_rc"] = cp.returncode
+            lab._barrier()                                   # mốc cuối qua sniffer: cần container cổng CÒN chạy
             sh(["docker", "kill", "-s", "TERM", RN.ATTACKER], check=False)          # cổng ghi tóm tắt khi SIGTERM
             for _ in range(30):
                 if sh(["docker", "inspect", "-f", "{{.State.Running}}", RN.ATTACKER], check=False).stdout.strip() != "true":
@@ -198,12 +204,11 @@ def work_fn(preset, variant, b_max, trial):
                 time.sleep(0.5)
             open(os.path.join(edir, "gate_container.log"), "w", encoding="utf-8").write(
                 sh(["docker", "logs", RN.ATTACKER], check=False).stderr[-20000:])
-            lab._barrier()
             res["checks"], res["gate_summary"] = checks(m, edir, gate_out, out, work_dir, rc,
                                                         rp if os.path.exists(rp) else None)
             sh(["docker", "rm", "-f", arname], check=False)
-        ro_ts = [json.loads(x)["t"] for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")
-                 if '"unit": "' in x and json.loads(x).get("unit") in ("dns", "probe", "http")]
+        rows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
+        ro_ts = [r["t"] for r in rows if r.get("unit") in ("dns", "probe", "http")]
         mx = G.max_in_window(ro_ts) if ro_ts else 0
         res["rate_observed"] = {"limit": G.RATE, "threshold_worker": G.RATE + 1, "worker_net_max_1s":
                                 res["checks"]["iv_rate"]["sniffer_max_1s"], "gate_max_1s": mx,
