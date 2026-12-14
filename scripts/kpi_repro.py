@@ -5,14 +5,13 @@ trong repo, lệnh tái tạo bảng/hình chính. OFFLINE (đọc repo + git; k
         -> exports/kpi/repro.{md,json}
 
 Phiên bản công cụ đo trực tiếp từ image đã ghim (docker run --network none ... -version) và truyền vào qua
---tool-versions (json); không có -> NA. SBOM: chỉ sinh nếu có syft/trivy trên PATH, không thì NA.
+--tool-versions (json); không có -> NA. SBOM: đọc exports/kpi/sbom/index.json (scripts/kpi_sbom.py, TASK 32g).
 """
 import argparse
 import hashlib
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 
@@ -69,6 +68,7 @@ REPRO_CMDS = [
     ("KPI an toàn", "python scripts/kpi_safety.py --round2 … --pilot … --tests <pytest -rA> --tests-commit <sha>",
      "exports/kpi/safety.{md,json}"),
     ("KPI tái lập", "python scripts/kpi_repro.py --pip-freeze … --tool-versions …", "exports/kpi/repro.{md,json}"),
+    ("SBOM (TASK 32g)", "python scripts/kpi_sbom.py", "exports/kpi/sbom/{index.md,index.json,*.spdx.json.gz}"),
 ]
 
 
@@ -173,9 +173,20 @@ def gt_v3():
 
 
 def sbom():
-    tool = shutil.which("syft") or shutil.which("trivy")
-    return {"tool": tool, "status": "NA — không có syft/trivy/cyclonedx trên máy chạy; không cài thêm công cụ cho KPI"
-            if not tool else "có công cụ, chưa sinh (chạy tay)"}
+    """TASK 32g: đọc exports/kpi/sbom/index.json (scripts/kpi_sbom.py, syft ghim digest trong container); không có -> NA."""
+    idx = os.path.join(ROOT, "exports", "kpi", "sbom", "index.json")
+    if not os.path.exists(idx):
+        return {"tool": None, "status": "NA — chưa chạy scripts/kpi_sbom.py"}
+    with open(idx, encoding="utf-8") as f:
+        d = json.load(f)
+    items = d["items"]
+    ok = [k for k, v in items.items() if v.get("status") == "ok"]
+    return {"tool": d["tool"], "items": len(items), "ok": len(ok),
+            "packages": sum(items[k]["packages"] for k in ok),
+            "status": f"{len(ok)}/{len(items)} SBOM (SPDX 2.3, gzip) bằng `{d['tool']['image']}` (syft "
+                      f"{d['tool']['version']}): {len(ok) - 1} image ghim + mã repo (requirements đã commit; "
+                      "range/gen/requirements.txt chỉ có PyYAML>=6.0 không ghim -> syft bỏ qua). Danh sách + số gói: "
+                      "exports/kpi/sbom/index.md; lệnh `python scripts/kpi_sbom.py`."}
 
 
 def _md_table(head, rows):

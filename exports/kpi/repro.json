@@ -1,5 +1,5 @@
 {
- "commit_rv": "f43ad9cd74822108f45f41c09bd830b506c61ce2",
+ "commit_rv": "71eea26b773c3ed36dcd07bf837624821b81ce10",
  "commit_lib": "8c5fa251fdbc3548512932733d13bc0e8c313139",
  "images": {
   "projectdiscovery/dnsx@sha256:8fced0bedf3655e06c9f1805f6277d60d4988a4b13209e24b3d7cde7baa656ec": {
@@ -602,11 +602,23 @@
    "KPI t\u00e1i l\u1eadp",
    "python scripts/kpi_repro.py --pip-freeze \u2026 --tool-versions \u2026",
    "exports/kpi/repro.{md,json}"
+  ],
+  [
+   "SBOM (TASK 32g)",
+   "python scripts/kpi_sbom.py",
+   "exports/kpi/sbom/{index.md,index.json,*.spdx.json.gz}"
   ]
  ],
  "sbom": {
-  "tool": null,
-  "status": "NA \u2014 kh\u00f4ng c\u00f3 syft/trivy/cyclonedx tr\u00ean m\u00e1y ch\u1ea1y; kh\u00f4ng c\u00e0i th\u00eam c\u00f4ng c\u1ee5 cho KPI"
+  "tool": {
+   "image": "anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+   "version": "1.57.2",
+   "format": "SPDX 2.3 JSON (gzip)"
+  },
+  "items": 30,
+  "ok": 30,
+  "packages": 8424,
+  "status": "30/30 SBOM (SPDX 2.3, gzip) b\u1eb1ng `anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a` (syft 1.57.2): 29 image ghim + m\u00e3 repo (requirements \u0111\u00e3 commit; range/gen/requirements.txt ch\u1ec9 c\u00f3 PyYAML>=6.0 kh\u00f4ng ghim -> syft b\u1ecf qua). Danh s\u00e1ch + s\u1ed1 g\u00f3i: exports/kpi/sbom/index.md; l\u1ec7nh `python scripts/kpi_sbom.py`."
  },
  "exp_pct": 100.0
 }

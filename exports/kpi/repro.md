@@ -1,6 +1,6 @@
 # KPI tái lập (TASK 30e)
 
-Commit range-v2: `f43ad9cd74822108f45f41c09bd830b506c61ce2`; commit thư viện (round2-prep, pilot): `8c5fa251fdbc3548512932733d13bc0e8c313139`. Image ghim theo digest; image tự build (minio, petclinic, caddy-ratelimit) là digest OCI index trên kho containerd — phân phối bản gốc qua scripts/export_canon_images.py (không tái lập bit-cho-bit bằng build lại).
+Commit range-v2: `71eea26b773c3ed36dcd07bf837624821b81ce10`; commit thư viện (round2-prep, pilot): `8c5fa251fdbc3548512932733d13bc0e8c313139`. Image ghim theo digest; image tự build (minio, petclinic, caddy-ratelimit) là digest OCI index trên kho containerd — phân phối bản gốc qua scripts/export_canon_images.py (không tái lập bit-cho-bit bằng build lại).
 
 **Thí nghiệm GĐ1 có script + cấu hình trong repo: 12/12 = 100.0%**.
 
@@ -144,8 +144,9 @@ Ghi chú: thư mục queues/ (gitignore) được sinh từ scripts/shard_jobs.p
 | KPI lineage | `python scripts/kpi_lineage.py --round2 … --round2-429 … --pilot …` | exports/kpi/lineage.{md,json} |
 | KPI an toàn | `python scripts/kpi_safety.py --round2 … --pilot … --tests <pytest -rA> --tests-commit <sha>` | exports/kpi/safety.{md,json} |
 | KPI tái lập | `python scripts/kpi_repro.py --pip-freeze … --tool-versions …` | exports/kpi/repro.{md,json} |
+| SBOM (TASK 32g) | `python scripts/kpi_sbom.py` | exports/kpi/sbom/{index.md,index.json,*.spdx.json.gz} |
 
 ## SBOM
 
-NA — không có syft/trivy/cyclonedx trên máy chạy; không cài thêm công cụ cho KPI
+30/30 SBOM (SPDX 2.3, gzip) bằng `anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a` (syft 1.57.2): 29 image ghim + mã repo (requirements đã commit; range/gen/requirements.txt chỉ có PyYAML>=6.0 không ghim -> syft bỏ qua). Danh sách + số gói: exports/kpi/sbom/index.md; lệnh `python scripts/kpi_sbom.py`.
 
