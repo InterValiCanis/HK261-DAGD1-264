@@ -1,0 +1,325 @@
+{
+  "catalog_sha256": "8be690330c6820066a5d3b18a26401b15661ebc2909131c2e3fe667f885a850b",
+  "dns": {
+    "ip": "10.10.0.53",
+    "records": [
+      {
+        "ip": "10.10.0.77",
+        "name": "grafana.example.lab"
+      },
+      {
+        "ip": "10.10.0.77",
+        "name": "objects-admin.example.lab"
+      },
+      {
+        "ip": "10.10.0.90",
+        "name": "shop.example.lab"
+      },
+      {
+        "ip": "10.10.0.77",
+        "name": "storage.example.lab"
+      },
+      {
+        "ip": "10.10.0.41",
+        "name": "tsdb.example.lab"
+      }
+    ],
+    "wildcard": false,
+    "wildcard_target": null
+  },
+  "domain": "example.lab",
+  "draw": 0,
+  "endpoints": [
+    {
+      "fqdn": "grafana.example.lab",
+      "port": 80,
+      "role": "metrics",
+      "scheme": "http",
+      "via": "proxy-redirect"
+    },
+    {
+      "fqdn": "grafana.example.lab",
+      "port": 443,
+      "role": "metrics",
+      "scheme": "https",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "objects-admin.example.lab",
+      "port": 80,
+      "role": "storage",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "shop.example.lab",
+      "port": 3000,
+      "role": "shop",
+      "scheme": "http",
+      "via": "direct"
+    },
+    {
+      "fqdn": "storage.example.lab",
+      "port": 80,
+      "role": "storage",
+      "scheme": "http",
+      "via": "proxy"
+    },
+    {
+      "fqdn": "tsdb.example.lab",
+      "port": 9090,
+      "role": "prom",
+      "scheme": "http",
+      "via": "direct"
+    }
+  ],
+  "generator": "range-v2/0.3",
+  "hosts": [
+    {
+      "app": "grafana",
+      "container": "v2_metrics",
+      "dns": [],
+      "expose": "proxy",
+      "image": "grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2",
+      "ip": "10.11.0.96",
+      "net": "backend",
+      "options": {
+        "anonymous_viewer": true
+      },
+      "ports": {
+        "http": 3000
+      },
+      "role": "metrics",
+      "slot": "monitoring",
+      "tls": true,
+      "tls_fixed": true,
+      "version": "13.0.2",
+      "vhosts": [
+        {
+          "fqdn": "grafana.example.lab",
+          "listen": 443,
+          "port_name": "http",
+          "scheme": "https",
+          "upstream_port": 3000
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "minio",
+      "container": "v2_storage",
+      "dns": [],
+      "expose": "proxy",
+      "image": "range/minio@sha256:39b48eb4bec59bc5c96699166c063b3e271a1470bda7b8ae224c41324ba9c923",
+      "ip": "10.11.0.208",
+      "net": "backend",
+      "options": {
+        "console": true
+      },
+      "ports": {
+        "api": 9000,
+        "console": 9001
+      },
+      "role": "storage",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "RELEASE.2025-10-15T17-29-55Z",
+      "vhosts": [
+        {
+          "fqdn": "storage.example.lab",
+          "listen": 80,
+          "port_name": "api",
+          "scheme": "http",
+          "upstream_port": 9000
+        },
+        {
+          "fqdn": "objects-admin.example.lab",
+          "listen": 80,
+          "port_name": "console",
+          "scheme": "http",
+          "upstream_port": 9001
+        }
+      ],
+      "waf": null
+    },
+    {
+      "app": "juice-shop",
+      "container": "v2_shop",
+      "dns": [
+        {
+          "fqdn": "shop.example.lab",
+          "ports": [
+            "http"
+          ]
+        }
+      ],
+      "expose": "direct",
+      "fqdn": "shop.example.lab",
+      "image": "bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f",
+      "ip": "10.10.0.90",
+      "net": "front",
+      "options": {
+        "port": 3000
+      },
+      "ports": {
+        "http": 3000
+      },
+      "role": "shop",
+      "slot": null,
+      "tls": false,
+      "tls_fixed": false,
+      "version": "20.5.0",
+      "vhosts": [],
+      "waf": null
+    },
+    {
+      "app": "prometheus",
+      "container": "v2_prom",
+      "dns": [
+        {
+          "fqdn": "tsdb.example.lab",
+          "ports": [
+            "http"
+          ]
+        }
+      ],
+      "expose": "direct",
+      "fqdn": "tsdb.example.lab",
+      "image": "prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06",
+      "ip": "10.10.0.41",
+      "net": "front",
+      "options": {
+        "listen_address": 9090
+      },
+      "ports": {
+        "http": 9090
+      },
+      "role": "prom",
+      "slot": "monitoring",
+      "tls": false,
+      "tls_fixed": false,
+      "version": "3.16.0",
+      "vhosts": [],
+      "waf": null
+    }
+  ],
+  "network": {
+    "backend": {
+      "internal": true,
+      "name": "range_backend",
+      "subnet": "10.11.0.0/24"
+    },
+    "internal": true,
+    "name": "range_net",
+    "subnet": "10.10.0.0/16",
+    "target_cidr": "10.10.0.0/24"
+  },
+  "passive_sources": [
+    {
+      "container": "v2_ct",
+      "fqdn": "ct.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "ct",
+      "path": "/api/v1/certs.json"
+    },
+    {
+      "container": "v2_ct",
+      "fqdn": "pdns.passive.lab",
+      "ip": "10.10.200.10",
+      "kind": "pdns",
+      "path": "/api/v1/pdns.json"
+    }
+  ],
+  "pdns": {
+    "records": [
+      {
+        "ip": "10.10.0.77",
+        "name": "grafana.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.77",
+        "name": "objects-admin.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.200",
+        "name": "objects.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.188",
+        "name": "portal.example.lab",
+        "status": "historic"
+      },
+      {
+        "ip": "10.10.0.90",
+        "name": "shop.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.77",
+        "name": "storage.example.lab",
+        "status": "current"
+      },
+      {
+        "ip": "10.10.0.41",
+        "name": "tsdb.example.lab",
+        "status": "current"
+      }
+    ]
+  },
+  "proxy": {
+    "app": "caddy",
+    "backend_ip": "10.11.0.194",
+    "container": "v2_proxy",
+    "image": "range/caddy-ratelimit@sha256:2ff51005598349e62ae9e411f6a4e2f4f296926270e65da3fb1df82c64ee7b7a",
+    "ip": "10.10.0.77",
+    "listen": [
+      80,
+      443
+    ],
+    "options": {
+      "rate_limit": 60
+    },
+    "tls": true,
+    "tls_listen": [
+      443
+    ],
+    "variant": "ratelimit"
+  },
+  "roe": {
+    "allow_cidrs": [
+      "10.10.0.0/24"
+    ],
+    "allow_domains": [
+      "example.lab"
+    ],
+    "passive_sources": [
+      "ct.passive.lab",
+      "pdns.passive.lab"
+    ]
+  },
+  "seed": 2,
+  "seed_data": {},
+  "sensors": {
+    "crs": "PL1 chan / PL2 phat hien",
+    "suricata": "ET Open (sha256 ghim trong compose.py)",
+    "zeek": "base scripts"
+  },
+  "sidecars": [],
+  "template": "t03",
+  "template_sha256": "9c981f669e9b2ea5f5b976d47e6aeb9e527a58dcdf7c9dfb0fc55e199b707ad1",
+  "tls": {
+    "ca": "Range Lab CA (sinh luc build, openssl)",
+    "certs": [
+      {
+        "fqdn": "grafana.example.lab",
+        "sans": [
+          "grafana.example.lab"
+        ]
+      }
+    ]
+  }
+}
