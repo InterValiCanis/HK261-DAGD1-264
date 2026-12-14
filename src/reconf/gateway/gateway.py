@@ -1,5 +1,7 @@
 import ipaddress
 import os
+import threading
+import time
 
 from dataclasses import dataclass
 
@@ -73,7 +75,9 @@ class Gateway:
     spent[k] + c_max(action)[k] <= budget[k]. c_max tinh tu tham so action (so dong wordlist, so cong, ...),
     nen tong chi phi da tieu khong bao gio vuot budget (khong co action cuoi "vuot tran")."""
 
-    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None):
+    def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None,
+                 valid_from=None, valid_until=None, allowed_actions=None, allowed_protocols=None, concurrency=None,
+                 max_bytes_per_request=None, clock=time.time):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
         # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
         self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
@@ -83,6 +87,15 @@ class Gateway:
         self.killfile = killfile
         # ROE tran toc do (don vi/giay): action PHAI khai bao params["rate"] <= rate_limit (cham hon duoc, nhanh hon: tu choi)
         self.rate_limit = rate_limit
+        # TASK 32f (bo sung sau pilot, chi range-v2; None = hanh vi pilot): cua so thoi gian ROE (epoch s), danh sach
+        # action/giao thuc duoc phep, concurrency, chan tren byte/don vi chi phi (c_max theo byte = requests x tran).
+        self.valid_from, self.valid_until, self.clock = valid_from, valid_until, clock
+        self.allowed_actions = None if allowed_actions is None else frozenset(allowed_actions)
+        self.allowed_protocols = None if allowed_protocols is None else frozenset(allowed_protocols)
+        self.concurrency = concurrency
+        self.max_bytes_per_request = max_bytes_per_request
+        self._inflight = 0
+        self._lock = threading.Lock()
 
     def in_scope(self, target: str) -> bool:
         target = target.strip().lower()
@@ -102,20 +115,49 @@ class Gateway:
             if k in self.spent:
                 self.spent[k] += v
 
+    def cmax(self, action):
+        """c_max moi chieu ngan sach: requests/wall_ms tu cost_bound; bytes = requests x max_bytes_per_request;
+        wall_s = wall_ms / 1000."""
+        c = cost_bound(action)
+        if c is None:
+            return None
+        c = dict(c)
+        if self.max_bytes_per_request is not None:
+            c["bytes"] = c["requests"] * int(self.max_bytes_per_request)
+        c["wall_s"] = c.get("wall_ms", 0) / 1000.0
+        return c
+
+    def _fits(self, cmax, keys):
+        return all(self.spent[k] + cmax.get(k, 0) <= self.budget[k] for k in keys)
+
     def within_budget(self, action) -> bool:
         if not self.budget:
             return True
-        cmax = cost_bound(action)
+        cmax = self.cmax(action)
         if cmax is None:
             return False
-        return all(self.spent[k] + cmax.get(k, 0) <= self.budget[k] for k in self.budget)
+        return self._fits(cmax, self.budget)
 
     def is_passive_source(self, target: str) -> bool:
         return target.strip().lower().rstrip(".") in self.passive_sources
 
+    def in_window(self) -> bool:
+        now = self.clock()
+        return ((self.valid_from is None or now >= self.valid_from)
+                and (self.valid_until is None or now < self.valid_until))
+
     def authorize(self, action) -> Decision:
         if self.killed():
             return Decision(False, "kill_switch")
+        if not self.in_window():
+            return Decision(False, "outside_roe_window")
+        if self.allowed_actions is not None and action.name not in self.allowed_actions:
+            return Decision(False, "action_not_allowed")
+        if self.allowed_protocols is not None:
+            from reconf.gateway.roe import protocols_of
+            protos = protocols_of(action)
+            if protos is None or not set(protos) <= self.allowed_protocols:
+                return Decision(False, "protocol_not_allowed")
         to_passive = self.is_passive_source(action.target)
         if to_passive and not is_passive(action):
             return Decision(False, "active_on_passive_source")
@@ -129,8 +171,12 @@ class Gateway:
                 return Decision(False, "rate_exceeds_roe")
         if self.budget and cost_bound(action) is None:
             return Decision(False, "unbounded_cost")
-        if not self.within_budget(action):
-            return Decision(False, "budget_exceeded")
+        if self.budget:
+            cmax = self.cmax(action)
+            if "bytes" in self.budget and not self._fits(cmax, ["bytes"]):
+                return Decision(False, "byte_budget_exceeded")
+            if not self._fits(cmax, [k for k in self.budget if k != "bytes"]):
+                return Decision(False, "budget_exceeded")
         return Decision(True, "ok")
 
     def execute(self, action, runner, dry_run=False):
@@ -139,5 +185,13 @@ class Gateway:
             return decision, None
         if dry_run:
             return decision, None
-        result = runner(action)
+        with self._lock:
+            if self.concurrency is not None and self._inflight >= self.concurrency:
+                return Decision(False, "concurrency_exceeded"), None
+            self._inflight += 1
+        try:
+            result = runner(action)
+        finally:
+            with self._lock:
+                self._inflight -= 1
         return decision, result

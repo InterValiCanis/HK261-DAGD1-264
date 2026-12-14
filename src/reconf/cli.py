@@ -108,8 +108,19 @@ def cmd_validate_roe(a):
     checks.append(("ngoài ROE bị từ chối (8.8.8.8, example.com)",
                    not gw.in_scope("8.8.8.8") and not gw.in_scope("example.com"), "deny-by-default"))
     checks.append(("trần tốc độ ROE", L.RATE_LIMIT == 40, f"R = {L.RATE_LIMIT} req/s"))
+    # TASK 32f: ROE đầy đủ (owner, cửa sổ thời gian, allowed_actions/protocols, budget theo chiều, concurrency, stop)
+    import time
+    from reconf.gateway import roe as R
+    if a.roe:
+        with open(a.roe, encoding="utf-8") as f:
+            full = json.load(f)
+    else:
+        full = R.default_roe(m, L, a.budget or 10000, time.time())
+    checks += R.validate(full, known_actions=set(L.ORDER))
+    scope_same = all(full.get(k) == roe[k] for k in ("allow_domains", "allow_cidrs"))
+    checks.append(("ROE đầy đủ cùng phạm vi manifest", scope_same, "allow_domains/allow_cidrs"))
     ok = all(c[1] for c in checks)
-    print(json.dumps({"variant": a.variant, "roe": roe, "deny_ips": deny,
+    print(json.dumps({"variant": a.variant, "roe": roe, "roe_full": full, "deny_ips": deny,
                       "checks": [{"check": c[0], "ok": c[1], "detail": c[2]} for c in checks], "ok": ok},
                      ensure_ascii=False, indent=1))
     return 0 if ok else 1
@@ -228,6 +239,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("validate-roe")
     p.add_argument("--variant", required=True)
+    p.add_argument("--roe", default=None, help="tệp JSON ROE đầy đủ (TASK 32f); mặc định dựng từ manifest + thư viện")
+    p.add_argument("--budget", type=int, default=None, help="ngân sách requests của ROE mặc định (mặc định 10000)")
     p = sub.add_parser("run")
     p.add_argument("--variant", required=True)
     p.add_argument("--policy", required=True)
