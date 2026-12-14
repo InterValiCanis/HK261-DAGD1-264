@@ -127,3 +127,57 @@ def test_fact_time_rules():
     ok, un = G.attribution_ok(ts)
     assert ok and un == 1
     assert G.attribution_ok([None, None, 1.0])[0] is False
+
+
+def test_shared_ns_rules_owner_scoped():
+    c = cfg()
+    ep = {("10.10.0.237", 443): {}, ("10.10.0.208", 3000): {}}
+    r = G.shared_ns_rules(c, ep)
+    tool_lines = [x for x in r.splitlines() if x.startswith("-A OUTPUT")]
+    assert all("--uid-owner 1000" in x for x in tool_lines)                       # chỉ lưu lượng của công cụ
+    assert "-A OUTPUT -m owner --uid-owner 1000 -d 8.8.8.8/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53" in r
+    assert "-d 10.10.0.237/32 -p tcp --dport 443 -j REDIRECT --to-ports 15001" in r
+    ls = r.splitlines()
+    tool = [x for x in ls if x.startswith("-A TOOL")]
+    assert tool[-1].endswith("REJECT --reject-with icmp-port-unreachable")      # mặc định từ chối
+    assert ls.index("-A TOOL -j BUDGET") < ls.index("-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT")
+    i_ret = ls.index("-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 443 -j RETURN")
+    i_q = ls.index("-A OUTPUT -m owner --uid-owner 1000 -m conntrack --ctstate NEW -j NFQUEUE --queue-num 0")
+    assert i_ret < i_q                                                            # web không bị queue L3
+
+
+def test_parse_ipv4():
+    import socket
+    ip = bytes([0x45, 0, 0, 40, 0, 0, 0, 0, 64, 6, 0, 0]) + socket.inet_aton("10.10.250.5") + socket.inet_aton("8.8.8.8")
+    tcp = (40000).to_bytes(2, "big") + (53).to_bytes(2, "big") + bytes(9) + bytes([0x02]) + bytes(6)
+    assert G.parse_ipv4(ip + tcp) == ("tcp", "10.10.250.5", "8.8.8.8", 40000, 53, 0x02)
+
+
+def test_pacer_shared_threads_and_exhaust():
+    import threading
+    fired = []
+    p = G.Pacer(40, b_max=100, on_exhausted=fired.append)
+    out = []
+    def worker():
+        for _ in range(60):
+            out.append(p.take(0.0))
+    ts = [threading.Thread(target=worker) for _ in range(3)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    ok = [t for t, a, _ in out if a]
+    assert len(ok) == 100 and sum(1 for _, a, _ in out if not a) == 80
+    assert G.max_in_window(ok) <= 41 and len(fired) == 1 and p.budget.exhausted
+
+
+def test_chainlog_compatible_with_auditlog(tmp_path):
+    path = str(tmp_path / "g.jsonl")
+    c = G.ChainLog(path)
+    for i in range(50):
+        G.log_decision(c, i, "allow", "x", "tcp", "10.10.0.1", 80, "flow", i + 1)
+    c.close()
+    a = AuditLog(path)
+    assert a.verify() and sum(1 for _ in a._records()) == 50
+    c2 = G.ChainLog(path)                               # mở lại: nối tiếp chuỗi
+    G.log_decision(c2, 99, "deny", "y", "udp", "8.8.8.8", 53, "dns", 51)
+    c2.close()
+    assert AuditLog(path).verify()

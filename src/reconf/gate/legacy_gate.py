@@ -12,6 +12,7 @@ Kiến trúc (đặc tả notes/spec_33b_c_d.md, SV duyệt (a)–(d) 14/12 ~11:
 Phần L7 (giữ nhịp từng request HTTP trong keep-alive/TLS) = ĐIỂM MỞ 1 của đặc tả, CHƯA làm.
 """
 import ipaddress
+import os
 import json
 from collections import deque
 
@@ -231,3 +232,112 @@ def attribution_ok(times, limit=0.20):
 
 def roe_json(path):
     return json.load(open(path, encoding="utf-8"))
+
+
+# ------------------------------------------------------------------ thiết kế CHUNG NETNS (dùng cho run 33b)
+# Công cụ chạy trong netns của container cổng (--network container:<cổng>), uid TOOL_UID; cổng mang IP attacker của lab.
+# Mọi gói của công cụ là gói sinh cục bộ -> chuỗi OUTPUT, lọc theo owner (uid). Tiến trình cổng (root) không bị lọc
+# (kết nối upstream của proxy L7). Tránh định tuyến qua bridge thứ 2 (luật cô lập của mạng --internal + br_netfilter).
+TOOL_UID = 1000
+MARK_ALLOW, MARK_DENY = 2, 1
+
+
+def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UID):
+    """iptables-restore cho cổng chung netns. endpoints: {(ip, port): ...} chặn L7 (REDIRECT về proxy cục bộ)."""
+    own = f"-m owner --uid-owner {uid}"
+    L = ["*mangle", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]"]
+    for ip, p in sorted(endpoints):                                    # web: L7 giữ nhịp theo request, không queue L3
+        L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j RETURN")
+    L += [f"-A OUTPUT {own} -o lo -j RETURN",
+          f"-A OUTPUT {own} -p udp --dport 53 -j NFQUEUE --queue-num {NFQ_NUM}",          # mọi gói truy vấn DNS
+          f"-A OUTPUT {own} -p tcp --dport 53 -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",
+          f"-A OUTPUT {own} -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",  # luồng mới khác = probe
+          f"-A PREROUTING -i {lab_if} -p tcp --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num 1",  # bằng chứng service
+          "COMMIT", "*nat", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]", ":POSTROUTING ACCEPT [0:0]"]
+    for ip in HARDCODED_RESOLVERS:
+        for pr in ("udp", "tcp"):
+            L.append(f"-A OUTPUT {own} -d {ip}/32 -p {pr} --dport 53 -j DNAT --to-destination {cfg.resolver}:53")
+    for ip, p in sorted(endpoints):
+        L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j REDIRECT --to-ports {proxy_port}")
+    L += ["COMMIT", "*filter", ":INPUT ACCEPT [0:0]", ":FORWARD DROP [0:0]", ":OUTPUT ACCEPT [0:0]",
+          ":BUDGET - [0:0]", ":TOOL - [0:0]", "-A BUDGET -j RETURN",
+          f"-A OUTPUT {own} -j TOOL",
+          "-A TOOL -o lo -p tcp --dport %d -j ACCEPT" % proxy_port,
+          "-A TOOL -o lo -j REJECT",
+          "-A TOOL -j BUDGET",
+          "-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+          f"-A TOOL -m mark --mark {MARK_DENY} -p tcp -j REJECT --reject-with tcp-reset",
+          f"-A TOOL -m mark --mark {MARK_DENY} -j REJECT --reject-with icmp-port-unreachable",
+          f"-A TOOL -m mark --mark {MARK_ALLOW} -j ACCEPT",
+          "-A TOOL -j REJECT --reject-with icmp-port-unreachable",
+          "COMMIT"]
+    return "\n".join(L) + "\n"
+
+
+def shared_budget_rules():
+    """Cạn ngân sách: mọi gói của công cụ (trừ tới proxy cục bộ — proxy tự đóng kết nối) bị REJECT nhanh."""
+    return [["iptables", "-F", "BUDGET"],
+            ["iptables", "-A", "BUDGET", "-p", "tcp", "-j", "REJECT", "--reject-with", "tcp-reset"],
+            ["iptables", "-A", "BUDGET", "-j", "REJECT", "--reject-with", "icmp-port-unreachable"]]
+
+
+def parse_ipv4(pkt):
+    """Gói IPv4 thô -> (proto, src, dst, sport, dport, tcp_flags) (đủ cho quyết định; không phụ thuộc scapy)."""
+    import socket
+    ihl = (pkt[0] & 0x0F) * 4
+    proto = {6: "tcp", 17: "udp", 1: "icmp"}.get(pkt[9], str(pkt[9]))
+    src, dst = socket.inet_ntoa(pkt[12:16]), socket.inet_ntoa(pkt[16:20])
+    sport = dport = flags = None
+    if proto in ("tcp", "udp") and len(pkt) >= ihl + 4:
+        sport, dport = int.from_bytes(pkt[ihl:ihl + 2], "big"), int.from_bytes(pkt[ihl + 2:ihl + 4], "big")
+    if proto == "tcp" and len(pkt) >= ihl + 14:
+        flags = pkt[ihl + 13]
+    return proto, src, dst, sport, dport, flags
+
+
+class Pacer:
+    """Giữ nhịp + ngân sách DÙNG CHUNG giữa luồng NFQUEUE (L3) và proxy L7 (asyncio): take(now) dưới khoá ->
+    (t_phát, được_cho_qua, spent). Người gọi tự chờ tới t_phát (time.sleep / asyncio.sleep) NGOÀI khoá."""
+
+    def __init__(self, rate=RATE, b_max=B_MAX, on_exhausted=None):
+        import threading
+        self.lim, self.budget, self.lock = WindowLimiter(rate), Budget(b_max), threading.Lock()
+        self.on_exhausted, self._fired = on_exhausted, False
+
+    def take(self, now):
+        with self.lock:
+            if self.budget.exhausted:
+                return now, False, self.budget.spent
+            t = self.lim.reserve(now)
+            self.budget.admit(t)
+            fire = self.budget.exhausted and not self._fired
+            self._fired = self._fired or fire
+            spent = self.budget.spent
+        if fire and self.on_exhausted:
+            self.on_exhausted(t)
+        return t, True, spent
+
+
+class ChainLog:
+    """Log quyết định chuỗi băm CÙNG định dạng AuditLog (prev_hash/entry_hash; verify() của AuditLog đọc được) nhưng
+    giữ đầu chuỗi trong bộ nhớ + khoá luồng (AuditLog.append đọc lại cả tệp mỗi lần — quá chậm cho ~10^4 dòng)."""
+
+    def __init__(self, path):
+        import threading
+        from reconf.gateway.audit import AuditLog, GENESIS
+        self.path, self.lock = path, threading.Lock()
+        self.head = AuditLog(path).head() if os.path.exists(path) else GENESIS
+        self.fh = open(path, "a", encoding="utf-8")
+
+    def append(self, payload):
+        from reconf.gateway.audit import _hash_entry
+        with self.lock:
+            h = _hash_entry(self.head, payload)
+            rec = {**payload, "prev_hash": self.head, "entry_hash": h}
+            self.fh.write(json.dumps(rec, sort_keys=True, ensure_ascii=False) + "\n")
+            self.fh.flush()
+            self.head = h
+            return rec
+
+    def close(self):
+        self.fh.close()

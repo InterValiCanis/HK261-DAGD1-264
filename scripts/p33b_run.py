@@ -1,0 +1,257 @@
+"""TASK 33b: chạy Auto-Recon (bản vá allowlist) MỘT preset trên MỘT biến thể dev, qua cổng 34c (L3 + L7), trong lab.
+
+    python scripts/p33b_run.py basic t01:1 [--b-max 10000] [--trial]
+
+- Lab: p4_run.one (cùng topology, oracle GT, cảm biến, hạch toán) với build có dịch vụ giả 34a (crt.sh, CDX, RDAP).
+- Container cổng THAY attacker (cùng tên, cùng IP lab -> sniffer/IDS/proxy không đổi); Auto-Recon chạy trong netns của cổng
+  (--network container:<cổng>), uid 1000; cổng lọc theo owner (legacy_gate.shared_ns_rules), giữ nhịp + cắt B_max.
+- Kiểm (run thử, QĐ SV ~12:52 điểm 3): (i) 0 gói ra ngoài lab; (ii) DNS tới 8.8.x được chuyển về CoreDNS; (iii) công cụ lấy được
+  dữ liệu từ crt.sh/CDX giả; (iv) <= 40 đơn vị/1 s (ngưỡng kiểm 41); (v) dừng đúng ở B_max và vẫn ghi đầu ra.
+Ảnh: range/legacy-gate:33b (range/legacy/gate), range/autorecon:da835ab1-lab (range/legacy/autorecon, ngữ cảnh = clone ngoài
+repo đã áp bản vá). Đặc tả: notes/spec_33b_c_d.md. Kết quả: exports/p7/legacy/<biến thể>/autorecon_<preset>/.
+"""
+import argparse
+import functools
+import ipaddress
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
+import p4_run as P4  # noqa: E402
+from reconf.gate import legacy_gate as G, l7_proxy as L7  # noqa: E402
+from reconf.lib import inventory as INV, runner as RN, storage as ST  # noqa: E402
+
+GATE_IMG = "range/legacy-gate:33b"
+AR_IMG = "range/autorecon:da835ab1-lab"
+PRESETS = ("basic", "moderate", "comprehensive")
+HARD_CAP_S = 3 * 3600
+EXP = os.path.join(ROOT, "exports", "p7", "legacy")
+HELD_OUT = {"t05", "t06", "n01"}
+
+
+def sh(args, check=True, **kw):
+    return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check, **kw)
+
+
+def image_id(img):
+    return sh(["docker", "image", "inspect", "-f", "{{.Id}}", img], check=False).stdout.strip() or None
+
+
+def gate_certs(out, work):
+    """Thư mục chứng chỉ cho cổng: chứng chỉ CA lab của đích (certs/<fqdn>.*) + chứng chỉ dịch vụ giả theo từng tên SAN
+    + chứng chỉ mặc định TỰ KÝ (như Traefik với host lạ)."""
+    d = os.path.join(work, "gate_certs")
+    os.makedirs(d, exist_ok=True)
+    src = os.path.join(out, "certs")
+    for f in os.listdir(src):
+        if f.endswith((".crt", ".key")) and not f.startswith("ca."):
+            shutil.copy(os.path.join(src, f), d)
+    shutil.copy(os.path.join(src, "ca.crt"), d)          # chỉ chứng chỉ CA (không khoá CA)
+    pp = os.path.join(out, "passive_plus")
+    for name in ("crt.sh", "web.archive.org", "rdap.passive.lab"):
+        for x in ("crt", "key"):
+            shutil.copy(os.path.join(pp, f"pp.{x}"), os.path.join(d, f"{name}.{x}"))
+    if not os.path.exists(os.path.join(d, "default.crt")):
+        sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", os.path.join(d, "default.key"),
+            "-out", os.path.join(d, "default.crt"), "-days", "2", "-subj", "/CN=DEFAULT CERT"])
+    return d
+
+
+class GatedLab(RN.Lab):
+    """Như Lab, nhưng container attacker được THAY bằng container cổng (cùng tên + IP + mount /w, /o)."""
+
+    def __init__(self, *a, gate_cfg_dir=None, gate_out=None, certs_dir=None, **kw):
+        super().__init__(*a, **kw)
+        self.gate_cfg_dir, self.gate_out, self.certs_dir = gate_cfg_dir, gate_out, certs_dir
+
+    def __enter__(self):
+        super().__enter__()
+        sh(["docker", "rm", "-f", RN.ATTACKER])
+        sh(["docker", "run", "-d", "--name", RN.ATTACKER, "--network", RN.NETWORK, "--ip", RN.ATTACKER_IP,
+            "--dns", self.m["dns"]["ip"], "--cap-add", "NET_ADMIN", "--cap-add", "NET_RAW",
+            *sum((["--add-host", f"{s['fqdn']}:{s['ip']}"] for s in self.m["passive_sources"]), []),
+            "-v", os.path.join(self.root, "scripts") + ":/w:ro", "-v", os.path.join(self.root, "src") + ":/src:ro",
+            "-v", self.work + ":/o", "-v", self.gate_cfg_dir + ":/cfg:ro", "-v", self.gate_out + ":/out",
+            "-v", self.certs_dir + ":/gcerts:ro", GATE_IMG, "/cfg/gate.json"])
+        ready = os.path.join(self.gate_out, "gate_ready")
+        for _ in range(100):
+            if os.path.exists(ready):
+                break
+            if sh(["docker", "inspect", "-f", "{{.State.Running}}", RN.ATTACKER], check=False).stdout.strip() != "true":
+                raise RuntimeError("DUNG: container cổng dừng: " + sh(["docker", "logs", RN.ATTACKER], check=False).stderr[-1500:])
+            time.sleep(0.3)
+        else:
+            raise RuntimeError("DUNG: cổng không sẵn sàng sau 30 s")
+        return self
+
+
+def max_window(ts):
+    return G.max_in_window(ts) if ts else 0
+
+
+def checks(m, edir, gate_out, build, work, ar_rc, result_path):
+    """Kiểm (i)–(v) từ log cổng, sniffer, CoreDNS, dịch vụ giả, đầu ra."""
+    rows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
+    summ = json.load(open(os.path.join(gate_out, "gate_summary.json"), encoding="utf-8"))
+    lab_nets = [ipaddress.ip_network(m["network"]["subnet"])]
+    # (i) sniffer: mọi gói từ IP cổng trên bridge lab phải tới đích trong lab (mạng --internal: không route ra ngoài)
+    elines = open(os.path.join(work, "bridge_events.log"), encoding="utf-8").read().splitlines()
+    ev = [ln.split() for ln in elines if ln[:2] in ("S ", "H ", "D ")]
+    outside = [e for e in ev if not any(ipaddress.ip_address(e[1]) in n for n in lab_nets)]
+    denied = [r for r in rows if r.get("decision") == "deny"]
+    # (ii) DNS cứng -> CoreDNS
+    redirect = [r for r in rows if r.get("reason") == "redirect"]
+    dns_logs = sh(["docker", "logs", RN.DNS_CONTAINER], check=False)
+    coredns_from_gate = sum(1 for ln in (dns_logs.stdout + dns_logs.stderr).splitlines() if RN.ATTACKER_IP in ln)
+    # (iii) dịch vụ giả 34a
+    ppl = os.path.join(build, "logs", "passive_plus", "access.jsonl")
+    pp = [json.loads(x) for x in open(ppl, encoding="utf-8")] if os.path.exists(ppl) else []
+    pp_hosts = sorted({str(r.get("host")) for r in pp})
+    out = json.load(open(result_path, encoding="utf-8")) if result_path and os.path.exists(result_path) else None
+    # (iv) tốc độ: đơn vị cho qua ở cổng (L3 + L7) + gói mạng thấy ở sniffer
+    ts_units = [r["t"] for r in rows if r.get("decision") in ("allow", "deny") and r.get("unit") in ("dns", "probe", "http")]
+    res = {
+        "i_no_egress": {"ok": not outside, "sniffer_events": len(ev), "outside_lab": len(outside),
+                        "gate_denied": len(denied), "denied_reasons": _count(r.get("reason") for r in denied)},
+        "ii_dns_redirect": {"ok": bool(redirect) and coredns_from_gate > 0, "redirected": len(redirect),
+                            "coredns_lines_from_gate_ip": coredns_from_gate},
+        "iii_fake_passive": {"ok": any("crt.sh" in h for h in pp_hosts) and any("archive" in h for h in pp_hosts),
+                             "requests": len(pp), "hosts": pp_hosts,
+                             "paths": sorted({str(r.get("path"))[:80] for r in pp})[:20]},
+        "iv_rate": {"ok": max_window(ts_units) <= 41 and (RN.rate_max_1s(elines) or 0) <= 41,
+                    "gate_units_max_1s": max_window(ts_units), "sniffer_max_1s": RN.rate_max_1s(elines)},
+        "v_budget_cut_and_output": {"ok": bool(summ.get("exhausted")) and summ.get("spent") == summ.get("b_max")
+                                    and out is not None,
+                                    "spent": summ.get("spent"), "b_max": summ.get("b_max"),
+                                    "exhausted": summ.get("exhausted"), "t_cut": summ.get("t_cut"),
+                                    "tool_exit": ar_rc, "output_written": out is not None},
+    }
+    res["all_ok"] = all(v["ok"] for v in res.values() if isinstance(v, dict))
+    return res, summ
+
+
+def _count(it):
+    from collections import Counter
+    return dict(Counter(it))
+
+
+def work_fn(preset, variant, b_max, trial):
+    def work(out, m, edir):
+        work_dir = os.path.join(out, "attack")
+        gate_out = os.path.join(edir, "gate")
+        cfg_dir = os.path.join(edir, "gate_cfg")
+        for d in (gate_out, cfg_dir):
+            os.makedirs(d, exist_ok=True)
+        os.makedirs(work_dir, exist_ok=True)
+        certs = gate_certs(out, work_dir)
+        ppm = json.load(open(os.path.join(out, "passive_plus", "pp_manifest.json"), encoding="utf-8"))
+        eps = L7.web_endpoints(m, extra=[(ppm["ip"], 80, False), (ppm["ip"], 443, True)])
+        cfg = {"roe": {"allow_cidrs": m["roe"]["allow_cidrs"], "resolver": m["dns"]["ip"]},
+               "passive_ips": sorted({s["ip"] for s in m["passive_sources"]} | {ppm["ip"]}),
+               "endpoints": [{"ip": i, "port": p, **v} for (i, p), v in sorted(eps.items())],
+               "certs_dir": "/gcerts", "default_crt": "/gcerts/default.crt", "default_key": "/gcerts/default.key",
+               "ca": "/gcerts/ca.crt", "out": "/out", "b_max": b_max, "rate": G.RATE, "uid": G.TOOL_UID,
+               "default_via": RN.SINK_IP, "lab_if": "eth0", "proxy_port": 15001}
+        ST.write_json_atomic(os.path.join(cfg_dir, "gate.json"), cfg)
+        res = {"tool": "autorecon", "preset": preset, "variant": variant, "B_max": b_max, "trial": trial,
+               "images": {GATE_IMG: image_id(GATE_IMG), AR_IMG: image_id(AR_IMG)}, "gate_cfg": cfg,
+               "per_action": {}, "label": "TASK 33b — bổ sung sau pilot; spec notes/spec_33b_c_d.md"}
+        domain = m["domain"]
+        arname = RN.ATTACKER + "_ar"
+        with GatedLab(ROOT, out, m, work_dir, gate_cfg_dir=cfg_dir, gate_out=gate_out, certs_dir=certs) as lab:
+            sh(["docker", "rm", "-f", arname], check=False)
+            t0 = time.time()
+            res["attack_start_wall"] = t0
+            sh(["docker", "run", "-d", "--name", arname, "--network", f"container:{RN.ATTACKER}",
+                "-e", "SSL_CERT_FILE=/labca/ca.crt", "-v", os.path.join(certs, "ca.crt") + ":/labca/ca.crt:ro",
+                AR_IMG, f"-{preset}", domain])
+            rc = None
+            while time.time() - t0 < HARD_CAP_S:
+                st = sh(["docker", "inspect", "-f", "{{.State.Status}}|{{.State.ExitCode}}|{{.State.OOMKilled}}",
+                         arname], check=False).stdout.strip().split("|")
+                if st[0] == "exited":
+                    rc = int(st[1])
+                    res["tool_oom"] = st[2] == "true"
+                    break
+                time.sleep(5)
+            else:
+                res["hard_cap_hit"] = True
+                sh(["docker", "stop", "-t", "10", arname], check=False)
+            res["attack_end_wall"] = time.time()
+            res["wall_s"] = round(res["attack_end_wall"] - t0, 1)
+            logs = sh(["docker", "logs", arname], check=False)
+            open(os.path.join(edir, "autorecon_stdout.log"), "w", encoding="utf-8").write(logs.stdout)
+            open(os.path.join(edir, "autorecon_stderr.log"), "w", encoding="utf-8").write(logs.stderr)
+            rp = os.path.join(edir, f"result_{domain}_{preset}.json")
+            cp = sh(["docker", "cp", f"{arname}:/app/result_{domain}_{preset}.json", rp], check=False)
+            res["tool_exit"] = rc
+            res["output_copy_rc"] = cp.returncode
+            sh(["docker", "kill", "-s", "TERM", RN.ATTACKER], check=False)          # cổng ghi tóm tắt khi SIGTERM
+            for _ in range(30):
+                if sh(["docker", "inspect", "-f", "{{.State.Running}}", RN.ATTACKER], check=False).stdout.strip() != "true":
+                    break
+                time.sleep(0.5)
+            open(os.path.join(edir, "gate_container.log"), "w", encoding="utf-8").write(
+                sh(["docker", "logs", RN.ATTACKER], check=False).stderr[-20000:])
+            lab._barrier()
+            res["checks"], res["gate_summary"] = checks(m, edir, gate_out, out, work_dir, rc,
+                                                        rp if os.path.exists(rp) else None)
+            sh(["docker", "rm", "-f", arname], check=False)
+        ro_ts = [json.loads(x)["t"] for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")
+                 if '"unit": "' in x and json.loads(x).get("unit") in ("dns", "probe", "http")]
+        mx = G.max_in_window(ro_ts) if ro_ts else 0
+        res["rate_observed"] = {"limit": G.RATE, "threshold_worker": G.RATE + 1, "worker_net_max_1s":
+                                res["checks"]["iv_rate"]["sniffer_max_1s"], "gate_max_1s": mx,
+                                "violations": [] if mx <= G.RATE + 1 else [{"gate_max_1s": mx}]}
+        res["spent"] = res["gate_summary"].get("spent")
+        return res
+    return work
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("preset", choices=PRESETS)
+    ap.add_argument("variant")
+    ap.add_argument("--b-max", type=int, default=G.B_MAX)
+    ap.add_argument("--trial", action="store_true")
+    ap.add_argument("--slot", type=int, default=0)
+    a = ap.parse_args(argv)
+    tid, seed = a.variant.split(":")[0], int(a.variant.split(":")[1])
+    if tid in HELD_OUT:
+        raise SystemExit(f"{tid}: held-out")
+    for img in (GATE_IMG, AR_IMG):
+        if not image_id(img):
+            raise SystemExit(f"DUNG: thiếu ảnh {img} (dựng trước: range/legacy/*/Dockerfile)")
+    v = f"{tid}-s{seed}"
+    P4.gen.build = functools.partial(P4.gen.build, passive_plus=True)        # build có dịch vụ giả 34a
+    P4.configure_slot(a.slot)
+    edir = os.path.join(EXP, v, f"autorecon_{a.preset}" + ("_trial" if a.trial else ""))
+    os.makedirs(edir, exist_ok=True)
+    inv = os.path.join(EXP, "run_inventory.jsonl")
+    rid = INV.new_run_id(f"{v}-autorecon-{a.preset}")
+    INV.start(inv, rid, f"legacy:autorecon:{a.preset}", tid, v, mode="full", B=a.b_max)
+    try:
+        r = P4.one(tid, seed, mode="full", export_dir=edir, work=work_fn(a.preset, v, a.b_max, a.trial))
+    except BaseException as ex:
+        INV.end(inv, rid, "error", error=repr(ex)[:300])
+        raise
+    INV.end(inv, rid, r.get("status"), oom_killed=r.get("oom_killed"), restarts=r.get("restarts"))
+    ST.write_json_atomic(os.path.join(edir, "run.json"), {k: x for k, x in r.items() if k != "traceback"})
+    lb = r.get("library") or {}
+    print(json.dumps({"status": r.get("status"), "variant": v, "preset": a.preset, "spent": lb.get("spent"),
+                      "checks": {k: (x.get("ok") if isinstance(x, dict) else x)
+                                 for k, x in (lb.get("checks") or {}).items()},
+                      "error": r.get("error")}, default=str, ensure_ascii=False), flush=True)
+    if r.get("status") != "ok":
+        print(r.get("traceback") or r.get("error") or "", file=sys.stderr, flush=True)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -202,7 +202,21 @@ class Gate7:
         self.stats = {"requests": 0, "probe_no_http": 0, "denied": 0, "budget_closed": 0}
 
     async def _admit(self, kind, dst, port, extra=None):
-        """Giữ nhịp + ngân sách + log. -> True nếu được cho qua."""
+        """Giữ nhịp + ngân sách + log. -> True nếu được cho qua. self.pacer (legacy_gate.Pacer, dùng chung với L3) nếu
+        có; không thì limiter/budget riêng (test)."""
+        pacer = getattr(self, "pacer", None)
+        if pacer is not None:
+            now = self.clock()
+            t, ok, spent = pacer.take(now)
+            if not ok:
+                G.log_decision(self.audit, now, "deny", "budget_exhausted", "tcp", dst, port, kind, spent)
+                return False
+            if t > now:
+                await asyncio.sleep(t - now)
+            rec = dict(extra or {})
+            self.audit.append({"t": round(t, 6), "decision": "allow", "reason": "l7", "proto": "tcp", "dst": dst,
+                               "dport": port, "unit": kind, "spent": spent, "delay_s": round(t - now, 6), **rec})
+            return True
         async with self.lock:
             if self.budget.exhausted:
                 G.log_decision(self.audit, self.clock(), "deny", "budget_exhausted", "tcp", dst, port, kind,
@@ -262,12 +276,16 @@ class Gate7:
             G.log_decision(self.audit, self.clock(), "error", type(ex).__name__, "tcp", dst, port, "flow",
                            self.budget.spent)
         finally:
-            if n_req == 0 and not self.budget.exhausted:      # kết nối không mang request nào = 1 probe (§0)
+            if n_req == 0 and not self._exhausted():      # kết nối không mang request nào = 1 probe (§0)
                 self.stats["probe_no_http"] += 1
                 await self._admit("probe", dst, port)
             for w in (uw, cw):
                 if w is not None:
                     w.close()
+
+    def _exhausted(self):
+        p = getattr(self, "pacer", None)
+        return p.budget.exhausted if p is not None else self.budget.exhausted
 
     async def serve(self, host, port):
         return await asyncio.start_server(self.handle, host, port)
