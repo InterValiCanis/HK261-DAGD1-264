@@ -240,5 +240,22 @@ REGISTRY = {
     "eps_greedy": ("chooser", "fill"), "ucb": ("chooser", "fill"), "linucb_cost_only": ("chooser", "fill"),
     "dp_privileged": ("chooser", "fill"),
 }
+# TASK 32a/32b (bo sung sau pilot, SV duyet 14/12 08:49; dac ta notes/baselines_spec.md range-v2 3e1cbe1): 3 profile
+# cuong do co dinh, tien to (chay 1 lan o B_MAX roi cat theo luat Gateway), thu tu = L.ORDER loc theo tap action.
+PROFILE_SETS = {
+    "fixed_low": {"ct_log_query", "passive_dns", "dns_brute_small", "ports_web", "http_probe", "tech_fingerprint",
+                  "robots_sitemap", "crawl_shallow", "cd_api", "nuclei_tech"},
+    "fixed_default": {"ct_log_query", "passive_dns", "dns_brute_small", "ports_web", "ports_web_alt", "ports_admin",
+                      "http_probe", "tech_fingerprint", "robots_sitemap", "crawl_deep", "cd_generic", "nuclei_tech",
+                      "nuclei_exposure_info"},
+    "fixed_aggressive": set(L.ORDER) - {"dns_brute_small", "ports_web", "ports_web_alt", "ports_admin", "crawl_shallow",
+                                        "crawl_deep"},
+}
+PROFILE_ORDERS = {k: [a for a in L.ORDER if a in v] for k, v in PROFILE_SETS.items()}
+PROFILE_RATE = {"fixed_low": 5}                   # don vi/giay; profile khac: tran ROE (R = L.RATE_LIMIT)
+# REGISTRY / PREFIX_POLICIES / PER_B_POLICIES = 12 baseline DA KHOA (khong doi). Profile bo sung: SUPP_REGISTRY;
+# p7_run dung ALL_REGISTRY = khoa + bo sung.
 PREFIX_POLICIES = sorted(k for k, v in REGISTRY.items() if v[1] == "prefix")
+SUPP_REGISTRY = {k: ("fixed", "prefix") for k in PROFILE_ORDERS}
 PER_B_POLICIES = sorted(k for k, v in REGISTRY.items() if v[1] == "fill")
+ALL_REGISTRY = {**REGISTRY, **SUPP_REGISTRY}
