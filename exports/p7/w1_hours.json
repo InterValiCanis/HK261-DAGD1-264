@@ -1,0 +1,181 @@
+{
+ "label": "ph\u00e2n t\u00edch sau ph\u1ea3n bi\u1ec7n (\u0111\u00e3 xem d\u1eef li\u1ec7u) \u2014 TASK 36(h)",
+ "W1": {
+  "variants": 40,
+  "runs_per_variant": 36,
+  "runs": 1440
+ },
+ "inputs": {
+  "may-nha": {
+   "path": "D:/wt_pkg_home/exports/p7/runs/run_inventory.jsonl",
+   "sha256": "ad0bb8aeed38a183c7ec835531ced71372337071fa8122fc2893365a403fa9e2"
+  },
+  "azure": {
+   "path": "D:/wt_pkg_azure/exports/p7/runs/run_inventory.jsonl",
+   "sha256": "3065fff3996ca6cede627785a7ecf635fa4ff18428e68650c6e6c5df04c7d2ba"
+  }
+ },
+ "pilot": {
+  "per_machine": {
+   "may-nha": {
+    "runs": 120,
+    "run_h": 20.56,
+    "wall_h": 23.79,
+    "overhead_factor": 1.157
+   },
+   "azure": {
+    "runs": 168,
+    "run_h": 23.99,
+    "wall_h": 24.01,
+    "overhead_factor": 1.001
+   }
+  },
+  "per_variant_h": {
+   "t01-s1": 3.84,
+   "t01-s2": 3.77,
+   "t02-s1": 7.17,
+   "t02-s2": 5.4,
+   "t03-s1": 5.75,
+   "t03-s2": 10.3,
+   "t04-s1": 4.15,
+   "t04-s2": 4.17
+  },
+  "mean_variant_h": 5.57,
+  "t03_mean_h": 8.03,
+  "other_mean_h": 4.75,
+  "by_topology": {
+   "t01": {
+    "n": 72,
+    "mean_min": 6.3,
+    "p90_min": 13.2,
+    "max_min": 14.2
+   },
+   "t02": {
+    "n": 72,
+    "mean_min": 10.5,
+    "p90_min": 24.4,
+    "max_min": 34.2
+   },
+   "t03": {
+    "n": 72,
+    "mean_min": 13.4,
+    "p90_min": 24.8,
+    "max_min": 129.2
+   },
+   "t04": {
+    "n": 72,
+    "mean_min": 6.9,
+    "p90_min": 13.9,
+    "max_min": 16.6
+   }
+  },
+  "slowest_runs": [
+   {
+    "min": 129.2,
+    "v": "t03-s2",
+    "pol": "greedy_static",
+    "B": 10000
+   },
+   {
+    "min": 81.4,
+    "v": "t03-s2",
+    "pol": "linucb_cost_only",
+    "B": 10000
+   },
+   {
+    "min": 70.8,
+    "v": "t03-s2",
+    "pol": "random_fill",
+    "B": 10000
+   },
+   {
+    "min": 51.7,
+    "v": "t03-s1",
+    "pol": "greedy_static",
+    "B": 10000
+   },
+   {
+    "min": 48.1,
+    "v": "t03-s2",
+    "pol": "greedy_static",
+    "B": 5000
+   },
+   {
+    "min": 40.4,
+    "v": "t03-s2",
+    "pol": "greedy_static",
+    "B": 2500
+   }
+  ],
+  "overhead_factor_used": 1.157
+ },
+ "scenarios": {
+  "co_so": {
+   "desc": "40 bi\u1ebfn th\u1ec3 c\u00f9ng ph\u00e2n b\u1ed1 nh\u01b0 8 bi\u1ebfn th\u1ec3 dev (1/4 ki\u1ec3u t03, c\u00f3 429)",
+   "run_h": 222.7,
+   "machine_h": 257.7,
+   "wall_h": {
+    "3": 85.9,
+    "4": 64.4
+   },
+   "wall_days": {
+    "3": 3.58,
+    "4": 2.68
+   }
+  },
+  "xau_429_1_4": {
+   "desc": "1/4 bi\u1ebfn th\u1ec3 c\u00f3 429 nh\u01b0 t03-s2 (bi\u1ebfn th\u1ec3 ch\u1eadm nh\u1ea5t pilot), c\u00f2n l\u1ea1i nh\u01b0 trung b\u00ecnh bi\u1ebfn th\u1ec3 kh\u00f4ng-t03",
+   "run_h": 245.5,
+   "machine_h": 284.0,
+   "wall_h": {
+    "3": 94.7,
+    "4": 71.0
+   },
+   "wall_days": {
+    "3": 3.94,
+    "4": 2.96
+   }
+  },
+  "rat_xau_429_1_2": {
+   "desc": "1/2 bi\u1ebfn th\u1ec3 c\u00f3 429 nh\u01b0 t03-s2",
+   "run_h": 301.0,
+   "machine_h": 348.3,
+   "wall_h": {
+    "3": 116.1,
+    "4": 87.1
+   },
+   "wall_days": {
+    "3": 4.84,
+    "4": 3.63
+   }
+  }
+ },
+ "reference_other_rounds": {
+  "wt_s32b_azure2\\exports\\p7\\runs\\run_inventory.jsonl": {
+   "runs": 6,
+   "run_h": 1.92,
+   "median_min": 10.2
+  },
+  "wt_s32b_azure3\\exports\\p7\\runs\\run_inventory.jsonl": {
+   "runs": 6,
+   "run_h": 3.73,
+   "median_min": 17.3
+  },
+  "wt_s32b_azure\\exports\\p7\\runs\\run_inventory.jsonl": {
+   "runs": 12,
+   "run_h": 5.43,
+   "median_min": 17.1
+  },
+  "wt_s32cd_home": {
+   "runs": 10,
+   "run_h": 1.5,
+   "median_min": 10.5
+  }
+ },
+ "assumptions": [
+  "m\u1ed9t khe/m\u00e1y, ch\u1ea1y tu\u1ea7n t\u1ef1 nh\u01b0 pilot; th\u1eddi gian run = start->end trong run_inventory",
+  "h\u1ec7 s\u1ed1 ph\u1ee5 tr\u1ed9i = wall/t\u1ed5ng th\u1eddi gian run l\u1edbn nh\u1ea5t gi\u1eefa 2 m\u00e1y pilot (g\u1ed3m ngh\u1ec9 gi\u1eefa run)",
+  "kh\u00f4ng t\u00ednh hi\u1ec7u chu\u1ea9n, \u0111\u00f3ng g\u00f3i log, s\u1ef1 c\u1ed1 VM (pilot Azure c\u00f3 l\u1ea7n VM t\u1ef1 t\u1eaft \u1edf EV6)",
+  "32c/32d ch\u1ea1y --measure n\u00ean ch\u1eadm h\u01a1n W1; ch\u1ec9 d\u00f9ng \u0111\u1ed1i chi\u1ebfu"
+ ]
+}

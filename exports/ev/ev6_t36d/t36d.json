@@ -1,0 +1,184 @@
+{
+ "label": "ph\u00e2n t\u00edch sau ph\u1ea3n bi\u1ec7n (\u0111\u00e3 xem d\u1eef li\u1ec7u) \u2014 TASK 36(d)",
+ "inputs": {
+  "ev6.json": "0254f288928e5682af53158a744b6a9245e087ecaded6b197a102cc284b46cd3",
+  "r05_10_ev6_row.json": "26cf003c91c53a9cb80cd9a9c5024692b38da80cbaadae219e812d7d2a94e694",
+  "r05_10_eve.json.zst": "70605b3e0341110bf7005de9e5dd289428ce667e36bda9e3862ba4917163aa25",
+  "r05_10_policy_log.jsonl": "f772050ab5877e624acd7078739ce308e3f9b60e39ff5090af81c7b30a133fa7",
+  "r40_10_ev6_row.json": "72c1dad3d76f762908916369e7f0c496d2dae6f61e68c6fe39d071303725f9bc",
+  "r40_10_policy_log.jsonl": "3d4df9236787e3bf5e6e576eb4c85887c22c124119307c4e878d38b94fdae773"
+ },
+ "source_branch": "results/azure-ev6-20261211@82c965f",
+ "eve_available": "ch\u1ec9 l\u1ea7n 5 req/s s\u1ed1 10 (build/t01-s1 Azure, sha256 kh\u1edbp b\u1ea3n tr\u00ean VM); 19 l\u1ea7n kh\u00e1c b\u1ecb ghi \u0111\u00e8",
+ "suricata": {
+  "version": "7.0.7 (image ghim)",
+  "threshold_config": "r\u1ed7ng (ch\u1ec9 d\u00f2ng ch\u00fa th\u00edch)",
+  "suppress": "kh\u00f4ng c\u00f3",
+  "capture": "--pcap=any (3 giao di\u1ec7n)",
+  "flow_timeouts": "m\u1eb7c \u0111\u1ecbnh"
+ },
+ "same_action_sequence": true,
+ "same_syn_per_action": true,
+ "total_syn": 4190,
+ "attack_s": {
+  "5": 1337.2,
+  "40": 236.7
+ },
+ "alerts_r05_10": {
+  "total": 188,
+  "by_sid": {
+   "1000002": {
+    "n": 142,
+    "raw": 426,
+    "sig": "RANGE tcp syn to 80",
+    "threshold": false
+   },
+   "1000003": {
+    "n": 24,
+    "raw": 72,
+    "sig": "RANGE scan: SYN to non-web port",
+    "threshold": false
+   },
+   "2010937": {
+    "n": 5,
+    "raw": 14,
+    "sig": "ET SCAN Suspicious inbound to mySQL port 3306",
+    "threshold": true
+   },
+   "2010939": {
+    "n": 5,
+    "raw": 14,
+    "sig": "ET SCAN Suspicious inbound to PostgreSQL port 5432",
+    "threshold": true
+   },
+   "2010935": {
+    "n": 3,
+    "raw": 9,
+    "sig": "ET SCAN Suspicious inbound to MSSQL port 1433",
+    "threshold": true
+   },
+   "2010936": {
+    "n": 3,
+    "raw": 9,
+    "sig": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+    "threshold": true
+   },
+   "2002910": {
+    "n": 3,
+    "raw": 3,
+    "sig": "ET SCAN Potential VNC Scan 5800-5820",
+    "threshold": true
+   },
+   "2011802": {
+    "n": 2,
+    "raw": 6,
+    "sig": "ET DNS DNS Lookup for localhost.DOMAIN.TLD",
+    "threshold": false
+   },
+   "2001219": {
+    "n": 1,
+    "raw": 1,
+    "sig": "ET SCAN Potential SSH Scan",
+    "threshold": true
+   }
+  },
+  "threshold_sids": 20,
+  "no_threshold_sids": 168
+ },
+ "ev6_counts": null,
+ "simulation": {
+  "per_sid": {
+   "2010937": {
+    "signature": "ET SCAN Suspicious inbound to mySQL port 3306",
+    "threshold": "type limit, track by_src, count 5, seconds 60",
+    "flows": 6,
+    "observed_5": 5,
+    "sim_5": 4,
+    "sim_40": 2,
+    "span_5_s": 502.9,
+    "span_40_s": 69.0,
+    "actions": [
+     "ports_admin",
+     "ports_top1000",
+     "ports_web_alt"
+    ]
+   },
+   "2010939": {
+    "signature": "ET SCAN Suspicious inbound to PostgreSQL port 5432",
+    "threshold": "type limit, track by_src, count 5, seconds 60",
+    "flows": 6,
+    "observed_5": 5,
+    "sim_5": 4,
+    "sim_40": 2,
+    "span_5_s": 525.3,
+    "span_40_s": 71.8,
+    "actions": [
+     "ports_admin",
+     "ports_top1000",
+     "ports_web_alt"
+    ]
+   },
+   "2010935": {
+    "signature": "ET SCAN Suspicious inbound to MSSQL port 1433",
+    "threshold": "type limit, track by_src, count 5, seconds 60",
+    "flows": 3,
+    "observed_5": 3,
+    "sim_5": 3,
+    "sim_40": 1,
+    "span_5_s": 402.3,
+    "span_40_s": 51.7,
+    "actions": [
+     "ports_top1000"
+    ]
+   },
+   "2010936": {
+    "signature": "ET SCAN Suspicious inbound to Oracle SQL port 1521",
+    "threshold": "type limit, track by_src, count 5, seconds 60",
+    "flows": 3,
+    "observed_5": 3,
+    "sim_5": 3,
+    "sim_40": 1,
+    "span_5_s": 402.3,
+    "span_40_s": 51.7,
+    "actions": [
+     "ports_top1000"
+    ]
+   },
+   "2002910": {
+    "signature": "ET SCAN Potential VNC Scan 5800-5820",
+    "threshold": "type both, track by_src, count 5, seconds 60",
+    "flows": 18,
+    "observed_5": 3,
+    "sim_5": 3,
+    "sim_40": 1,
+    "span_5_s": 403.3,
+    "span_40_s": 51.8,
+    "actions": [
+     "ports_top1000"
+    ]
+   },
+   "2001219": {
+    "signature": "ET SCAN Potential SSH Scan",
+    "threshold": "type both, track by_src, count 5, seconds 120",
+    "flows": 6,
+    "observed_5": 1,
+    "sim_5": 3,
+    "sim_40": 1,
+    "span_5_s": 410.5,
+    "span_40_s": 57.2,
+    "actions": [
+     "ports_admin",
+     "ports_top1000",
+     "ports_web_alt"
+    ]
+   }
+  },
+  "sim_5": 20,
+  "sim_40": 8,
+  "observed_5": 20,
+  "implied_40": 12,
+  "observed_diff_median": 8,
+  "sim_diff": 12
+ },
+ "verdict": "C\u01a1 ch\u1ebf kh\u1ea3 d\u0129 (m\u1ed9t ph\u00eda, ch\u01b0a ki\u1ec3m ch\u1ee9ng tr\u00ean eve c\u1ee7a l\u1ea7n 40 req/s): 6 lu\u1eadt ET SCAN c\u00f3 threshold theo ngu\u1ed3n v\u1edbi c\u1eeda s\u1ed5 60/120 s. Hai t\u1ed1c \u0111\u1ed9 c\u00f3 c\u00f9ng chu\u1ed7i action v\u00e0 c\u00f9ng s\u1ed1 SYN m\u1ed7i action, n\u00ean c\u00e1c SID kh\u00f4ng threshold (168 c\u1ea3nh b\u00e1o \u1edf l\u1ea7n 5 req/s) ph\u1ea3i b\u1eb1ng nhau; ch\u00eanh l\u1ec7ch ch\u1ec9 \u0111\u1ebfn t\u1eeb SID c\u00f3 threshold. \u1ede 5 req/s c\u00e1c action qu\u00e9t c\u1ed5ng tr\u1ea3i ~400\u2013525 s (7\u20139 c\u1eeda s\u1ed5), \u1edf 40 req/s ch\u1ec9 ~52\u201372 s (1\u20132 c\u1eeda s\u1ed5) -> m\u1ed7i c\u1eeda s\u1ed5 m\u1edbi l\u1ea1i cho th\u00eam c\u1ea3nh b\u00e1o. M\u00f4 ph\u1ecfng: 20 (5 req/s; quan s\u00e1t 20) -> 8 (40 req/s); suy t\u1eeb s\u1ed1 EV6: 20 -> 12. H\u01b0\u1edbng v\u00e0 \u0111\u1ed9 l\u1edbn kh\u1edbp (ch\u00eanh m\u00f4 ph\u1ecfng 12, quan s\u00e1t 8). T\u1ed5ng m\u00f4 ph\u1ecfng \u1edf 5 req/s kh\u1edbp quan s\u00e1t nh\u01b0ng T\u1eeaNG SID l\u1ec7ch (limit 3306/5432: 4 vs 5; SSH both/120 s: 3 vs 1) do gi\u1ea3 \u0111\u1ecbnh s\u1ed1 SYN truy\u1ec1n l\u1ea1i, ba b\u1ea3n/giao di\u1ec7n v\u00e0 ranh gi\u1edbi c\u1eeda s\u1ed5 -> m\u00f4 ph\u1ecfng ch\u1ec9 \u1ee7ng h\u1ed9 h\u01b0\u1edbng, kh\u00f4ng ch\u1ee9ng minh. Ki\u1ec3m ch\u1ee9ng d\u1ee9t \u0111i\u1ec3m c\u1ea7n eve c\u1ee7a m\u1ed9t l\u1ea7n 40 req/s (kh\u00f4ng c\u00f2n); kh\u00f4ng ch\u1ea1y l\u1ea1i EV6 theo TASK 36."
+}
