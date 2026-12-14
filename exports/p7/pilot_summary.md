@@ -381,7 +381,7 @@ Challenge: **NA**: lab không có cơ chế challenge (không có trang thử th
 
 ## 8. Cảnh báo theo cảm biến × rule × severity (chỉ vai trò attacker)
 
-CRS (ModSecurity): **NA**: audit log của container WAF không được lưu vào build (chính sách lưu trữ chỉ giữ Suricata/Zeek/proxy). Zeek: notice.log theo `note` (Zeek không có severity → NA); weird.log chỉ là thông tin (trong JSON). Suricata: eve.json `event_type=alert`, vai trò theo `alert_role`; tổng khớp với `sensor_alerts_policy` của run: 288,0000/288 run.
+CRS (ModSecurity): **NA**: audit log của container WAF không được lưu vào build (chính sách lưu trữ chỉ giữ Suricata/Zeek/proxy). Zeek: notice.log theo `note` (Zeek không có severity → NA); weird.log chỉ là thông tin (trong JSON). Suricata: eve.json `event_type=alert`, vai trò theo `alert_role`; tổng khớp với `sensor_alerts_policy` của run: 288/288 run.
 
 Tổng cảnh báo — trung vị [IQR] qua biến thể:
 

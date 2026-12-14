@@ -446,7 +446,9 @@ def figures(res, outdir):
 def _f(x, d=4):
     if x is None:
         return "NA"
-    if isinstance(x, (int, float)) and not isinstance(x, bool):
+    if isinstance(x, int) and not isinstance(x, bool):
+        return f"{x:,d}".replace(",", " ")
+    if isinstance(x, float):
         return f"{x:,.{d}f}".replace(",", " ").replace(".", ",")
     return str(x)
 
