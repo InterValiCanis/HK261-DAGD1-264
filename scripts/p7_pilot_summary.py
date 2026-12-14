@@ -21,6 +21,7 @@ Mẫu số độ phủ thư viện: exports/p7/ustar.json (U*(∞) = hợp mọi
 - thời gian: cộng dồn issue+measure+decide+apply+env_retry theo lần gọi (không gồm dựng lab).
 """
 import argparse
+from urllib.parse import urlsplit
 import glob
 import io
 import json
@@ -131,6 +132,14 @@ def score_run(d, v, gtc, srcs, sroots):
             x.update(TP=tp, FP=fp, FN=fn, precision=None if pr is None else round(pr, 4),
                      f1=None if pr is None or pr + rc == 0 else round(2 * pr * rc / (pr + rc), 4),
                      pf_na=None if pr is not None else "không có fact dự đoán")
+        # 34d (notes/rules_34b_34d.md): khớp một-một — gộp fact cùng khớp 1 mục GT thành 1 TP, phần dư = trùng
+        if p["total"]:
+            tp, fp = p["found"], p.get("fp") or 0
+            pr = tp / (tp + fp) if tp + fp else None
+            rc = tp / p["total"]
+            x.update(TP_11=tp, FP_11=fp, dup_11=max(0, len(cnt) - tp),
+                     precision_11=None if pr is None else round(pr, 4),
+                     f1_11=None if pr is None or pr + rc == 0 else round(2 * pr * rc / (pr + rc), 4))
         per_type[t] = x
     # tiến trình theo lần gọi
     log = _rows(os.path.join(d, "policy_log.jsonl"))
@@ -141,7 +150,7 @@ def score_run(d, v, gtc, srcs, sroots):
     for row in log:
         dec[row.get("decision")] += 1
         if row.get("decision") != "ok":
-            curve.append((None, round(tsum, 2), None, None, False))
+            curve.append((None, round(tsum, 2), None, None, False, None))
             continue
         tm = row.get("timing") or {}
         tsum += sum(float(tm.get(k) or 0) for k in ("issue_s", "measure_s", "decide_s", "apply_s", "env_retry_s"))
@@ -158,7 +167,7 @@ def score_run(d, v, gtc, srcs, sroots):
         sp = int(row.get("spent_after") or 0)
         mac = sum(w[i] for i in got if i in w)
         need = sp - a + int(row.get("c_max") or 0)          # Gateway: C_trước + c_max <= B
-        curve.append((sp, round(tsum, 2), round(mac, 6), need, True))
+        curve.append((sp, round(tsum, 2), round(mac, 6), need, True, sum(1 for i in got if i in w)))
         if nf and ttff is None:
             ttff = {"s": round(tsum, 2), "spent": sp, "action": row.get("action")}
         if mac > 0 and ttfgt is None:
@@ -174,6 +183,7 @@ def score_run(d, v, gtc, srcs, sroots):
     px = None
     if prox:
         n, seen, dup, st = 0, set(), 0, Counter()
+        pmap = defaultdict(list)
         for ln in _zlines(prox):
             if RN._client_of(ln) != att_ip:
                 continue
@@ -183,6 +193,9 @@ def score_run(d, v, gtc, srcs, sroots):
                    q.get("RequestHost") or rq.get("host") or q.get("host"),
                    q.get("RequestPath") or rq.get("uri") or q.get("uri"))
             n += 1
+            if key[1] and key[2]:
+                pth = str(key[2]).split("?", 1)[0]
+                pmap[(str(key[1]).rsplit(":", 1)[0] if str(key[1]).count(":") == 1 else str(key[1]), pth)].append(s_code(q))
             dup += key in seen
             seen.add(key)
             s = q.get("DownstreamStatus") or q.get("status")
@@ -190,6 +203,7 @@ def score_run(d, v, gtc, srcs, sroots):
             st["403" if s == 403 else "429" if s == 429 else "4xx_khac" if s and 400 <= s < 500 else
                "5xx" if s and s >= 500 else "2xx_3xx" if s else "khong_ro"] += 1
         px = {"n": n, "dup": dup, "dup_ratio": round(dup / n, 4) if n else None, "status": dict(st)}
+    states = evidence_states(facts, um, g3, neu, pmap if prox else None)
     # cảm biến
     sens = {"suricata": None, "zeek": None, "crs": None}
     alert_ts = {}
@@ -261,7 +275,8 @@ def score_run(d, v, gtc, srcs, sroots):
             "nonew_ratio": round(act_nonew / act_tot, 4) if act_tot else None,
             "ttff": ttff, "ttf_gt": ttfgt, "decisions": dict(dec), "env_fault": env_fault,
             "env_retry_cost": env_retry, "target_down": tdown, "stop": L.get("stop"), "sensors": sens,
-            "alert_cuts": cuts, "prefix_k_check": kchk, "ram_mib_target_startup": run.get("ram_mib_total"), "cpu": None}
+            "alert_cuts": cuts, "prefix_k_check": kchk, "verified": sum(per_type[t]["found"] for t in TYPES),
+            "evidence_states": states, "ram_mib_target_startup": run.get("ram_mib_total"), "cpu": None}
 
 
 # ---------------------------------------------------------------- 31b/31c: cảnh báo theo thời điểm cắt, nhóm rule
@@ -366,6 +381,65 @@ def prefix_k(curve, B):
     return len(curve)
 
 
+def verified_at(x, B):
+    """32h: số mục GT khác nhau đã khớp (unique verified facts) tại B (fill: cả run; tiền tố: tại điểm cắt)."""
+    if x["behavior"] == "fill":
+        return x["verified"]
+    k = prefix_k(x["curve"], B)
+    return x["curve"][k - 1][5] if k else 0
+
+
+def s_code(q):
+    s = q.get("DownstreamStatus") or q.get("status")
+    return int(s) if str(s).isdigit() else None
+
+
+def _cls(c):
+    if c is None or c == 429:
+        return None
+    if 200 <= c < 400:
+        return "ok"
+    if c in (401, 403):
+        return "deny"
+    if c in (404, 410):
+        return "gone"
+    if c >= 500:
+        return "err"
+    return "other4xx"
+
+
+def evidence_states(facts, um, g3, neu, pmap):
+    """34b (notes/rules_34b_34d.md): trạng thái mỗi fact + precision theo trạng thái (bộ chấm chung trên tập con)."""
+    st = {}
+    for f in facts:
+        t = f["type"]
+        state = "inferred" if t in ("technology", "service") else "observed"
+        a = f.get("attrs") or {}
+        if pmap is not None and t in ("endpoint", "exposure") and a.get("origin") and a.get("path") is not None:
+            host = urlsplit(a["origin"]).hostname or ""
+            seq = [c for c in (_cls(x) for x in pmap.get((host, str(a["path"]).split("?", 1)[0]), [])) if c]
+            if seq:
+                if "ok" in seq and seq[-1] == "gone" and seq.index("ok") < len(seq) - 1:
+                    state = "stale"
+                elif len(set(seq)) >= 2:
+                    state = "conflicting"
+        st[(t, um(f["value"]))] = (state, {"attrs": a})
+    out = {"na_value_conflict": "log không giữ giá trị thuộc tính theo từng lần quan sát"}
+    for state in ("observed", "inferred", "conflicting", "stale"):
+        sub = {k: v[1] for k, v in st.items() if v[0] == state}
+        by = Counter(k[0] for k in sub)
+        tp = fp = 0
+        if sub:
+            r, _, _ = SC.recall(g3, sub, neutral=neu)
+            for t in TYPES:
+                pt = r["per_type"][t]
+                fp += pt.get("fp") or 0
+                tp += (pt.get("n_facts") or 0) - (pt.get("fp") or 0)          # n_facts = khớp + FP (không gồm trung tính)
+        out[state] = {"n": len(sub), "by_type": dict(by), "tp_facts": tp, "fp": fp,
+                      "precision": round(tp / (tp + fp), 4) if tp + fp else None}
+    return out
+
+
 def at_budget(x, B):
     """Giá trị tại B của run tiền tố: tiền tố k = prefix_k (luật Gateway theo c_max, không theo chi phí thực)."""
     k = prefix_k(x["curve"], B)
@@ -378,7 +452,7 @@ def at_budget(x, B):
 def reach(x, target):
     if target is None:
         return None
-    for spent, t, m, _, ok in x["curve"]:
+    for spent, t, m, _, ok, _n in x["curve"]:
         if ok and m >= target - 1e-9:
             return {"spent": spent, "s": t}
     return None
@@ -481,17 +555,20 @@ def build(runs, missing, lc):
                 if not x:
                     continue
                 mac, sp, s = cell(x, B)
-                c = {"macro": mac, "spent": sp, "active_s": s, "valid": x["valid"]}
+                c = {"macro": mac, "spent": sp, "active_s": s, "valid": x["valid"], "verified": verified_at(x, B)}
                 if p in FILL:
                     c.update(U1=x["U1"], per_type={t: {k: x["per_type"][t].get(k) for k in
-                                                       ("recall", "precision", "f1", "pf_na")} for t in TYPES},
+                                                       ("recall", "precision", "f1", "pf_na", "precision_11", "f1_11",
+                                                        "dup_11")} for t in TYPES},
+                             evidence_states=x.get("evidence_states"),
                              alerts=_alerts_fill(x),
                              bytes=x["bytes"], dup_ratio=(x["proxy"] or {}).get("dup_ratio"),
                              nonew_ratio=x["nonew_ratio"], ttff=x["ttff"], status=(x["proxy"] or {}).get("status"),
                              t50=reach(x, 0.5 * den if den else None), t95=reach(x, 0.95 * den if den else None))
                 else:
                     al, bd = _alerts_prefix(x, B)
-                    c.update(truncated_from_B=x["B"], alerts=al, alerts_cut=bd)
+                    c.update(truncated_from_B=x["B"], alerts=al, alerts_cut=bd,
+                             evidence_states=x.get("evidence_states") if B == max(B_GRID) else None)
                 res["variants"][v][p][str(B)] = c
         # 31a: giá trị báo cáo theo đặc tả (#6, #12) + bất biến
         for B in B_GRID:
@@ -538,13 +615,17 @@ def build(runs, missing, lc):
             ag = {"macro": stats([c["macro_spec"] for c in cs]), "macro_run": stats([c["macro"] for c in cs]),
                   "rel_recall": stats([c["rel_recall"] for c in cs]), "spent": stats([c["spent"] for c in cs]),
                   "V_over_Ustar": stats([c["V_over_Ustar"] for c in cs]),
-                  "V_over_Ustar_round2": stats([c["V_over_Ustar_round2"] for c in cs])}
+                  "V_over_Ustar_round2": stats([c["V_over_Ustar_round2"] for c in cs]),
+                  "verified": stats([c["verified"] for c in cs])}
             for s_ in ALERT_SERIES:
                 ag[f"alerts_{s_}"] = stats([c["alerts"][s_] for c in cs])
             if p in FILL:
                 ag["U1"] = stats([c["U1"] for c in cs])
                 for t in TYPES:
                     ag[f"recall_{t}"] = stats([c["per_type"][t]["recall"] for c in cs])
+                for t in TYPES:
+                    ag[f"precision_11_{t}"] = stats([c["per_type"][t]["precision_11"] for c in cs])
+                    ag[f"f1_11_{t}"] = stats([c["per_type"][t]["f1_11"] for c in cs])
                 ag["dup_ratio"] = stats([c["dup_ratio"] for c in cs])
                 ag["nonew_ratio"] = stats([c["nonew_ratio"] for c in cs])
                 ag["bytes_sent"] = stats([(c["bytes"] or {}).get("sent") for c in cs])
@@ -572,6 +653,26 @@ def build(runs, missing, lc):
             res["ratios_ustar"][p][str(B)] = {"per_variant": per,
                                               "stats": stats([x["ratio"] for x in per.values()]),
                                               "stats_round2": stats([x["ratio_round2"] for x in per.values()])}
+    res["evidence_states"] = {}
+    for p in POLICIES:
+        for B in B_GRID:
+            tot = defaultdict(Counter)
+            n_runs = 0
+            for v in VARIANTS:
+                es = (res["variants"][v][p].get(str(B)) or {}).get("evidence_states")
+                if not es:
+                    continue
+                n_runs += 1
+                for state in ("observed", "inferred", "conflicting", "stale"):
+                    tot[state]["n"] += es[state]["n"]
+                    tot[state]["tp"] += es[state]["tp_facts"]
+                    tot[state]["fp"] += es[state]["fp"]
+                    for t, k in es[state]["by_type"].items():
+                        tot[state][f"type:{t}"] += k
+            if n_runs:
+                res["evidence_states"].setdefault(p, {})[str(B)] = {
+                    "n_runs": n_runs, **{st_: dict(c, precision=round(c["tp"] / (c["tp"] + c["fp"]), 4)
+                                               if c["tp"] + c["fp"] else None) for st_, c in tot.items()}}
     for s_ in ALERT_SERIES:
         res["pareto"][s_] = {}
         for B in B_GRID:
@@ -888,6 +989,35 @@ def render(res):
         fails["target_down"] += x["target_down"]
         for k, n in x["decisions"].items():
             fails[f"decision:{k}"] += n
+    L += ["", "## 11. Unique verified facts (32h — bổ sung sau pilot, SV 14/12 08:49)", "",
+          "Số mục GT khác nhau được khớp (bộ chấm chung, không trùng; tiền tố: tại điểm cắt theo luật Gateway). Trung vị [IQR] qua biến thể.", "",
+          "| chính sách | " + " | ".join(f"B={B}" for B in B_GRID) + " |", "|---|" + "---|" * len(B_GRID)]
+    for p in POLICIES:
+        L.append(f"| {p} | " + " | ".join(_s(agg[p][str(B)]["verified"]) for B in B_GRID) + " |")
+    L += ["", "## 12. Precision / F1 khớp một-một (34d — bổ sung sau pilot; luật notes/rules_34b_34d.md)", "",
+          "Gộp fact cùng khớp một mục GT thành 1 TP, phần dư = trùng (không phải FP). Song song với cột song ánh ở mục 5 "
+          "(giữ nguyên). Trung vị qua biến thể, P/F1 (n).", "",
+          "| chính sách | B | " + " | ".join(TYPES) + " |", "|---|---|" + "---|" * len(TYPES)]
+    for p in FILL:
+        for B in B_GRID:
+            a_ = agg[p][str(B)]
+            L.append(f"| {p} | {B} | " + " | ".join(
+                "NA" if not a_[f"precision_11_{t}"].get("n") else
+                f"{_f(a_[f'precision_11_{t}']['median'], 2)}/{_f(a_[f'f1_11_{t}'].get('median'), 2)} (n={a_[f'precision_11_{t}']['n']})"
+                for t in TYPES) + " |")
+    L += ["", "## 13. Trạng thái bằng chứng (34b — bổ sung sau pilot; luật notes/rules_34b_34d.md)", "",
+          "Tổng qua 8 biến thể. Chính sách tiền tố: chỉ run đầy đủ (B = 10000). conflicting theo GIÁ TRỊ (vd phiên bản): "
+          "NA — log không giữ thuộc tính theo từng lần quan sát; conflicting/stale ở đây theo mã phản hồi HTTP (access log "
+          "proxy).", "",
+          "| chính sách | B | observed n (P) | inferred n (P) | conflicting n (P) | stale n (P) |", "|---|---|---|---|---|---|"]
+    for p in POLICIES:
+        for B in B_GRID:
+            e = (res.get("evidence_states") or {}).get(p, {}).get(str(B))
+            if not e:
+                continue
+            L.append(f"| {p} | {B} | " + " | ".join(
+                f"{(e.get(st_) or {}).get('n', 0)} ({_f((e.get(st_) or {}).get('precision'), 3)})"
+                for st_ in ("observed", "inferred", "conflicting", "stale")) + " |")
     L += ["", "## 9. Lần gọi lỗi / thử lại / từ chối (tổng mọi run)", "",
           ", ".join(f"{k} = {n}" for k, n in sorted(fails.items())), "",
           "## 10. Cờ hợp lệ", "",
