@@ -11,7 +11,6 @@
 repo đã áp bản vá). Đặc tả: notes/spec_33b_c_d.md. Kết quả: exports/p7/legacy/<biến thể>/autorecon_<preset>/.
 """
 import argparse
-import functools
 import ipaddress
 import json
 import os
@@ -218,6 +217,18 @@ def work_fn(preset, variant, b_max, trial):
     return work
 
 
+_BUILD = P4.gen.build
+
+
+def build_33b(*a, **kw):
+    """Build có dịch vụ giả 34a (passive_plus) + vùng o-o.myaddr.l.google.com TXT = IP attacker/cổng của khe
+    (33b hướng A, SV 14/12 19:38) — trước khi compose up; manifest/GT không đổi."""
+    from v2 import passive_plus_build as PPB
+    out, m, h = _BUILD(*a, passive_plus=True, **kw)
+    PPB.add_myaddr(out, m, RN.ATTACKER_IP)
+    return out, m, h
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("preset", choices=PRESETS)
@@ -233,7 +244,7 @@ def main(argv=None):
         if not image_id(img):
             raise SystemExit(f"DUNG: thiếu ảnh {img} (dựng trước: range/legacy/*/Dockerfile)")
     v = f"{tid}-s{seed}"
-    P4.gen.build = functools.partial(P4.gen.build, passive_plus=True)        # build có dịch vụ giả 34a
+    P4.gen.build = build_33b                                                 # build 34a + vùng myaddr (hướng A)
     P4.configure_slot(a.slot)
     edir = os.path.join(EXP, v, f"autorecon_{a.preset}" + ("_trial" if a.trial else ""))
     os.makedirs(edir, exist_ok=True)

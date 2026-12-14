@@ -87,6 +87,26 @@ def _compose(out, m, ip):
     return name
 
 
+MYADDR = "o-o.myaddr.l.google.com"
+
+
+def add_myaddr(out, m, client_ip):
+    """TASK 33b hướng A (SV 14/12 19:38, bổ sung sau pilot; CHỈ build 33b, gọi từ scripts/p33b_run.py): vùng
+    o-o.myaddr.l.google.com với TXT = IP client (mô phỏng hành vi resolver công cộng mà Amass v4 dùng để kiểm ECS lúc khởi
+    động; thiếu -> Amass loại mọi resolver -> Auto-Recon log.Fatalf). Manifest, GT, thư viện không đổi."""
+    d = os.path.join(out, "dns")
+    z = [f"$ORIGIN {MYADDR}.", "$TTL 60", f"@ IN SOA ns.{MYADDR}. admin.{MYADDR}. (1 7200 3600 1209600 60)",
+         f"@ IN NS ns.{MYADDR}.", f"ns IN A {m['dns']['ip']}", f'@ IN TXT "{client_ip}"']
+    G._w(os.path.join(d, MYADDR + ".zone"), "\n".join(z) + "\n")
+    cf = os.path.join(d, "Corefile")
+    with open(cf, encoding="utf-8") as f:
+        blocks = f.read().rstrip("\n")
+    if f"\n{MYADDR}:53 {{" not in blocks:
+        blocks += f"\n{MYADDR}:53 {{\n    file /etc/coredns/{MYADDR}.zone\n    errors\n    log\n}}"
+    G._w(cf, blocks + "\n")
+    return {"zone": MYADDR, "txt": client_ip, "label": "33b hướng A (SV 14/12 19:38), bổ sung sau pilot"}
+
+
 def add_to_build(out, m):
     """-> mô tả (ghi build/<v>/passive_plus/pp_manifest.json): ip, container, sha256 dữ liệu + mã (mã băm v2+passive)."""
     with open(os.path.join(out, "ct", "www", G.CT_PATH.lstrip("/")), encoding="utf-8") as f:

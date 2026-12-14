@@ -171,3 +171,19 @@ def test_build_passive_plus_keeps_manifest(tmp_path):
     assert set(os.listdir(os.path.join(b, "passive_plus"))) == files
     zb = rd(b, "dns/Corefile").decode()
     assert "crt.sh:53" in zb and "web.archive.org:53" in zb and "crt.sh" not in rd(a, "dns/Corefile").decode()
+
+
+def test_add_myaddr_only_when_called(tmp_path):
+    """33b hướng A: vùng o-o.myaddr.l.google.com TXT = IP client, chỉ khi gọi add_myaddr; idempotent; manifest không đổi."""
+    from v2 import passive_plus_build as PPB
+    d = tmp_path / "dns"
+    d.mkdir()
+    (d / "Corefile").write_text(". {\n    log\n}\n", encoding="utf-8")
+    m = {"dns": {"ip": "10.10.0.53"}}
+    r = PPB.add_myaddr(str(tmp_path), m, "10.10.250.5")
+    PPB.add_myaddr(str(tmp_path), m, "10.10.250.5")
+    cf = (d / "Corefile").read_text(encoding="utf-8")
+    assert cf.count("o-o.myaddr.l.google.com:53 {") == 1
+    zone = (d / "o-o.myaddr.l.google.com.zone").read_text(encoding="utf-8")
+    assert '@ IN TXT "10.10.250.5"' in zone and "$ORIGIN o-o.myaddr.l.google.com." in zone
+    assert r["txt"] == "10.10.250.5" and m == {"dns": {"ip": "10.10.0.53"}}
