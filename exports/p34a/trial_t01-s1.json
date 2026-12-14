@@ -1,0 +1,185 @@
+{
+ "variant": "t01-s1",
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "label": "v2+passive (TASK 34a, b\u1ed5 sung sau pilot; kh\u00f4ng d\u00f9ng trong s\u1ed1 li\u1ec7u G\u01101)",
+ "passive_plus": {
+  "label": "v2+passive (TASK 34a, b\u1ed5 sung sau pilot; kh\u00f4ng d\u00f9ng trong s\u1ed1 li\u1ec7u G\u01101)",
+  "ip": "10.10.200.11",
+  "container": "v2_passive_plus",
+  "hosts": [
+   "crt.sh",
+   "web.archive.org",
+   "rdap.passive.lab"
+  ],
+  "sha256": {
+   "data.json": "1c15da67b0eb24c1e4c3eac7a9a8fecb028125fd2ff17e070ef7ef453b115c90",
+   "passive_plus.py": "5c81349ea9752b75a2891ed4862911b20c8d7d8967668dfe8c6ebd8cf7f370b6",
+   "passive_plus_server.py": "0f6577f872c8d640c4b7871fcdc4d0f9b153915f424450182813948b3a4f3e57"
+  },
+  "passive_plus_sha256": "a89cf38db9909af80822d25ce5b1570809a1a44920123ab72e9495a98516a124"
+ },
+ "plus_config_sha256": "7b72207a867ce484fb26baca4b42e479ab3eaf370fd482ae1f89fab2f57d0fb8",
+ "library_config_sha256": "6f995179ac748a79ba34c702d2a9ad32b21d0b252e39f7666ca66a619c190be8",
+ "started": "2026-12-14T03:17:26Z",
+ "attacker_no_default_route": true,
+ "refusal_check": "passive_off_source",
+ "actions": [
+  {
+   "i": 0,
+   "action": "rdap_query",
+   "target": "rdap.passive.lab",
+   "decision": "ok",
+   "status": 200,
+   "body_bytes": 835,
+   "new_facts": [
+    [
+     "domain_dns",
+     "ns.example.lab"
+    ]
+   ],
+   "target_units": 0,
+   "measure": {
+    "units": 0,
+    "http_proxy": 0,
+    "http_direct": 0,
+    "syn": 1,
+    "dns_pkts": 0,
+    "dns_log": null,
+    "rate_max_1s": 1,
+    "gaps": {
+     "n": 1,
+     "span_s": 0.0,
+     "mean_rate": null,
+     "min_gap_s": null,
+     "hist": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  },
+  {
+   "i": 1,
+   "action": "archive_urls",
+   "target": "web.archive.org",
+   "decision": "ok",
+   "status": 200,
+   "body_bytes": 455,
+   "new_facts": [
+    [
+     "domain_dns",
+     "assets.example.lab"
+    ],
+    [
+     "domain_dns",
+     "dash.example.lab"
+    ],
+    [
+     "domain_dns",
+     "example.lab"
+    ],
+    [
+     "domain_dns",
+     "store.example.lab"
+    ]
+   ],
+   "target_units": 0,
+   "measure": {
+    "units": 0,
+    "http_proxy": 0,
+    "http_direct": 0,
+    "syn": 1,
+    "dns_pkts": 0,
+    "dns_log": null,
+    "rate_max_1s": 1,
+    "gaps": {
+     "n": 1,
+     "span_s": 0.0,
+     "mean_rate": null,
+     "min_gap_s": null,
+     "hist": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    }
+   }
+  }
+ ],
+ "candidates": {
+  "http://example.lab:80": [
+   "/",
+   "/robots.txt",
+   "/sitemap.xml"
+  ],
+  "http://assets.example.lab:80": [
+   "/",
+   "/robots.txt",
+   "/sitemap.xml"
+  ],
+  "http://dash.example.lab:80": [
+   "/",
+   "/robots.txt",
+   "/sitemap.xml"
+  ],
+  "https://store.example.lab:443": [
+   "/",
+   "/robots.txt",
+   "/sitemap.xml"
+  ]
+ },
+ "server_log": [
+  {
+   "t": 1797218257.214,
+   "port": 80,
+   "client": "10.10.250.5",
+   "host": "rdap.passive.lab",
+   "method": "GET",
+   "path": "/domain/example.lab",
+   "code": 200,
+   "bytes": 835
+  },
+  {
+   "t": 1797218258.577,
+   "port": 80,
+   "client": "10.10.250.5",
+   "host": "web.archive.org",
+   "method": "GET",
+   "path": "/cdx/search/cdx?url=*.example.lab/*&output=json&fl=original&collapse=urlkey",
+   "code": 200,
+   "bytes": 455
+  }
+ ],
+ "checks": {
+  "gateway_ok_2": true,
+  "refused_off_source": true,
+  "facts_from_both": true,
+  "server_saw_2_from_attacker": true,
+  "zero_target_units": true,
+  "no_default_route": true,
+  "frozen_library": true
+ },
+ "ok": true,
+ "finished": "2026-12-14T03:17:51Z"
+}

@@ -56,7 +56,7 @@ def cost_bound(action):
 
 
 # Action loai THU DONG: chi doc nguon thu dong (vd. CT log), khong gui goi nao toi ha tang muc tieu.
-PASSIVE_ACTIONS = frozenset({"ct_lookup"})
+PASSIVE_ACTIONS = frozenset({"ct_lookup", "rdap_query", "archive_urls"})   # + TASK 34a v2+passive (adapter lib_plus)
 
 
 def is_passive(action) -> bool:

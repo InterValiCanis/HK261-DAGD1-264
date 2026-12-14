@@ -868,7 +868,8 @@ def build_dir_for(template_id, seed, slot=0, run_tag=None):
     return base + (f"@{tag}" if tag else "")
 
 
-def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full", gt3=False, run_tag=None):
+def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="full", gt3=False, run_tag=None,
+          passive_plus=False):
     """slot k: manifest khe k = translate_manifest(manifest logic) (ten/IP/mang rieng); hash tra ve = hash LOGIC
     (bat bien theo khe). mode ceiling: bo Suricata, Zeek chi khi needs_zeek.
     Thu muc: out hoac build_dir_for(..., run_tag); KHONG BAO GIO de len thu muc giu log run khac (BuildDirInUse)."""
@@ -908,6 +909,9 @@ def build(template_id, seed, out=None, certs=True, et_open=True, slot=0, mode="f
         fh.write(manifest_bytes(m))
     _w(os.path.join(out, "resolved_manifest.sha256"),
        (h if m is m0 else manifest_hash(m) + f"  (logic {h})") + "  resolved_manifest.json\n")
+    if passive_plus:                            # TASK 34a (v2+passive, bo sung sau pilot): manifest KHONG doi
+        from v2 import passive_plus_build as PPB
+        PPB.add_to_build(out, m)
     return out, m, h
 
 
