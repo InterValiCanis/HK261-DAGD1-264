@@ -1,0 +1,48 @@
+diff --git a/pkg/collector/vuln/vuln.go b/pkg/collector/vuln/vuln.go
+index 5d7a14c..1fcdb13 100644
+--- a/pkg/collector/vuln/vuln.go
++++ b/pkg/collector/vuln/vuln.go
+@@ -3,7 +3,9 @@ package vuln
+ import (
+ 	"context"
+ 	"fmt"
++	"os"
+ 	data "recon/pkg/data/type"
++	"strings"
+ 	"sync"
+ 	"time"
+ 
+@@ -26,13 +28,20 @@ func ScanVulnerability(listScanVuln map[string]bool, ctx context.Context, subDom
+ 	// setup sizedWaitgroup to handle concurrency
+ 	// here we are using sizedWaitgroup to limit concurrency to 1
+ 	// but can be anything in general
+-	ne, err := nuclei.NewThreadSafeNucleiEngineCtx(ctx)
++	// LAB PATCH (range-v2 TASK 33b(a)): only the pinned info allowlist (tech|exposure), no template update,
++	// no load-all. Interactsh cannot be set in thread-safe mode; it is lazy and no allowlisted template uses OAST.
++	allowDirs := strings.Split(os.Getenv("AR_NUCLEI_TEMPLATES"), ",")
++	labOpts := []nuclei.NucleiSDKOptions{
++		nuclei.DisableUpdateCheck(),
++		nuclei.WithTemplatesOrWorkflows(nuclei.TemplateSources{Templates: allowDirs}),
++	}
++	labFilters := nuclei.TemplateFilters{Severity: "info", ExcludeTags: []string{"brute", "bruteforce", "default-login",
++		"dos", "fuzz", "fuzzing", "intrusive", "lfi", "rce", "sqli", "ssrf", "xss"}}
++	ne, err := nuclei.NewThreadSafeNucleiEngineCtx(ctx, labOpts...)
+ 	if err != nil {
+ 		fmt.Println("NewThreadSafeNucleiEngineCtx", err)
+ 		return
+ 	}
+-
+-	ne.GlobalLoadAllTemplates()
+ 	var wg sync.WaitGroup
+ 
+ 	for i := 0; i < 10; i++ {
+@@ -42,7 +51,8 @@ func ScanVulnerability(listScanVuln map[string]bool, ctx context.Context, subDom
+ 				ctxTimeout, cancelTimeout := context.WithTimeout(ctx, timeOut)
+ 				defer cancelTimeout()
+ 				err = ne.ExecuteNucleiWithOptsCtx(ctxTimeout, []string{subDomain},
+-					nuclei.WithTemplateFilters(nuclei.TemplateFilters{}),
++					nuclei.WithTemplatesOrWorkflows(nuclei.TemplateSources{Templates: allowDirs}),
++					nuclei.WithTemplateFilters(labFilters),
+ 				)
+ 				if err != nil {
+ 					fmt.Println("ExecuteNucleiWithOptsCtx", err)
