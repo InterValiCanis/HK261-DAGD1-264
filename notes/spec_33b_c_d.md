@@ -81,3 +81,16 @@ Mỗi fact f trong đầu ra cuối được gán t_f = thời điểm của s�
    chunked, HEAD, 204, POST, đóng-kết-thúc; TLS + SNI + CA lab + ALPN; giữ nhịp ≤ 41/1 s trong một kết nối keep-alive; cắt
    ngân sách; ngoài ROE bị từ chối; probe không HTTP; byte không phải HTTP; treo → timeout).
 
+
+## Sửa đổi 14/12/2026 (SV chat 19:38, hướng A) — bổ sung sau pilot
+Run thử 1 (azure2, t01-s1 basic, supp32-prep dd7ae5a): Auto-Recon thoát sau ~1–2 s. Thư viện Amass v4.2.0 (resolve v0.6.21) gọi
+`ClientSubnetCheck()` lúc khởi động: hỏi TXT `o-o.myaddr.l.google.com` tới từng resolver; CoreDNS lab trả REFUSED (Zeek: 3 truy vấn từ IP
+attacker) → mọi resolver bị loại → `pkg/collector/domain/domain.go:259 log.Fatalf("Failed to create system: the system was unable to
+build the pool of untrusted resolvers")` thoát CẢ tiến trình. Kiểm thành phần (`--network none`) tái hiện: rc=1 sau 0,8 s.
+1. Hướng A: build của 33b (CHỈ do scripts/p33b_run.py tạo) thêm vùng CoreDNS `o-o.myaddr.l.google.com` với `@ TXT "<IP attacker/cổng
+   của khe>"` (mô phỏng hành vi resolver công cộng, cùng cách giả lập dịch vụ Internet như 34a). Manifest, GT, thư viện, chính sách
+   của đề tài KHÔNG đổi; build mặc định và build 34a không có vùng này. Không vá thêm Auto-Recon (không làm hướng B).
+   Mã: supp32-prep 030f426 (`passive_plus_build.add_myaddr`, test), kiểm thành phần CoreDNS: TXT NOERROR aa, tên Internet khác vẫn REFUSED.
+2. Giữ 3 bản sửa của 2328f94: DNS hệ thống của công cụ đi thẳng tới CoreDNS qua cổng (không qua DNS nhúng 127.0.0.11 của Docker,
+   vốn do dockerd chuyển tiếp bằng root nên lọt khỏi NFQUEUE); barrier sniffer trước khi dừng cổng; setcap sau chown trong ảnh.
+3. Run thử 2 là lần chạy lại DUY NHẤT; không đạt → ghi nhận C ("Auto-Recon không chạy được trong lab cô lập", nguyên nhân nguyên văn).
