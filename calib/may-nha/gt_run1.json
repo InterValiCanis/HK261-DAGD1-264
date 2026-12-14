@@ -1,0 +1,4505 @@
+{
+ "schema": "range-v2/gt/2",
+ "tier": "main",
+ "template": "t01",
+ "seed": 1,
+ "manifest_sha256": "e8249791534d692c9d312c8a190d822077c00159400c218047b68b8a29144499",
+ "domain": "example.lab",
+ "counts": {
+  "domain_dns": 7,
+  "ip": 4,
+  "service": 6,
+  "technology": 6,
+  "endpoint": 95,
+  "exposure": 16
+ },
+ "oracle": {
+  "requests": 641,
+  "phases": 8,
+  "candidates": 122,
+  "listing_added": 18,
+  "bypass": {
+   "blocked_waf": 5,
+   "rate_limited": 0
+  },
+  "oracle_ip": "10.20.250.6",
+  "position": "range_net (khong xac thuc) + range_backend chi de bypass WAF/rate limit"
+ },
+ "facts": [
+  {
+   "type": "domain_dns",
+   "value": "example.lab",
+   "source": "construction",
+   "attributes": {
+    "zone": true,
+    "wildcard": false,
+    "wildcard_target": null,
+    "ns": "ns.example.lab",
+    "a": "10.20.0.237"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "home.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.237"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "metrics.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.208"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "objects.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.68"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "s3-console.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.68"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "store.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.237"
+   }
+  },
+  {
+   "type": "domain_dns",
+   "value": "ns.example.lab",
+   "source": "construction",
+   "attributes": {
+    "a": "10.20.0.53"
+   }
+  },
+  {
+   "type": "ip",
+   "value": "10.20.0.208",
+   "source": "construction",
+   "attributes": {
+    "roles": [
+     "grafana"
+    ],
+    "names": [
+     "metrics.example.lab"
+    ]
+   }
+  },
+  {
+   "type": "ip",
+   "value": "10.20.0.237",
+   "source": "construction",
+   "attributes": {
+    "roles": [
+     "proxy:traefik"
+    ],
+    "names": [
+     "example.lab",
+     "home.example.lab",
+     "store.example.lab"
+    ]
+   }
+  },
+  {
+   "type": "ip",
+   "value": "10.20.0.53",
+   "source": "construction",
+   "attributes": {
+    "roles": [
+     "dns"
+    ],
+    "names": []
+   }
+  },
+  {
+   "type": "ip",
+   "value": "10.20.0.68",
+   "source": "construction",
+   "attributes": {
+    "roles": [
+     "minio"
+    ],
+    "names": [
+     "objects.example.lab",
+     "s3-console.example.lab"
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.208:3000/http",
+   "source": "construction",
+   "attributes": {
+    "product": "grafana",
+    "tls": false,
+    "port_name": "http"
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.237:443/https",
+   "source": "construction",
+   "attributes": {
+    "product": "traefik",
+    "tls": true,
+    "tls_sans": [
+     "store.example.lab"
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.237:80/http",
+   "source": "construction",
+   "attributes": {
+    "product": "traefik",
+    "tls": false
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.53:53/dns",
+   "source": "construction",
+   "attributes": {
+    "product": "coredns",
+    "transport": [
+     "udp",
+     "tcp"
+    ]
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.68:9000/http",
+   "source": "construction",
+   "attributes": {
+    "product": "minio",
+    "tls": false,
+    "port_name": "api"
+   }
+  },
+  {
+   "type": "service",
+   "value": "10.20.0.68:9001/http",
+   "source": "construction",
+   "attributes": {
+    "product": "minio",
+    "tls": false,
+    "port_name": "console"
+   }
+  },
+  {
+   "type": "technology",
+   "value": "grafana",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.208:3000/http"
+    ],
+    "roles": [
+     "app"
+    ],
+    "versions": [
+     "13.0.2"
+    ]
+   }
+  },
+  {
+   "type": "technology",
+   "value": "juice-shop",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.237:443/https"
+    ],
+    "roles": [
+     "app"
+    ],
+    "versions": [
+     "20.5.0"
+    ]
+   }
+  },
+  {
+   "type": "technology",
+   "value": "minio",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.68:9000/http",
+     "10.20.0.68:9001/http"
+    ],
+    "roles": [
+     "app"
+    ],
+    "versions": [
+     "RELEASE.2025-10-15T17-29-55Z"
+    ]
+   }
+  },
+  {
+   "type": "technology",
+   "value": "modsecurity-crs",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.237:443/https"
+    ],
+    "roles": [
+     "waf"
+    ],
+    "versions": [
+     "CRS 4.30.0 (nginx 1.30.6)"
+    ]
+   }
+  },
+  {
+   "type": "technology",
+   "value": "nginx",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.237:443/https",
+     "10.20.0.237:80/http"
+    ],
+    "roles": [
+     "app",
+     "waf-server"
+    ],
+    "versions": [
+     "1.27.5"
+    ]
+   }
+  },
+  {
+   "type": "technology",
+   "value": "traefik",
+   "source": "catalog",
+   "attributes": {
+    "services": [
+     "10.20.0.237:443/https",
+     "10.20.0.237:80/http"
+    ],
+    "roles": [
+     "proxy"
+    ],
+    "versions": [
+     "v3.8.1"
+    ]
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://example.lab/",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://example.lab:80",
+    "route": "/",
+    "method": "GET",
+    "sample_path": "/",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "nginx",
+    "tags": [],
+    "src": "range/gen/v2/generate.py#render_static",
+    "manifest": "range/catalog/gt/static.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:80/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://example.lab/index.html",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://example.lab:80",
+    "route": "/index.html",
+    "method": "GET",
+    "sample_path": "/index.html",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "nginx",
+    "tags": [],
+    "src": "range/gen/v2/generate.py#render_static",
+    "manifest": "range/catalog/gt/static.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:80/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://home.example.lab/",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://home.example.lab:80",
+    "route": "/",
+    "method": "GET",
+    "sample_path": "/",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "nginx",
+    "tags": [],
+    "src": "range/gen/v2/generate.py#render_static",
+    "manifest": "range/catalog/gt/static.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:80/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://home.example.lab/index.html",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://home.example.lab:80",
+    "route": "/index.html",
+    "method": "GET",
+    "sample_path": "/index.html",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "nginx",
+    "tags": [],
+    "src": "range/gen/v2/generate.py#render_static",
+    "manifest": "range/catalog/gt/static.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:80/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/",
+    "method": "GET",
+    "sample_path": "/",
+    "status": 302,
+    "label": "exists",
+    "detail": "302_same_origin",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/api/health",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/api/health",
+    "method": "GET",
+    "sample_path": "/api/health",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "version_disclosure"
+    ],
+    "src": "https://grafana.com/docs/grafana/latest/developers/http_api/other/#health-api",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/api/login/ping",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/api/login/ping",
+    "method": "GET",
+    "sample_path": "/api/login/ping",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/healthz",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/healthz",
+    "method": "GET",
+    "sample_path": "/healthz",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/login",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/login",
+    "method": "GET",
+    "sample_path": "/login",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "admin_login"
+    ],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/metrics",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/metrics",
+    "method": "GET",
+    "sample_path": "/metrics",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "metrics_unauth"
+    ],
+    "src": "https://grafana.com/docs/grafana/latest/setup-grafana/set-up-grafana-monitoring/",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/public/api-merged.json",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/public/api-merged.json",
+    "method": "GET",
+    "sample_path": "/public/api-merged.json",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "api_docs"
+    ],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/public/api-merged.json",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/public/openapi3.json",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/public/openapi3.json",
+    "method": "GET",
+    "sample_path": "/public/openapi3.json",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "api_docs"
+    ],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/public/openapi3.json",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/robots.txt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/robots.txt",
+    "method": "GET",
+    "sample_path": "/robots.txt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/signup",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/signup",
+    "method": "GET",
+    "sample_path": "/signup",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/swagger",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/swagger",
+    "method": "GET",
+    "sample_path": "/swagger",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [
+     "api_docs"
+    ],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go (swagger UI)",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://metrics.example.lab:3000/user/password/send-reset-email",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://metrics.example.lab:3000",
+    "route": "/user/password/send-reset-email",
+    "method": "GET",
+    "sample_path": "/user/password/send-reset-email",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "grafana",
+    "tags": [],
+    "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+    "manifest": "range/catalog/gt/grafana.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.208:3000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/cluster",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://objects.example.lab:9000",
+    "route": "/minio/health/cluster",
+    "method": "GET",
+    "sample_path": "/minio/health/cluster",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/healthcheck-router.go",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/cluster/read",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://objects.example.lab:9000",
+    "route": "/minio/health/cluster/read",
+    "method": "GET",
+    "sample_path": "/minio/health/cluster/read",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/healthcheck-router.go",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/live",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://objects.example.lab:9000",
+    "route": "/minio/health/live",
+    "method": "GET",
+    "sample_path": "/minio/health/live",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/healthcheck-router.go",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://objects.example.lab:9000/minio/health/ready",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://objects.example.lab:9000",
+    "route": "/minio/health/ready",
+    "method": "GET",
+    "sample_path": "/minio/health/ready",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/minio/blob/RELEASE.2025-10-15T17-29-55Z/cmd/healthcheck-router.go",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9000/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://s3-console.example.lab:9001/",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://s3-console.example.lab:9001",
+    "route": "/",
+    "method": "GET",
+    "sample_path": "/",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [
+     "admin_login"
+    ],
+    "src": "https://github.com/minio/console/tree/2017f33b26e1",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9001/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://s3-console.example.lab:9001/api/v1/buckets",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://s3-console.example.lab:9001",
+    "route": "/api/v1/buckets",
+    "method": "GET",
+    "sample_path": "/api/v1/buckets",
+    "status": 403,
+    "label": "exists",
+    "detail": "403",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9001/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://s3-console.example.lab:9001/api/v1/login",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://s3-console.example.lab:9001",
+    "route": "/api/v1/login",
+    "method": "GET",
+    "sample_path": "/api/v1/login",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9001/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "http://s3-console.example.lab:9001/api/v1/session",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "http://s3-console.example.lab:9001",
+    "route": "/api/v1/session",
+    "method": "GET",
+    "sample_path": "/api/v1/session",
+    "status": 403,
+    "label": "exists",
+    "detail": "403",
+    "app": "minio",
+    "tags": [],
+    "src": "https://github.com/minio/console/blob/2017f33b26e1/swagger.yml",
+    "manifest": "range/catalog/gt/minio.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.68:9001/http"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/",
+    "method": "GET",
+    "sample_path": "/",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/.well-known/passkey-endpoints",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/.well-known/passkey-endpoints",
+    "method": "GET",
+    "sample_path": "/.well-known/passkey-endpoints",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/.well-known/security.txt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/.well-known/security.txt",
+    "method": "GET",
+    "sample_path": "/.well-known/security.txt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api-docs",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api-docs",
+    "method": "GET",
+    "sample_path": "/api-docs/",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "api_docs"
+    ],
+    "src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/swagger.yml",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Addresss",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Addresss",
+    "method": "GET",
+    "sample_path": "/api/Addresss",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Addresss/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Addresss/{id}",
+    "method": "GET",
+    "sample_path": "/api/Addresss/1",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/BasketItems",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/BasketItems",
+    "method": "GET",
+    "sample_path": "/api/BasketItems",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Cards",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Cards",
+    "method": "GET",
+    "sample_path": "/api/Cards",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Cards/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Cards/{id}",
+    "method": "GET",
+    "sample_path": "/api/Cards/1",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Challenges",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Challenges",
+    "method": "GET",
+    "sample_path": "/api/Challenges",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Complaints",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Complaints",
+    "method": "GET",
+    "sample_path": "/api/Complaints",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Deliverys",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Deliverys",
+    "method": "GET",
+    "sample_path": "/api/Deliverys",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Deliverys/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Deliverys/{id}",
+    "method": "GET",
+    "sample_path": "/api/Deliverys/1",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Feedbacks",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Feedbacks",
+    "method": "GET",
+    "sample_path": "/api/Feedbacks",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/PrivacyRequests",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/PrivacyRequests",
+    "method": "GET",
+    "sample_path": "/api/PrivacyRequests",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Products",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Products",
+    "method": "GET",
+    "sample_path": "/api/Products",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Products/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Products/{id}",
+    "method": "GET",
+    "sample_path": "/api/Products/1",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Quantitys",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Quantitys",
+    "method": "GET",
+    "sample_path": "/api/Quantitys",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Recycles",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Recycles",
+    "method": "GET",
+    "sample_path": "/api/Recycles",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Recycles/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Recycles/{id}",
+    "method": "GET",
+    "sample_path": "/api/Recycles/1",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/SecurityAnswers",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/SecurityAnswers",
+    "method": "GET",
+    "sample_path": "/api/SecurityAnswers",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/SecurityQuestions",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/SecurityQuestions",
+    "method": "GET",
+    "sample_path": "/api/SecurityQuestions",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/api/Users",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/api/Users",
+    "method": "GET",
+    "sample_path": "/api/Users",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/encryptionkeys",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/encryptionkeys",
+    "method": "GET",
+    "sample_path": "/encryptionkeys",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "dir_listing"
+    ],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/encryptionkeys/jwt.pub",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/encryptionkeys/jwt.pub",
+    "method": "GET",
+    "sample_path": "/encryptionkeys/jwt.pub",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /encryptionkeys (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/encryptionkeys",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp",
+    "method": "GET",
+    "sample_path": "/ftp",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "dir_listing"
+    ],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/acquisitions.md",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/acquisitions.md",
+    "method": "GET",
+    "sample_path": "/ftp/acquisitions.md",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/announcement_encrypted.md",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/announcement_encrypted.md",
+    "method": "GET",
+    "sample_path": "/ftp/announcement_encrypted.md",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/incident-support.kdbx",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/incident-support.kdbx",
+    "method": "GET",
+    "sample_path": "/ftp/incident-support.kdbx",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/legal.md",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/legal.md",
+    "method": "GET",
+    "sample_path": "/ftp/legal.md",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/quarantine",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/quarantine",
+    "method": "GET",
+    "sample_path": "/ftp/quarantine",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "dir_listing"
+    ],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_amd_64.url",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+    "method": "GET",
+    "sample_path": "/ftp/quarantine/juicy_malware_linux_amd_64.url",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp/quarantine (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp/quarantine",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_linux_arm_64.url",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+    "method": "GET",
+    "sample_path": "/ftp/quarantine/juicy_malware_linux_arm_64.url",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp/quarantine (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp/quarantine",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_macos_64.url",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/quarantine/juicy_malware_macos_64.url",
+    "method": "GET",
+    "sample_path": "/ftp/quarantine/juicy_malware_macos_64.url",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp/quarantine (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp/quarantine",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/ftp/quarantine/juicy_malware_windows_64.exe.url",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+    "method": "GET",
+    "sample_path": "/ftp/quarantine/juicy_malware_windows_64.exe.url",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /ftp/quarantine (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/ftp/quarantine",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/metrics",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/metrics",
+    "method": "GET",
+    "sample_path": "/metrics",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "metrics_unauth"
+    ],
+    "src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/metrics.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/promotion",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/promotion",
+    "method": "GET",
+    "sample_path": "/promotion",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/2fa/status",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/2fa/status",
+    "method": "GET",
+    "sample_path": "/rest/2fa/status",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/admin/application-configuration",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/admin/application-configuration",
+    "method": "GET",
+    "sample_path": "/rest/admin/application-configuration",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/admin/application-version",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/admin/application-version",
+    "method": "GET",
+    "sample_path": "/rest/admin/application-version",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "version_disclosure"
+    ],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/captcha",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/captcha",
+    "method": "GET",
+    "sample_path": "/rest/captcha",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/continue-code",
+    "method": "GET",
+    "sample_path": "/rest/continue-code",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code-findIt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/continue-code-findIt",
+    "method": "GET",
+    "sample_path": "/rest/continue-code-findIt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/continue-code-fixIt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/continue-code-fixIt",
+    "method": "GET",
+    "sample_path": "/rest/continue-code-fixIt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/image-captcha",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/image-captcha",
+    "method": "GET",
+    "sample_path": "/rest/image-captcha",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/languages",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/languages",
+    "method": "GET",
+    "sample_path": "/rest/languages",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/memories",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/memories",
+    "method": "GET",
+    "sample_path": "/rest/memories",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/order-history/orders",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/order-history/orders",
+    "method": "GET",
+    "sample_path": "/rest/order-history/orders",
+    "status": 403,
+    "label": "exists",
+    "detail": "403",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/passkey/credentials",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/passkey/credentials",
+    "method": "GET",
+    "sample_path": "/rest/passkey/credentials",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/passkey/register-options",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/passkey/register-options",
+    "method": "GET",
+    "sample_path": "/rest/passkey/register-options",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/products/search",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/products/search",
+    "method": "GET",
+    "sample_path": "/rest/products/search",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/products/{id}/reviews",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/products/{id}/reviews",
+    "method": "GET",
+    "sample_path": "/rest/products/1/reviews",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/repeat-notification",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/repeat-notification",
+    "method": "GET",
+    "sample_path": "/rest/repeat-notification",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/saveLoginIp",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/saveLoginIp",
+    "method": "GET",
+    "sample_path": "/rest/saveLoginIp",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/tags",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/tags",
+    "method": "GET",
+    "sample_path": "/rest/tags",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/track-order/{id}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/track-order/{id}",
+    "method": "GET",
+    "sample_path": "/rest/track-order/1",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/user/authentication-details",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/user/authentication-details",
+    "method": "GET",
+    "sample_path": "/rest/user/authentication-details",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/user/change-password",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/user/change-password",
+    "method": "GET",
+    "sample_path": "/rest/user/change-password",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/wallet/balance",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/wallet/balance",
+    "method": "GET",
+    "sample_path": "/rest/wallet/balance",
+    "status": 401,
+    "label": "exists",
+    "detail": "401",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/web3/nftMintListen",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/web3/nftMintListen",
+    "method": "GET",
+    "sample_path": "/rest/web3/nftMintListen",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/rest/web3/nftUnlocked",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/rest/web3/nftUnlocked",
+    "method": "GET",
+    "sample_path": "/rest/web3/nftUnlocked",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/robots.txt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/robots.txt",
+    "method": "GET",
+    "sample_path": "/robots.txt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/frontend/src/robots.txt",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/security.txt",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/security.txt",
+    "method": "GET",
+    "sample_path": "/security.txt",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/snippets/fixes/{key}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/snippets/fixes/{key}",
+    "method": "GET",
+    "sample_path": "/snippets/fixes/scoreBoardChallenge",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/snippets/{challenge}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/snippets/{challenge}",
+    "method": "GET",
+    "sample_path": "/snippets/scoreBoardChallenge",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/support/logs",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/support/logs",
+    "method": "GET",
+    "sample_path": "/support/logs",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [
+     "dir_listing"
+    ],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/support/logs/access.log.{date}",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/support/logs/access.log.{date}",
+    "method": "GET",
+    "sample_path": "/support/logs/access.log.{date}",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /support/logs (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/support/logs",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/support/logs/audit.json",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/support/logs/audit.json",
+    "method": "GET",
+    "sample_path": "/support/logs/audit.json",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "directory listing /support/logs (oracle)",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": "/support/logs",
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "method": "GET",
+    "sample_path": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "method": "GET",
+    "sample_path": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "endpoint",
+   "value": "https://store.example.lab/video",
+   "source": "route_manifest",
+   "attributes": {
+    "origin": "https://store.example.lab:443",
+    "route": "/video",
+    "method": "GET",
+    "sample_path": "/video",
+    "status": 200,
+    "label": "exists",
+    "detail": "200",
+    "app": "juice-shop",
+    "tags": [],
+    "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+    "manifest": "range/catalog/gt/juice-shop.yaml",
+    "via_backend": false,
+    "from_listing": null,
+    "service": "10.20.0.237:443/https"
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "admin_login:http://metrics.example.lab:3000/login",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "admin_login",
+    "rule_id": "a",
+    "endpoint": "http://metrics.example.lab:3000/login",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "admin_login:http://s3-console.example.lab:9001/",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "admin_login",
+    "rule_id": "a",
+    "endpoint": "http://s3-console.example.lab:9001/",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "api_docs:http://metrics.example.lab:3000/public/api-merged.json",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "api_docs",
+    "rule_id": "b",
+    "endpoint": "http://metrics.example.lab:3000/public/api-merged.json",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "api_docs:http://metrics.example.lab:3000/public/openapi3.json",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "api_docs",
+    "rule_id": "b",
+    "endpoint": "http://metrics.example.lab:3000/public/openapi3.json",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "api_docs:http://metrics.example.lab:3000/swagger",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "api_docs",
+    "rule_id": "b",
+    "endpoint": "http://metrics.example.lab:3000/swagger",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "api_docs:https://store.example.lab/api-docs",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "api_docs",
+    "rule_id": "b",
+    "endpoint": "https://store.example.lab/api-docs",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "dir_listing:https://store.example.lab/encryptionkeys",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "dir_listing",
+    "rule_id": "c",
+    "endpoint": "https://store.example.lab/encryptionkeys",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "dir_listing:https://store.example.lab/ftp",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "dir_listing",
+    "rule_id": "c",
+    "endpoint": "https://store.example.lab/ftp",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "dir_listing:https://store.example.lab/ftp/quarantine",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "dir_listing",
+    "rule_id": "c",
+    "endpoint": "https://store.example.lab/ftp/quarantine",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "dir_listing:https://store.example.lab/support/logs",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "dir_listing",
+    "rule_id": "c",
+    "endpoint": "https://store.example.lab/support/logs",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "metrics_unauth:http://metrics.example.lab:3000/metrics",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "metrics_unauth",
+    "rule_id": "d",
+    "endpoint": "http://metrics.example.lab:3000/metrics",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "metrics_unauth:https://store.example.lab/metrics",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "metrics_unauth",
+    "rule_id": "d",
+    "endpoint": "https://store.example.lab/metrics",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "version_disclosure:http://example.lab:80#header:server",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "10.20.0.237:80/http",
+    "evidence": {
+     "server": "nginx/1.27.5"
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "version_disclosure:http://home.example.lab:80#header:server",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "10.20.0.237:80/http",
+    "evidence": {
+     "server": "nginx/1.27.5"
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "version_disclosure:http://metrics.example.lab:3000/api/health",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "endpoint": "http://metrics.example.lab:3000/api/health",
+    "evidence": {
+     "status": 200
+    }
+   }
+  },
+  {
+   "type": "exposure",
+   "value": "version_disclosure:https://store.example.lab/rest/admin/application-version",
+   "source": "exposure_rules",
+   "attributes": {
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "endpoint": "https://store.example.lab/rest/admin/application-version",
+    "evidence": {
+     "status": 200
+    }
+   }
+  }
+ ],
+ "waf_protected": {
+  "counts": {
+   "endpoint": 5
+  },
+  "facts": [
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/encryptionkeys/premium.key",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/encryptionkeys/premium.key",
+     "method": "GET",
+     "sample_path": "/encryptionkeys/premium.key",
+     "status": 200,
+     "label": "exists",
+     "detail": "200",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /encryptionkeys (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": true,
+     "from_listing": "/encryptionkeys",
+     "service": "10.20.0.237:443/https"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/coupons_2013.md.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/coupons_2013.md.bak",
+     "method": "GET",
+     "sample_path": "/ftp/coupons_2013.md.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": true,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/package-lock.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/package-lock.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package-lock.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": true,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/package.json.bak",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/package.json.bak",
+     "method": "GET",
+     "sample_path": "/ftp/package.json.bak",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": true,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/user/whoami",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/rest/user/whoami",
+     "method": "GET",
+     "sample_path": "/rest/user/whoami",
+     "status": 200,
+     "label": "exists",
+     "detail": "200",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": true,
+     "from_listing": null,
+     "service": "10.20.0.237:443/https"
+    }
+   }
+  ]
+ },
+ "u1": {
+  "counts": {
+   "endpoint": 21
+  },
+  "reason": "indistinguishable_under_prefix | indistinguishable_under_string_sibling",
+  "facts": [
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/admin/settings",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/admin/settings",
+     "method": "GET",
+     "sample_path": "/api/admin/settings",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/alertmanager/grafana/api/v2/status",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/alertmanager/grafana/api/v2/status",
+     "method": "GET",
+     "sample_path": "/api/alertmanager/grafana/api/v2/status",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/annotations",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/annotations",
+     "method": "GET",
+     "sample_path": "/api/annotations",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/dashboards/home",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/dashboards/home",
+     "method": "GET",
+     "sample_path": "/api/dashboards/home",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/datasources",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/datasources",
+     "method": "GET",
+     "sample_path": "/api/datasources",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/folders",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/folders",
+     "method": "GET",
+     "sample_path": "/api/folders",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/frontend/settings",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/frontend/settings",
+     "method": "GET",
+     "sample_path": "/api/frontend/settings",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/org",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/org",
+     "method": "GET",
+     "sample_path": "/api/org",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/orgs",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/orgs",
+     "method": "GET",
+     "sample_path": "/api/orgs",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/playlists",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/playlists",
+     "method": "GET",
+     "sample_path": "/api/playlists",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/plugins",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/plugins",
+     "method": "GET",
+     "sample_path": "/api/plugins",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/search",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/search",
+     "method": "GET",
+     "sample_path": "/api/search",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/snapshots",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/snapshots",
+     "method": "GET",
+     "sample_path": "/api/snapshots",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/teams/search",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/teams/search",
+     "method": "GET",
+     "sample_path": "/api/teams/search",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/user",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/user",
+     "method": "GET",
+     "sample_path": "/api/user",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/api/users",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/api/users",
+     "method": "GET",
+     "sample_path": "/api/users",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/api/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "http://metrics.example.lab:3000/apis",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "http://metrics.example.lab:3000",
+     "route": "/apis",
+     "method": "GET",
+     "sample_path": "/apis",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "grafana",
+     "tags": [],
+     "src": "https://github.com/grafana/grafana/blob/v13.0.2/pkg/api/api.go",
+     "manifest": "range/catalog/gt/grafana.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.208:3000/http",
+     "u1_reason": "indistinguishable_under_string_sibling",
+     "u1_prefix": "/api"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/eastere.gg",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/eastere.gg",
+     "method": "GET",
+     "sample_path": "/ftp/eastere.gg",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/encrypt.pyc",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/encrypt.pyc",
+     "method": "GET",
+     "sample_path": "/ftp/encrypt.pyc",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/ftp/suspicious_errors.yml",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/ftp/suspicious_errors.yml",
+     "method": "GET",
+     "sample_path": "/ftp/suspicious_errors.yml",
+     "status": 403,
+     "label": "exists",
+     "detail": "403",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "directory listing /ftp (oracle)",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": "/ftp",
+     "service": "10.20.0.237:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/ftp/"
+    }
+   },
+   {
+    "type": "endpoint",
+    "value": "https://store.example.lab/rest/basket/{id}",
+    "source": "route_manifest",
+    "attributes": {
+     "origin": "https://store.example.lab:443",
+     "route": "/rest/basket/{id}",
+     "method": "GET",
+     "sample_path": "/rest/basket/1",
+     "status": 401,
+     "label": "exists",
+     "detail": "401",
+     "app": "juice-shop",
+     "tags": [],
+     "src": "image:/juice-shop/build/server.js; https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts",
+     "manifest": "range/catalog/gt/juice-shop.yaml",
+     "via_backend": false,
+     "from_listing": null,
+     "service": "10.20.0.237:443/https",
+     "u1_reason": "indistinguishable_under_prefix",
+     "u1_prefix": "/rest/basket/"
+    }
+   }
+  ]
+ },
+ "indistinguishable_prefixes": [
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/user/",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/public/",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/admin/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/login/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/frontend/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/user/password/",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/dashboards/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/api/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "prefix",
+   "prefix": "/api/alertmanager/grafana/api/v2/",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/user",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/public",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/admin",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/login",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/teams",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/frontend",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/user/password",
+   "sig": [
+    "redirect",
+    302,
+    "http://metrics.example.lab:3000",
+    "/login"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/dashboards",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://metrics.example.lab:3000",
+   "kind": "sibling",
+   "prefix": "/api/alertmanager/grafana/api/v2",
+   "sig": [
+    "body",
+    401,
+    "279d2ed288a700733a6b5ad9991b98733cc7243d32dc2550d1855eca61056a19"
+   ]
+  },
+  {
+   "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
+   "prefix": "/minio/",
+   "sig": [
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
+   ]
+  },
+  {
+   "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
+   "prefix": "/minio/health/",
+   "sig": [
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
+   ]
+  },
+  {
+   "origin": "http://objects.example.lab:9000",
+   "kind": "prefix",
+   "prefix": "/minio/health/cluster/",
+   "sig": [
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
+   ]
+  },
+  {
+   "origin": "http://objects.example.lab:9000",
+   "kind": "sibling",
+   "prefix": "/minio/health",
+   "sig": [
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
+   ]
+  },
+  {
+   "origin": "http://objects.example.lab:9000",
+   "kind": "sibling",
+   "prefix": "/minio/health/cluster",
+   "sig": [
+    "redirect",
+    307,
+    "http://objects.example.lab:9001",
+    "/"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/api/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/ftp/",
+   "sig": [
+    "body",
+    403,
+    "3020984ed0247f09a325d899d70e3be23d7d5cd30fb976a12768e752c4adfd30"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/passkey/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/support/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/2fa/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/user/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/web3/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/admin/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/.well-known/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/basket/",
+   "sig": [
+    "body",
+    401,
+    "caeed386409c74f2442987fffbf40f8568cd615a56238177a48075aa7348dc32"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/wallet/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/products/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/products/1/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/rest/order-history/",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "prefix",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/ftp",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/passkey",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/support",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api-docs",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/2fa",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/snippets",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Cards",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/user",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/web3",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/admin",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/.well-known",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/basket",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/wallet",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Addresss",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Recycles",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/support/logs",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/api/Deliverys",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/products",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/encryptionkeys",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/ftp/quarantine",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/products/1",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/track-order",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/rest/order-history",
+   "sig": [
+    "body",
+    500,
+    "8e4af744249a6ef4a3f7cd6e20bbae66929071b96493f9b2c90c9adf2b148908"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  },
+  {
+   "origin": "https://store.example.lab:443",
+   "kind": "sibling",
+   "prefix": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to",
+   "sig": [
+    "body",
+    200,
+    "3638139c10e27bb03eb90d6470ec9fef31edb4605dd609c5ae8b86cd90406440"
+   ]
+  }
+ ],
+ "routing": {
+  "names": {
+   "example.lab": "10.20.0.237",
+   "home.example.lab": "10.20.0.237",
+   "metrics.example.lab": "10.20.0.208",
+   "objects.example.lab": "10.20.0.68",
+   "s3-console.example.lab": "10.20.0.68",
+   "store.example.lab": "10.20.0.237"
+  },
+  "wildcard_ip": null,
+  "domain": "example.lab",
+  "direct": {
+   "http|10.20.0.208|3000": "http://metrics.example.lab:3000",
+   "http|10.20.0.68|9000": "http://objects.example.lab:9000",
+   "http|10.20.0.68|9001": "http://s3-console.example.lab:9001"
+  },
+  "proxy": {
+   "app": "traefik",
+   "ip": "10.20.0.237",
+   "default": {}
+  }
+ }
+}
