@@ -2,8 +2,10 @@
 
 Công cụ cũ chạy trong netns của container này (uid TOOL_UID). Đặc tả: notes/spec_33b_c_d.md (+ sửa đổi 14/12).
 - iptables (legacy_gate.shared_ns_rules): NFQUEUE 0 = mọi luồng MỚI + mọi gói DNS của công cụ (trừ endpoint web);
-  NFQUEUE 1 = SYN-ACK về (bằng chứng service); DNAT DNS cứng -> CoreDNS; REDIRECT endpoint web -> proxy L7.
-- Mỗi gói NFQUEUE 0: quyết định ROE (DNS tới IP cứng = 'redirect'), giữ nhịp + ngân sách CHUNG với L7 (Pacer), đánh dấu
+  NFQUEUE 1 = SYN-ACK về (bằng chứng service); REDIRECT endpoint web -> proxy L7.
+- DNS tới IP resolver cứng (sửa đổi 14/12 21:05, không còn DNAT): các IP gắn vào lo, bộ chuyển tiếp dns_fwd nghe trên đó,
+  giữ nhịp + ngân sách chung, log 'redirect', hỏi CoreDNS.
+- Mỗi gói NFQUEUE 0: quyết định ROE, giữ nhịp + ngân sách CHUNG với L7 + DNS (Pacer), đánh dấu
   allow/deny rồi trả về kernel (filter TOOL: deny -> REJECT nhanh).
 - Cạn B_max: chuỗi BUDGET -> REJECT mọi gói của công cụ; proxy L7 đóng kết nối.
 - Log quyết định chuỗi băm: /out/gate_audit.jsonl; tóm tắt khi dừng (SIGTERM): /out/gate_summary.json.
@@ -18,7 +20,7 @@ import threading
 import time
 
 sys.path[:0] = ["/src"]
-from reconf.gate import legacy_gate as G, l7_proxy as L7  # noqa: E402
+from reconf.gate import legacy_gate as G, l7_proxy as L7, dns_fwd as DF  # noqa: E402
 
 
 def sh(*a):
@@ -36,15 +38,18 @@ def main(path):
     t_cut = {}
 
     def exhausted(t):
-        for cmd in G.shared_budget_rules():
-            sh(*cmd)
+        rcs = [sh(*cmd).returncode for cmd in G.shared_budget_rules()]
         t_cut["t"] = t
+        t_cut["rules_rc"] = rcs
+        t_cut["budget_chain"] = sh("iptables", "-S", "BUDGET").stdout.strip().splitlines()
         audit.append({"t": round(t, 6), "decision": "budget_exhausted", "reason": "b_max", "unit": "none",
-                      "spent": cfg.b_max})
+                      "spent": cfg.b_max, "rules_rc": rcs, "t_rules_done": round(time.time(), 6)})
 
     pacer = G.Pacer(cfg.rate, cfg.b_max, on_exhausted=exhausted)
     if c.get("default_via"):
         sh("ip", "route", "replace", "default", "via", c["default_via"])
+    for ip in G.HARDCODED_RESOLVERS:              # resolver cứng = địa chỉ cục bộ -> bộ chuyển tiếp DNS (không DNAT)
+        sh("ip", "addr", "add", f"{ip}/32", "dev", "lo")
     rules = G.shared_ns_rules(cfg, eps, proxy_port=c.get("proxy_port", 15001), lab_if=c.get("lab_if", "eth0"),
                               uid=c.get("uid", G.TOOL_UID))
     open(os.path.join(out, "gate_rules.txt"), "w").write(rules)
@@ -53,13 +58,13 @@ def main(path):
         raise SystemExit(f"iptables-restore lỗi: {r.stderr}")
     audit.append({"t": round(time.time(), 6), "decision": "start", "reason": "rules_loaded", "unit": "none",
                   "spent": 0, "endpoints": sorted(f"{i}:{p}" for i, p in eps), "b_max": cfg.b_max, "rate": cfg.rate})
-    counts = {"nfq_allow": 0, "nfq_deny": 0, "redirect": 0, "synack": 0, "budget_reject": 0}
+    counts = {"nfq_allow": 0, "nfq_deny": 0, "synack": 0, "budget_reject": 0}
 
     def on_tool_pkt(pkt):
         proto, src, dst, sport, dport, flags = G.parse_ipv4(pkt.get_payload())
         now = time.time()
-        if dport == 53 and proto in ("udp", "tcp") and dst in G.HARDCODED_RESOLVERS:
-            dec, reason = "allow", "redirect"
+        if dst in G.HARDCODED_RESOLVERS:          # không đi lo (bất thường) -> từ chối; filter cũng REJECT
+            dec, reason = "deny", "hardcoded_not_local"
         else:
             dec, reason = G.decide(cfg, proto, dst, dport if dport is not None else -1)
         kind = "dns" if dport == 53 else "probe"
@@ -70,7 +75,6 @@ def main(path):
         elif t > now:
             time.sleep(t - now)
         counts["nfq_allow" if dec == "allow" else "nfq_deny"] += 1
-        counts["redirect"] += reason == "redirect"
         audit.append({"t": round(t if ok else now, 6), "decision": dec, "reason": reason, "proto": proto, "dst": dst,
                       "dport": dport, "sport": sport, "unit": kind if ok else "over_budget", "spent": spent,
                       "delay_s": round(max(0.0, t - now), 6)})
@@ -95,10 +99,13 @@ def main(path):
     certs = L7.CertStore(c["certs_dir"], c["default_crt"], c["default_key"], c["ca"])
     g7 = L7.Gate7(cfg, eps, certs, pacer.lim, pacer.budget, audit, orig_dst=L7.so_original_dst)
     g7.pacer = pacer
+    dfw = DF.DnsForwarder(pacer, (cfg.resolver, 53), audit)
 
     def summary(*_):
         s = {"spent": pacer.budget.spent, "b_max": cfg.b_max, "exhausted": pacer.budget.exhausted,
-             "t_cut": t_cut.get("t"), "counts": counts, "l7": g7.stats, "audit_head": audit.head,
+             "t_cut": t_cut.get("t"), "budget_rules_rc": t_cut.get("rules_rc"),
+             "budget_chain": t_cut.get("budget_chain"), "counts": counts, "l7": g7.stats, "dns_fwd": dfw.stats,
+             "audit_head": audit.head,
              "t_end": time.time()}
         tmp = os.path.join(out, "gate_summary.json.part")
         json.dump(s, open(tmp, "w"), indent=1)
@@ -107,6 +114,7 @@ def main(path):
 
     async def run():
         srv = await g7.serve("127.0.0.1", c.get("proxy_port", 15001))
+        dns_srv = await dfw.serve(DF.resolver_ips(), 53)
         stop = asyncio.Event()
         loop = asyncio.get_running_loop()
         for sig in (signal.SIGTERM, signal.SIGINT):
@@ -119,6 +127,8 @@ def main(path):
             except asyncio.TimeoutError:
                 pass
         srv.close()
+        for x in dns_srv:
+            x.close()
 
     asyncio.run(run())
     summary()

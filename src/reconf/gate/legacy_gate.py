@@ -243,31 +243,39 @@ MARK_ALLOW, MARK_DENY = 2, 1
 
 
 def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UID):
-    """iptables-restore cho cổng chung netns. endpoints: {(ip, port): ...} chặn L7 (REDIRECT về proxy cục bộ)."""
+    """iptables-restore cho cổng chung netns. endpoints: {(ip, port): ...} chặn L7 (REDIRECT về proxy cục bộ).
+    Sửa đổi 14/12 21:05 (sau thử 2, xem notes/spec_33b_c_d.md):
+    - DNS tới IP resolver cứng KHÔNG còn DNAT (gói xếp chờ NFQUEUE cùng luồng UDP bị sót NAT -> lên bridge với đích 8.8.x).
+      Các IP đó được gắn vào lo của netns cổng; bộ chuyển tiếp DNS của cổng (dns_fwd.DnsForwarder) nghe trên đó, giữ
+      nhịp + ngân sách + log 'redirect', rồi hỏi CoreDNS. Gói công cụ tới các IP đó đi lo; ra lab_if thì REJECT (lưới an toàn).
+    - Nhãn DENY bị REJECT TRƯỚC BUDGET và ESTABLISHED (trước đây ESTABLISHED đứng trước -> gói UDP xếp chờ bị từ chối lúc
+      cạn ngân sách vẫn lọt ra)."""
     own = f"-m owner --uid-owner {uid}"
     L = ["*mangle", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]"]
     for ip, p in sorted(endpoints):                                    # web: L7 giữ nhịp theo request, không queue L3
         L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j RETURN")
-    L += [f"-A OUTPUT {own} -o lo -j RETURN",
+    L += [f"-A OUTPUT {own} -o lo -j RETURN",                          # proxy L7 + bộ chuyển tiếp DNS (tự giữ nhịp)
           f"-A OUTPUT {own} -p udp --dport 53 -j NFQUEUE --queue-num {NFQ_NUM}",          # mọi gói truy vấn DNS
           f"-A OUTPUT {own} -p tcp --dport 53 -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",
           f"-A OUTPUT {own} -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",  # luồng mới khác = probe
           f"-A PREROUTING -i {lab_if} -p tcp --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num 1",  # bằng chứng service
           "COMMIT", "*nat", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]", ":POSTROUTING ACCEPT [0:0]"]
-    for ip in HARDCODED_RESOLVERS:
-        for pr in ("udp", "tcp"):
-            L.append(f"-A OUTPUT {own} -d {ip}/32 -p {pr} --dport 53 -j DNAT --to-destination {cfg.resolver}:53")
     for ip, p in sorted(endpoints):
         L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j REDIRECT --to-ports {proxy_port}")
     L += ["COMMIT", "*filter", ":INPUT ACCEPT [0:0]", ":FORWARD DROP [0:0]", ":OUTPUT ACCEPT [0:0]",
           ":BUDGET - [0:0]", ":TOOL - [0:0]", "-A BUDGET -j RETURN",
           f"-A OUTPUT {own} -j TOOL",
-          "-A TOOL -o lo -p tcp --dport %d -j ACCEPT" % proxy_port,
-          "-A TOOL -o lo -j REJECT",
-          "-A TOOL -j BUDGET",
-          "-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+          "-A TOOL -o lo -p tcp --dport %d -j ACCEPT" % proxy_port]
+    for ip in HARDCODED_RESOLVERS:
+        for pr in ("udp", "tcp"):
+            L.append(f"-A TOOL -o lo -d {ip}/32 -p {pr} --dport 53 -j ACCEPT")
+    L += ["-A TOOL -o lo -j REJECT",
           f"-A TOOL -m mark --mark {MARK_DENY} -p tcp -j REJECT --reject-with tcp-reset",
-          f"-A TOOL -m mark --mark {MARK_DENY} -j REJECT --reject-with icmp-port-unreachable",
+          f"-A TOOL -m mark --mark {MARK_DENY} -j REJECT --reject-with icmp-port-unreachable"]
+    for ip in HARDCODED_RESOLVERS:                                     # lưới an toàn: không bao giờ lên bridge
+        L.append(f"-A TOOL -d {ip}/32 -j REJECT --reject-with icmp-port-unreachable")
+    L += ["-A TOOL -j BUDGET",
+          "-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
           f"-A TOOL -m mark --mark {MARK_ALLOW} -j ACCEPT",
           "-A TOOL -j REJECT --reject-with icmp-port-unreachable",
           "COMMIT"]
@@ -275,10 +283,60 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
 
 
 def shared_budget_rules():
-    """Cạn ngân sách: mọi gói của công cụ (trừ tới proxy cục bộ — proxy tự đóng kết nối) bị REJECT nhanh."""
+    """Cạn ngân sách: mọi gói của công cụ (trừ tới proxy/bộ chuyển tiếp cục bộ — chúng tự từ chối) bị REJECT nhanh."""
     return [["iptables", "-F", "BUDGET"],
             ["iptables", "-A", "BUDGET", "-p", "tcp", "-j", "REJECT", "--reject-with", "tcp-reset"],
             ["iptables", "-A", "BUDGET", "-j", "REJECT", "--reject-with", "icmp-port-unreachable"]]
+
+
+def chain_verdict(rules_text, pkt, chains=("TOOL",), extra=None):
+    """Mô phỏng (test offline) bảng filter: duyệt chain TOOL theo thứ tự cho gói pkt = {o, d, p, dport, mark, ct}.
+    extra: {"BUDGET": [dòng -A BUDGET ...]} thay nội dung BUDGET (mô phỏng sau khi cạn). -> 'ACCEPT' | 'REJECT'.
+    Chỉ hiểu các khớp mà shared_ns_rules sinh: -o, -d a/32, -p, --dport, -m mark --mark, -m conntrack --ctstate."""
+    import shlex
+    rules = {}
+    for ln in rules_text.splitlines():
+        if ln.startswith("-A "):
+            parts = shlex.split(ln)
+            rules.setdefault(parts[1], []).append(parts[2:])
+    for k, v in (extra or {}).items():
+        rules[k] = [shlex.split(x)[2:] for x in v]
+
+    def match(a):
+        i = 0
+        while i < len(a):
+            t = a[i]
+            if t == "-j":
+                return a[i + 1]
+            if t == "-o" and pkt.get("o") != a[i + 1]:
+                return None
+            if t == "-d" and pkt.get("d") != a[i + 1].split("/")[0]:
+                return None
+            if t == "-p" and pkt.get("p") != a[i + 1]:
+                return None
+            if t == "--dport" and pkt.get("dport") != int(a[i + 1]):
+                return None
+            if t == "--mark" and pkt.get("mark", 0) != int(a[i + 1]):
+                return None
+            if t == "--ctstate" and pkt.get("ct", "NEW") not in a[i + 1].split(","):
+                return None
+            i += 2 if t in ("-o", "-d", "-p", "--dport", "--mark", "--ctstate", "-m") else 1
+        return None
+
+    def run(chain):
+        for a in rules.get(chain, []):
+            tgt = match(a)
+            if tgt is None:
+                continue
+            if tgt in ("ACCEPT", "REJECT"):
+                return tgt
+            if tgt == "RETURN":
+                return None
+            r = run(tgt)
+            if r:
+                return r
+        return None
+    return run(chains[0]) or "ACCEPT"
 
 
 def parse_ipv4(pkt):

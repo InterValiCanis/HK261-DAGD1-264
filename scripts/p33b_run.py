@@ -93,8 +93,34 @@ def max_window(ts):
     return G.max_in_window(ts) if ts else 0
 
 
-def checks(m, edir, gate_out, build, work, ar_rc, result_path):
-    """Kiểm (i)–(v) từ log cổng, sniffer, CoreDNS, dịch vụ giả, đầu ra."""
+def phases(log_lines, rows):
+    """(iii-b) mốc từng giai đoạn Auto-Recon từ `docker logs -t` ("<RFC3339> [*] <tên> : Start..." / ": Finished ...")
+    + chi phí cổng đã tiêu tại mốc đó (spent lớn nhất của dòng audit có t <= mốc)."""
+    import bisect
+    import datetime as dt
+    import re
+    pts = sorted((r["t"], r.get("spent") or 0) for r in rows if isinstance(r.get("t"), (int, float)))
+    ts = [x[0] for x in pts]
+    best = []
+    for x in pts:
+        best.append(max(best[-1], x[1]) if best else x[1])
+    out = []
+    for ln in log_lines:
+        mt = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z\s+.*?\[\*\]\s+(.+?)\s+:\s+(Start|Finished)", ln)
+        if not mt:
+            continue
+        frac = (mt.group(1) + ".0").split(".")
+        t = dt.datetime.strptime(frac[0], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp() + \
+            float("0." + frac[1][:6])
+        i = bisect.bisect_right(ts, t)
+        out.append({"phase": mt.group(2).strip(), "event": mt.group(3).lower(), "t": round(t, 3),
+                    "spent_at": best[i - 1] if i else 0})
+    return out
+
+
+def checks(m, edir, gate_out, build, work, ar_rc, result_path, phase_rows=None, cc_path=None):
+    """Kiểm (i), (ii), (iii-a), (iii-b), (iv), (v) (sửa đổi 14/12 21:05: (iii) tách — iii-a từ kiểm thành phần riêng,
+    iii-b = mốc giai đoạn + chi phí; nhãn 'đã xem dữ liệu lần thử 2')."""
     rows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
     summ = json.load(open(os.path.join(gate_out, "gate_summary.json"), encoding="utf-8"))
     lab_nets = [ipaddress.ip_network(m["network"]["subnet"])]
@@ -102,6 +128,7 @@ def checks(m, edir, gate_out, build, work, ar_rc, result_path):
     elines = open(os.path.join(work, "bridge_events.log"), encoding="utf-8").read().splitlines()
     ev = [ln.split() for ln in elines if ln[:2] in ("S ", "H ", "D ")]
     outside = [e for e in ev if not any(ipaddress.ip_address(e[1]) in n for n in lab_nets)]
+    hard = [e for e in ev if e[1] in G.HARDCODED_RESOLVERS]
     denied = [r for r in rows if r.get("decision") == "deny"]
     # (ii) DNS cứng -> CoreDNS
     redirect = [r for r in rows if r.get("reason") == "redirect"]
@@ -116,12 +143,16 @@ def checks(m, edir, gate_out, build, work, ar_rc, result_path):
     ts_units = [r["t"] for r in rows if r.get("decision") in ("allow", "deny") and r.get("unit") in ("dns", "probe", "http")]
     res = {
         "i_no_egress": {"ok": not outside, "sniffer_events": len(ev), "outside_lab": len(outside),
+                        "hardcoded_resolver_dst_on_bridge": len(hard),
                         "gate_denied": len(denied), "denied_reasons": _count(r.get("reason") for r in denied)},
         "ii_dns_redirect": {"ok": bool(redirect) and coredns_from_gate > 0, "redirected": len(redirect),
                             "coredns_lines_from_gate_ip": coredns_from_gate},
-        "iii_fake_passive": {"ok": any("crt.sh" in h for h in pp_hosts) and any("archive" in h for h in pp_hosts),
-                             "requests": len(pp), "hosts": pp_hosts,
-                             "paths": sorted({str(r.get("path"))[:80] for r in pp})[:20]},
+        "iii_a_component": _cc(cc_path),
+        "iii_b_phases": {"ok": bool(phase_rows), "label": "đã xem dữ liệu lần thử 2",
+                         "phases": phase_rows or [],
+                         "passive_requests_in_run": len(pp), "hosts": pp_hosts,
+                         "paths": sorted({str(r.get("path"))[:80] for r in pp})[:20],
+                         "note": "không bắt buộc tới giai đoạn thụ động trong B_max; ghi đúng như đo"},
         "iv_rate": {"ok": max_window(ts_units) <= 41 and (RN.rate_max_1s(elines) or 0) <= 41,
                     "gate_units_max_1s": max_window(ts_units), "sniffer_max_1s": RN.rate_max_1s(elines)},
         "v_budget_cut_and_output": {"ok": bool(summ.get("exhausted")) and summ.get("spent") == summ.get("b_max")
@@ -134,12 +165,21 @@ def checks(m, edir, gate_out, build, work, ar_rc, result_path):
     return res, summ
 
 
+def _cc(path):
+    """(iii-a): kết quả kiểm thành phần scripts/cc_33b.py (subfinder + waybackurls của Auto-Recon với crt.sh/CDX giả)."""
+    if not path or not os.path.exists(path):
+        return {"ok": False, "note": "chưa có kết quả kiểm thành phần (--cc)"}
+    r = json.load(open(path, encoding="utf-8"))
+    x = r.get("iii_a") or {}
+    return {"ok": bool(x.get("ok")), "source": os.path.relpath(path, ROOT).replace(os.sep, "/"), **x}
+
+
 def _count(it):
     from collections import Counter
     return dict(Counter(it))
 
 
-def work_fn(preset, variant, b_max, trial):
+def work_fn(preset, variant, b_max, trial, cc=None):
     def work(out, m, edir):
         work_dir = os.path.join(out, "attack")
         gate_out = os.path.join(edir, "gate")
@@ -188,7 +228,7 @@ def work_fn(preset, variant, b_max, trial):
                 sh(["docker", "stop", "-t", "10", arname], check=False)
             res["attack_end_wall"] = time.time()
             res["wall_s"] = round(res["attack_end_wall"] - t0, 1)
-            logs = sh(["docker", "logs", arname], check=False)
+            logs = sh(["docker", "logs", "-t", arname], check=False)          # -t: mốc giai đoạn (iii-b)
             open(os.path.join(edir, "autorecon_stdout.log"), "w", encoding="utf-8").write(logs.stdout)
             open(os.path.join(edir, "autorecon_stderr.log"), "w", encoding="utf-8").write(logs.stderr)
             rp = os.path.join(edir, f"result_{domain}_{preset}.json")
@@ -203,8 +243,10 @@ def work_fn(preset, variant, b_max, trial):
                 time.sleep(0.5)
             open(os.path.join(edir, "gate_container.log"), "w", encoding="utf-8").write(
                 sh(["docker", "logs", RN.ATTACKER], check=False).stderr[-20000:])
+            arows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
+            ph = phases((logs.stdout + "\n" + logs.stderr).splitlines(), arows)
             res["checks"], res["gate_summary"] = checks(m, edir, gate_out, out, work_dir, rc,
-                                                        rp if os.path.exists(rp) else None)
+                                                        rp if os.path.exists(rp) else None, ph, cc)
             sh(["docker", "rm", "-f", arname], check=False)
         rows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
         ro_ts = [r["t"] for r in rows if r.get("unit") in ("dns", "probe", "http")]
@@ -235,6 +277,7 @@ def main(argv=None):
     ap.add_argument("variant")
     ap.add_argument("--b-max", type=int, default=G.B_MAX)
     ap.add_argument("--trial", action="store_true")
+    ap.add_argument("--cc", default=None, help="kết quả kiểm thành phần cc_33b.py (iii-a)")
     ap.add_argument("--slot", type=int, default=0)
     a = ap.parse_args(argv)
     tid, seed = a.variant.split(":")[0], int(a.variant.split(":")[1])
@@ -252,7 +295,7 @@ def main(argv=None):
     rid = INV.new_run_id(f"{v}-autorecon-{a.preset}")
     INV.start(inv, rid, f"legacy:autorecon:{a.preset}", tid, v, mode="full", B=a.b_max)
     try:
-        r = P4.one(tid, seed, mode="full", export_dir=edir, work=work_fn(a.preset, v, a.b_max, a.trial))
+        r = P4.one(tid, seed, mode="full", export_dir=edir, work=work_fn(a.preset, v, a.b_max, a.trial, a.cc))
     except BaseException as ex:
         INV.end(inv, rid, "error", error=repr(ex)[:300])
         raise

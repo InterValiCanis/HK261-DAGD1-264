@@ -135,12 +135,15 @@ def test_shared_ns_rules_owner_scoped():
     r = G.shared_ns_rules(c, ep)
     tool_lines = [x for x in r.splitlines() if x.startswith("-A OUTPUT")]
     assert all("--uid-owner 1000" in x for x in tool_lines)                       # chỉ lưu lượng của công cụ
-    assert "-A OUTPUT -m owner --uid-owner 1000 -d 8.8.8.8/32 -p udp --dport 53 -j DNAT --to-destination 10.10.0.53:53" in r
+    assert "DNAT" not in r                                                       # 21:05: không còn DNAT DNS cứng
+    assert "-A TOOL -o lo -d 8.8.8.8/32 -p udp --dport 53 -j ACCEPT" in r            # -> bộ chuyển tiếp trên lo
     assert "-d 10.10.0.237/32 -p tcp --dport 443 -j REDIRECT --to-ports 15001" in r
     ls = r.splitlines()
     tool = [x for x in ls if x.startswith("-A TOOL")]
     assert tool[-1].endswith("REJECT --reject-with icmp-port-unreachable")      # mặc định từ chối
-    assert ls.index("-A TOOL -j BUDGET") < ls.index("-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT")
+    i_est = ls.index("-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT")
+    assert ls.index("-A TOOL -j BUDGET") < i_est
+    assert ls.index("-A TOOL -m mark --mark 1 -j REJECT --reject-with icmp-port-unreachable") < i_est
     i_ret = ls.index("-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 443 -j RETURN")
     i_q = ls.index("-A OUTPUT -m owner --uid-owner 1000 -m conntrack --ctstate NEW -j NFQUEUE --queue-num 0")
     assert i_ret < i_q                                                            # web không bị queue L3
@@ -181,3 +184,77 @@ def test_chainlog_compatible_with_auditlog(tmp_path):
     G.log_decision(c2, 99, "deny", "y", "udp", "8.8.8.8", 53, "dns", 51)
     c2.close()
     assert AuditLog(path).verify()
+
+
+# ---------------------------------------------------------------- sửa đổi 14/12 21:05 (sau thử 2): tái hiện 2 lỗi
+# Bộ luật CŨ (supp32-prep 030f426, dùng ở thử 2) — giữ nguyên văn phần chain TOOL để tái hiện lỗi (a).
+OLD_TOOL = """-A BUDGET -j RETURN
+-A TOOL -o lo -p tcp --dport 15001 -j ACCEPT
+-A TOOL -o lo -j REJECT
+-A TOOL -j BUDGET
+-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+-A TOOL -m mark --mark 1 -p tcp -j REJECT --reject-with tcp-reset
+-A TOOL -m mark --mark 1 -j REJECT --reject-with icmp-port-unreachable
+-A TOOL -m mark --mark 2 -j ACCEPT
+-A TOOL -j REJECT --reject-with icmp-port-unreachable
+"""
+BUDGET_CUT = ["-A BUDGET -p tcp -j REJECT --reject-with tcp-reset",
+              "-A BUDGET -j REJECT --reject-with icmp-port-unreachable"]
+
+
+def _burst(rules, budget_rules_after):
+    """Mô phỏng giây cắt của thử 2: hàng gói DNS UDP (luồng đã có trả lời = ESTABLISHED) xếp chờ NFQUEUE, công cụ bắn
+    nhanh hơn nhịp. Mỗi gói qua Pacer (40/s, B nhỏ) -> nhãn allow/deny -> chain filter. Luật BUDGET chỉ có hiệu lực sau
+    budget_rules_after gói kể từ lúc cạn (mô phỏng độ trễ nạp iptables). -> thời điểm các gói RA DÂY."""
+    p = G.Pacer(40, b_max=100)
+    wire, cut_seen, k = [], None, 0
+    now = 0.0
+    for i in range(2000):                                  # 2000 gói trong 4 s (500/s), nhanh hơn nhịp
+        now = i * 0.002
+        t, ok, spent = p.take(now)
+        mark = G.MARK_ALLOW if ok else G.MARK_DENY
+        if not ok and cut_seen is None:
+            cut_seen = now
+        extra = None
+        if cut_seen is not None:
+            k += 1
+            if k > budget_rules_after:
+                extra = {"BUDGET": BUDGET_CUT}
+        pkt = {"o": "eth0", "d": "10.10.0.53", "p": "udp", "dport": 53, "mark": mark, "ct": "ESTABLISHED"}
+        if G.chain_verdict(rules, pkt, extra=extra) == "ACCEPT":
+            wire.append((t if ok else now, ok))
+    return wire, cut_seen
+
+
+def test_a_old_rules_leak_at_budget_cut_reproduced():
+    """Lỗi (a) thử 2: gói bị từ chối (nhãn DENY) của luồng UDP đã có trả lời lọt qua ESTABLISHED trước khi BUDGET nạp."""
+    wire, cut = _burst(OLD_TOOL, budget_rules_after=500)
+    assert len(wire) > 100 and any(not ok for _, ok in wire)        # gói bị từ chối vẫn ra dây, quá B_max
+    assert G.max_in_window([t for t, _ in wire]) > 41               # vượt nhịp ở giây cắt (thử 2: 549)
+
+
+def test_a_new_rules_no_leak_at_budget_cut():
+    c = cfg()
+    rules = G.shared_ns_rules(c, {("10.10.0.237", 443): {}})
+    for delay in (0, 1, 500, 10 ** 6):                   # kể cả BUDGET KHÔNG bao giờ nạp được
+        wire, cut = _burst(rules, budget_rules_after=delay)
+        assert len(wire) == 100 and all(ok for _, ok in wire)       # đúng B_max; 0 gói bị từ chối ra dây
+        assert G.max_in_window([t for t, _ in wire]) <= 40          # ≤ 40 kể cả giây cắt
+
+
+def test_b_hardcoded_resolver_never_on_bridge():
+    """Lỗi (b) thử 2: gói tới 8.8.x không được DNAT đi lên bridge. Luật mới: không DNAT; tới lo -> bộ chuyển tiếp;
+    nếu vì bất kỳ lý do gì gói tới IP cứng đi ra eth0 (kể cả nhãn ALLOW, ESTABLISHED) -> REJECT."""
+    c = cfg()
+    r = G.shared_ns_rules(c, {})
+    assert "DNAT" not in r
+    for ip in G.HARDCODED_RESOLVERS:
+        for mark in (0, G.MARK_ALLOW, G.MARK_DENY):
+            for ct in ("NEW", "ESTABLISHED"):
+                pkt = {"o": "eth0", "d": ip, "p": "udp", "dport": 53, "mark": mark, "ct": ct}
+                assert G.chain_verdict(r, pkt) == "REJECT"
+        assert G.chain_verdict(r, {"o": "lo", "d": ip, "p": "udp", "dport": 53, "ct": "NEW"}) == "ACCEPT"
+        assert G.chain_verdict(r, {"o": "lo", "d": ip, "p": "tcp", "dport": 53, "ct": "NEW"}) == "ACCEPT"
+    # cổng khác trên lo vẫn bị chặn; proxy L7 vẫn mở
+    assert G.chain_verdict(r, {"o": "lo", "d": "8.8.8.8", "p": "tcp", "dport": 80}) == "REJECT"
+    assert G.chain_verdict(r, {"o": "lo", "d": "127.0.0.1", "p": "tcp", "dport": 15001}) == "ACCEPT"
