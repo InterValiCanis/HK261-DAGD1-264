@@ -26,3 +26,18 @@ Sai lệch so với công cụ gốc và so với Nuclei của thư viện (ghi 
   bằng tuỳ chọn): trong lab truy vấn DNS tên này bị CoreDNS từ chối (không có zone, không forward) → không gói nào ra ngoài;
   truy vấn đó tính 1 đơn vị DNS và ghi `deny`.
 - Rủi ro treo của mã gốc (engine khởi tạo lỗi → kênh không được tiêu thụ) KHÔNG sửa (vá tối thiểu); nếu xảy ra → trần cứng 3 h.
+
+# Bản vá thứ hai: đọc kết quả nmap trên Linux (SV duyệt 15/12 ~14:00, sau khi thấy 33b-native bộ lượt 1)
+
+| mục | sha256 |
+|---|---|
+| `pkg/collector/port/port.go` gốc | `c3760396deb0d8d18c7d34201856deff535712019b3a9dae8c0a3995c3143199` |
+| `pkg/collector/port/port.go` sau vá (LF) | `86d3a4bf5ccaaa4e0c5d89796e3ac9361a96bc3af56b9e19c26e53eb54ac65ca` |
+| `nmap_lf.patch` | `7c17bb297824f71ac3ffe1ddb1bbc55bc815ef4008ec688d4fcdbe85e2d74427` |
+
+Thay đổi: MỘT dòng (port.go:122). Mã gốc tách tệp XML của nmap theo `\r\n`; nmap trên Linux ghi `\n`, nên cả tệp thành một dòng và mọi
+cổng/dịch vụ bị mất. Bản vá chấp nhận cả hai kiểu xuống dòng. Không đổi lệnh nmap, thứ tự bước, wordlist hay preset.
+```diff
+-			for _, instance := range strings.Split(instances, "\r\n") {
++			for _, instance := range strings.Split(strings.ReplaceAll(instances, "\r\n", "\n"), "\n") {
+```

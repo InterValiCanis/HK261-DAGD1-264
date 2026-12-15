@@ -1,0 +1,13 @@
+diff --git a/pkg/collector/port/port.go b/pkg/collector/port/port.go
+index 93fe880..8e4af48 100644
+--- a/pkg/collector/port/port.go
++++ b/pkg/collector/port/port.go
+@@ -119,7 +119,7 @@ func ScanPortAndService(countWorker int, subDomain string, infoSubDomain *data.I
+ 		if instances != "" {
+ 			flagGetType := false
+ 			os := ""
+-			for _, instance := range strings.Split(instances, "\r\n") {
++			for _, instance := range strings.Split(strings.ReplaceAll(instances, "\r\n", "\n"), "\n") {
+ 				instance = strings.TrimSpace(instance)
+ 				if strings.Contains(instance, "<port protocol") {
+ 					instance = strings.TrimPrefix(instance, "<ports>") // Use TrimPrefix to remove <ports>

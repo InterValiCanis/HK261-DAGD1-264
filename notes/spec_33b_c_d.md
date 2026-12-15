@@ -147,6 +147,8 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 | 5 | Gitea t05 ở trạng thái chưa cài, không ghi log request → mọi mục Gitea trung tính, vượt mốc 10% trung tính; SV chọn giữ nguyên 15/12 ~11:00, đã xem đầu ra bộ dựng GT (không xem kết quả trinh sát) | Ghi chú của bên thực thi: lúc SV quyết, GT held-out CHƯA dựng. Căn cứ thật là cấu hình image và mã nguồn Gitea (INSTALL_LOCK = false, router trang cài đặt); con số > 10% khi đó là dự báo, số đo ghi ở RESULT held-out |
 | 6 | Sửa phép kiểm kill switch (TASK 37a mục 4a) SAU KHI thấy kết quả không đạt, 15/12: tìm lời từ chối `kill_switch` trong AuditLog thay vì policy_log; chấm lại offline trên dữ liệu cũ; SV duyệt ~11:55 thêm MỘT lượt kiểm mới bằng mã đã sửa. Bản không đạt gốc và bản chấm lại giữ nguyên | Lần gốc 15/12 11:25, phép kiểm `7b6b4e0`: không đạt vì đọc nhầm tệp log (policy_log chỉ ghi lần gọi đã chạy); Gateway vẫn dừng sau một lần gọi. Phép kiểm sau sửa: `55ca0f2`. Kết quả: `exports/kpi/safety_t37/` trên nhánh `results/azure4-safety-20261215` |
 | 7 | 33b CHẾ ĐỘ NGUYÊN BẢN (33b-native), SV duyệt 15/12 ~12:05, SAU KHI xem kết quả thử 3; **chờ GVHD xác nhận**. Bỏ cắt ngân sách và ép nhịp 40/s chỉ ở chế độ này. Kết quả C' giữ nguyên | RESULT 33b-THỬ-3; đề cương NV2, NV8; LVTN Minh Linh đánh giá bằng chạy trọn preset basic/moderate |
+| 8 | 33b-native: sửa CỔNG sau khi thấy bộ lượt 1, SV duyệt 15/12 ~14:00; **chờ GVHD xác nhận**. Cổng không còn tự kiểm chứng chỉ phía đích (`d88beb0`). Chạy lại đủ 16 lượt (bộ lượt 2). Bộ lượt 1 giữ nguyên, có cảnh báo đầu bảng (`37e8298`) | Bộ lượt 1: cổng làm rớt 596–7341 request HTTPS mỗi lượt ở 4/8 biến thể; luật hợp lệ khai trước không bắt được |
+| 9 | 33b-native: vá một dòng đọc kết quả nmap trong Auto-Recon (`baselines/autorecon/nmap_lf.patch`) sau khi thấy bộ lượt 1, SV duyệt 15/12 ~14:00; **chờ GVHD xác nhận**. Ngoại lệ thứ hai sau bản vá allowlist Nuclei, không vá thêm gì khác | Bộ lượt 1: recall `service` = 0 ở 16/16 lượt vì mã tách XML theo `\r\n`, nmap trên Linux ghi `\n` |
 
 ## Kết thúc 33b (15/12 11:21)
 Kiểm thành phần @fc9f2a4 đạt (a), (b), (iii-a). Thử lần 3 (t01-s1 basic) đạt (i), (ii), (iii-a), (v), KHÔNG đạt (iv): cổng 72 đơn vị/1 s, bộ bắt gói 40/1 s.
@@ -169,3 +171,10 @@ Nhãn mọi kết quả: "33b-native, đối chứng lịch sử, không cùng n
    - exposure: template Nuclei nhóm exposure, theo cùng luật với thư viện.
 8. Lỗi phát hiện khi chuẩn bị: thử 1–3 KHÔNG gắn allowlist Nuclei vào container (thiếu `AR_NUCLEI_TEMPLATES`). Thử 2 và 3 bị cắt ngân sách trước bước Nuclei nên không ảnh hưởng số đo, nhưng nếu 24 lượt 33b đã chạy thì bước Nuclei có thể hỏng. Đã sửa; `scripts/cc_33n.py` kiểm bước này trước khi chạy lab.
 9. Mốc giai đoạn (iii-b) trống ở thử 3 vì công cụ in `\r` trước mỗi dòng. Đã sửa bộ đọc, không chấm lại thử 3.
+
+## 33b-native, BỘ LƯỢT 2 (khai 15/12 ~14:10, TRƯỚC lượt đầu của bộ 2; quyết định hậu kiểm 8 và 9)
+1. Chỉ đổi hai thứ so với bộ 1: cổng `d88beb0` và `nmap_lf.patch`. Giữ nguyên preset, wordlist, allowlist, ánh xạ, bộ chấm, máy azure4, thứ tự (basic ×8 rồi moderate ×8) và điều kiện dừng.
+2. Kiểm thành phần trước lượt đầu (`scripts/cc_33n_gate.py`, lab t01-s1, không phải lượt đo): số request HTTPS cổng ghi = số proxy đích ghi, tổng và theo từng tên; 0 lỗi chứng chỉ ở cổng; đọc được cổng mở từ nmap; 0 gói ra ngoài. Không đạt: không chạy lượt nào.
+3. Lượt đầu (t01-s1 basic) phải có ít nhất một dịch vụ đọc từ nmap trong đầu ra; không có: dừng, báo.
+4. Cân bằng HTTPS cổng/đích được tính và báo cho từng lượt; không dùng làm luật hợp lệ mới.
+5. Báo bộ 2 là kết quả 33b-native, kèm một dòng so bộ 1 với bộ 2. Chênh lệch gồm cả hai lỗi và biến động giữa hai lần chạy, không tách riêng được từng lỗi.
