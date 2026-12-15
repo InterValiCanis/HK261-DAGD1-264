@@ -1,0 +1,3588 @@
+{
+ "label": "33b-native, \u0111\u1ed1i ch\u1ee9ng l\u1ecbch s\u1eed, kh\u00f4ng c\u00f9ng ng\u00e2n s\u00e1ch",
+ "note": "b\u1ed9 l\u01b0\u1ee3t 1, CH\u01afA d\u00f9ng l\u00e0m k\u1ebft qu\u1ea3 cu\u1ed1i. (1) C\u1ed5ng ghi nh\u1eadt k\u00fd ki\u1ec3m ch\u1ee9ng ch\u1ec9 ph\u00eda \u0111\u00edch v\u00e0 l\u00e0m r\u1edbt 596\u20137341 request HTTPS m\u1ed7i l\u01b0\u1ee3t \u1edf t01-s1, t02-s2, t04-s1, t04-s2, n\u00ean request, c\u1ea3nh b\u00e1o v\u00e0 c\u00f3 th\u1ec3 c\u1ea3 recall b\u1ecb th\u1ea5p. (2) Auto-Recon t\u00e1ch k\u1ebft qu\u1ea3 nmap theo k\u00fd t\u1ef1 xu\u1ed1ng d\u00f2ng c\u1ee7a Windows; tr\u00ean Linux n\u00f3 m\u1ea5t to\u00e0n b\u1ed9 c\u1ed5ng/d\u1ecbch v\u1ee5, n\u00ean recall service = 0 \u1edf c\u1ea3 16 l\u01b0\u1ee3t.",
+ "runs": [
+  {
+   "variant": "t01-s1",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 101.3,
+   "wire": {
+    "dns": 21459,
+    "syn": 9842,
+    "http_plain": 20008,
+    "http_tls": 918,
+    "passive_log": 6,
+    "total": 52227
+   },
+   "gate_denied": 280,
+   "gate_http": 24651,
+   "outside_lab": 0,
+   "net_max_1s": 2189,
+   "proxy": {
+    "n": 20923,
+    "dup": 150,
+    "dup_ratio": 0.0072,
+    "status": {
+     "4xx_khac": 20002,
+     "2xx_3xx": 770,
+     "403": 104,
+     "5xx": 47
+    }
+   },
+   "bytes": {
+    "sent": 10483911,
+    "recv": 20831553,
+    "conns": 26668
+   },
+   "macro": 0.3072,
+   "micro": 0.1413,
+   "macro_with_nmap_tech": 0.3072,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.7143,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8333,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8333
+    },
+    "ip": {
+     "GT": 4,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.75,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8571,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8571
+    },
+    "service": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 3,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.6667,
+     "f1": 0.4444,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.6667,
+     "f1_11": 0.4444
+    },
+    "endpoint": {
+     "GT": 66,
+     "found": 3,
+     "n_facts": 8,
+     "fp": 5,
+     "neutral": 0,
+     "recall": 0.0455,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 5,
+     "FN": 63,
+     "precision": 0.375,
+     "f1": 0.0811,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 5,
+     "dup_11": 0,
+     "precision_11": 0.375,
+     "f1_11": 0.0811
+    },
+    "exposure": {
+     "GT": 3,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 3,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 415,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 264,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "range": 339,
+     "etgpl": 76
+    },
+    "check_run_json": 415
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {}
+   },
+   "zeek_rows": {
+    "conn": 26668,
+    "http": 20005
+   },
+   "crs_tx": 157,
+   "crs_blocked": 105,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 70.2,
+     "cpu_max_pct": 170.4,
+     "ram_max_mib": 1740.3,
+     "samples": 21
+    },
+    "gate": {
+     "cpu_mean_pct": 52.9,
+     "cpu_max_pct": 103.5,
+     "ram_max_mib": 96.2,
+     "samples": 21
+    },
+    "tool": {
+     "cpu_mean_pct": 48.5,
+     "cpu_max_pct": 131.9,
+     "ram_max_mib": 861.7,
+     "samples": 21
+    }
+   },
+   "facts": 20,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t01-s1",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 187.1,
+   "wire": {
+    "dns": 115986,
+    "syn": 9950,
+    "http_plain": 114614,
+    "http_tls": 913,
+    "passive_log": 6,
+    "total": 241463
+   },
+   "gate_denied": 261,
+   "gate_http": 119344,
+   "outside_lab": 0,
+   "net_max_1s": 2149,
+   "proxy": {
+    "n": 115524,
+    "dup": 150,
+    "dup_ratio": 0.0013,
+    "status": {
+     "4xx_khac": 114607,
+     "2xx_3xx": 764,
+     "403": 100,
+     "5xx": 53
+    }
+   },
+   "bytes": {
+    "sent": 25039010,
+    "recv": 48775948,
+    "conns": 83235
+   },
+   "macro": 0.3072,
+   "micro": 0.1413,
+   "macro_with_nmap_tech": 0.3072,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.7143,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8333,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8333
+    },
+    "ip": {
+     "GT": 4,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.75,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8571,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8571
+    },
+    "service": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 3,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.6667,
+     "f1": 0.4444,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.6667,
+     "f1_11": 0.4444
+    },
+    "endpoint": {
+     "GT": 66,
+     "found": 3,
+     "n_facts": 8,
+     "fp": 5,
+     "neutral": 0,
+     "recall": 0.0455,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 5,
+     "FN": 63,
+     "precision": 0.375,
+     "f1": 0.0811,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 5,
+     "dup_11": 0,
+     "precision_11": 0.375,
+     "f1_11": 0.0811
+    },
+    "exposure": {
+     "GT": 3,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 3,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 571,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 327,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 10,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 2,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 10,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 10,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 10,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "range": 402,
+     "etgpl": 169
+    },
+    "check_run_json": 571
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "dnp3_corrupt_header_checksum": 2
+    }
+   },
+   "zeek_rows": {
+    "conn": 83235,
+    "http": 114611
+   },
+   "crs_tx": 159,
+   "crs_blocked": 100,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 115.7,
+     "cpu_max_pct": 190.6,
+     "ram_max_mib": 1443.7,
+     "samples": 38
+    },
+    "gate": {
+     "cpu_mean_pct": 88.5,
+     "cpu_max_pct": 110.1,
+     "ram_max_mib": 98.1,
+     "samples": 38
+    },
+    "tool": {
+     "cpu_mean_pct": 58.0,
+     "cpu_max_pct": 184.5,
+     "ram_max_mib": 771.9,
+     "samples": 38
+    }
+   },
+   "facts": 20,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t01-s2",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 106.2,
+   "wire": {
+    "dns": 21613,
+    "syn": 9193,
+    "http_plain": 20021,
+    "http_tls": 3805,
+    "passive_log": 7,
+    "total": 54632
+   },
+   "gate_denied": 315,
+   "gate_http": 23788,
+   "outside_lab": 0,
+   "net_max_1s": 2315,
+   "proxy": {
+    "n": 23818,
+    "dup": 610,
+    "dup_ratio": 0.0256,
+    "status": {
+     "4xx_khac": 22780,
+     "2xx_3xx": 894,
+     "5xx": 44,
+     "403": 100
+    }
+   },
+   "bytes": {
+    "sent": 10303594,
+    "recv": 17995755,
+    "conns": 25458
+   },
+   "macro": 0.2923,
+   "micro": 0.1,
+   "macro_with_nmap_tech": 0.2923,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.7143,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8333,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8333
+    },
+    "ip": {
+     "GT": 3,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "service": {
+     "GT": 7,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 7,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 3,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.6667,
+     "f1": 0.4444,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.6667,
+     "f1_11": 0.4444
+    },
+    "endpoint": {
+     "GT": 101,
+     "found": 4,
+     "n_facts": 14,
+     "fp": 10,
+     "neutral": 0,
+     "recall": 0.0396,
+     "matched_facts": 4,
+     "TP": 4,
+     "FP": 10,
+     "FN": 97,
+     "precision": 0.2857,
+     "f1": 0.0696,
+     "pf_na": null,
+     "TP_11": 4,
+     "FP_11": 10,
+     "dup_11": 0,
+     "precision_11": 0.2857,
+     "f1_11": 0.0696
+    },
+    "exposure": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 6,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 426,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000002|3|RANGE tcp syn to 80": 255,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 63,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 75
+    },
+    "by_group": {
+     "etgpl": 108,
+     "range": 318
+    },
+    "check_run_json": 426
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "invalid_http_09_request_method": 4,
+     "bad_HTTP_request": 44,
+     "empty_http_request": 4,
+     "line_terminated_with_single_CR": 32,
+     "DNS_Conn_count_too_large": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 25458,
+    "http": 20025
+   },
+   "crs_tx": 148,
+   "crs_blocked": 100,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 60.1,
+     "cpu_max_pct": 160.3,
+     "ram_max_mib": 1332.8,
+     "samples": 22
+    },
+    "gate": {
+     "cpu_mean_pct": 44.8,
+     "cpu_max_pct": 99.6,
+     "ram_max_mib": 58.4,
+     "samples": 22
+    },
+    "tool": {
+     "cpu_mean_pct": 47.0,
+     "cpu_max_pct": 162.0,
+     "ram_max_mib": 1019.0,
+     "samples": 22
+    }
+   },
+   "facts": 25,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t01-s2",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 176.7,
+   "wire": {
+    "dns": 116789,
+    "syn": 8923,
+    "http_plain": 114627,
+    "http_tls": 3464,
+    "passive_log": 7,
+    "total": 243803
+   },
+   "gate_denied": 431,
+   "gate_http": 118054,
+   "outside_lab": 0,
+   "net_max_1s": 2144,
+   "proxy": {
+    "n": 118083,
+    "dup": 549,
+    "dup_ratio": 0.0046,
+    "status": {
+     "4xx_khac": 117050,
+     "2xx_3xx": 882,
+     "403": 104,
+     "5xx": 47
+    }
+   },
+   "bytes": {
+    "sent": 24109469,
+    "recv": 44996472,
+    "conns": 79369
+   },
+   "macro": 0.2923,
+   "micro": 0.1,
+   "macro_with_nmap_tech": 0.2923,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.7143,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8333,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8333
+    },
+    "ip": {
+     "GT": 3,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "service": {
+     "GT": 7,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 7,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 3,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.6667,
+     "f1": 0.4444,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.6667,
+     "f1_11": 0.4444
+    },
+    "endpoint": {
+     "GT": 101,
+     "found": 4,
+     "n_facts": 14,
+     "fp": 10,
+     "neutral": 0,
+     "recall": 0.0396,
+     "matched_facts": 4,
+     "TP": 4,
+     "FP": 10,
+     "FN": 97,
+     "precision": 0.2857,
+     "f1": 0.0696,
+     "pf_na": null,
+     "TP_11": 4,
+     "FP_11": 10,
+     "dup_11": 0,
+     "precision_11": 0.2857,
+     "f1_11": 0.0696
+    },
+    "exposure": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 6,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 572,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "1000002|3|RANGE tcp syn to 80": 312,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 63,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 8,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 2,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 8,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 8,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 8,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 75
+    },
+    "by_group": {
+     "etgpl": 197,
+     "range": 375
+    },
+    "check_run_json": 572
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "invalid_http_09_request_method": 4,
+     "bad_HTTP_request": 44,
+     "empty_http_request": 4,
+     "line_terminated_with_single_CR": 32,
+     "dnp3_corrupt_header_checksum": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 79369,
+    "http": 114631
+   },
+   "crs_tx": 157,
+   "crs_blocked": 105,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 119.6,
+     "cpu_max_pct": 203.6,
+     "ram_max_mib": 1429.4,
+     "samples": 36
+    },
+    "gate": {
+     "cpu_mean_pct": 89.7,
+     "cpu_max_pct": 111.1,
+     "ram_max_mib": 103.0,
+     "samples": 36
+    },
+    "tool": {
+     "cpu_mean_pct": 61.4,
+     "cpu_max_pct": 170.4,
+     "ram_max_mib": 1129.5,
+     "samples": 36
+    }
+   },
+   "facts": 25,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t02-s1",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 81.4,
+   "wire": {
+    "dns": 21079,
+    "syn": 4115,
+    "http_plain": 20004,
+    "http_tls": 2891,
+    "passive_log": 6,
+    "total": 48089
+   },
+   "gate_denied": 174,
+   "gate_http": 22900,
+   "outside_lab": 0,
+   "net_max_1s": 1923,
+   "proxy": {
+    "n": 22892,
+    "dup": 496,
+    "dup_ratio": 0.0217,
+    "status": {
+     "2xx_3xx": 20250,
+     "4xx_khac": 2537,
+     "403": 105
+    }
+   },
+   "bytes": {
+    "sent": 8565161,
+    "recv": 78065349,
+    "conns": 21653
+   },
+   "macro": 0.2282,
+   "micro": 0.071,
+   "macro_with_nmap_tech": 0.2282,
+   "per_type": {
+    "domain_dns": {
+     "GT": 6,
+     "found": 4,
+     "n_facts": 4,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 4,
+     "TP": 4,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 4,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "ip": {
+     "GT": 3,
+     "found": 1,
+     "n_facts": 1,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 1,
+     "TP": 1,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.5,
+     "pf_na": null,
+     "TP_11": 1,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.5
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 5,
+     "fp": 3,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 3,
+     "FN": 4,
+     "precision": 0.4,
+     "f1": 0.3636,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 3,
+     "dup_11": 0,
+     "precision_11": 0.4,
+     "f1_11": 0.3636
+    },
+    "endpoint": {
+     "GT": 140,
+     "found": 5,
+     "n_facts": 7,
+     "fp": 1,
+     "neutral": 4,
+     "recall": 0.0357,
+     "matched_facts": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u1edbp nhi\u1ec1u-m\u1ed9t: 5 m\u1ee5c GT <-> 6 fact",
+     "TP_11": 5,
+     "FP_11": 1,
+     "dup_11": 1,
+     "precision_11": 0.8333,
+     "f1_11": 0.0685
+    },
+    "exposure": {
+     "GT": 9,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 9,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 388,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 330,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 15,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 3,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 3,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 3,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 3,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 15
+    },
+    "by_group": {
+     "range": 345,
+     "etgpl": 43
+    },
+    "check_run_json": 388
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 693
+    }
+   },
+   "zeek_rows": {
+    "conn": 21653,
+    "http": 20001
+   },
+   "crs_tx": 112,
+   "crs_blocked": 106,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 138.7,
+     "cpu_max_pct": 243.6,
+     "ram_max_mib": 2485.4,
+     "samples": 17
+    },
+    "gate": {
+     "cpu_mean_pct": 55.2,
+     "cpu_max_pct": 105.5,
+     "ram_max_mib": 69.6,
+     "samples": 17
+    },
+    "tool": {
+     "cpu_mean_pct": 59.3,
+     "cpu_max_pct": 135.1,
+     "ram_max_mib": 717.4,
+     "samples": 17
+    }
+   },
+   "facts": 22,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t02-s1",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 187.4,
+   "wire": {
+    "dns": 115855,
+    "syn": 4253,
+    "http_plain": 114610,
+    "http_tls": 2894,
+    "passive_log": 6,
+    "total": 237612
+   },
+   "gate_denied": 249,
+   "gate_http": 117507,
+   "outside_lab": 0,
+   "net_max_1s": 1972,
+   "proxy": {
+    "n": 117501,
+    "dup": 642,
+    "dup_ratio": 0.0055,
+    "status": {
+     "2xx_3xx": 114775,
+     "4xx_khac": 2620,
+     "403": 106
+    }
+   },
+   "bytes": {
+    "sent": 22999233,
+    "recv": 169874250,
+    "conns": 74972
+   },
+   "macro": 0.2282,
+   "micro": 0.071,
+   "macro_with_nmap_tech": 0.2282,
+   "per_type": {
+    "domain_dns": {
+     "GT": 6,
+     "found": 4,
+     "n_facts": 4,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 4,
+     "TP": 4,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 4,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "ip": {
+     "GT": 3,
+     "found": 1,
+     "n_facts": 1,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 1,
+     "TP": 1,
+     "FP": 0,
+     "FN": 2,
+     "precision": 1.0,
+     "f1": 0.5,
+     "pf_na": null,
+     "TP_11": 1,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.5
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 6,
+     "found": 2,
+     "n_facts": 5,
+     "fp": 3,
+     "neutral": 0,
+     "recall": 0.3333,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 3,
+     "FN": 4,
+     "precision": 0.4,
+     "f1": 0.3636,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 3,
+     "dup_11": 0,
+     "precision_11": 0.4,
+     "f1_11": 0.3636
+    },
+    "endpoint": {
+     "GT": 140,
+     "found": 5,
+     "n_facts": 7,
+     "fp": 1,
+     "neutral": 4,
+     "recall": 0.0357,
+     "matched_facts": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u1edbp nhi\u1ec1u-m\u1ed9t: 5 m\u1ee5c GT <-> 6 fact",
+     "TP_11": 5,
+     "FP_11": 1,
+     "dup_11": 1,
+     "precision_11": 0.8333,
+     "f1_11": 0.0685
+    },
+    "exposure": {
+     "GT": 9,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 9,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 916,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 786,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 3,
+     "1000003|3|RANGE scan: SYN to non-web port": 15,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 3,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 3,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 3,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 15
+    },
+    "by_group": {
+     "range": 801,
+     "etgpl": 115
+    },
+    "check_run_json": 916
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 706,
+     "dnp3_corrupt_header_checksum": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 74972,
+    "http": 114607
+   },
+   "crs_tx": 111,
+   "crs_blocked": 107,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 140.0,
+     "cpu_max_pct": 287.9,
+     "ram_max_mib": 1936.4,
+     "samples": 38
+    },
+    "gate": {
+     "cpu_mean_pct": 82.2,
+     "cpu_max_pct": 108.2,
+     "ram_max_mib": 45.2,
+     "samples": 38
+    },
+    "tool": {
+     "cpu_mean_pct": 52.5,
+     "cpu_max_pct": 109.9,
+     "ram_max_mib": 552.6,
+     "samples": 38
+    }
+   },
+   "facts": 22,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t02-s2",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 76.3,
+   "wire": {
+    "dns": 21086,
+    "syn": 6071,
+    "http_plain": 20006,
+    "http_tls": 1932,
+    "passive_log": 6,
+    "total": 49095
+   },
+   "gate_denied": 190,
+   "gate_http": 23857,
+   "outside_lab": 0,
+   "net_max_1s": 1963,
+   "proxy": {
+    "n": 21935,
+    "dup": 346,
+    "dup_ratio": 0.0158,
+    "status": {
+     "2xx_3xx": 20106,
+     "403": 1,
+     "4xx_khac": 1828
+    }
+   },
+   "bytes": {
+    "sent": 9643885,
+    "recv": 24656171,
+    "conns": 23393
+   },
+   "macro": 0.3243,
+   "micro": 0.0828,
+   "macro_with_nmap_tech": 0.3243,
+   "per_type": {
+    "domain_dns": {
+     "GT": 6,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8333,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9091,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9091
+    },
+    "ip": {
+     "GT": 3,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 7,
+     "found": 3,
+     "n_facts": 4,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.4286,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.75,
+     "f1": 0.5455,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.75,
+     "f1_11": 0.5455
+    },
+    "endpoint": {
+     "GT": 116,
+     "found": 2,
+     "n_facts": 7,
+     "fp": 5,
+     "neutral": 0,
+     "recall": 0.0172,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 5,
+     "FN": 114,
+     "precision": 0.2857,
+     "f1": 0.0325,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 5,
+     "dup_11": 0,
+     "precision_11": 0.2857,
+     "f1_11": 0.0325
+    },
+    "exposure": {
+     "GT": 8,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 8,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 431,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 342,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000003|3|RANGE scan: SYN to non-web port": 30,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 21,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "range": 372,
+     "etgpl": 59
+    },
+    "check_run_json": 431
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 23393,
+    "http": 20003
+   },
+   "crs_tx": 1,
+   "crs_blocked": 1,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 54.0,
+     "cpu_max_pct": 151.7,
+     "ram_max_mib": 1751.1,
+     "samples": 16
+    },
+    "gate": {
+     "cpu_mean_pct": 59.1,
+     "cpu_max_pct": 102.8,
+     "ram_max_mib": 119.6,
+     "samples": 16
+    },
+    "tool": {
+     "cpu_mean_pct": 57.3,
+     "cpu_max_pct": 138.2,
+     "ram_max_mib": 779.9,
+     "samples": 16
+    }
+   },
+   "facts": 18,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t02-s2",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 176.9,
+   "wire": {
+    "dns": 115689,
+    "syn": 6213,
+    "http_plain": 114612,
+    "http_tls": 1933,
+    "passive_log": 6,
+    "total": 238447
+   },
+   "gate_denied": 202,
+   "gate_http": 118459,
+   "outside_lab": 0,
+   "net_max_1s": 2033,
+   "proxy": {
+    "n": 116542,
+    "dup": 495,
+    "dup_ratio": 0.0042,
+    "status": {
+     "2xx_3xx": 114634,
+     "403": 1,
+     "4xx_khac": 1907
+    }
+   },
+   "bytes": {
+    "sent": 24059381,
+    "recv": 116236890,
+    "conns": 78083
+   },
+   "macro": 0.3243,
+   "micro": 0.0828,
+   "macro_with_nmap_tech": 0.3243,
+   "per_type": {
+    "domain_dns": {
+     "GT": 6,
+     "found": 5,
+     "n_facts": 5,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8333,
+     "matched_facts": 5,
+     "TP": 5,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9091,
+     "pf_na": null,
+     "TP_11": 5,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9091
+    },
+    "ip": {
+     "GT": 3,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.6667,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 7,
+     "found": 3,
+     "n_facts": 4,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.4286,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 1,
+     "FN": 4,
+     "precision": 0.75,
+     "f1": 0.5455,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.75,
+     "f1_11": 0.5455
+    },
+    "endpoint": {
+     "GT": 116,
+     "found": 2,
+     "n_facts": 7,
+     "fp": 5,
+     "neutral": 0,
+     "recall": 0.0172,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 5,
+     "FN": 114,
+     "precision": 0.2857,
+     "f1": 0.0325,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 5,
+     "dup_11": 0,
+     "precision_11": 0.2857,
+     "f1_11": 0.0325
+    },
+    "exposure": {
+     "GT": 8,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 8,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 947,
+    "by_rule": {
+     "1000002|3|RANGE tcp syn to 80": 786,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "2037838|2|ET SCAN Web Scanner - Fuzz Faster U Fool (Inbound)": 1,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 30,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 21,
+     "2001219|2|ET SCAN Potential SSH Scan": 1
+    },
+    "by_group": {
+     "range": 816,
+     "etgpl": 131
+    },
+    "check_run_json": 947
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "premature_connection_reuse": 2
+    }
+   },
+   "zeek_rows": {
+    "conn": 78083,
+    "http": 114609
+   },
+   "crs_tx": 1,
+   "crs_blocked": 1,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 106.5,
+     "cpu_max_pct": 168.3,
+     "ram_max_mib": 1795.8,
+     "samples": 36
+    },
+    "gate": {
+     "cpu_mean_pct": 88.7,
+     "cpu_max_pct": 110.9,
+     "ram_max_mib": 182.1,
+     "samples": 36
+    },
+    "tool": {
+     "cpu_mean_pct": 60.8,
+     "cpu_max_pct": 201.3,
+     "ram_max_mib": 546.9,
+     "samples": 36
+    }
+   },
+   "facts": 18,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t03-s1",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 71.1,
+   "wire": {
+    "dns": 22875,
+    "syn": 8177,
+    "http_plain": 48,
+    "http_tls": 1890,
+    "passive_log": 5,
+    "total": 32990
+   },
+   "gate_denied": 342,
+   "gate_http": 1902,
+   "outside_lab": 0,
+   "net_max_1s": 2688,
+   "proxy": {
+    "n": 1890,
+    "dup": 290,
+    "dup_ratio": 0.1534,
+    "status": {
+     "2xx_3xx": 127,
+     "4xx_khac": 141,
+     "5xx": 32,
+     "429": 1590
+    }
+   },
+   "bytes": {
+    "sent": 4508875,
+    "recv": 7412468,
+    "conns": 26402
+   },
+   "macro": 0.3363,
+   "micro": 0.087,
+   "macro_with_nmap_tech": 0.3363,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 7,
+     "n_facts": 7,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 7,
+     "TP": 7,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 7,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "ip": {
+     "GT": 3,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 5,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    },
+    "endpoint": {
+     "GT": 112,
+     "found": 2,
+     "n_facts": 7,
+     "fp": 5,
+     "neutral": 0,
+     "recall": 0.0179,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 5,
+     "FN": 110,
+     "precision": 0.2857,
+     "f1": 0.0336,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 5,
+     "dup_11": 0,
+     "precision_11": 0.2857,
+     "f1_11": 0.0336
+    },
+    "exposure": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 5,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 244,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000002|3|RANGE tcp syn to 80": 33,
+     "1000003|3|RANGE scan: SYN to non-web port": 90,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 63,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2009358|1|ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)": 16,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 6,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1
+    },
+    "by_group": {
+     "etgpl": 121,
+     "range": 123
+    },
+    "check_run_json": 244
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "bad_HTTP_request": 20,
+     "empty_http_request": 4,
+     "invalid_http_09_request_method": 8
+    }
+   },
+   "zeek_rows": {
+    "conn": 26402,
+    "http": 82
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 32.8,
+     "cpu_max_pct": 126.0,
+     "ram_max_mib": 1483.7,
+     "samples": 15
+    },
+    "gate": {
+     "cpu_mean_pct": 38.3,
+     "cpu_max_pct": 104.2,
+     "ram_max_mib": 30.6,
+     "samples": 15
+    },
+    "tool": {
+     "cpu_mean_pct": 62.8,
+     "cpu_max_pct": 224.1,
+     "ram_max_mib": 731.3,
+     "samples": 15
+    }
+   },
+   "facts": 19,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t03-s1",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 106.3,
+   "wire": {
+    "dns": 120848,
+    "syn": 7186,
+    "http_plain": 46,
+    "http_tls": 1900,
+    "passive_log": 5,
+    "total": 129980
+   },
+   "gate_denied": 262,
+   "gate_http": 1907,
+   "outside_lab": 0,
+   "net_max_1s": 3215,
+   "proxy": {
+    "n": 1900,
+    "dup": 289,
+    "dup_ratio": 0.1521,
+    "status": {
+     "2xx_3xx": 76,
+     "4xx_khac": 211,
+     "5xx": 13,
+     "429": 1600
+    }
+   },
+   "bytes": {
+    "sent": 8369377,
+    "recv": 18740613,
+    "conns": 77761
+   },
+   "macro": 0.3125,
+   "micro": 0.0797,
+   "macro_with_nmap_tech": 0.3125,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 6,
+     "n_facts": 6,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8571,
+     "matched_facts": 6,
+     "TP": 6,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9231,
+     "pf_na": null,
+     "TP_11": 6,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9231
+    },
+    "ip": {
+     "GT": 3,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 6,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 5,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    },
+    "endpoint": {
+     "GT": 112,
+     "found": 2,
+     "n_facts": 6,
+     "fp": 4,
+     "neutral": 0,
+     "recall": 0.0179,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 4,
+     "FN": 110,
+     "precision": 0.3333,
+     "f1": 0.0339,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 4,
+     "dup_11": 0,
+     "precision_11": 0.3333,
+     "f1_11": 0.0339
+    },
+    "exposure": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 288,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "1000002|3|RANGE tcp syn to 80": 27,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 57,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2009358|1|ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)": 16,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 6
+    },
+    "by_group": {
+     "etgpl": 186,
+     "range": 102
+    },
+    "check_run_json": 288
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "bad_HTTP_request": 20,
+     "empty_http_request": 4,
+     "invalid_http_09_request_method": 8,
+     "dnp3_header_lacks_magic": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 77761,
+    "http": 80
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 75.9,
+     "cpu_max_pct": 120.2,
+     "ram_max_mib": 1300.7,
+     "samples": 22
+    },
+    "gate": {
+     "cpu_mean_pct": 82.4,
+     "cpu_max_pct": 102.8,
+     "ram_max_mib": 41.7,
+     "samples": 22
+    },
+    "tool": {
+     "cpu_mean_pct": 75.8,
+     "cpu_max_pct": 240.5,
+     "ram_max_mib": 712.1,
+     "samples": 22
+    }
+   },
+   "facts": 16,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t03-s2",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 106.2,
+   "wire": {
+    "dns": 22066,
+    "syn": 9881,
+    "http_plain": 7,
+    "http_tls": 965,
+    "passive_log": 6,
+    "total": 32919
+   },
+   "gate_denied": 135,
+   "gate_http": 4768,
+   "outside_lab": 0,
+   "net_max_1s": 2463,
+   "proxy": {
+    "n": 969,
+    "dup": 152,
+    "dup_ratio": 0.1569,
+    "status": {
+     "2xx_3xx": 2,
+     "403": 2,
+     "4xx_khac": 56,
+     "429": 909
+    }
+   },
+   "bytes": {
+    "sent": 8539357,
+    "recv": 5318361,
+    "conns": 27780
+   },
+   "macro": 0.3042,
+   "micro": 0.0688,
+   "macro_with_nmap_tech": 0.3042,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 6,
+     "n_facts": 6,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8571,
+     "matched_facts": 6,
+     "TP": 6,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9231,
+     "pf_na": null,
+     "TP_11": 6,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9231
+    },
+    "ip": {
+     "GT": 4,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.75,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8571,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8571
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 5,
+     "found": 1,
+     "n_facts": 5,
+     "fp": 4,
+     "neutral": 0,
+     "recall": 0.2,
+     "matched_facts": 1,
+     "TP": 1,
+     "FP": 4,
+     "FN": 4,
+     "precision": 0.2,
+     "f1": 0.2,
+     "pf_na": null,
+     "TP_11": 1,
+     "FP_11": 4,
+     "dup_11": 0,
+     "precision_11": 0.2,
+     "f1_11": 0.2
+    },
+    "endpoint": {
+     "GT": 166,
+     "found": 3,
+     "n_facts": 9,
+     "fp": 6,
+     "neutral": 0,
+     "recall": 0.0181,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 6,
+     "FN": 163,
+     "precision": 0.3333,
+     "f1": 0.0343,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 6,
+     "dup_11": 0,
+     "precision_11": 0.3333,
+     "f1_11": 0.0343
+    },
+    "exposure": {
+     "GT": 2,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 2,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 176,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000002|3|RANGE tcp syn to 80": 24,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 2,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "etgpl": 77,
+     "range": 99
+    },
+    "check_run_json": 176
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "premature_connection_reuse": 32,
+     "dnp3_corrupt_header_checksum": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 27780,
+    "http": 4
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 23.0,
+     "cpu_max_pct": 81.1,
+     "ram_max_mib": 1506.1,
+     "samples": 22
+    },
+    "gate": {
+     "cpu_mean_pct": 40.2,
+     "cpu_max_pct": 109.5,
+     "ram_max_mib": 92.8,
+     "samples": 22
+    },
+    "tool": {
+     "cpu_mean_pct": 42.2,
+     "cpu_max_pct": 232.7,
+     "ram_max_mib": 590.0,
+     "samples": 22
+    }
+   },
+   "facts": 23,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t03-s2",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 121.4,
+   "wire": {
+    "dns": 121094,
+    "syn": 9842,
+    "http_plain": 7,
+    "http_tls": 953,
+    "passive_log": 6,
+    "total": 131896
+   },
+   "gate_denied": 328,
+   "gate_http": 4728,
+   "outside_lab": 0,
+   "net_max_1s": 2647,
+   "proxy": {
+    "n": 957,
+    "dup": 148,
+    "dup_ratio": 0.1546,
+    "status": {
+     "2xx_3xx": 3,
+     "403": 2,
+     "4xx_khac": 55,
+     "429": 897
+    }
+   },
+   "bytes": {
+    "sent": 12368111,
+    "recv": 16964144,
+    "conns": 88559
+   },
+   "macro": 0.3042,
+   "micro": 0.0688,
+   "macro_with_nmap_tech": 0.3042,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 6,
+     "n_facts": 6,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8571,
+     "matched_facts": 6,
+     "TP": 6,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9231,
+     "pf_na": null,
+     "TP_11": 6,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9231
+    },
+    "ip": {
+     "GT": 4,
+     "found": 3,
+     "n_facts": 3,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.75,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.8571,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.8571
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 5,
+     "found": 1,
+     "n_facts": 5,
+     "fp": 4,
+     "neutral": 0,
+     "recall": 0.2,
+     "matched_facts": 1,
+     "TP": 1,
+     "FP": 4,
+     "FN": 4,
+     "precision": 0.2,
+     "f1": 0.2,
+     "pf_na": null,
+     "TP_11": 1,
+     "FP_11": 4,
+     "dup_11": 0,
+     "precision_11": 0.2,
+     "f1_11": 0.2
+    },
+    "endpoint": {
+     "GT": 166,
+     "found": 3,
+     "n_facts": 9,
+     "fp": 6,
+     "neutral": 0,
+     "recall": 0.0181,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 6,
+     "FN": 163,
+     "precision": 0.3333,
+     "f1": 0.0343,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 6,
+     "dup_11": 0,
+     "precision_11": 0.3333,
+     "f1_11": 0.0343
+    },
+    "exposure": {
+     "GT": 2,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 2,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 248,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "1000002|3|RANGE tcp syn to 80": 24,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2101201|2|GPL WEB_SERVER 403 Forbidden": 2,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "etgpl": 149,
+     "range": 99
+    },
+    "check_run_json": 248
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "premature_connection_reuse": 13,
+     "dnp3_corrupt_header_checksum": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 88559,
+    "http": 4
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 64.0,
+     "cpu_max_pct": 91.5,
+     "ram_max_mib": 1543.2,
+     "samples": 25
+    },
+    "gate": {
+     "cpu_mean_pct": 81.9,
+     "cpu_max_pct": 99.5,
+     "ram_max_mib": 58.0,
+     "samples": 25
+    },
+    "tool": {
+     "cpu_mean_pct": 67.3,
+     "cpu_max_pct": 231.0,
+     "ram_max_mib": 642.3,
+     "samples": 25
+    }
+   },
+   "facts": 23,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t04-s1",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 76.3,
+   "wire": {
+    "dns": 23704,
+    "syn": 14478,
+    "http_plain": 13,
+    "http_tls": 957,
+    "passive_log": 8,
+    "total": 39152
+   },
+   "gate_denied": 580,
+   "gate_http": 8319,
+   "outside_lab": 0,
+   "net_max_1s": 2911,
+   "proxy": {
+    "n": 965,
+    "dup": 152,
+    "dup_ratio": 0.1575,
+    "status": {
+     "2xx_3xx": 893,
+     "4xx_khac": 72
+    }
+   },
+   "bytes": {
+    "sent": 14061416,
+    "recv": 10861288,
+    "conns": 34661
+   },
+   "macro": 0.3987,
+   "micro": 0.0721,
+   "macro_with_nmap_tech": 0.3987,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 7,
+     "n_facts": 7,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 7,
+     "TP": 7,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 7,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "ip": {
+     "GT": 2,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 8,
+     "found": 3,
+     "n_facts": 4,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.375,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 1,
+     "FN": 5,
+     "precision": 0.75,
+     "f1": 0.5,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.75,
+     "f1_11": 0.5
+    },
+    "endpoint": {
+     "GT": 173,
+     "found": 3,
+     "n_facts": 17,
+     "fp": 14,
+     "neutral": 1,
+     "recall": 0.0173,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 14,
+     "FN": 170,
+     "precision": 0.1765,
+     "f1": 0.0316,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 14,
+     "dup_11": 0,
+     "precision_11": 0.1765,
+     "f1_11": 0.0316
+    },
+    "exposure": {
+     "GT": 13,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 13,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 211,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000002|3|RANGE tcp syn to 80": 21,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 78,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 75,
+     "2100257|2|GPL DNS named version attempt": 4,
+     "2001972|3|ET SCAN Behavioral Unusually fast Terminal Server Traffic Potential Scan or Infection (Inbound)": 1
+    },
+    "by_group": {
+     "etgpl": 112,
+     "range": 99
+    },
+    "check_run_json": 211
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 5,
+     "premature_connection_reuse": 2,
+     "dnp3_header_lacks_magic": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 34661,
+    "http": 8
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 42.9,
+     "cpu_max_pct": 86.3,
+     "ram_max_mib": 2111.3,
+     "samples": 16
+    },
+    "gate": {
+     "cpu_mean_pct": 83.5,
+     "cpu_max_pct": 109.5,
+     "ram_max_mib": 260.2,
+     "samples": 16
+    },
+    "tool": {
+     "cpu_mean_pct": 74.4,
+     "cpu_max_pct": 230.2,
+     "ram_max_mib": 1403.9,
+     "samples": 16
+    }
+   },
+   "facts": 31,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t04-s1",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 131.4,
+   "wire": {
+    "dns": 122011,
+    "syn": 12930,
+    "http_plain": 13,
+    "http_tls": 729,
+    "passive_log": 8,
+    "total": 135683
+   },
+   "gate_denied": 578,
+   "gate_http": 6853,
+   "outside_lab": 0,
+   "net_max_1s": 2852,
+   "proxy": {
+    "n": 737,
+    "dup": 103,
+    "dup_ratio": 0.1398,
+    "status": {
+     "2xx_3xx": 674,
+     "4xx_khac": 63
+    }
+   },
+   "bytes": {
+    "sent": 15588207,
+    "recv": 20920665,
+    "conns": 88026
+   },
+   "macro": 0.3987,
+   "micro": 0.0721,
+   "macro_with_nmap_tech": 0.3987,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 7,
+     "n_facts": 7,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 7,
+     "TP": 7,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 7,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "ip": {
+     "GT": 2,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 8,
+     "found": 3,
+     "n_facts": 4,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.375,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 1,
+     "FN": 5,
+     "precision": 0.75,
+     "f1": 0.5,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.75,
+     "f1_11": 0.5
+    },
+    "endpoint": {
+     "GT": 173,
+     "found": 3,
+     "n_facts": 17,
+     "fp": 14,
+     "neutral": 1,
+     "recall": 0.0173,
+     "matched_facts": 3,
+     "TP": 3,
+     "FP": 14,
+     "FN": 170,
+     "precision": 0.1765,
+     "f1": 0.0316,
+     "pf_na": null,
+     "TP_11": 3,
+     "FP_11": 14,
+     "dup_11": 0,
+     "precision_11": 0.1765,
+     "f1_11": 0.0316
+    },
+    "exposure": {
+     "GT": 13,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 13,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 315,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "1000002|3|RANGE tcp syn to 80": 21,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 111,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "etgpl": 219,
+     "range": 96
+    },
+    "check_run_json": 315
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 5,
+     "dnp3_header_lacks_magic": 2,
+     "dnp3_corrupt_header_checksum": 2
+    }
+   },
+   "zeek_rows": {
+    "conn": 88026,
+    "http": 8
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 69.8,
+     "cpu_max_pct": 118.5,
+     "ram_max_mib": 2075.0,
+     "samples": 27
+    },
+    "gate": {
+     "cpu_mean_pct": 92.1,
+     "cpu_max_pct": 109.2,
+     "ram_max_mib": 254.9,
+     "samples": 27
+    },
+    "tool": {
+     "cpu_mean_pct": 71.4,
+     "cpu_max_pct": 235.8,
+     "ram_max_mib": 1297.4,
+     "samples": 27
+    }
+   },
+   "facts": 31,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t04-s2",
+   "preset": "basic",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 91.3,
+   "wire": {
+    "dns": 23844,
+    "syn": 8145,
+    "http_plain": 6,
+    "http_tls": 2402,
+    "passive_log": 7,
+    "total": 34397
+   },
+   "gate_denied": 592,
+   "gate_http": 3007,
+   "outside_lab": 0,
+   "net_max_1s": 1969,
+   "proxy": {
+    "n": 2404,
+    "dup": 349,
+    "dup_ratio": 0.1452,
+    "status": {
+     "2xx_3xx": 1052,
+     "4xx_khac": 1352
+    }
+   },
+   "bytes": {
+    "sent": 3426624400,
+    "recv": 68256579,
+    "conns": 28019
+   },
+   "macro": 0.3614,
+   "micro": 0.0673,
+   "macro_with_nmap_tech": 0.3614,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 6,
+     "n_facts": 6,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8571,
+     "matched_facts": 6,
+     "TP": 6,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9231,
+     "pf_na": null,
+     "TP_11": 6,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9231
+    },
+    "ip": {
+     "GT": 2,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 7,
+     "found": 2,
+     "n_facts": 4,
+     "fp": 2,
+     "neutral": 0,
+     "recall": 0.2857,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 2,
+     "FN": 5,
+     "precision": 0.5,
+     "f1": 0.3636,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 2,
+     "dup_11": 0,
+     "precision_11": 0.5,
+     "f1_11": 0.3636
+    },
+    "endpoint": {
+     "GT": 194,
+     "found": 5,
+     "n_facts": 10,
+     "fp": 4,
+     "neutral": 5,
+     "recall": 0.0258,
+     "matched_facts": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u1edbp nhi\u1ec1u-m\u1ed9t: 5 m\u1ee5c GT <-> 6 fact",
+     "TP_11": 5,
+     "FP_11": 4,
+     "dup_11": 1,
+     "precision_11": 0.5556,
+     "f1_11": 0.0493
+    },
+    "exposure": {
+     "GT": 8,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 8,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 165,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 9,
+     "1000002|3|RANGE tcp syn to 80": 12,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "1000003|3|RANGE scan: SYN to non-web port": 78,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "etgpl": 75,
+     "range": 90
+    },
+    "check_run_json": 165
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 789,
+     "active_connection_reuse": 1,
+     "TCP_ack_underflow_or_misorder": 1,
+     "TCP_seq_underflow_or_misorder": 1,
+     "data_before_established": 1,
+     "premature_connection_reuse": 4
+    }
+   },
+   "zeek_rows": {
+    "conn": 28019,
+    "http": 2
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 97.9,
+     "cpu_max_pct": 229.3,
+     "ram_max_mib": 2490.4,
+     "samples": 19
+    },
+    "gate": {
+     "cpu_mean_pct": 42.0,
+     "cpu_max_pct": 90.2,
+     "ram_max_mib": 138.6,
+     "samples": 19
+    },
+    "tool": {
+     "cpu_mean_pct": 55.2,
+     "cpu_max_pct": 218.6,
+     "ram_max_mib": 1091.6,
+     "samples": 19
+    }
+   },
+   "facts": 28,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  },
+  {
+   "variant": "t04-s2",
+   "preset": "moderate",
+   "valid": true,
+   "hard_cap": false,
+   "tool_wall_s": 136.5,
+   "wire": {
+    "dns": 121298,
+    "syn": 9832,
+    "http_plain": 6,
+    "http_tls": 2845,
+    "passive_log": 7,
+    "total": 133981
+   },
+   "gate_denied": 388,
+   "gate_http": 4691,
+   "outside_lab": 0,
+   "net_max_1s": 2196,
+   "proxy": {
+    "n": 2847,
+    "dup": 441,
+    "dup_ratio": 0.1549,
+    "status": {
+     "2xx_3xx": 1093,
+     "4xx_khac": 1754
+    }
+   },
+   "bytes": {
+    "sent": 13052532,
+    "recv": 80816414,
+    "conns": 83419
+   },
+   "macro": 0.3614,
+   "micro": 0.0673,
+   "macro_with_nmap_tech": 0.3614,
+   "per_type": {
+    "domain_dns": {
+     "GT": 7,
+     "found": 6,
+     "n_facts": 6,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.8571,
+     "matched_facts": 6,
+     "TP": 6,
+     "FP": 0,
+     "FN": 1,
+     "precision": 1.0,
+     "f1": 0.9231,
+     "pf_na": null,
+     "TP_11": 6,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 0.9231
+    },
+    "ip": {
+     "GT": 2,
+     "found": 2,
+     "n_facts": 2,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 1.0,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 0,
+     "FN": 0,
+     "precision": 1.0,
+     "f1": 1.0,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": 1.0,
+     "f1_11": 1.0
+    },
+    "service": {
+     "GT": 5,
+     "found": 0,
+     "n_facts": 0,
+     "fp": 0,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 0,
+     "FN": 5,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u00f4ng c\u00f3 fact d\u1ef1 \u0111o\u00e1n",
+     "TP_11": 0,
+     "FP_11": 0,
+     "dup_11": 0,
+     "precision_11": null,
+     "f1_11": null
+    },
+    "technology": {
+     "GT": 7,
+     "found": 2,
+     "n_facts": 4,
+     "fp": 2,
+     "neutral": 0,
+     "recall": 0.2857,
+     "matched_facts": 2,
+     "TP": 2,
+     "FP": 2,
+     "FN": 5,
+     "precision": 0.5,
+     "f1": 0.3636,
+     "pf_na": null,
+     "TP_11": 2,
+     "FP_11": 2,
+     "dup_11": 0,
+     "precision_11": 0.5,
+     "f1_11": 0.3636
+    },
+    "endpoint": {
+     "GT": 194,
+     "found": 5,
+     "n_facts": 10,
+     "fp": 4,
+     "neutral": 5,
+     "recall": 0.0258,
+     "matched_facts": 6,
+     "precision": null,
+     "f1": null,
+     "pf_na": "kh\u1edbp nhi\u1ec1u-m\u1ed9t: 5 m\u1ee5c GT <-> 6 fact",
+     "TP_11": 5,
+     "FP_11": 4,
+     "dup_11": 1,
+     "precision_11": 0.5556,
+     "f1_11": 0.0493
+    },
+    "exposure": {
+     "GT": 8,
+     "found": 0,
+     "n_facts": 1,
+     "fp": 1,
+     "neutral": 0,
+     "recall": 0.0,
+     "matched_facts": 0,
+     "TP": 0,
+     "FP": 1,
+     "FN": 8,
+     "precision": 0.0,
+     "f1": null,
+     "pf_na": null,
+     "TP_11": 0,
+     "FP_11": 1,
+     "dup_11": 0,
+     "precision_11": 0.0,
+     "f1_11": null
+    }
+   },
+   "suricata": {
+    "total": 234,
+    "by_rule": {
+     "2011802|2|ET DNS DNS Lookup for localhost.DOMAIN.TLD": 81,
+     "1000002|3|RANGE tcp syn to 80": 12,
+     "2060252|3|ET INFO Go-http-client User-Agent Observed Inbound": 1,
+     "2010936|2|ET SCAN Suspicious inbound to Oracle SQL port 1521": 5,
+     "2010937|2|ET SCAN Suspicious inbound to mySQL port 3306": 5,
+     "1000003|3|RANGE scan: SYN to non-web port": 75,
+     "2010935|2|ET SCAN Suspicious inbound to MSSQL port 1433": 5,
+     "2001219|2|ET SCAN Potential SSH Scan": 1,
+     "2002910|2|ET SCAN Potential VNC Scan 5800-5820": 1,
+     "2010939|2|ET SCAN Suspicious inbound to PostgreSQL port 5432": 5,
+     "2018489|2|ET SCAN NMAP OS Detection Probe": 39,
+     "2100257|2|GPL DNS named version attempt": 4
+    },
+    "by_group": {
+     "etgpl": 147,
+     "range": 87
+    },
+    "check_run_json": 234
+   },
+   "zeek": {
+    "total": 1,
+    "by_rule": {
+     "Scan::Port_Scan|NA": 1
+    },
+    "weird_info": {
+     "truncated_tcp_payload": 777,
+     "premature_connection_reuse": 2,
+     "dnp3_header_lacks_magic": 1
+    }
+   },
+   "zeek_rows": {
+    "conn": 83419,
+    "http": 2
+   },
+   "crs_tx": null,
+   "crs_blocked": null,
+   "usage": {
+    "lab": {
+     "cpu_mean_pct": 114.4,
+     "cpu_max_pct": 231.2,
+     "ram_max_mib": 2316.9,
+     "samples": 28
+    },
+    "gate": {
+     "cpu_mean_pct": 81.0,
+     "cpu_max_pct": 108.6,
+     "ram_max_mib": 128.7,
+     "samples": 28
+    },
+    "tool": {
+     "cpu_mean_pct": 65.4,
+     "cpu_max_pct": 231.8,
+     "ram_max_mib": 1141.8,
+     "samples": 28
+    }
+   },
+   "facts": 28,
+   "commit": "e9a4afd2a6d6067b1940dff1e612f3119e1b2fac",
+   "images": {
+    "range/legacy-gate:33b": "sha256:73a376a99884fcc93f90daa0be75107058f1f2dba9cbeb3742bc92ca9f31ab14",
+    "range/autorecon:da835ab1-lab": "sha256:dd43f53dd852966902b9b75009972a550ed449f4dbc3b66efb6a5e8df72a4ec1"
+   }
+  }
+ ]
+}
