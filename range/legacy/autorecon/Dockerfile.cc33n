@@ -1,0 +1,11 @@
+# Harness kiểm thành phần 33b-native (cc33n: nmap + Nuclei). Đặt nhị phân harness lên CHÍNH ảnh Auto-Recon (cùng nmap, capability, dữ liệu).
+# Dựng trước ảnh range/autorecon:da835ab1-lab. Ngữ cảnh = clone đã vá + cc33n/main.go chép vào cmd/cc33b.
+FROM golang@sha256:8bee1901f1e530bfb4a7850aa7a479d17ae3a18beb6e09064ed54cfd245b7191 AS build
+RUN apk add --no-cache gcc musl-dev libpcap-dev
+WORKDIR /src
+COPY . .
+RUN CGO_ENABLED=1 go build -trimpath -o /out/cc33n ./cmd/cc33b
+
+FROM range/autorecon:da835ab1-lab
+COPY --from=build /out/cc33n /app/cc33n
+ENTRYPOINT ["/app/cc33n"]
