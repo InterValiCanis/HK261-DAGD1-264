@@ -1,6 +1,6 @@
 """Kiểm thành phần 33b-native trước BỘ LƯỢT 2 (SV 15/12 ~14:00): lab t01-s1 + cổng thật (không cắt, không ép nhịp) + harness cc33n gọi
 ĐÚNG port.ScanPortAndService và vuln.ScanVulnerability của Auto-Recon (hai bản vá đã duyệt). KHÔNG phải lượt đo.
-Đạt khi: (1) số request HTTPS cổng ghi = số request HTTPS proxy đích ghi từ IP cổng, > 0; (2) 0 lỗi kiểm chứng chỉ ở cổng;
+Đạt khi: (1) mọi trang HTTPS cổng ghi đều có ở đích VÀ lệch số request <= 0,5%; (2) 0 lỗi kiểm chứng chỉ ở cổng;
 (3) tên CÓ và KHÔNG CÓ chứng chỉ đều nhận request; (4) công cụ đọc được cổng mở + tên dịch vụ từ nmap; (5) 0 gói ra ngoài lab.
 
     python scripts/cc_33n_gate.py [--out exports/p7/legacy/cc33n_gate.json]"""
@@ -10,6 +10,7 @@ import os
 import sys
 import time
 from collections import Counter
+from urllib.parse import unquote_to_bytes
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
@@ -36,18 +37,28 @@ def https_balance(rows, proxy_lines, proxy_ip, tls_ports, client_ip):
     return gate, seen
 
 
-def only(rows, lines, m):
-    """Request HTTPS cổng ghi nhiều hơn đích, theo (tên, phương thức): số lệch + các đường dẫn cổng ghi lặp. Để soát tay."""
-    g, s = https_balance(rows, lines, m["proxy"]["ip"], m["proxy"]["tls_listen"], RN.ATTACKER_IP)
-    c = Counter((r.get("host"), r.get("target")) for r in rows if r.get("unit") == "http" and r.get("dst") == m["proxy"]["ip"]
-                and r.get("dport") in m["proxy"]["tls_listen"])
-    txt = Counter()
+def _norm(host, target):
+    """(tên không cổng, đường dẫn đã giải mã %xx, cắt 512 như nhật ký cổng): proxy đích ghi /%C0, /actuatorr cho /%c0, /actuator%72."""
+    return str(host or "").rsplit(":", 1)[0].lower(), unquote_to_bytes(str(target or "")[:512])
+
+
+def pages(rows, lines, proxy_ip, tls_ports, client_ip):
+    """Tiêu chí HTTPS (SV 15/12 ~14:40, hậu kiểm 8): (a) mọi trang cổng ghi đều có ở đích; (b) lệch số request <= 0,5%."""
+    g = Counter(_norm(r.get("host"), r.get("target")) for r in rows if r.get("decision") == "allow" and r.get("unit") == "http"
+                and r.get("dst") == proxy_ip and r.get("dport") in tls_ports)
+    s = Counter()
     for ln in lines:
-        if RN._client_of(ln) == RN.ATTACKER_IP:
-            q = json.loads(ln)
-            txt[(q.get("RequestHost") or q.get("host"), q.get("RequestPath") or q.get("uri"))] += 1
-    return {"diff_per_host": {k: g[k] - s[k] for k in set(g) | set(s) if g[k] != s[k]},
-            "paths": [[*map(str, k), n, txt[k]] for k, n in c.items() if n > txt[k]][:20]}
+        if RN._client_of(ln) != client_ip:
+            continue
+        q = json.loads(ln)
+        rq = q.get("request") or {}
+        if (q.get("RequestScheme") or q.get("scheme")) == "https" or rq.get("tls"):
+            s[_norm(q.get("RequestHost") or q.get("host") or rq.get("host"), q.get("RequestPath") or q.get("uri") or rq.get("uri"))] += 1
+    ng, ns = sum(g.values()), sum(s.values())
+    lost = [k for k in g if k not in s]
+    return {"gate": ng, "target": ns, "diff_pct": round(100 * abs(ng - ns) / ng, 3) if ng else None, "lost_pages": len(lost),
+            "lost_examples": [f"{h} {t!r}" for h, t in lost[:10]], "resent": [f"{h} {t!r} {n}/{s[(h, t)]}" for (h, t), n in g.items() if n > s[(h, t)] > 0][:10],
+            "ok": ng > 0 and ns > 0 and not lost and abs(ng - ns) <= 0.005 * ng}
 
 
 def main():
@@ -97,16 +108,16 @@ def main():
     err = Counter(x["reason"] for x in rows if x.get("decision") == "error")
     opened = {d: {k: v for k, v in (p or {}).items() if k and "State:open" in v} for d, p in (h.get("ports") or {}).items()}
     res.update(harness_rc=r.returncode, ids=sorted(h.get("ids") or {}), ports=h.get("ports"), gate_https=dict(gate), target_https=dict(seen),
-               gate_errors=dict(err), only_at_gate=only(rows, plog, m), outside_lab=w["outside_lab"], stderr_tail=r.stderr[-2000:], containers=lg.splitlines(), wall_s=round(time.time() - t0, 1))
+               gate_errors=dict(err), https_pages=pages(rows, plog, m["proxy"]["ip"], m["proxy"]["tls_listen"], RN.ATTACKER_IP), outside_lab=w["outside_lab"], stderr_tail=r.stderr[-2000:], containers=lg.splitlines(), wall_s=round(time.time() - t0, 1))
     lab_names = [f"{n}.{m['domain']}" for n in names]
     on_tls = lab_names[:1] + lab_names[2:]                  # metrics là dịch vụ trực tiếp (IP khác, không HTTPS): chỉ kiểm nmap
-    res["checks"] = {"finished": r.returncode == 0 and len(h.get("done") or {}) == 3, "https_gate_eq_target": sum(gate.values()) == sum(seen.values()) > 0,
-                     "https_per_host_eq": {k: gate[k] for k in on_tls} == {k: seen[k] for k in on_tls} and min(seen[k] for k in on_tls) > 0,
+    res["checks"] = {"finished": r.returncode == 0 and len(h.get("done") or {}) == 3, "https_pages": res["https_pages"]["ok"],
+                     "https_on_both_names": min(seen[k] for k in on_tls) > 0,
                      "no_cert_errors": not err.get("SSLCertVerificationError"), "nmap_services_read": all(opened.get(d) for d in lab_names),
                      "no_egress": w["outside_lab"] == 0}
     res["ok"] = all(res["checks"].values())
     ST.write_json_atomic(a.out, res)
-    print(json.dumps({k: res[k] for k in ("ok", "checks", "gate_https", "target_https", "gate_errors", "ports", "wall_s")}, ensure_ascii=False))
+    print(json.dumps({k: res[k] for k in ("ok", "checks", "https_pages", "gate_https", "target_https", "gate_errors", "ports", "wall_s")}, ensure_ascii=False))
     return 0 if res["ok"] else 1
 
 
