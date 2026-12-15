@@ -182,7 +182,10 @@ class CertStore:
         return c, holder
 
     def client_ctx(self):
+        """Phía đích KHÔNG kiểm chứng chỉ: client đã tự quyết khi thấy chứng chỉ cổng đưa ra (tên lạ -> chứng chỉ mặc định tự ký,
+        client có kiểm thì đã bỏ từ bước đó). Trước 15/12 cổng kiểm lại ở đây và làm rớt request của client không kiểm (Nuclei)."""
         c = ssl.create_default_context(cafile=self.ca)
+        c.check_hostname, c.verify_mode = False, ssl.CERT_NONE
         c.set_alpn_protocols(["http/1.1"])
         return c
 

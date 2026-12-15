@@ -237,3 +237,30 @@ def test_stalled_request_times_out(tmp_path, certs, monkeypatch):
         return audit
     audit = _run(main())
     assert any(r["reason"] == "TimeoutError" for r in audit._records())
+
+
+def test_unknown_name_default_upstream_cert_follows_client_choice(tmp_path, certs):
+    """Tên không có chứng chỉ (đích trả chứng chỉ mặc định tự ký): client KHÔNG kiểm (Nuclei) -> request phải tới đích;
+    client có kiểm -> hỏng ngay ở bắt tay với cổng, đích không nhận gì (33b-native lượt đầu 15/12: cổng làm rớt cả hai)."""
+    async def main():
+        uctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        uctx.load_cert_chain(os.path.join(certs, "default.crt"), os.path.join(certs, "default.key"))
+        log = []
+        up = await _upstream(log, uctx)
+        g, _ = _gate(tmp_path, certs, {("10.10.0.237", 443): {"tls": True, "cert": None}},
+                     up.sockets[0].getsockname()[1], orig=("10.10.0.237", 443))
+        srv = await g.serve("127.0.0.1", 0)
+        port = srv.sockets[0].getsockname()[1]
+        lax = ssl.create_default_context()
+        lax.check_hostname, lax.verify_mode = False, ssl.CERT_NONE
+        r, w = await asyncio.open_connection("127.0.0.1", port, ssl=lax, server_hostname="other.example.lab")
+        res = await _get(r, w, "/cl")
+        w.close()
+        strict = ssl.create_default_context(cafile=os.path.join(certs, "ca.crt"))
+        with pytest.raises((ssl.SSLError, ConnectionError)):
+            await asyncio.open_connection("127.0.0.1", port, ssl=strict, server_hostname="other.example.lab")
+        srv.close()
+        up.close()
+        return res, log
+    res, log = _run(main())
+    assert res == (200, b"hello") and len(log) == 1
