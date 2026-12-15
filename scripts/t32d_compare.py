@@ -1,5 +1,8 @@
+"""TASK 32d: so MOI luot lap tat dinh (_r1, _r2) voi pilot. OFFLINE.
+    python scripts/t32d_compare.py <ten may>=<goc repo may> ... -> exports/p7/supp32d_compare.json"""
 import json, os, subprocess, sys, glob, hashlib
-S = sys.argv[1]; REPO = sys.argv[2]
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOTS = [a.split("=", 1) for a in sys.argv[1:]]
 BR = ["origin/results/may-nha-pilot-20261212", "origin/results/azure-pilot-20261212"]
 def gshow(path):
     for b in BR:
@@ -22,8 +25,7 @@ def seq(txt):
     return out
 KEYS = ["order", "spent", "n_invocations", "recall_main", "recall_relaxed", "C_lib_actual", "stop", "cuts"]
 rows = []
-for d in sorted(glob.glob(f"{S}/*/exports/p7/runs/*/*_r2")):
-    m = d.split(os.sep)[0].replace("\\", "/").split("/")[-1] if False else d.replace("\\", "/").split("/")[-6]
+for m, d in [(m, d) for m, r in ROOTS for x in ("_r1", "_r2") for d in sorted(glob.glob(f"{r}/exports/p7/runs/*/*{x}"))]:
     v, pol = d.replace("\\", "/").split("/")[-2:]
     base = pol[:-3]
     pr_new = json.load(open(f"{d}/policy_result.json", encoding="utf-8"))
@@ -40,7 +42,8 @@ for d in sorted(glob.glob(f"{S}/*/exports/p7/runs/*/*_r2")):
     if seq(lo) != seq(ln): diffs.append("policy_log_seq")
     rows.append((m, v, pol, "MATCH" if not diffs else "DIFF", ",".join(diffs) + f" [{br.split('/')[-1]}]"))
 from collections import Counter
-print(Counter(r[3] for r in rows))
+print(Counter((r[2][-2:], r[3]) for r in rows))
 for r in rows:
     if r[3] != "MATCH": print(*r)
-json.dump(rows, open(f"{S}/cmp32d.json", "w"), indent=1)
+with open(os.path.join(REPO, "exports", "p7", "supp32d_compare.json"), "w", encoding="utf-8", newline="\n") as fh:
+    json.dump(sorted(rows, key=lambda r: (r[2][-2:], r[1], r[2])), fh, indent=1)

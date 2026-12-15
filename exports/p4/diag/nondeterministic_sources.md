@@ -25,7 +25,7 @@ Juice Shop (serve-index) khai `Content-Length` lớn hơn số byte gửi thật
 
 ## Bổ sung 15/12/2026 (SV 08:45, nhãn "đã xem dữ liệu"): hai nguồn phía lab thấy ở lượt lặp 32d
 
-Chỉ dùng khi đối chiếu lượt lặp 32d với pilot. `compare_runs --calib` không đọc mục này, nên nhãn hiệu chuẩn giữ nguyên. Bằng chứng: `exports/p7/supp32d_compare.json` (68/72 lượt trùng tuyệt đối). Cả 4 lượt lệch có recall, thứ tự hành động và số lần gọi giống pilot.
+Chỉ dùng khi đối chiếu lượt lặp 32d với pilot. `compare_runs --calib` không đọc mục này, nên nhãn hiệu chuẩn giữ nguyên. Bằng chứng: `exports/p7/supp32d_compare.json` (138/144 lượt trùng tuyệt đối: `_r1` 70/72, `_r2` 68/72; bản ghi trước chỉ so `_r2`). Cả 6 lượt lệch có recall, thứ tự hành động và số lần gọi giống pilot.
 
-3. **Số đơn vị chi phí ở t03-s2 (3 lượt).** `extracted_verify` và `cd_tech_specific` lệch 1–3 đơn vị: fixed_all 7720 → 7719, greedy_static 900 → 903, ucb 925 → 926. Nguyên nhân gốc chưa xác định.
-4. **Id tự tăng của WordPress ở t02-s2 (1 lượt, greedy_static).** `/wp-json/wp/v2/navigation/51/*` ở pilot thành `/navigation/48/*` ở lượt lặp. Chi phí và số fact (340) không đổi.
+3. **Số đơn vị chi phí ở t03-s2 (5 lượt).** `extracted_verify` và `cd_tech_specific` lệch 1–3 đơn vị: fixed_all 7720 → 7719 (`_r2`), greedy_static 900 → 903 và ucb 925 → 926 (giống nhau ở `_r1` và `_r2`). Nguyên nhân gốc chưa xác định.
+4. **Id tự tăng của WordPress ở t02-s2 (1 lượt, greedy_static `_r2`).** `/wp-json/wp/v2/navigation/51/*` ở pilot thành `/navigation/48/*` ở lượt lặp. Chi phí và số fact (340) không đổi.

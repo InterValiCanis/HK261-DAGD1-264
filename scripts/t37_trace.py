@@ -129,7 +129,7 @@ def collect():
     for p in glob.glob("D:/lab-cache/kpiq/*/exports/p7/runs/*/*/run_manifest.json"):
         q = p.replace("\\", "/").split("/")
         s[f"{q[-3]}/{q[-2]}"] = (f"{q[3]} (kpiq)", json.load(open(p, encoding="utf-8")))
-    for name, rx, n in (("32c B=1000", r"_k\d+$", 144), ("32d", r"_r2$", 72)):
+    for name, rx, n in (("32c B=1000", r"_k\d+$", 144), ("32d", r"_r[12]$", 144)):
         exps.append({"exp": name, "expect": n, "runs": {k: v for k, v in s.items() if re.search(rx, k)}, "note": ""})
     return exps, have
 

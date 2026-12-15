@@ -141,7 +141,12 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 | # | quyết định | căn cứ đã xem |
 |---|---|---|
 | 1 | 33b: sửa cổng có hạn chót 12:00 16/12, thử lần 3 một lần duy nhất | kiểm thành phần 15/12 03:40 không đạt |
-| 2 | 32d: chấp nhận 4 lượt lệch, khai 2 nguồn bất định phía lab, báo cáo ghi 68/72; 41 job đã rút trở lại supp32m | `exports/p7/supp32d_compare.json` |
+| 2 | 32d: chấp nhận 4 lượt lệch, khai 2 nguồn bất định phía lab, báo cáo ghi 68/72; 41 job đã rút trở lại supp32m. Đính chính 15/12 ~11:30: 68/72 chỉ là lần lặp `_r2`; gồm cả `_r1` là 138/144, 2 lượt lệch thêm cùng nguồn đã khai ở t03-s2 | `exports/p7/supp32d_compare.json` |
 | 3 | Thứ tự: supp32m (gồm 41 job) trước, 32c B = 2500 (144 lượt) sau | 32c B = 1000 và 32d đã xong |
 | 4 | Đưa kết quả best_fixed_dev theo bao đóng (36 f) vào báo cáo, dạng thăm dò | RESULT 36 |
 | 5 | Gitea t05 ở trạng thái chưa cài, không ghi log request → mọi mục Gitea trung tính, vượt mốc 10% trung tính; SV chọn giữ nguyên 15/12 ~11:00, đã xem đầu ra bộ dựng GT (không xem kết quả trinh sát) | Ghi chú của bên thực thi: lúc SV quyết, GT held-out CHƯA dựng. Căn cứ thật là cấu hình image và mã nguồn Gitea (INSTALL_LOCK = false, router trang cài đặt); con số > 10% khi đó là dự báo, số đo ghi ở RESULT held-out |
+
+## Kết thúc 33b (15/12 11:21)
+Kiểm thành phần @fc9f2a4 đạt (a), (b), (iii-a). Thử lần 3 (t01-s1 basic) đạt (i), (ii), (iii-a), (v), KHÔNG đạt (iv): cổng 72 đơn vị/1 s, bộ bắt gói 40/1 s.
+Ghi nhận C': "Auto-Recon chạy hết trong lab nhưng 33b không đạt điều kiện đo do cổng". Dừng hẳn, không chạy 24 lượt.
+Phân tích sau khi xem dữ liệu, không đổi kết luận: số 72 gồm cả yêu cầu bị cổng từ chối sau khi cạn ngân sách; yêu cầu được cho qua tối đa 40/1 s.
