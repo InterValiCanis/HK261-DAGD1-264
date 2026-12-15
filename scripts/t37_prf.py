@@ -36,6 +36,25 @@ def cell(s, total):
     return "—" if not s["n"] else f"{f(s['median'])} [{f(s['q1'])}; {f(s['q3'])}]" + (f" (n={s['n']})" if s["n"] < total else "")
 
 
+def render(res):
+    md = ["# P/R/F1 theo loại fact trên lượt lặp, cạnh pilot (TASK 37a)", "",
+          "**Bổ sung sau pilot, đã xem dữ liệu.** GT v3 và luật khớp một-một như mục 12 của `pilot_summary.md`. Mỗi ô: trung vị [tứ phân vị 1; 3].",
+          "Pilot: 8 lượt (8 biến thể). 32c: 72 lượt (8 biến thể × 9 hạt giống). 32d: 16 lượt (8 biến thể × 2 lần lặp). "
+          "Chính sách không có hậu tố B chạy một lần ở B = 10000. Dấu —: không lượt nào có giá trị.",
+          "P không xác định khi lượt không dự đoán fact nào của loại đó; F1 không xác định khi P không xác định hoặc P = R = 0 (định nghĩa của pilot). "
+          "Các lượt đó bị bỏ khỏi trung vị, ô ghi (n=…) là số lượt còn lại. Ở các ô có (n=…), F1 bị lệch CAO vì lượt không tìm được gì không được tính, còn P chỉ nói về các lượt có dự đoán; so phương pháp ở đó bằng R.", ""]
+    for part, title in (("32c", "32c, B = 1000 (hạt giống k = 1–9)"), ("32d", "32d (chính sách tất định)")):
+        md += [f"## {title}", ""]
+        tab = res["tables"][part]
+        for t in PS.TYPES:
+            md += [f"### {t}", "", "| Phương pháp | lượt | P pilot | P lặp | R pilot | R lặp | F1 pilot | F1 lặp |", "|---|---:|---|---|---|---|---|---|"]
+            for base, x in tab.items():
+                md.append(f"| {base} | {x['n']} | " + " | ".join(f"{cell(x['pilot'][t][c], 8)} | {cell(x['repeat'][t][c], x['n'])}" for c, _ in COLS) + " |")
+            md.append("")
+    md += [f"Đầu vào: attacker_facts.json của {sum(res['n_runs'].values())} lượt, băm nối sha256 {res['facts_sha256_concat']}.", ""]
+    return "\n".join(md)
+
+
 def main(roots):
     gtc = {v: D21.scorer_gt(D21.load_v3(os.path.join(ROOT, "exports", "gt_v3", "may-nha"), v)[0],
                             gen.resolve(v.split("-s")[0], int(v.split("-s")[1]))) for v in D21.VARIANTS}
@@ -52,30 +71,22 @@ def main(roots):
             got[part].setdefault(base, []).append((v, PS.score_run(d, v, gtc, [], [])["per_type"]))
     res = {"label": "bo sung sau pilot, da xem du lieu", "n_runs": {k: sum(map(len, x.values())) for k, x in got.items()},
            "facts_sha256_concat": h.hexdigest(), "tables": {}}
-    md = ["# P/R/F1 theo loại fact trên lượt lặp, cạnh pilot (TASK 37a)", "",
-          "**Bổ sung sau pilot, đã xem dữ liệu.** GT v3 và luật khớp một-một như mục 12 của `pilot_summary.md`. Mỗi ô: trung vị [tứ phân vị 1; 3].",
-          "Pilot: 8 lượt (8 biến thể). 32c: 72 lượt (8 biến thể × 9 hạt giống). 32d: 16 lượt (8 biến thể × 2 lần lặp). "
-          "Chính sách không có hậu tố B chạy một lần ở B = 10000. Dấu —: không lượt nào có giá trị.",
-          "P không xác định khi lượt không dự đoán fact nào của loại đó; F1 không xác định khi P không xác định hoặc P = R = 0 (định nghĩa của pilot). "
-          "Các lượt đó bị bỏ khỏi trung vị, ô ghi (n=…) là số lượt còn lại. Vì bỏ đúng những lượt kém nhất, P và F1 ở các ô có (n=…) bị lệch CAO; so phương pháp ở các ô đó bằng R.", ""]
-    for part, title in (("32c", "32c, B = 1000 (hạt giống k = 1–9)"), ("32d", "32d (chính sách tất định)")):
-        md += [f"## {title}", ""]
-        tab = {}
-        for base, rows in sorted(got[part].items()):
-            tab[base] = {"n": len(rows), "repeat": agg([x for _, x in rows]),
-                         "pilot": agg([pilot[f"{v}/{base}"]["per_type"] for v in sorted({v for v, _ in rows})])}
-        res["tables"][part] = tab
-        for t in PS.TYPES:
-            md += [f"### {t}", "", "| Phương pháp | lượt | P pilot | P lặp | R pilot | R lặp | F1 pilot | F1 lặp |", "|---|---:|---|---|---|---|---|---|"]
-            for base, x in tab.items():
-                md.append(f"| {base} | {x['n']} | " + " | ".join(f"{cell(x['pilot'][t][c], 8)} | {cell(x['repeat'][t][c], x['n'])}" for c, _ in COLS) + " |")
-            md.append("")
-    md += [f"Đầu vào: attacker_facts.json của {sum(res['n_runs'].values())} lượt, băm nối sha256 {res['facts_sha256_concat']}.", ""]
-    for ext, txt in (("json", json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True)), ("md", "\n".join(md))):
+    for part in got:
+        res["tables"][part] = {base: {"n": len(rows), "repeat": agg([x for _, x in rows]),
+                                      "pilot": agg([pilot[f"{v}/{base}"]["per_type"] for v in sorted({v for v, _ in rows})])}
+                               for base, rows in sorted(got[part].items())}
+    write(res)
+
+
+def write(res):
+    for ext, txt in (("json", json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True)), ("md", render(res))):
         with open(f"{OUT}.{ext}", "w", encoding="utf-8", newline="\n") as fh:
             fh.write(txt)
     print(res["n_runs"])
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    if sys.argv[1:] == ["--render"]:                  # chi in lai bang .md tu .json da co
+        write(json.load(open(OUT + ".json", encoding="utf-8")))
+    else:
+        main(sys.argv[1:])
