@@ -137,10 +137,11 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 5. Mã: supp32-prep fc9f2a4 (809 test đạt, 3 bỏ qua). Kiểm thành phần đạt (a), (b), (iii-a) thì mới thử lần 3, một lần duy nhất.
    Hạn chót 12:00 ngày 16/12: quá hạn hoặc một bước không đạt → ghi C' và dừng hẳn.
 
-## Bảng quyết định hậu kiểm, SV 15/12 08:45 (cả bốn dòng: đã xem dữ liệu)
+## Bảng quyết định hậu kiểm, SV 15/12 (dòng 1–4: 08:45, đã xem dữ liệu; dòng 5: ~11:00)
 | # | quyết định | căn cứ đã xem |
 |---|---|---|
 | 1 | 33b: sửa cổng có hạn chót 12:00 16/12, thử lần 3 một lần duy nhất | kiểm thành phần 15/12 03:40 không đạt |
 | 2 | 32d: chấp nhận 4 lượt lệch, khai 2 nguồn bất định phía lab, báo cáo ghi 68/72; 41 job đã rút trở lại supp32m | `exports/p7/supp32d_compare.json` |
 | 3 | Thứ tự: supp32m (gồm 41 job) trước, 32c B = 2500 (144 lượt) sau | 32c B = 1000 và 32d đã xong |
 | 4 | Đưa kết quả best_fixed_dev theo bao đóng (36 f) vào báo cáo, dạng thăm dò | RESULT 36 |
+| 5 | Gitea t05 ở trạng thái chưa cài, không ghi log request → mọi mục Gitea trung tính, vượt mốc 10% trung tính; SV chọn giữ nguyên 15/12 ~11:00, đã xem đầu ra bộ dựng GT (không xem kết quả trinh sát) | Ghi chú của bên thực thi: lúc SV quyết, GT held-out CHƯA dựng. Căn cứ thật là cấu hình image và mã nguồn Gitea (INSTALL_LOCK = false, router trang cài đặt); con số > 10% khi đó là dự báo, số đo ghi ở RESULT held-out |
