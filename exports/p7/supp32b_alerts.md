@@ -21,6 +21,6 @@ Run: 24; tổng Suricata khớp `sensor_alerts_policy` của run: 24/24. Giá tr
 
 Archive (sha256):
 
-- azure: `D:/lab-cache/archive/supp32b_builds_azure_20261214.tar.zst` d8354676b47f14540806d7a7a4cc6519810656208a0e1dac4817c3b67a7b2e26
-- azure2: `D:/lab-cache/archive/supp32b_builds_azure2_20261214.tar.zst` fd027c0e26fcb99bed8fedf61f22a78e046ebc553739cebaccc32743bea9fb48
-- azure3: `D:/lab-cache/archive/supp32b_builds_azure3_20261214.tar.zst` 8dddb4410ddffe815ae4673bb654a6de6d724d4e6170306487a6e2481d3a4331
+- azure: `C:/lab-cache/archive/supp32b_builds_azure_20261214.tar.zst` d8354676b47f14540806d7a7a4cc6519810656208a0e1dac4817c3b67a7b2e26
+- azure2: `C:/lab-cache/archive/supp32b_builds_azure2_20261214.tar.zst` fd027c0e26fcb99bed8fedf61f22a78e046ebc553739cebaccc32743bea9fb48
+- azure3: `C:/lab-cache/archive/supp32b_builds_azure3_20261214.tar.zst` 8dddb4410ddffe815ae4673bb654a6de6d724d4e6170306487a6e2481d3a4331

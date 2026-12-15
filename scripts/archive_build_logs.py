@@ -1,6 +1,6 @@
 """Lưu trữ NGOÀI git các thư mục build/<v>@<tag> (log IDS thô Suricata/Zeek, oracle, gt, ...) — QĐ SV 14/12 ~12:10 điểm 3.
 
-    python scripts/archive_build_logs.py --build D:/wt_round2_prep/build --out D:/lab-cache/archive \
+    python scripts/archive_build_logs.py --build D:/wt_round2_prep/build --out C:/lab-cache/archive \
         --name pilot_builds_may-nha_20261214 [--manifest exports/archive_manifest_pilot.json]
     python scripts/archive_build_logs.py --verify <archive.tar.zst> --manifest exports/archive_manifest_pilot.json
 

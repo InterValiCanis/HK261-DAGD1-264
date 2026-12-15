@@ -2,7 +2,7 @@
 32b (fixed_low/default/aggressive x 8 biến thể), từ archive log IDS thô, BỘ ĐẾM CHUNG với pilot
 (p7_pilot_summary.score_run: alert_role == attacker, sid_group; cắt theo B bằng prefix_cuts / prefix_k).
 
-Chuẩn bị (log thô từ D:/lab-cache/archive/supp32b_builds_<máy>_20261214.tar.zst, sha256 theo
+Chuẩn bị (log thô từ C:/lab-cache/archive/supp32b_builds_<máy>_20261214.tar.zst, sha256 theo
 exports/archive_manifest_supp32b_<máy>.json):
     zstd -dc <archive> | tar -x -C D:/t36g/<máy>/build --wildcards '*/suricata/logs/*' '*/zeek/logs/*'
     python scripts/t36g_supp32b_alerts.py --src D:/wt_s32b_azure --src D:/wt_s32b_azure2 --src D:/wt_s32b_azure3 \
@@ -25,7 +25,7 @@ from reconf.lib import storage as ST  # noqa: E402
 LABEL = "phân tích sau phản biện (đã xem dữ liệu) — TASK 36(g)"
 PROFILES = ["fixed_low", "fixed_default", "fixed_aggressive"]
 SERIES = ["suricata", "suricata_range", "suricata_etgpl", "zeek"]
-ARCH = "D:/lab-cache/archive"
+ARCH = "C:/lab-cache/archive"
 
 
 def stat(xs):

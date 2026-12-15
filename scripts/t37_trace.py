@@ -1,7 +1,7 @@
 """TASK 37a muc 3a: bang truy vet du lieu tho -> ket qua. Bo sung sau pilot.
 
 Mot luot TRUY VET DUOC khi MOI file log tho ghi trong run_manifest.json (proxy, Zeek, Suricata) con it nhat mot ban co
-dung sha256, trong: kho luu tru (exports/archive_manifest_*.json, D:/lab-cache/archive/*.sha256), nhanh results/*, hoac
+dung sha256, trong: kho luu tru (exports/archive_manifest_*.json, C:/lab-cache/archive/*.sha256), nhanh results/*, hoac
 thu muc nguon tren dia. Luot khong co run_manifest / khong khai log nao = KHONG truy vet duoc. Khong lam tron len.
 Su kien sniffer (attack/bridge_events.log) bi xoa theo chinh sach sau khi ghi sha256 + so dem -> bao rieng, khong tinh.
 
@@ -17,7 +17,7 @@ import subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORE = ("access.log", "eve.json", "conn.log", "dns.log", "http.log")     # log du de tinh lai request/canh bao
 RAW = ("logs/", "zeek/logs/", "suricata/logs/")
-ARCH = "D:/lab-cache/archive"
+ARCH = "C:/lab-cache/archive"
 P7 = r"exports/p7/runs/(?P<v>[^/]+)/(?P<r>[^/]+)/run_manifest\.json$"
 P4 = r"exports/p4/(?P<v>t\d\d-s\d)/run_manifest\.json$"
 
