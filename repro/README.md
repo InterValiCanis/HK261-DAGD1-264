@@ -19,6 +19,8 @@ bash repro/reproduce.sh --canon ~/canon
 
 Mặc định: `t01-s1`, `greedy_static`, B = 1000. Đổi ô bằng `--variant`, `--policy`, `--budget`. Đã chuẩn bị máy rồi thì thêm `--skip-bootstrap`.
 
+Trên máy chưa có Docker, bước 2 dừng hai lần và in việc cần làm: lần đầu sau khi cài Docker (đăng nhập lại để vào nhóm `docker`), lần hai nếu Docker chưa dùng kho image containerd (in sẵn lệnh sửa). Làm theo rồi chạy lại đúng lệnh trên. Nếu tải một image lỗi giữa chừng, chạy lại lệnh; image đã có sẽ được bỏ qua.
+
 | Bước | Việc |
 |---|---|
 | 1 | Lấy mã pilot ra thư mục riêng `../recon-pilot-8c5fa25` và trích GT v3 |
@@ -35,11 +37,13 @@ Kết quả mong đợi cho ô mặc định:
 | chi phí (đơn vị) | 915 |
 | số lần gọi | 43 |
 
+Script cũng so tập fact (loại, giá trị) với lượt pilot và liệt kê từng fact thiếu hoặc thừa.
+
 Dòng cuối là `TRUNG pilot` (exit 0) hoặc `LECH pilot` (exit 1).
 
 ## Khi bị lệch
 
-- Khi lặp lại 72 lượt tất định, 68 lượt trùng tuyệt đối với pilot. Bốn lượt còn lại lệch 1–3 đơn vị chi phí hoặc khác id bài viết WordPress; recall không đổi. Chi tiết: `exports/p4/diag/nondeterministic_sources.md`.
+- Khi lặp lại 144 lượt tất định, 138 lượt trùng tuyệt đối với pilot. Sáu lượt còn lại lệch 1–3 đơn vị chi phí hoặc khác id bài viết WordPress; recall không đổi. Chi tiết: `exports/p4/diag/nondeterministic_sources.md`.
 - Lệch recall là dấu hiệu bất thường. Kiểm lại hash mà bước 2 in ra trước tiên.
 
 ## Giới hạn
