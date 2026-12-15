@@ -152,6 +152,9 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 | 10 | 33b-native bộ 2: sửa cổng lần hai (`655ee20`), SV duyệt 15/12 ~14:40; **chờ GVHD xác nhận**. Gói dò SYN thô của nmap tới cổng web không còn bị chuyển về proxy nội bộ; vẫn kiểm phạm vi và ghi log. Bộ lượt 1 CŨNG dính lỗi này (bị lỗi `\r\n` che mất) | Kiểm thành phần 15/12 14:14: mọi cổng web hiện `filtered` |
 | 11 | 33b-native bộ 2: tiêu chí HTTPS của phép kiểm trước lượt đầu đổi từ "bằng nhau" thành (a) mọi trang cổng ghi đều có ở đích VÀ (b) lệch số request ≤ 0,5%, SV duyệt 15/12 ~14:40; **chờ GVHD xác nhận**. Lý do: Nuclei gửi lại sau 0,1 s, đích ghi một lần | Lần kiểm sạch 14:20: cổng 1899, đích 1897, 0 trang mất |
 | 12 | 33b-native: 655ee20 là LẦN SỬA CUỐI. Lộ thêm lỗi cổng hay bộ đo thì dừng hẳn, báo cáo dùng bộ lượt 1 làm số tham khảo kèm danh sách lỗi đã biết (SV 15/12 ~14:40) | Các dòng 8–11 |
+| 13 | 33b-native bộ 2: luật tường lửa trên máy azure4 chặn công cụ (10.10.250.5) tới IP máy host (10.10.0.1), SV duyệt 15/12 ~15:00; **chờ GVHD xác nhận**. KHÔNG sửa mã cổng hay Auto-Recon; là thực thi quy tắc chặn IP gateway đã duyệt 12/12 cho Gateway đề tài. Lệnh: `sudo iptables -w -I INPUT 1 -s 10.10.250.5/32 -d 10.10.0.1/32 -j DROP` | `allow_cidrs` 10.10.0.0/24 chứa 10.10.0.1 nên cổng sẽ cho qua. Dữ liệu đã có: 0 kết nối tới 10.10.0.1 ở 16 lượt bộ 1 (azure4) và 3 lần thử 33b (azure2) |
+| 14 | 33b-native: HẠN CHẾ ĐÃ BIẾT A, không sửa (SV 15/12 ~14:47). Cổng ghi cả request mà đích không nhận được, khi đích từ chối bắt tay TLS cho tên đó. Số request vì vậy lấy từ bộ bắt gói và log đích, KHÔNG lấy từ log cổng | Bộ 1, t03-s2: cổng 4758, đích 965 request HTTPS (Caddy từ chối TLS cho các tên storage/objects-admin) |
+| 15 | 33b-native: HẠN CHẾ ĐÃ BIẾT B, không sửa (SV 15/12 ~14:47). Request của nmap tới cổng không khai là web chỉ được cổng ghi ở mức kết nối, không ghi từng request; phạm vi IP vẫn được kiểm | Bộ 1, t01-s2: khoảng 25 request tới cổng riêng của Traefik |
 
 ## Kết thúc 33b (15/12 11:21)
 Kiểm thành phần @fc9f2a4 đạt (a), (b), (iii-a). Thử lần 3 (t01-s1 basic) đạt (i), (ii), (iii-a), (v), KHÔNG đạt (iv): cổng 72 đơn vị/1 s, bộ bắt gói 40/1 s.
@@ -181,3 +184,10 @@ Nhãn mọi kết quả: "33b-native, đối chứng lịch sử, không cùng n
 3. Lượt đầu (t01-s1 basic) phải có ít nhất một dịch vụ đọc từ nmap trong đầu ra; không có: dừng, báo.
 4. Cân bằng HTTPS cổng/đích được tính và báo cho từng lượt; không dùng làm luật hợp lệ mới.
 5. Báo bộ 2 là kết quả 33b-native, kèm một dòng so bộ 1 với bộ 2. Chênh lệch gồm cả hai lỗi và biến động giữa hai lần chạy, không tách riêng được từng lỗi.
+6. **Trước lượt đầu: tường lửa (hậu kiểm 13).** `scripts/cc_33n_firewall.py` (supp32-prep 0508db4; cổng giữ nguyên 655ee20), container mang đúng IP công cụ, azure4 15/12:
+   - Đối chứng, gỡ luật: nối được 10.10.0.1:22. Có luật: 0/65535 cổng TCP của 10.10.0.1 nối được.
+   - Mục tiêu lab (5 cổng) nối được; DNS lab (10.10.0.53, không phải 10.10.0.1) phân giải đúng, có luật hay không đều như nhau.
+   - Zeek ghi cả gói bị chặn (65.536 luồng), nên "0 kết nối tới 10.10.0.1" ở từng lượt là đo được.
+   - Lần kiểm đầu báo không đạt ở mục DNS do lỗi bộ đọc gói của chính phép kiểm (Zeek ghi câu trả lời đúng); đã sửa kèm test rồi kiểm lại. Không liên quan cổng hay bộ đo.
+   - Luật được kiểm còn nguyên trước và sau từng lượt; mất luật: dừng chuỗi.
+7. Phép kiểm cổng (`cc_33n_gate.py`) đã đạt ~14:40 với cùng mã cổng và cùng ảnh, không chạy lại. Lộ sai lệch ngoài hậu kiểm 13–15: dừng hẳn, báo cáo dùng bộ lượt 1.
