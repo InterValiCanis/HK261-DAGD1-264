@@ -207,12 +207,11 @@ class Gate7:
         pacer = getattr(self, "pacer", None)
         if pacer is not None:
             now = self.clock()
-            t, ok, spent = pacer.take(now)
+            t, ok, spent = await pacer.acquire_async(self.clock)
             if not ok:
                 G.log_decision(self.audit, now, "deny", "budget_exhausted", "tcp", dst, port, kind, spent)
                 return False
-            if t > now:
-                await asyncio.sleep(t - now)
+            pacer.fire_if_exhausted()
             rec = dict(extra or {})
             self.audit.append({"t": round(t, 6), "decision": "allow", "reason": "l7", "proto": "tcp", "dst": dst,
                                "dport": port, "unit": kind, "spent": spent, "delay_s": round(t - now, 6), **rec})

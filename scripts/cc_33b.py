@@ -147,6 +147,10 @@ def main(argv=None):
             rc, wc, rows_c, sc = part(out, m, certs, "iii_a", 10000,
                                       ["-e", "SSL_CERT_FILE=/labca/ca.crt", "-v",
                                        os.path.join(certs, "ca.crt") + ":/labca/ca.crt:ro", CC_IMG, m["domain"]], edir)
+            # cổng PostgreSQL của crt.sh giả: ĐÓNG (kernel trả RST), không mô phỏng CSDL/đăng nhập (SV 15/12 08:45)
+            pg = sh(["docker", "exec", ppm["container"], "python", "-c",
+                     "import socket\ntry:\n socket.create_connection(('127.0.0.1',5432),2);print('open')\n"
+                     "except Exception as e: print(type(e).__name__)"], check=False).stdout.strip()
             pp = [json.loads(x) for x in open(ppl, encoding="utf-8")][n0:] if os.path.exists(ppl) else []
             h = _json(rc.stdout) or {}
             for nm, tx in (("harness_stdout.txt", rc.stdout), ("harness_stderr.txt", rc.stderr)):
@@ -157,13 +161,15 @@ def main(argv=None):
             cdx = [x for x in pp if "archive" in str(x.get("host")) and "/cdx" in str(x.get("path"))
                    and x.get("code") == 200]
             urls = sum(len(v or []) for v in (h.get("wayback_urls") or {}).values())
-            res["iii_a"] = {"ok": bool(crt) and bool(cdx) and bool(h.get("subfinder")) and urls > 0,
+            res["iii_a"] = {"ok": bool(crt) and bool(cdx) and bool(h.get("subfinder")) and urls > 0
+                            and pg == "ConnectionRefusedError",
+                            "postgres_5432": pg,
                             "crtsh_200": len(crt), "cdx_200": len(cdx),
                             "crtsh_bytes": sum(x.get("bytes", 0) for x in crt),
                             "cdx_bytes": sum(x.get("bytes", 0) for x in cdx),
                             "pp_requests": [{k: x.get(k) for k in ("host", "path", "code", "bytes")} for x in pp][:30],
                             "harness_subdomains": h.get("subfinder"), "harness_wayback_urls": urls,
-                            "harness_rc": rc.returncode, "harness_stderr_tail": rc.stderr[-1500:],
+                            "harness_rc": rc.returncode, "harness_stderr_tail": rc.stderr[-1500:], "dns_max_1s_bridge": wc["dns_max_1s"],
                             "l7": sc.get("l7"), "gate_errors": [r for r in rows_c if r.get("decision") == "error"][:10]}
         else:
             res["iii_a"] = {"ok": False, "note": "bỏ qua (--skip-iii-a) hoặc thiếu ảnh " + CC_IMG}

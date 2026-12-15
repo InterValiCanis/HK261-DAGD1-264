@@ -11,9 +11,11 @@ Kiến trúc (đặc tả notes/spec_33b_c_d.md, SV duyệt (a)–(d) 14/12 ~11:
   - SYN-ACK chiều về được NFLOG "synack" -> bằng chứng service cho (d).
 Phần L7 (giữ nhịp từng request HTTP trong keep-alive/TLS) = ĐIỂM MỞ 1 của đặc tả, CHƯA làm.
 """
+import asyncio
 import ipaddress
 import os
 import json
+import time
 from collections import deque
 
 HARDCODED_RESOLVERS = ("8.8.8.8", "8.8.4.4", "1.1.1.1", "76.76.19.19")   # legacy_audit_code.md §1.5 (dns.go, amass)
@@ -130,6 +132,20 @@ class WindowLimiter:
         self.q.append(t)
         self.last = t
         return t / 1e6
+
+    def try_now(self, now):
+        """KHÔNG đặt chỗ trước: cửa sổ còn chỗ -> ghi thời điểm phát = now, trả 0.0; hết chỗ -> số giây phải chờ rồi hỏi lại.
+        Người gọi phát gói NGAY sau khi được 0.0, nên dấu thời gian = lúc gói lên dây (không phải lúc xếp hàng)."""
+        t = int(round(now * 1e6))
+        if self.last is not None:
+            t = max(t, self.last)
+        while self.q and self.q[0] <= t - self.w:
+            self.q.popleft()
+        if len(self.q) >= self.rate:
+            return (self.q[0] + self.w - t) / 1e6
+        self.q.append(t)
+        self.last = t
+        return 0.0
 
 
 def max_in_window(ts, w=1.0):
@@ -362,8 +378,10 @@ def parse_ipv4(pkt):
 
 
 class Pacer:
-    """Giữ nhịp + ngân sách DÙNG CHUNG giữa luồng NFQUEUE (L3) và proxy L7 (asyncio): take(now) dưới khoá ->
-    (t_phát, được_cho_qua, spent). Người gọi tự chờ tới t_phát (time.sleep / asyncio.sleep) NGOÀI khoá."""
+    """Giữ nhịp + ngân sách DÙNG CHUNG giữa luồng NFQUEUE (L3), bộ chuyển tiếp DNS và proxy L7 (asyncio).
+    Cổng dùng acquire / acquire_async (SV 15/12 08:45): chờ tới lượt rồi mới tính đơn vị, dấu thời gian = lúc phát; người gọi
+    phát ngay sau khi trả về. -> (t_phát, được_cho_qua, spent).
+    take(now) = cách CŨ (đặt chỗ trước rồi người gọi tự chờ), chỉ giữ cho test tái hiện lỗi 03:40."""
 
     def __init__(self, rate=RATE, b_max=B_MAX, on_exhausted=None, guard=GUARD_S):
         import threading
@@ -382,6 +400,41 @@ class Pacer:
         if fire and self.on_exhausted:
             self.on_exhausted(t)
         return t, True, spent
+
+    def _try(self, now):
+        """-> (chờ_s, (t, ok, spent) | None)."""
+        with self.lock:
+            if self.budget.exhausted:
+                return 0.0, (now, False, self.budget.spent)
+            wait = self.lim.try_now(now)
+            if wait > 0:
+                return wait, None
+            t = self.lim.last / 1e6
+            self.budget.admit(t)
+            return 0.0, (t, True, self.budget.spent)
+
+    def fire_if_exhausted(self):
+        """Gọi SAU khi đã phát gói: nạp luật cắt ngân sách đúng một lần (không làm trễ gói cuối)."""
+        with self.lock:
+            fire = self.budget.exhausted and not self._fired
+            self._fired = self._fired or fire
+            t = self.budget.t_cut
+        if fire and self.on_exhausted:
+            self.on_exhausted(t)
+
+    def acquire(self, clock=time.time, sleep=time.sleep):
+        while True:
+            wait, got = self._try(clock())
+            if got:
+                return got
+            sleep(wait)
+
+    async def acquire_async(self, clock=time.time):
+        while True:
+            wait, got = self._try(clock())
+            if got:
+                return got
+            await asyncio.sleep(wait)
 
 
 class ChainLog:

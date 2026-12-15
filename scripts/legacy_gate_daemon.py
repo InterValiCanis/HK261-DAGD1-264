@@ -68,18 +68,17 @@ def main(path):
         else:
             dec, reason = G.decide(cfg, proto, dst, dport if dport is not None else -1)
         kind = "dns" if dport == 53 else "probe"
-        t, ok, spent = pacer.take(now)
+        t, ok, spent = pacer.acquire()             # chờ tới lượt; dấu thời gian = lúc trả gói về kernel ngay dưới đây
         if not ok:
             dec, reason = "deny", "budget_exhausted"
             counts["budget_reject"] += 1
-        elif t > now:
-            time.sleep(t - now)
+        pkt.set_mark(G.MARK_ALLOW if dec == "allow" else G.MARK_DENY)
+        pkt.accept()
+        pacer.fire_if_exhausted()
         counts["nfq_allow" if dec == "allow" else "nfq_deny"] += 1
         audit.append({"t": round(t if ok else now, 6), "decision": dec, "reason": reason, "proto": proto, "dst": dst,
                       "dport": dport, "sport": sport, "unit": kind if ok else "over_budget", "spent": spent,
                       "delay_s": round(max(0.0, t - now), 6)})
-        pkt.set_mark(G.MARK_ALLOW if dec == "allow" else G.MARK_DENY)
-        pkt.accept()
 
     def on_synack(pkt):
         proto, src, dst, sport, dport, flags = G.parse_ipv4(pkt.get_payload())
