@@ -36,13 +36,27 @@ def https_balance(rows, proxy_lines, proxy_ip, tls_ports, client_ip):
     return gate, seen
 
 
+def only(rows, lines, m):
+    """Request HTTPS cổng ghi nhiều hơn đích, theo (tên, phương thức): số lệch + các đường dẫn cổng ghi lặp. Để soát tay."""
+    g, s = https_balance(rows, lines, m["proxy"]["ip"], m["proxy"]["tls_listen"], RN.ATTACKER_IP)
+    c = Counter((r.get("host"), r.get("target")) for r in rows if r.get("unit") == "http" and r.get("dst") == m["proxy"]["ip"]
+                and r.get("dport") in m["proxy"]["tls_listen"])
+    txt = Counter()
+    for ln in lines:
+        if RN._client_of(ln) == RN.ATTACKER_IP:
+            q = json.loads(ln)
+            txt[(q.get("RequestHost") or q.get("host"), q.get("RequestPath") or q.get("uri"))] += 1
+    return {"diff_per_host": {k: g[k] - s[k] for k in set(g) | set(s) if g[k] != s[k]},
+            "paths": [[*map(str, k), n, txt[k]] for k, n in c.items() if n > txt[k]][:20]}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=os.path.join(ROOT, "exports", "p7", "legacy", "cc33n_gate.json"))
     a = ap.parse_args()
     t0 = time.time()
     sl = P4.configure_slot(0)
-    edir = os.path.join(os.path.dirname(a.out), "cc33n_gate_work")
+    edir = os.path.join(os.path.dirname(a.out), "cc33n_gate_work", time.strftime("%Y%m%dT%H%M%S"))   # mỗi lần một thư mục: AuditLog ghi nối
     work, gate_out, cfg_dir = (os.path.join(edir, x) for x in ("attack", "gate", "cfg"))
     for d in (work, gate_out):
         os.makedirs(d, exist_ok=True)
@@ -83,7 +97,7 @@ def main():
     err = Counter(x["reason"] for x in rows if x.get("decision") == "error")
     opened = {d: {k: v for k, v in (p or {}).items() if k and "State:open" in v} for d, p in (h.get("ports") or {}).items()}
     res.update(harness_rc=r.returncode, ids=sorted(h.get("ids") or {}), ports=h.get("ports"), gate_https=dict(gate), target_https=dict(seen),
-               gate_errors=dict(err), outside_lab=w["outside_lab"], stderr_tail=r.stderr[-2000:], containers=lg.splitlines(), wall_s=round(time.time() - t0, 1))
+               gate_errors=dict(err), only_at_gate=only(rows, plog, m), outside_lab=w["outside_lab"], stderr_tail=r.stderr[-2000:], containers=lg.splitlines(), wall_s=round(time.time() - t0, 1))
     lab_names = [f"{n}.{m['domain']}" for n in names]
     on_tls = lab_names[:1] + lab_names[2:]                  # metrics là dịch vụ trực tiếp (IP khác, không HTTPS): chỉ kiểm nmap
     res["checks"] = {"finished": r.returncode == 0 and len(h.get("done") or {}) == 3, "https_gate_eq_target": sum(gate.values()) == sum(seen.values()) > 0,
