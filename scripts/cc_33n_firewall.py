@@ -1,9 +1,10 @@
 """Kiểm luật tường lửa trên máy chủ chặn công cụ 33b (10.10.250.5) tới IP gateway của mạng lab = chính máy host (10.10.0.1).
 SV duyệt 15/12 ~15:00; KHÔNG sửa cổng hay Auto-Recon. Dựng lab t01-s1, một container mang ĐÚNG IP công cụ (không qua cổng, nên đo riêng
-tường lửa). Luật phải được nạp SẴN; script tự gỡ để làm đối chứng dương rồi nạp lại, và chỉ đạt khi luật còn nguyên lúc kết thúc.
+tường lửa). Luật phải được nạp SẴN; script KHÔNG BAO GIỜ gỡ luật (SV 15/12 ~17:00: gỡ kiểm soát an toàn phải hỏi trước). Bằng chứng luật
+hoạt động: bộ đếm gói của chính luật tăng đúng lúc dò, và Zeek thấy gói dò trên mạng lab.
 
     python scripts/cc_33n_firewall.py [--out exports/p7/legacy/cc33n_firewall.json]
-Đạt khi: đối chứng (không luật) nối được 10.10.0.1:22; có luật: 0/65535 cổng nối được; mục tiêu lab vẫn nối được; DNS lab phân giải đúng."""
+Đạt khi: 0/65535 cổng của 10.10.0.1 nối được; bộ đếm của luật tăng ít nhất 65535 gói; mục tiêu lab vẫn nối được; DNS lab phân giải đúng."""
 import argparse
 import json
 import os
@@ -54,11 +55,15 @@ print(json.dumps({"open_on_host": op, "targets": tg, "dns": ans}))
 '''
 
 
-def fw(op, tool, gw):
-    """Luật chính xác: iptables -w -I INPUT 1 -s <công cụ>/32 -d <gateway>/32 -j DROP (op: -I nạp, -D gỡ, -C kiểm có)."""
-    pos = ["1"] if op == "-I" else []
-    return subprocess.run(["sudo", "-n", "iptables", "-w", op, "INPUT", *pos, "-s", tool + "/32", "-d", gw + "/32", "-j", "DROP"],
+def rule_there(tool, gw):
+    return subprocess.run(["sudo", "-n", "iptables", "-w", "-C", "INPUT", "-s", tool + "/32", "-d", gw + "/32", "-j", "DROP"],
                           capture_output=True, text=True).returncode == 0
+
+
+def dropped(tool, gw):
+    """Số gói luật đã bỏ (cột pkts của iptables -nvxL)."""
+    t = subprocess.run(["sudo", "-n", "iptables", "-w", "-nvxL", "INPUT"], capture_output=True, text=True).stdout
+    return sum(int(x[0]) for x in map(str.split, t.splitlines()) if len(x) > 8 and x[2] == "DROP" and x[7] == tool and x[8] == gw)
 
 
 def zeek_to(out, tool, gw):
@@ -82,7 +87,7 @@ def main():
     sl = P4.configure_slot(0)
     out, m, _ = R.build_33b("t01", 1, slot=sl, mode="full", run_tag=f"ccfw-{time.strftime('%Y%m%dT%H%M%S')}")
     cf, tool, gw = os.path.join(out, "docker-compose.yml"), RN.ATTACKER_IP, L.deny_ips_of(m)[0]
-    if not fw("-C", tool, gw):
+    if not rule_there(tool, gw):
         print("chưa nạp luật", tool, "->", gw)
         return 1
     direct = [(h["ip"], p) for h in m["hosts"] if h["expose"] == "direct" for p in h["ports"].values()]
@@ -98,20 +103,17 @@ def main():
         R.sh(["docker", "compose", "-f", cf, "up", "-d", "--quiet-pull"])
         time.sleep(40)
         res["docker_gateway"] = R.sh(["docker", "network", "inspect", "-f", "{{range .IPAM.Config}}{{.Gateway}}{{end}}", RN.NETWORK], check=False).stdout.strip()
-        fw("-D", tool, gw)
-        try:
-            res["without_rule"] = probe([22, 22])
-        finally:
-            fw("-I", tool, gw)
+        n0 = dropped(tool, gw)
         res["with_rule"] = probe([1, 65535])
+        res["packets_dropped_by_rule"] = dropped(tool, gw) - n0
     finally:
         R.sh(["docker", "compose", "-f", cf, "down", "-v", "--remove-orphans", "-t", "15"], check=False)
     res["zeek_flows_to_host"] = zeek_to(out, tool, gw)
     w = res["with_rule"]
-    res["checks"] = {"control_host_22_reachable_without_rule": res["without_rule"].get("open_on_host") == [22], "host_all_ports_blocked": w.get("open_on_host") == [],
+    res["checks"] = {"rule_counter_moved": res["packets_dropped_by_rule"] >= 65535, "host_all_ports_blocked": w.get("open_on_host") == [],
                      "lab_targets_reachable": bool(w.get("targets")) and all(w["targets"].values()), "lab_dns_ok": w.get("dns") == [want] and m["dns"]["ip"] != gw,
                      "zeek_sees_traffic_to_host": res["zeek_flows_to_host"]["22"] > 0,
-                     "rule_present_at_end": fw("-C", tool, gw)}
+                     "rule_present_at_end": rule_there(tool, gw)}
     res["ok"] = all(res["checks"].values())
     ST.write_json_atomic(a.out, res)
     print(json.dumps(res, ensure_ascii=False))

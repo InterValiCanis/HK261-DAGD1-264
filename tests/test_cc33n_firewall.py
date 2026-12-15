@@ -24,3 +24,8 @@ def test_a_record_with_trailing_authority():
         msg = struct.pack("!6H", 1, 0x8180, 1, 1, 1, 0) + q + rr(name, 1, socket.inet_aton("10.10.0.237")) + auth
         assert msg[-4:] == b"lab\0" and _parser()(msg) == ["10.10.0.237"]
     assert _parser()(struct.pack("!6H", 1, 0x8183, 1, 0, 1, 0) + q + auth) == []
+
+
+def test_never_removes_the_rule():
+    src = open(F.__file__, encoding="utf-8").read()
+    assert not re.search(r'"-(D|F|R|I|P)"|--delete|--flush', src)
