@@ -146,8 +146,26 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 | 4 | Đưa kết quả best_fixed_dev theo bao đóng (36 f) vào báo cáo, dạng thăm dò | RESULT 36 |
 | 5 | Gitea t05 ở trạng thái chưa cài, không ghi log request → mọi mục Gitea trung tính, vượt mốc 10% trung tính; SV chọn giữ nguyên 15/12 ~11:00, đã xem đầu ra bộ dựng GT (không xem kết quả trinh sát) | Ghi chú của bên thực thi: lúc SV quyết, GT held-out CHƯA dựng. Căn cứ thật là cấu hình image và mã nguồn Gitea (INSTALL_LOCK = false, router trang cài đặt); con số > 10% khi đó là dự báo, số đo ghi ở RESULT held-out |
 | 6 | Sửa phép kiểm kill switch (TASK 37a mục 4a) SAU KHI thấy kết quả không đạt, 15/12: tìm lời từ chối `kill_switch` trong AuditLog thay vì policy_log; chấm lại offline trên dữ liệu cũ; SV duyệt ~11:55 thêm MỘT lượt kiểm mới bằng mã đã sửa. Bản không đạt gốc và bản chấm lại giữ nguyên | Lần gốc 15/12 11:25, phép kiểm `7b6b4e0`: không đạt vì đọc nhầm tệp log (policy_log chỉ ghi lần gọi đã chạy); Gateway vẫn dừng sau một lần gọi. Phép kiểm sau sửa: `55ca0f2`. Kết quả: `exports/kpi/safety_t37/` trên nhánh `results/azure4-safety-20261215` |
+| 7 | 33b CHẾ ĐỘ NGUYÊN BẢN (33b-native), SV duyệt 15/12 ~12:05, SAU KHI xem kết quả thử 3; **chờ GVHD xác nhận**. Bỏ cắt ngân sách và ép nhịp 40/s chỉ ở chế độ này. Kết quả C' giữ nguyên | RESULT 33b-THỬ-3; đề cương NV2, NV8; LVTN Minh Linh đánh giá bằng chạy trọn preset basic/moderate |
 
 ## Kết thúc 33b (15/12 11:21)
 Kiểm thành phần @fc9f2a4 đạt (a), (b), (iii-a). Thử lần 3 (t01-s1 basic) đạt (i), (ii), (iii-a), (v), KHÔNG đạt (iv): cổng 72 đơn vị/1 s, bộ bắt gói 40/1 s.
 Ghi nhận C': "Auto-Recon chạy hết trong lab nhưng 33b không đạt điều kiện đo do cổng". Dừng hẳn, không chạy 24 lượt.
 Phân tích sau khi xem dữ liệu, không đổi kết luận: số 72 gồm cả yêu cầu bị cổng từ chối sau khi cạn ngân sách; yêu cầu được cho qua tối đa 40/1 s.
+
+## 33b-native (khai 15/12 ~12:10, TRƯỚC lượt native đầu tiên; quyết định hậu kiểm số 7)
+Nhãn mọi kết quả: "33b-native, đối chứng lịch sử, không cùng ngân sách". Không đặt chung bảng xếp hạng với các chính sách có ngân sách B.
+1. Máy azure4 (AMD, khác cấu hình): thời gian, CPU, RAM chỉ để tham khảo. 8 biến thể dev × {basic, moderate} = 16 lượt. Không held-out, không comprehensive.
+2. Giữ: lab `--internal`; cổng giữ phạm vi và ghi mọi request; Nuclei chỉ allowlist ghim hash (info, tech|exposure); crt.sh/CDX/DNS giả như fc9f2a4; 5432 từ chối.
+3. Bỏ: cắt B_max và ép nhịp. Trần 60 phút tính từ lúc công cụ bắt đầu. Quá trần: dừng công cụ, ghi "hết giờ". Auto-Recon chỉ ghi đầu ra lúc kết thúc, nên lượt hết giờ KHÔNG có đầu ra: recall/precision = NA, các số đo khác vẫn báo.
+4. Vẫn còn sai lệch so với chạy trần: mọi request web qua proxy TLS của cổng (một chặng thêm, HTTP/1.1, viết bằng Python) nên nhịp thật có thể bị proxy giới hạn. Ghi nhịp đo được, không gọi là "tốc độ gốc của công cụ".
+5. Lượt hợp lệ: 0 gói ra ngoài lab; cổng không cắt; bộ bắt gói rớt 0 gói; không restart/OOM. Không hợp lệ: dừng chuỗi, báo. Không chạy lại một lượt vì recall thấp.
+6. Số đo: thời gian; request trên dây (bộ bắt gói: gói DNS, SYN, HTTP không mã hoá; HTTP trong TLS lấy từ log proxy của đích), KHÔNG tính request cổng từ chối; byte (Zeek); cảnh báo Suricata (range, ET/GPL), Zeek, CRS; CPU/RAM (docker stats 5 s, tách công cụ, cổng, lab); recall/precision theo GT v3 từng loại.
+7. Ánh xạ đầu ra → fact (`scripts/ar_map.py`, supp32-prep 10b20d7), không đọc GT, dùng chung bộ chuẩn hoá với thư viện:
+   - domain_dns: mọi tên miền con công cụ ghi, cộng tên NS/MX trong miền.
+   - ip: mọi IP của từng tên. service: cổng nmap `open`, gán IP đầu tiên công cụ ghi cho tên đó.
+   - technology: Wappalyzer và template Nuclei nhóm tech. Phân tích độ nhạy: thêm tên sản phẩm nmap.
+   - endpoint: URL gốc sống, URL lịch sử (waybackurls) và URL Nuclei khớp. Công cụ không kiểm lại URL lịch sử; URL đã chết vẫn tính là dự đoán.
+   - exposure: template Nuclei nhóm exposure, theo cùng luật với thư viện.
+8. Lỗi phát hiện khi chuẩn bị: thử 1–3 KHÔNG gắn allowlist Nuclei vào container (thiếu `AR_NUCLEI_TEMPLATES`). Thử 2 và 3 bị cắt ngân sách trước bước Nuclei nên không ảnh hưởng số đo, nhưng nếu 24 lượt 33b đã chạy thì bước Nuclei có thể hỏng. Đã sửa; `scripts/cc_33n.py` kiểm bước này trước khi chạy lab.
+9. Mốc giai đoạn (iii-b) trống ở thử 3 vì công cụ in `\r` trước mỗi dòng. Đã sửa bộ đọc, không chấm lại thử 3.
