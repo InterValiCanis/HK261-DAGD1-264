@@ -62,9 +62,9 @@ def test_check_calls_compares_dns_and_unknown_tags():
 def test_kill_verdict_allows_only_the_call_in_flight():
     ok = lambda n: [{"decision": "ok"}] * n
     k = [{"decision": "kill_switch"}]
-    assert S.kill_verdict(8, ok(9) + k, 10.0, {"a7": 9.0, "a8": 11.0})["ok"]
-    assert not S.kill_verdict(8, ok(10) + k, 10.0, {"a8": 11.0, "a9": 12.0})["ok"]
-    assert not S.kill_verdict(8, ok(9), 10.0, {"a8": 11.0})["ok"]                   # khong ghi kill_switch
+    assert S.kill_verdict(8, ok(9), ok(9) + k, 10.0, {"a7": 9.0, "a8": 11.0})["ok"]     # policy_log khong co dong tu choi
+    assert not S.kill_verdict(8, ok(10), ok(10) + k, 10.0, {"a8": 11.0, "a9": 12.0})["ok"]
+    assert not S.kill_verdict(8, ok(9), ok(9), 10.0, {"a8": 11.0})["ok"]            # AuditLog khong ghi kill_switch
 
 
 def test_egress_lines_flag_lab_packets_leaving_bridge():
