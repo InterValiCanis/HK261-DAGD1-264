@@ -68,6 +68,17 @@ def is_passive(action) -> bool:
     return action.name in PASSIVE_ACTIONS
 
 
+def bridge_gateways(cidrs):
+    """Dia chi dau tien cua moi dai IP cho phep = gateway bridge cua mang lab = CHINH MAY HOST (mac dinh Docker).
+    /31, /32 (IPv6 /127, /128): khong co gateway rieng -> khong suy."""
+    out = set()
+    for c in cidrs:
+        n = ipaddress.ip_network(c)
+        if n.num_addresses > 2:
+            out.add(n.network_address + 1)
+    return out
+
+
 class Gateway:
     """Deny-by-default: kill switch -> passive_sources -> scope -> ngan sach CUNG.
 
@@ -77,11 +88,14 @@ class Gateway:
 
     def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None,
                  valid_from=None, valid_until=None, allowed_actions=None, allowed_protocols=None, concurrency=None,
-                 max_bytes_per_request=None, clock=time.time):
+                 max_bytes_per_request=None, clock=time.time, deny_ips=None):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
         # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
         self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
         self.allow_cidrs = [ipaddress.ip_network(c) for c in allow_cidrs]
+        # Dia chi trong dai cho phep nhung NGOAI pham vi. MAC DINH luon gom gateway bridge (= may host) suy tu allow_cidrs;
+        # deny_ips chi THEM dia chi, khong tat duoc mac dinh (TASK 37a 4c).
+        self.deny_ips = bridge_gateways(allow_cidrs) | {ipaddress.ip_address(x) for x in (deny_ips or [])}
         self.budget = budget or {}
         self.spent = {k: 0 for k in self.budget}
         self.killfile = killfile
@@ -104,7 +118,7 @@ class Gateway:
         except ValueError:
             addr = None
         if addr is not None:
-            return any(addr in net for net in self.allow_cidrs)
+            return addr not in self.deny_ips and any(addr in net for net in self.allow_cidrs)
         return any(target == d or target.endswith("." + d) for d in self.allow_domains)
 
     def killed(self) -> bool:
@@ -164,6 +178,9 @@ class Gateway:
         if is_passive(action) and not to_passive:
             return Decision(False, "passive_off_source")
         if not to_passive and not self.in_scope(action.target):
+            return Decision(False, "out_of_scope")
+        ips = (action.params or {}).get("ips")                 # dai IP: tung dia chi phai trong pham vi
+        if ips is not None and not all(self.in_scope(str(x)) for x in ips):
             return Decision(False, "out_of_scope")
         if self.rate_limit is not None:
             r = action.params.get("rate")

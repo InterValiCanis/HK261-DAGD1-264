@@ -68,3 +68,20 @@ def test_kill_switch_precedes_everything(tmp_path):
     (tmp_path / "KILL").write_text("")
     for a in (_probe("www.example.lab"), _probe("evil.com")):
         assert gw.authorize(a).reason == "kill_switch"
+
+
+def test_bridge_gateway_denied_by_default_without_any_parameter():
+    """TASK 37a 4c (hoi quy su co 12/12 ~00:55: ip_sweep quet 10.10.0.1 = may host): nguoi goi KHONG truyen deny_ips van bi chan."""
+    from reconf.gateway.gateway import Gateway, bridge_gateways
+    from reconf.schema import Action
+    act = lambda t, **p: Action(name="ip_sweep" if "/" in t else "ports_web", adapter="lib", target=t, params=p)
+    g = Gateway(["example.lab"], ["10.10.0.0/24"])
+    assert not g.in_scope("10.10.0.1") and g.in_scope("10.10.0.2")
+    assert g.authorize(act("10.10.0.1")).reason == "out_of_scope"
+    assert g.authorize(act("10.10.0.2", ips=["10.10.0.1", "10.10.0.2"])).reason == "out_of_scope"
+    assert g.authorize(act("10.10.0.0/24")).reason == "out_of_scope"                # dai chua may host, khong liet ke IP
+    assert g.authorize(act("10.10.0.2", ips=["10.10.0.2"])).allow      # dich dang dai: dong range-v2 luon tu choi
+    assert not Gateway(["example.lab"], ["10.10.0.0/24"], deny_ips=[]).in_scope("10.10.0.1")        # khong tat duoc
+    both = Gateway(["example.lab"], ["10.10.0.0/24"], deny_ips=["10.10.0.9"])
+    assert not both.in_scope("10.10.0.1") and not both.in_scope("10.10.0.9")                        # chi them
+    assert {str(x) for x in bridge_gateways(["10.10.0.0/16", "10.20.0.0/24", "10.9.9.9/32"])} == {"10.10.0.1", "10.20.0.1"}
