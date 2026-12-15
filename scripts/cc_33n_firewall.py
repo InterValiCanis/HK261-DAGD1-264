@@ -20,6 +20,19 @@ from reconf.lib import library as L, runner as RN, storage as ST  # noqa: E402
 PROBE = r'''
 import asyncio, json, socket, sys
 host, ports, targets, dns, name = json.loads(sys.argv[1])
+def a_records(d):
+    # chi phan ANSWER, bo authority/additional
+    def skip(i):
+        while d[i]:
+            if d[i] >= 192: return i + 2
+            i += d[i] + 1
+        return i + 1
+    i, out = skip(12) + 4, []
+    for _ in range(int.from_bytes(d[6:8], "big")):
+        i = skip(i); t, n = int.from_bytes(d[i:i + 2], "big"), int.from_bytes(d[i + 8:i + 10], "big")
+        if t == 1: out.append(socket.inet_ntoa(d[i + 10:i + 14]))
+        i += 10 + n
+    return out
 async def one(ip, p, sem, t):
     async with sem:
         try:
@@ -35,7 +48,7 @@ op, tg = asyncio.run(main())
 q = b"\x12\x34\x01\x00\x00\x01" + bytes(6) + b"".join(bytes([len(x)]) + x.encode() for x in name.split(".")) + b"\x00\x00\x01\x00\x01"
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3); ans = None
 try:
-    s.sendto(q, (dns, 53)); d = s.recv(512); ans = socket.inet_ntoa(d[-4:]) if d[7] else None
+    s.sendto(q, (dns, 53)); ans = a_records(s.recv(4096))
 except OSError as e: ans = type(e).__name__
 print(json.dumps({"open_on_host": op, "targets": tg, "dns": ans}))
 '''
@@ -96,7 +109,7 @@ def main():
     res["zeek_flows_to_host"] = zeek_to(out, tool, gw)
     w = res["with_rule"]
     res["checks"] = {"control_host_22_reachable_without_rule": res["without_rule"].get("open_on_host") == [22], "host_all_ports_blocked": w.get("open_on_host") == [],
-                     "lab_targets_reachable": bool(w.get("targets")) and all(w["targets"].values()), "lab_dns_ok": w.get("dns") == want and m["dns"]["ip"] != gw,
+                     "lab_targets_reachable": bool(w.get("targets")) and all(w["targets"].values()), "lab_dns_ok": w.get("dns") == [want] and m["dns"]["ip"] != gw,
                      "zeek_sees_traffic_to_host": res["zeek_flows_to_host"]["22"] > 0,
                      "rule_present_at_end": fw("-C", tool, gw)}
     res["ok"] = all(res["checks"].values())
