@@ -117,3 +117,13 @@ build the pool of untrusted resolvers")` thoát CẢ tiến trình. Kiểm thàn
 4. Kiểm thành phần (a), (b), (iii-a) bằng kernel thật trên azure2 sau khi azure2 xong 32c/32d. Thử lần 3 DUY NHẤT (t01-s1, basic) sau khi 32c/32d xong trên mọi máy; báo (i), (ii), (iii-a), (iii-b), (iv), (v).
    Đạt → chờ SV "cho chạy" 24 run. Không đạt → C' ("Auto-Recon chạy hết trong lab nhưng 33b không đạt điều kiện đo do cổng"), dừng, không thử lần 4.
 Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive_plus: 52/52.
+
+## Sửa đổi 15/12 ~10:00 (sau kiểm thành phần KHÔNG ĐẠT 03:40; SV duyệt sửa 15/12; đã xem dữ liệu)
+1. **Nhịp.** Pacer giữ 40 đơn vị / 1,1 s (trước: 1,0 s). Gói lên dây trễ 1–23 ms so với thời điểm đặt chỗ, mỗi cụm một khác;
+   hai cụm 40 gói cách nhau đúng 1,000 s nên lọt chung một cửa sổ 1 s (75 và 46 gói). Trần 40/1 s không đổi; thông lượng tối đa
+   giảm còn ~36/s. Tiêu chí (b) của `cc_33b.py` thêm điều kiện ≤ 40 gói/1 s.
+2. **Web của công cụ.** Luật nhận kết nối tới proxy L7 khớp theo đích 127.0.0.1 thay cho `-o lo`. Sau REDIRECT ở nat OUTPUT,
+   bảng filter vẫn thấy giao diện ban đầu (eth0), nên luật cũ REJECT mọi kết nối web (l7.requests = 0 ở thử 1, thử 2 và
+   kiểm 03:40). Đây là lỗi của CỔNG, không phải của Auto-Recon.
+3. **Ngân sách.** Nhãn ALLOW được nhận trước chuỗi BUDGET, để gói đã được duyệt nhưng còn chờ lượt không bị chặn (199/200).
+4. Kiểm: `scripts/cc33b_redirect.py` (kernel thật, container không mạng, vài giây) + 4 test offline tái hiện. Mã: bc8e9a6.
