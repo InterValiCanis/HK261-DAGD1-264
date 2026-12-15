@@ -50,3 +50,6 @@ Mann–Whitney hai phía chính xác, Holm trên 3 cảm biến, đạt khi p_Ho
 
 ## Thời lượng
 Theo EV6 gốc: ~404 s mỗi lần 40 req/s, ~1476 s mỗi lần 5 req/s, tổng ~5,2 giờ. Bắt đầu sau khi azure xong TASK 38.
+
+## Sửa sau khi khoá, trước lần chạy đầu (16/12/2026)
+Lệnh kiểm máy rảnh trong phần `run` tự khớp với dòng lệnh của shell gọi nó nên luôn báo máy bận. Đã sửa mẫu tìm kiếm (hằng `BUSY`) và thêm test. Dự báo, tiêu chí, điều kiện hợp lệ và bộ phân tích không đổi.

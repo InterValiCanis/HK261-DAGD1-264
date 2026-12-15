@@ -21,6 +21,7 @@ ROOT = os.path.dirname(HERE)
 CODE, LIB = "4736e20", "e749e50f"
 THR = (2010937, 2010939, 2010935, 2010936, 2002910, 2001219)
 N_IFACE = 3
+BUSY = "pgrep -af '[r]un_queue.py|[p]7_run.py|[z]std ' ; docker ps -q"      # [x]: không tự khớp dòng lệnh của shell gọi nó
 # dự báo khoá: số cảnh báo sau khử trùng 5-tuple+sid, mỗi lần chạy
 PRED = {2010937: (5, 3), 2010939: (5, 3), 2010935: (3, 2), 2010936: (3, 2), 2002910: (3, 1), 2001219: (1, 1),
         1000002: (142, 142), 1000003: (24, 24), 2011802: (2, 2)}          # sid: (5 req/s, 40 req/s)
@@ -110,7 +111,7 @@ def run(code, out, n):
         dst = os.path.join(out, name)
         if os.path.exists(os.path.join(dst, "SHA256SUMS")):
             continue
-        busy = subprocess.run("pgrep -af 'run_queue.py|p7_run.py|zstd ' ; docker ps -q", shell=True, capture_output=True, text=True).stdout.split("\n")
+        busy = subprocess.run(BUSY, shell=True, capture_output=True, text=True).stdout.split("\n")
         if any(x.strip() for x in busy):
             raise SystemExit(f"DUNG: may dang co viec khac: {busy[:3]}")
         t = time.time()

@@ -1,5 +1,6 @@
 """TASK 41: dự báo khoá khớp mô hình ngưỡng; bộ chấm dự báo; kiểm hợp lệ."""
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -33,3 +34,10 @@ def test_hop_le():
     assert all(T.validity(row, man, 5).values())
     assert not T.validity(row, {**man, "clock_steps": [1]}, 5)["no_clock_step"]
     assert not T.validity({**row, "spent": 6000}, man, 5)["same_requests"]
+
+
+def test_kiem_may_ranh_khong_tu_khop():
+    pat = re.search(r"'([^']+)'", T.BUSY).group(1)
+    assert not re.search(pat, f"/bin/sh -c {T.BUSY}")
+    for c in ("python3 scripts/run_queue.py queues/x.yaml", "python3 scripts/p7_run.py random_fill", "zstd -q -T1 -12"):
+        assert re.search(pat, c)
