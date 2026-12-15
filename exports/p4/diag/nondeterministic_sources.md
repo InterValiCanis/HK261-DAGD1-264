@@ -22,3 +22,10 @@ Juice Shop (serve-index) khai `Content-Length` lớn hơn số byte gửi thật
 | /support/logs | 8923 | 8893 | 2 |
 
 - Action ảnh hưởng: `crawl_shallow`, `crawl_deep`, `crawl_deep_large`, `dirlist_expand`. Ngưỡng gắn nhãn: |chênh chi phí| ≤ 19 mỗi action (tổng số mục của 4 trang); fact lệch nằm dưới một trong 4 trang. Bằng chứng: `calib_crawl_divergence.md` (Azure thiếu 4 trang `/ftp/quarantine/*.url` ở crawl_deep).
+
+## Bổ sung 15/12/2026 (SV 08:45, nhãn "đã xem dữ liệu"): hai nguồn phía lab thấy ở lượt lặp 32d
+
+Chỉ dùng khi đối chiếu lượt lặp 32d với pilot. `compare_runs --calib` không đọc mục này, nên nhãn hiệu chuẩn giữ nguyên. Bằng chứng: `exports/p7/supp32d_compare.json` (68/72 lượt trùng tuyệt đối). Cả 4 lượt lệch có recall, thứ tự hành động và số lần gọi giống pilot.
+
+3. **Số đơn vị chi phí ở t03-s2 (3 lượt).** `extracted_verify` và `cd_tech_specific` lệch 1–3 đơn vị: fixed_all 7720 → 7719, greedy_static 900 → 903, ucb 925 → 926. Nguyên nhân gốc chưa xác định.
+4. **Id tự tăng của WordPress ở t02-s2 (1 lượt, greedy_static).** `/wp-json/wp/v2/navigation/51/*` ở pilot thành `/navigation/48/*` ở lượt lặp. Chi phí và số fact (340) không đổi.

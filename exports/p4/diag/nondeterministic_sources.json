@@ -247,5 +247,39 @@
    ],
    "max_cost_diff_per_action": 19
   }
- ]
+ ],
+ "sources_repeat_32d": {
+  "decided": "SV 2026-12-15 08:45, nhan 'da xem du lieu'; CHI dung cho doi chieu lap 32d voi pilot, compare_runs --calib KHONG doc muc nay",
+  "evidence": "exports/p7/supp32d_compare.json (68/72 trung tuyet doi)",
+  "sources": [
+   {
+    "id": "lab_unit_count_t03s2",
+    "variants": [
+     "t03-s2"
+    ],
+    "actions": [
+     "extracted_verify",
+     "cd_tech_specific"
+    ],
+    "max_cost_diff_per_action": 3,
+    "what": "So don vi chi phi cua extracted_verify / cd_tech_specific lech 1-3 giua hai lan chay; recall, thu tu hanh dong, so lan goi khong doi. Nguyen nhan goc chua xac dinh.",
+    "runs": [
+     "fixed_all_r2",
+     "greedy_static_B1000_r2",
+     "ucb_B1000_r2"
+    ]
+   },
+   {
+    "id": "wordpress_autoincrement_id_t02s2",
+    "variants": [
+     "t02-s2"
+    ],
+    "max_cost_diff_per_action": 0,
+    "what": "Id tu tang cua WordPress khac giua hai lan dung lab: /wp-json/wp/v2/navigation/51/* (pilot) va /navigation/48/* (lap); so fact, chi phi, recall khong doi.",
+    "runs": [
+     "greedy_static_B1000_r2"
+    ]
+   }
+  ]
+ }
 }

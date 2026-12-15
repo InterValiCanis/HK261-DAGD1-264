@@ -127,3 +127,20 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
    kiểm 03:40). Đây là lỗi của CỔNG, không phải của Auto-Recon.
 3. **Ngân sách.** Nhãn ALLOW được nhận trước chuỗi BUDGET, để gói đã được duyệt nhưng còn chờ lượt không bị chặn (199/200).
 4. Kiểm: `scripts/cc33b_redirect.py` (kernel thật, container không mạng, vài giây) + 4 test offline tái hiện. Mã: bc8e9a6.
+
+## Sửa đổi 15/12 ~10:10 (SV chat 08:45, sửa có hạn chót; đã xem dữ liệu)
+1. **Một bộ gửi DNS.** Mọi truy vấn đi qua MỘT task gửi theo thứ tự lượt; nhịp tính tại lúc gói lên dây, không phải lúc đặt chỗ.
+   Test offline tái hiện cụm 46/75 cũ, rồi kiểm ≤ 41 gói trong mọi cửa sổ trượt 1 s, kể cả khi vòng lặp bận.
+2. **Cắt ngân sách sau khi gửi**, nên gói đã duyệt không bị chặn.
+3. **Cổng 5432 đóng, trả RST.** `cc_33b.py` kiểm ECONNREFUSED. Không mô phỏng PostgreSQL hay đăng nhập "guest".
+4. **Harness lưu stdout/stderr nguyên văn.**
+5. Mã: supp32-prep fc9f2a4 (809 test đạt, 3 bỏ qua). Kiểm thành phần đạt (a), (b), (iii-a) thì mới thử lần 3, một lần duy nhất.
+   Hạn chót 12:00 ngày 16/12: quá hạn hoặc một bước không đạt → ghi C' và dừng hẳn.
+
+## Bảng quyết định hậu kiểm, SV 15/12 08:45 (cả bốn dòng: đã xem dữ liệu)
+| # | quyết định | căn cứ đã xem |
+|---|---|---|
+| 1 | 33b: sửa cổng có hạn chót 12:00 16/12, thử lần 3 một lần duy nhất | kiểm thành phần 15/12 03:40 không đạt |
+| 2 | 32d: chấp nhận 4 lượt lệch, khai 2 nguồn bất định phía lab, báo cáo ghi 68/72; 41 job đã rút trở lại supp32m | `exports/p7/supp32d_compare.json` |
+| 3 | Thứ tự: supp32m (gồm 41 job) trước, 32c B = 2500 (144 lượt) sau | 32c B = 1000 và 32d đã xong |
+| 4 | Đưa kết quả best_fixed_dev theo bao đóng (36 f) vào báo cáo, dạng thăm dò | RESULT 36 |
