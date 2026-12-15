@@ -1,6 +1,10 @@
 """TASK 33b: chạy Auto-Recon (bản vá allowlist) MỘT preset trên MỘT biến thể dev, qua cổng 34c (L3 + L7), trong lab.
 
     python scripts/p33b_run.py basic t01:1 [--b-max 10000] [--trial]
+    python scripts/p33b_run.py basic t01:1 --native          # 33b-native: không cắt ngân sách, không ép nhịp, trần 60 phút
+
+Chế độ --native (SV 15/12 ~12:05, quyết định SAU KHI xem thử 3): đối chứng lịch sử, KHÔNG cùng ngân sách. Cổng vẫn đứng giữa
+để giữ phạm vi và ghi mọi request; hợp lệ khi 0 gói ra ngoài lab, có đầu ra, không rớt gói bắt, không restart/OOM.
 
 - Lab: p4_run.one (cùng topology, oracle GT, cảm biến, hạch toán) với build có dịch vụ giả 34a (crt.sh, CDX, RDAP).
 - Container cổng THAY attacker (cùng tên, cùng IP lab -> sniffer/IDS/proxy không đổi); Auto-Recon chạy trong netns của cổng
@@ -23,18 +27,30 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(ROOT, "src"), os.path.join(ROOT, "range", "gen"), os.path.join(ROOT, "scripts")]
 import p4_run as P4  # noqa: E402
 from reconf.gate import legacy_gate as G, l7_proxy as L7  # noqa: E402
-from reconf.lib import inventory as INV, runner as RN, storage as ST  # noqa: E402
+from reconf.lib import inventory as INV, resources as RS, runner as RN, storage as ST  # noqa: E402
 
 GATE_IMG = "range/legacy-gate:33b"
 AR_IMG = "range/autorecon:da835ab1-lab"
 PRESETS = ("basic", "moderate", "comprehensive")
 HARD_CAP_S = 3 * 3600
+NATIVE_CAP_S = 3600
+NATIVE_UNLIMITED = 10 ** 9          # B_max và nhịp của Pacer: đủ lớn để không bao giờ cắt hay giữ chậm
+NUCLEI_IN = "/nuclei-allow"         # trong container công cụ; bản vá đọc AR_NUCLEI_TEMPLATES
 EXP = os.path.join(ROOT, "exports", "p7", "legacy")
 HELD_OUT = {"t05", "t06", "n01"}
 
 
 def sh(args, check=True, **kw):
     return subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", check=check, **kw)
+
+
+def nuclei_mounts():
+    """Allowlist Nuclei ghim hash, gắn CHỈ ĐỌC cho bản vá vuln.go. Kiểm hash trước; lệch -> raise. Thiếu biến này thì bản vá
+    nhận thư mục rỗng (lỗi có ở thử 1-3, không lộ vì bị cắt ngân sách trước bước Nuclei; phát hiện 15/12 khi làm --native)."""
+    P4.nuclei_preflight()
+    groups = sorted(RS.nuclei_allowlist()["groups"])
+    return [*sum((["-v", os.path.join(RS.NUCLEI_ALLOW_DIR, g) + f":{NUCLEI_IN}/{g}:ro"] for g in groups), []),
+            "-e", "AR_NUCLEI_TEMPLATES=" + ",".join(f"{NUCLEI_IN}/{g}" for g in groups)]
 
 
 def image_id(img):
@@ -104,18 +120,35 @@ def phases(log_lines, rows):
     best = []
     for x in pts:
         best.append(max(best[-1], x[1]) if best else x[1])
-    out = []
+    out, seen = [], set()
     for ln in log_lines:
         mt = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?)Z\s+.*?\[\*\]\s+(.+?)\s+:\s+(Start|Finished)", ln)
         if not mt:
             continue
         frac = (mt.group(1) + ".0").split(".")
+        key = (mt.group(2).strip(), mt.group(3))
+        if key in seen:                                      # công cụ in lại cả bảng trạng thái nhiều lần: lấy lần đầu
+            continue
+        seen.add(key)
         t = dt.datetime.strptime(frac[0], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=dt.timezone.utc).timestamp() + \
             float("0." + frac[1][:6])
         i = bisect.bisect_right(ts, t)
         out.append({"phase": mt.group(2).strip(), "event": mt.group(3).lower(), "t": round(t, 3),
                     "spent_at": best[i - 1] if i else 0})
     return out
+
+
+def stamped(text):
+    """docker logs -t: công cụ in "\\r[*] ..." nên dấu thời gian và nội dung bị splitlines() tách đôi -> bỏ \\r trước khi tách."""
+    return text.replace("\r", "").split("\n")
+
+
+def native_verdict(chk, summ, hard_cap, dropped):
+    """Hợp lệ của run --native. Không xét nhịp và ngân sách (chỉ ghi số đo)."""
+    v = {"no_egress": chk["i_no_egress"]["ok"], "gate_never_cut": not summ.get("exhausted"),
+         "finished_by_itself": not hard_cap, "output_written": chk["v_budget_cut_and_output"]["output_written"],
+         "capture_drops == 0": dropped == 0}
+    return v, v["no_egress"] and v["gate_never_cut"] and v["capture_drops == 0"]
 
 
 def checks(m, edir, gate_out, build, work, ar_rc, result_path, phase_rows=None, cc_path=None):
@@ -179,7 +212,9 @@ def _count(it):
     return dict(Counter(it))
 
 
-def work_fn(preset, variant, b_max, trial, cc=None):
+def work_fn(preset, variant, b_max, trial, cc=None, native=False):
+    cap_s = NATIVE_CAP_S if native else HARD_CAP_S
+
     def work(out, m, edir):
         work_dir = os.path.join(out, "attack")
         gate_out = os.path.join(edir, "gate")
@@ -194,16 +229,18 @@ def work_fn(preset, variant, b_max, trial, cc=None):
                "passive_ips": sorted({s["ip"] for s in m["passive_sources"]} | {ppm["ip"]}),
                "endpoints": [{"ip": i, "port": p, **v} for (i, p), v in sorted(eps.items())],
                "certs_dir": "/gcerts", "default_crt": "/gcerts/default.crt", "default_key": "/gcerts/default.key",
-               "ca": "/gcerts/ca.crt", "out": "/out", "b_max": b_max, "rate": G.RATE, "uid": G.TOOL_UID,
+               "ca": "/gcerts/ca.crt", "out": "/out", "b_max": b_max, "rate": NATIVE_UNLIMITED if native else G.RATE, "uid": G.TOOL_UID,
                "default_via": RN.SINK_IP, "lab_if": "eth0", "proxy_port": 15001}
         ST.write_json_atomic(os.path.join(cfg_dir, "gate.json"), cfg)
         # DNS của công cụ đi THẲNG tới CoreDNS qua eth0 (uid 1000 -> NFQUEUE: tính ngân sách + giữ nhịp). Không dùng DNS
         # nhúng 127.0.0.11 của Docker: dockerd chuyển tiếp bằng root -> lọt khỏi cổng (lỗi run thử 1, 14/12).
         resolv = os.path.join(cfg_dir, "resolv.conf")
         ST.write_text_atomic(resolv, f"nameserver {m['dns']['ip']}\noptions ndots:0\n")
-        res = {"tool": "autorecon", "preset": preset, "variant": variant, "B_max": b_max, "trial": trial,
+        res = {"tool": "autorecon", "preset": preset, "variant": variant, "B_max": None if native else b_max, "native": native, "trial": trial,
                "images": {GATE_IMG: image_id(GATE_IMG), AR_IMG: image_id(AR_IMG)}, "gate_cfg": cfg,
-               "per_action": {}, "label": "TASK 33b — bổ sung sau pilot; spec notes/spec_33b_c_d.md"}
+               "per_action": {}, "label": "33b-native, đối chứng lịch sử, không cùng ngân sách" if native else
+               "TASK 33b — bổ sung sau pilot; spec notes/spec_33b_c_d.md"}
+        nmounts = nuclei_mounts()
         domain = m["domain"]
         arname = RN.ATTACKER + "_ar"
         with GatedLab(ROOT, out, m, work_dir, gate_cfg_dir=cfg_dir, gate_out=gate_out, certs_dir=certs) as lab:
@@ -212,10 +249,15 @@ def work_fn(preset, variant, b_max, trial, cc=None):
             res["attack_start_wall"] = t0
             sh(["docker", "run", "-d", "--name", arname, "--network", f"container:{RN.ATTACKER}",
                 "-e", "SSL_CERT_FILE=/labca/ca.crt", "-v", os.path.join(certs, "ca.crt") + ":/labca/ca.crt:ro",
-                "-v", resolv + ":/etc/resolv.conf:ro",
+                "-v", resolv + ":/etc/resolv.conf:ro", *nmounts,
                 AR_IMG, f"-{preset}", domain])
+            sampler = None
+            if native:                                       # CPU/RAM: công cụ, cổng và mọi container lab (docker stats 5 s)
+                import p7_run as P7
+                names = sorted(set(P7._compose_names(out)) | {RN.ATTACKER, arname})
+                sampler = P7.StatsSampler(names).start()
             rc = None
-            while time.time() - t0 < HARD_CAP_S:
+            while time.time() - t0 < cap_s:
                 st = sh(["docker", "inspect", "-f", "{{.State.Status}}|{{.State.ExitCode}}|{{.State.OOMKilled}}",
                          arname], check=False).stdout.strip().split("|")
                 if st[0] == "exited":
@@ -227,6 +269,12 @@ def work_fn(preset, variant, b_max, trial, cc=None):
                 res["hard_cap_hit"] = True
                 sh(["docker", "stop", "-t", "10", arname], check=False)
             res["attack_end_wall"] = time.time()
+            if sampler:
+                srows = sampler.stop()
+                ST.write_text_atomic(os.path.join(edir, "docker_stats.jsonl"), "".join(json.dumps(r) + "\n" for r in srows))
+                res["docker_stats"] = {"samples": len(srows), "tool_samples": sum(r["name"] == arname for r in srows),
+                                       "tool_container": arname, "period_s": 5.0}
+                waf_logs(m, edir, res)
             res["wall_s"] = round(res["attack_end_wall"] - t0, 1)
             logs = sh(["docker", "logs", "-t", arname], check=False)          # -t: mốc giai đoạn (iii-b)
             open(os.path.join(edir, "autorecon_stdout.log"), "w", encoding="utf-8").write(logs.stdout)
@@ -244,7 +292,7 @@ def work_fn(preset, variant, b_max, trial, cc=None):
             open(os.path.join(edir, "gate_container.log"), "w", encoding="utf-8").write(
                 sh(["docker", "logs", RN.ATTACKER], check=False).stderr[-20000:])
             arows = [json.loads(x) for x in open(os.path.join(gate_out, "gate_audit.jsonl"), encoding="utf-8")]
-            ph = phases((logs.stdout + "\n" + logs.stderr).splitlines(), arows)
+            ph = phases(stamped(logs.stdout + "\n" + logs.stderr), arows)
             res["checks"], res["gate_summary"] = checks(m, edir, gate_out, out, work_dir, rc,
                                                         rp if os.path.exists(rp) else None, ph, cc)
             sh(["docker", "rm", "-f", arname], check=False)
@@ -253,10 +301,36 @@ def work_fn(preset, variant, b_max, trial, cc=None):
         mx = G.max_in_window(ro_ts) if ro_ts else 0
         res["rate_observed"] = {"limit": G.RATE, "threshold_worker": G.RATE + 1, "worker_net_max_1s":
                                 res["checks"]["iv_rate"]["sniffer_max_1s"], "gate_max_1s": mx,
-                                "violations": [] if mx <= G.RATE + 1 else [{"gate_max_1s": mx}]}
+                                "violations": [] if native or mx <= G.RATE + 1 else [{"gate_max_1s": mx}]}
+        if native:
+            dropped = capture_drops(work_dir)
+            res["capture_drops"] = dropped
+            res["native_checks"], ok = native_verdict(res["checks"], res["gate_summary"], res.get("hard_cap_hit", False), dropped)
+            res["native_ok"] = ok
+            res["rate_observed"]["limit"] = None
         res["spent"] = res["gate_summary"].get("spent")
         return res
     return work
+
+
+def waf_logs(m, edir, res):
+    """Log CRS/ModSecurity của các container WAF trong cửa sổ chạy công cụ (cùng cách với p7_run.measure_after)."""
+    import p7_run as P7
+    iso = lambda t: time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(t))
+    res["waf_audit"] = {}
+    for c in P7._waf_containers(m):
+        r = sh(["docker", "logs", "--since", iso(res["attack_start_wall"] - 1), "--until", iso(res["attack_end_wall"] + 2), c],
+               check=False)
+        txt = r.stdout + r.stderr
+        ST.write_text_atomic(os.path.join(edir, f"waf_audit_{c}.log"), txt)
+        res["waf_audit"][c] = {"file": f"waf_audit_{c}.log", "lines": txt.count("\n")}
+
+
+def capture_drops(work_dir):
+    """Số gói kernel báo rớt ở bộ bắt gói (dòng '# drops N'). Không có dòng nào -> None (= không hợp lệ)."""
+    with open(os.path.join(work_dir, "bridge_events.log"), encoding="utf-8") as fh:
+        n = [int(ln.split()[2]) for ln in fh if ln.startswith("# drops ")]
+    return n[-1] if n else None
 
 
 _BUILD = P4.gen.build
@@ -277,6 +351,7 @@ def main(argv=None):
     ap.add_argument("variant")
     ap.add_argument("--b-max", type=int, default=G.B_MAX)
     ap.add_argument("--trial", action="store_true")
+    ap.add_argument("--native", action="store_true")
     ap.add_argument("--cc", default=None, help="kết quả kiểm thành phần cc_33b.py (iii-a)")
     ap.add_argument("--slot", type=int, default=0)
     a = ap.parse_args(argv)
@@ -286,16 +361,20 @@ def main(argv=None):
     for img in (GATE_IMG, AR_IMG):
         if not image_id(img):
             raise SystemExit(f"DUNG: thiếu ảnh {img} (dựng trước: range/legacy/*/Dockerfile)")
+    if a.native and a.preset == "comprehensive":
+        raise SystemExit("33b-native: chỉ basic và moderate")
     v = f"{tid}-s{seed}"
+    if a.native:
+        a.b_max = NATIVE_UNLIMITED
     P4.gen.build = build_33b                                                 # build 34a + vùng myaddr (hướng A)
     P4.configure_slot(a.slot)
-    edir = os.path.join(EXP, v, f"autorecon_{a.preset}" + ("_trial" if a.trial else ""))
+    edir = os.path.join(EXP, v, f"autorecon_{a.preset}" + ("_native" if a.native else "_trial" if a.trial else ""))
     os.makedirs(edir, exist_ok=True)
     inv = os.path.join(EXP, "run_inventory.jsonl")
     rid = INV.new_run_id(f"{v}-autorecon-{a.preset}")
-    INV.start(inv, rid, f"legacy:autorecon:{a.preset}", tid, v, mode="full", B=a.b_max)
+    INV.start(inv, rid, f"legacy:autorecon:{a.preset}", tid, v, mode="full", B=None if a.native else a.b_max)
     try:
-        r = P4.one(tid, seed, mode="full", export_dir=edir, work=work_fn(a.preset, v, a.b_max, a.trial, a.cc))
+        r = P4.one(tid, seed, mode="full", export_dir=edir, work=work_fn(a.preset, v, a.b_max, a.trial, a.cc, a.native))
     except BaseException as ex:
         INV.end(inv, rid, "error", error=repr(ex)[:300])
         raise
@@ -305,11 +384,13 @@ def main(argv=None):
     print(json.dumps({"status": r.get("status"), "variant": v, "preset": a.preset, "spent": lb.get("spent"),
                       "checks": {k: (x.get("ok") if isinstance(x, dict) else x)
                                  for k, x in (lb.get("checks") or {}).items()},
+                      **({"native_ok": lb.get("native_ok"), "native_checks": lb.get("native_checks"),
+                          "tool_wall_s": lb.get("wall_s")} if a.native else {}),
                       "error": r.get("error")}, default=str, ensure_ascii=False), flush=True)
     if r.get("status") != "ok":
         print(r.get("traceback") or r.get("error") or "", file=sys.stderr, flush=True)
         return 1
-    return 0
+    return 0 if not a.native or lb.get("native_ok") else 2
 
 
 if __name__ == "__main__":
