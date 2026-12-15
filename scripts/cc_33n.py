@@ -1,5 +1,6 @@
 """Kiểm thành phần 33b-native, bước Nuclei (≤ 10 phút, KHÔNG dựng lab): máy chủ HTTP giả + harness cc33n trên mạng Docker
---internal. Đạt khi: engine nạp template từ đúng thư mục đã gắn, mọi đích quét xong (không treo), mọi template có kết quả
+--internal. Auto-Recon đưa TÊN TRẦN cho Nuclei nên Nuclei gọi https cổng 443 trước; máy chủ giả mở cả 80 và 443 (chứng chỉ tự ký)
+như proxy của lab (bản đầu chỉ mở 80 -> 0 request, 15/12 12:23). Đạt khi: engine nạp template từ đúng thư mục đã gắn, mọi đích quét xong (không treo), mọi template có kết quả
 thuộc allowlist và mức info, mỗi đích nhận >= 500 request (allowlist có ~1300; Nuclei gộp request trùng).
 
     python scripts/cc_33n.py [--out exports/p7/legacy/cc33n.json]"""
@@ -8,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +28,10 @@ SERVER = ("import http.server as h,sys\n"
           "  s.wfile.write(b)\n"
           " do_POST=do_HEAD=do_GET\n"
           " def log_message(s,f,*a): print('REQ',s.headers.get('Host'),s.path,flush=True)\n"
+          "import ssl,threading\n"
+          "t=h.ThreadingHTTPServer(('0.0.0.0',443),S); c=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)\n"
+          "c.load_cert_chain('/crt/s.crt','/crt/s.key'); t.socket=c.wrap_socket(t.socket,server_side=True,do_handshake_on_connect=False)\n"
+          "threading.Thread(target=t.serve_forever,daemon=True).start()\n"
           "h.ThreadingHTTPServer(('0.0.0.0',80),S).serve_forever()\n")
 
 
@@ -39,8 +45,13 @@ def main():
     t0 = time.time()
     try:
         sh(["docker", "network", "create", "--internal", NET])
+        crt = tempfile.mkdtemp(prefix="cc33n_")
+        sh(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=a.cc33n",
+            "-keyout", os.path.join(crt, "s.key"), "-out", os.path.join(crt, "s.crt")])
+        os.chmod(crt, 0o755)
+        os.chmod(os.path.join(crt, "s.key"), 0o644)           # khoá dùng một lần, chỉ cho máy chủ giả
         sh(["docker", "run", "-d", "--name", WEB, "--network", NET, "--network-alias", "a.cc33n", "--network-alias", "b.cc33n",
-            RN.PYIMG, "python", "-c", SERVER])
+            "-v", crt + ":/crt:ro", RN.PYIMG, "python", "-c", SERVER])
         time.sleep(2)
         sh(["docker", "run", "-d", "--name", TOOL, "--network", NET, *R.nuclei_mounts(), IMG, "a.cc33n", "b.cc33n"])
         rc = sh(["timeout", "540", "docker", "wait", TOOL], check=False).stdout.strip()
