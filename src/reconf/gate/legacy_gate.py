@@ -259,9 +259,10 @@ def roe_json(path):
 # (kết nối upstream của proxy L7). Tránh định tuyến qua bridge thứ 2 (luật cô lập của mạng --internal + br_netfilter).
 TOOL_UID = 1000
 MARK_ALLOW, MARK_DENY = 2, 1
+RAW_SYN_LEN = 44
 
 
-def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UID):
+def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UID, raw_syn=False):
     """iptables-restore cho cổng chung netns. endpoints: {(ip, port): ...} chặn L7 (REDIRECT về proxy cục bộ).
     Sửa đổi 14/12 21:05 (sau thử 2, xem notes/spec_33b_c_d.md):
     - DNS tới IP resolver cứng KHÔNG còn DNAT (gói xếp chờ NFQUEUE cùng luồng UDP bị sót NAT -> lên bridge với đích 8.8.x).
@@ -273,9 +274,15 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
     - Luật tới proxy L7 khớp theo đích 127.0.0.1, KHÔNG theo -o lo: sau REDIRECT ở nat OUTPUT, bảng filter vẫn thấy giao
       diện ra ban đầu (eth0) -> luật cũ không khớp, mọi kết nối web của công cụ bị REJECT (l7.requests = 0 ở thử 1, 2).
     - Nhãn ALLOW được nhận TRƯỚC BUDGET: gói đã được cấp đơn vị nhưng còn chờ tới lượt phát không bị luật cắt chặn. Nhãn chỉ
-      do NFQUEUE đặt trên từng gói sau khi Pacer duyệt, nên không mở đường cho gói nào ngoài ngân sách."""
+      do NFQUEUE đặt trên từng gói sau khi Pacer duyệt, nên không mở đường cho gói nào ngoài ngân sách.
+    raw_syn (33b-native bộ lượt 2, 15/12): SYN thô của nmap -sS tới endpoint web KHÔNG bị chuyển về proxy mà đi NFQUEUE (kiểm phạm vi
+    + ghi log + đếm 1 probe) rồi tới thẳng đích. Nếu chuyển về lo, nmap nghe ở eth0 không thấy SYN-ACK và báo 'filtered' cho mọi
+    cổng web. Nhận diện: gói SYN dài đúng 44 byte (IP 20 + TCP 20 + MSS 4); connect() của Linux dài 60 nên vẫn qua proxy."""
     own = f"-m owner --uid-owner {uid}"
     L = ["*mangle", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]"]
+    raw = f"-A OUTPUT {own} -d %s/32 -p tcp --dport %d --syn -m length --length {RAW_SYN_LEN} -j "
+    if raw_syn:
+        L += [raw % e + f"NFQUEUE --queue-num {NFQ_NUM}" for e in sorted(endpoints)]
     for ip, p in sorted(endpoints):                                    # web: L7 giữ nhịp theo request, không queue L3
         L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j RETURN")
     L += [f"-A OUTPUT {own} -o lo -j RETURN",                          # proxy L7 + bộ chuyển tiếp DNS (tự giữ nhịp)
@@ -284,6 +291,8 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
           f"-A OUTPUT {own} -m conntrack --ctstate NEW -j NFQUEUE --queue-num {NFQ_NUM}",  # luồng mới khác = probe
           f"-A PREROUTING -i {lab_if} -p tcp --tcp-flags SYN,ACK SYN,ACK -j NFQUEUE --queue-num 1",  # bằng chứng service
           "COMMIT", "*nat", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]", ":POSTROUTING ACCEPT [0:0]"]
+    if raw_syn:
+        L += [raw % e + "ACCEPT" for e in sorted(endpoints)]
     for ip, p in sorted(endpoints):
         L.append(f"-A OUTPUT {own} -d {ip}/32 -p tcp --dport {p} -j REDIRECT --to-ports {proxy_port}")
     L += ["COMMIT", "*filter", ":INPUT ACCEPT [0:0]", ":FORWARD DROP [0:0]", ":OUTPUT ACCEPT [0:0]",

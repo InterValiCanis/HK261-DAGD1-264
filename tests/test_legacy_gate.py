@@ -305,3 +305,15 @@ def test_admitted_packet_survives_cut_others_do_not():
     assert G.chain_verdict(new, {**pkt, "mark": G.MARK_ALLOW}, extra=cut) == "ACCEPT"
     for mark in (0, G.MARK_DENY):
         assert G.chain_verdict(new, {**pkt, "mark": mark}, extra=cut) == "REJECT"
+
+
+def test_raw_syn_bypasses_proxy_but_not_gate():
+    """33b-native bộ 2: SYN thô 44 byte của nmap tới endpoint web đi NFQUEUE (log + phạm vi), không REDIRECT; connect() vẫn qua proxy."""
+    ep = {("10.10.0.237", 443): {}}
+    assert "--length 44" not in G.shared_ns_rules(cfg(), ep)                        # chế độ có ngân sách: không đổi
+    ls = G.shared_ns_rules(cfg(), ep, raw_syn=True).splitlines()
+    nat = ls.index("*nat")
+    pre = "-A OUTPUT -m owner --uid-owner 1000 -d 10.10.0.237/32 -p tcp --dport 443 "
+    q, ret = ls.index(pre + "--syn -m length --length 44 -j NFQUEUE --queue-num 0"), ls.index(pre + "-j RETURN")
+    acc, red = ls.index(pre + "--syn -m length --length 44 -j ACCEPT"), ls.index(pre + "-j REDIRECT --to-ports 15001")
+    assert q < ret < nat < acc < red

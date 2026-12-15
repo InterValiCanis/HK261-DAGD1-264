@@ -51,7 +51,7 @@ def main(path):
     for ip in G.HARDCODED_RESOLVERS:              # resolver cứng = địa chỉ cục bộ -> bộ chuyển tiếp DNS (không DNAT)
         sh("ip", "addr", "add", f"{ip}/32", "dev", "lo")
     rules = G.shared_ns_rules(cfg, eps, proxy_port=c.get("proxy_port", 15001), lab_if=c.get("lab_if", "eth0"),
-                              uid=c.get("uid", G.TOOL_UID))
+                              uid=c.get("uid", G.TOOL_UID), raw_syn=bool(c.get("raw_syn")))
     open(os.path.join(out, "gate_rules.txt"), "w").write(rules)
     r = subprocess.run(["iptables-restore"], input=rules, capture_output=True, text=True)
     if r.returncode:

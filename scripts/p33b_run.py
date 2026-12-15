@@ -230,7 +230,7 @@ def work_fn(preset, variant, b_max, trial, cc=None, native=False):
                "endpoints": [{"ip": i, "port": p, **v} for (i, p), v in sorted(eps.items())],
                "certs_dir": "/gcerts", "default_crt": "/gcerts/default.crt", "default_key": "/gcerts/default.key",
                "ca": "/gcerts/ca.crt", "out": "/out", "b_max": b_max, "rate": NATIVE_UNLIMITED if native else G.RATE, "uid": G.TOOL_UID,
-               "default_via": RN.SINK_IP, "lab_if": "eth0", "proxy_port": 15001}
+               "default_via": RN.SINK_IP, "lab_if": "eth0", "proxy_port": 15001, "raw_syn": native}
         ST.write_json_atomic(os.path.join(cfg_dir, "gate.json"), cfg)
         # DNS của công cụ đi THẲNG tới CoreDNS qua eth0 (uid 1000 -> NFQUEUE: tính ngân sách + giữ nhịp). Không dùng DNS
         # nhúng 127.0.0.11 của Docker: dockerd chuyển tiếp bằng root -> lọt khỏi cổng (lỗi run thử 1, 14/12).

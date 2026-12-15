@@ -57,7 +57,7 @@ def main():
         C.gate_cfg(out, m, cfg_dir, R.NATIVE_UNLIMITED)
         p = os.path.join(cfg_dir, "gate.json")
         cfg = json.load(open(p, encoding="utf-8"))
-        cfg["rate"] = R.NATIVE_UNLIMITED
+        cfg["rate"], cfg["raw_syn"] = R.NATIVE_UNLIMITED, True
         ST.write_json_atomic(p, cfg)
         with R.GatedLab(ROOT, out, m, work, gate_cfg_dir=cfg_dir, gate_out=gate_out, certs_dir=certs) as lab:
             r = R.sh(["timeout", "420", "docker", "run", "--rm", "--network", f"container:{RN.ATTACKER}", "-e", "CC33N_PORTS=1",
@@ -85,8 +85,9 @@ def main():
     res.update(harness_rc=r.returncode, ids=sorted(h.get("ids") or {}), ports=h.get("ports"), gate_https=dict(gate), target_https=dict(seen),
                gate_errors=dict(err), outside_lab=w["outside_lab"], stderr_tail=r.stderr[-2000:], containers=lg.splitlines(), wall_s=round(time.time() - t0, 1))
     lab_names = [f"{n}.{m['domain']}" for n in names]
+    on_tls = lab_names[:1] + lab_names[2:]                  # metrics là dịch vụ trực tiếp (IP khác, không HTTPS): chỉ kiểm nmap
     res["checks"] = {"finished": r.returncode == 0 and len(h.get("done") or {}) == 3, "https_gate_eq_target": sum(gate.values()) == sum(seen.values()) > 0,
-                     "https_per_host_eq": {k: gate[k] for k in lab_names} == {k: seen[k] for k in lab_names} and min(seen[k] for k in lab_names) > 0,
+                     "https_per_host_eq": {k: gate[k] for k in on_tls} == {k: seen[k] for k in on_tls} and min(seen[k] for k in on_tls) > 0,
                      "no_cert_errors": not err.get("SSLCertVerificationError"), "nmap_services_read": all(opened.get(d) for d in lab_names),
                      "no_egress": w["outside_lab"] == 0}
     res["ok"] = all(res["checks"].values())
