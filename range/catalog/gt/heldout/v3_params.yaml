@@ -1,0 +1,18 @@
+# GT v3 held-out (t05, t06) - BANG ANH XA THAM SO -> DU LIEU MOI, cung quy tac G1/G2 cua ../v3_params.yaml. Commit TRUOC khi dung GT.
+# Du lieu moi cua 2 app nay nam trong bo nho (H2 trong JVM / lop tinh Java), khong truy van duoc bang SQL tu ngoai -> gia tri
+# `const` = khoa chinh nho nhat doc tu fixture trong image (ref). Mau KHONG co o day -> TRUNG TINH. Gitea: khong co tham so.
+petclinic:
+  image: "range/petclinic@sha256:41c03b678aaae26d04915d6094c58a4d56c0a85fad41cacc21644a6904af9801 (1a87d29)"
+  fixture: "app.jar!/BOOT-INF/classes/db/h2/data.sql sha256 62cda6f8e2178ae18ff3cf5a4dc4ed5d3f0643c494f29aa30f0c94e22d5fff34"
+  rows:
+    - {pattern: "/owners/{ownerId}", const: {ownerId: 1}, ref: "db/h2/data.sql:25 (owners id tu tang, hang dau = 1)"}
+    - {pattern: "/owners/{ownerId}/edit", const: {ownerId: 1}, ref: "db/h2/data.sql:25"}
+    - {pattern: "/owners/{ownerId}/pets/new", const: {ownerId: 1}, ref: "db/h2/data.sql:25"}
+    - {pattern: "/owners/{ownerId}/pets/{petId}/edit", const: {ownerId: 1, petId: 1}, ref: "db/h2/data.sql:25,36 (pets hang dau = 1, owner_id = 1)"}
+    - {pattern: "/owners/{ownerId}/pets/{petId}/visits/new", const: {ownerId: 1, petId: 1}, ref: "db/h2/data.sql:25,36"}
+petstore3:
+  image: "swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93 (1.0.17)"
+  rows:
+    - {pattern: "/api/v3/pet/{petId}", const: {petId: 1}, ref: "src/main/java/io/swagger/petstore/data/PetData.java:37 (id nho nhat = 1)"}
+    - {pattern: "/api/v3/store/order/{orderId}", const: {orderId: 1}, ref: "src/main/java/io/swagger/petstore/data/OrderData.java:27"}
+    - {pattern: "/api/v3/user/{username}", const: {username: user1}, ref: "src/main/java/io/swagger/petstore/data/UserData.java:28 (user id 1)"}

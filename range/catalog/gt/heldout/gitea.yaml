@@ -1,0 +1,9 @@
+app: gitea
+version: "1.27.3 (INSTALL_LOCK = false: trang cai dat)"
+source: https://github.com/go-gitea/gitea/blob/v1.27.3/routers/install/routes.go
+# Ung vien endpoint: heldout/v3_sources.json. Trang cai dat KHONG duoc gan admin_login: luat khoa noi "trang dang nhap hoac UI quan ly
+# khong xac thuc", tai lieu khong goi trang cai dat nhu vay -> khong tu suy (cho SV quyet).
+routes:
+  - {path: "/"}
+coverage_only:
+  - {pattern: "/assets/**"}

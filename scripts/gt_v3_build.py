@@ -35,6 +35,7 @@ GT_DIR = os.path.join(ROOT, "range", "catalog", "gt")
 EXPRESS = {"juice-shop": "/nodejs/bin/node", "ghost": "node"}
 S_APPS = ("prometheus", "traefik", "minio")
 F_APPS = ("nginx", "phpmyadmin", "adminer")
+HELDOUT_APPS = ("petclinic", "petstore3", "gitea")     # chi t05/t06: nguon S/F rieng o catalog/gt/heldout (hash dev khong doi)
 UNDETERMINED_WARN = 0.10                  # §2.3: > 10% trung tinh "khong xac dinh" o mot app -> bao SV
 
 
@@ -86,8 +87,31 @@ def sql_value(m, h, sec, db, sql):
     return out or None
 
 
-def load_params():
-    return yaml.safe_load(open(os.path.join(GT_DIR, "v3_params.yaml"), encoding="utf-8"))
+def is_heldout(m):
+    return any(h["app"] in HELDOUT_APPS for h in m["hosts"])
+
+
+def load_params(m=None):
+    d = yaml.safe_load(open(os.path.join(GT_DIR, "v3_params.yaml"), encoding="utf-8"))
+    if m and is_heldout(m):
+        d.update(yaml.safe_load(open(os.path.join(GT_DIR, "heldout", "v3_params.yaml"), encoding="utf-8")))
+    return d
+
+
+def load_sources(m):
+    d = json.load(open(os.path.join(GT_DIR, "v3_sources.json"), encoding="utf-8"))
+    if is_heldout(m):
+        h = json.load(open(os.path.join(GT_DIR, "heldout", "v3_sources.json"), encoding="utf-8"))
+        d["apps"] = {**d["apps"], **h["apps"]}
+    return d
+
+
+def check_gitea_install_mode(h):
+    """Nguon route Gitea held-out = routers/install -> chi dung khi container THAT chay voi INSTALL_LOCK = false."""
+    ini = exec_text(h["container"], ["cat", "/data/gitea/conf/app.ini"])
+    mo = re.search(r"(?m)^INSTALL_LOCK\s*=\s*(\S+)", ini)
+    if not mo or mo.group(1).lower() != "false":
+        raise RuntimeError("gitea: INSTALL_LOCK khac false -> danh sach route install khong con dung (fail-fast)")
 
 
 def candidates_for_host(m, h, sec, pmap, src_lists, raw):
@@ -108,10 +132,12 @@ def candidates_for_host(m, h, sec, pmap, src_lists, raw):
         row = rows.get(v3.norm_pattern(re.sub(r"/?\{(\w+)\}", lambda mo: "" if any(
             p["name"] == mo.group(1) and p["kind"] == "optional" for p in params) else mo.group(0), pattern)))
         vals = {}
-        if row:
+        if row and "const" in row:                           # held-out: du lieu moi trong bo nho app (fixture, G2)
+            vals.update(row["const"])
+        elif row:
             vals[row["param"]] = value_of(row)
         path, why = v3.instance(pattern, params, vals)
-        if row and path is None and vals.get(row["param"]) is None:
+        if row and "const" not in row and path is None and vals.get(row["param"]) is None:
             why = f"seed_value_missing:{row['param']}"
         out.append({"pattern": key, "path": path, "neutral_reason": why, "source": source, "ref": ref,
                     "port_name": port_name, **({"param_ref": row["ref"]} if row else {})})
@@ -164,6 +190,12 @@ def candidates_for_host(m, h, sec, pmap, src_lists, raw):
         for it in src_lists["apps"][app]:
             params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
             add(it["pattern"], params, "S", it["ref"], it.get("port") or "http")
+    elif app in HELDOUT_APPS:
+        if app == "gitea":
+            check_gitea_install_mode(h)
+        for it in src_lists["apps"][app]:
+            params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+            add(it["pattern"], params, it["source"], it["ref"])
     return out
 
 
@@ -364,8 +396,9 @@ def app_log(h, app):
                 continue
             recs.setdefault(d.get("rid"), []).append(d)
         return recs
-    if app in ("phpmyadmin", "adminer", "nginx"):            # access log cua Apache / php -S / nginx (docker logs)
-        r = sh(["docker", "logs", h["container"]], check=False)
+    if app in ("phpmyadmin", "adminer", "nginx", "petstore3"):   # access log cua Apache / php -S / nginx (docker logs)
+        r = sh(["docker", "logs", h["container"]], check=False) if app != "petstore3" else \
+            sh(["docker", "exec", h["container"], "sh", "-c", "cat /var/log/*-requests.log"], check=False)   # Jetty NCSA
         recs = {}
         for ln in (r.stdout + r.stderr).splitlines():
             mo = re.search(r'"GET (\S+) HTTP/[\d.]+" (\d{3})', ln) or re.search(r"\[(\d{3})\]: GET (\S+)", ln)
@@ -406,7 +439,7 @@ def decide(app, origin, cand, rid, applog, prox, waf):
         t2, why = v3._tier(t.get("funcname") not in (None, "", "<unknown>"), t.get("status") or 0,
                            loc[0] if isinstance(loc, list) else loc, f"minio trace {t.get('funcname')}")
         return t2, why, {"minio_trace": t}
-    elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx"):
+    elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx", "petstore3"):
         sts = applog.get(cand["path"]) or applog.get(cand["path"].split("?")[0]) or []
         if sts:                       # access log cua chinh app (khop theo duong dan: moi duong dan 1 lan / origin)
             st = sts[-1]
@@ -436,8 +469,8 @@ def build_once(tid, seed, run_dir):
     sec = json.load(open(os.path.join(out, "secrets.json"), encoding="utf-8"))
     cat = gen.catalog()
     cf = os.path.join(out, "docker-compose.yml")
-    pmap = load_params()
-    src_lists = json.load(open(os.path.join(GT_DIR, "v3_sources.json"), encoding="utf-8"))
+    pmap = load_params(m)
+    src_lists = load_sources(m)
     raw = {}
     try:
         t0 = time.monotonic()
@@ -543,6 +576,9 @@ def build_once(tid, seed, run_dir):
               "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5)",
               "params_sha256": _sha(open(os.path.join(GT_DIR, "v3_params.yaml"), "rb").read()),
               "sources_sha256": _sha(open(os.path.join(GT_DIR, "v3_sources.json"), "rb").read()),
+              **({"heldout_params_sha256": _sha(open(os.path.join(GT_DIR, "heldout", "v3_params.yaml"), "rb").read()),
+                  "heldout_sources_sha256": _sha(open(os.path.join(GT_DIR, "heldout", "v3_sources.json"), "rb").read())}
+                 if is_heldout(m) else {}),
               "exposure_status": exp_status,
               "facts": facts, "neutral": sorted(neutral, key=lambda r: (r["origin"], str(r["pattern"]))),
               "counts": {t: sum(1 for f in facts if f["type"] == t) for t in B.FACT_TYPES},

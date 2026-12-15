@@ -101,3 +101,16 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
 - 11/12/2026 ~22:20 (SV duyệt "Duyệt cả 4"; ĐÃ xem recall v3 ở 21d). Grafana có `anonymous_viewer = true` (vd t03-s2):
   GIỮ quy tắc A — route UI quan sát được (log app, không bị middleware chặn với người ẩn danh) là GT chính; không có quy
   tắc riêng. Không đổi luật/GT nào khác ở lượt này (231 mục A′ ngoài R/S/F chỉ phân loại: exports/gt_v3/a2_only_231.md).
+
+- 15/12/2026 ~10:20 (TASK 37a mục 1, SV giao 09:38 và 10:00 "dựng GT t05, t06 bằng ĐÚNG bộ dựng GT v3"; held-out CHƯA chạy chính sách
+  hay hành động trinh sát nào, CHƯA có recall held-out; dữ liệu pilot dev đã xem). Không đổi quy tắc §2–§3; chỉ khai nguồn cho 3 app
+  chưa có ở dev, trong `range/catalog/gt/heldout/` (GT và hash của biến thể dev không đổi, có test). Commit TRƯỚC khi dựng.
+  - (§2.1 S) PetClinic: `@GetMapping` trong mã nguồn đúng commit ghim + endpoint actuator theo tài liệu Spring Boot (không bật → 404 →
+    không phải endpoint). Petstore3: spec OpenAPI lấy từ image ghim (sha256 kiểm) + trang HTML trong `server.war` (F). Gitea: route ở
+    `routers/install/routes.go` đúng tag v1.27.3, vì cấu hình range hiện có chạy Gitea với `INSTALL_LOCK = false` (trang cài đặt,
+    router chính không được nạp); bộ dựng kiểm `app.ini` trong container, khác `false` → dừng.
+  - (G1/G2) Dữ liệu mồi của PetClinic/Petstore nằm trong bộ nhớ → giá trị khoá chính nhỏ nhất đọc từ fixture trong image, ghi `const`.
+  - (§2.3) Petstore mở thẳng: access log Jetty trong container. Gitea ở trang cài đặt KHÔNG ghi log request (kể cả bật
+    `LOGGER_ROUTER_MODE`) → khi mở thẳng (t05) mục Gitea = trung tính "không có log máy chủ", như MinIO console; qua proxy (t06) theo
+    log proxy. Tỉ lệ > 10% → báo SV trước khi dùng.
+  - Oracle của bộ dựng (một GET mỗi ứng viên, §2.3) là một phần của bộ dựng GT, không phải hành động của thư viện; không in đường dẫn.

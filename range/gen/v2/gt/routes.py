@@ -110,6 +110,8 @@ def load_app_manifest(app):
     hoi quy cua bo sinh GT, scripts/p4_fp_adjudicate.py)."""
     name = MANIFEST_FOR_APP.get(app, app)
     path = os.path.join(GT_DIR, name + ".yaml")
+    if not os.path.exists(path):                        # 3 app chi co o held-out (t05, t06)
+        path = os.path.join(GT_DIR, "heldout", name + ".yaml")
     doc = _load_yaml(path)
     doc["_file"] = os.path.relpath(path, os.path.dirname(RANGE)).replace("\\", "/")
     return doc

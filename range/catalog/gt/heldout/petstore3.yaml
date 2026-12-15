@@ -1,0 +1,10 @@
+app: petstore3
+version: "1.0.17"
+source: https://github.com/swagger-api/swagger-petstore
+# Ung vien endpoint: heldout/v3_sources.json. Tep nay chi mang route_tag co nguon tai lieu (nhat ky B) cho luat exposure da khoa.
+routes:
+  - {path: "/", tags: [api_docs], src: "image server.war!/index.html (Swagger UI; README muc 'To run')"}
+  - {path: "/index.html", tags: [api_docs], src: "image server.war!/index.html (Swagger UI)"}
+  - {path: "/api/v3/openapi.json", tags: [api_docs], src: "https://github.com/swagger-api/swagger-petstore#readme; inflector.yaml swaggerUrl"}
+  - {path: "/api/v3/openapi.yaml", tags: [api_docs], src: "inflector.yaml swaggerUrl + entityProcessors yaml"}
+coverage_only: []

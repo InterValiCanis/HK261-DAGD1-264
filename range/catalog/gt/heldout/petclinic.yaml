@@ -1,0 +1,9 @@
+app: petclinic
+version: "4.0.0-SNAPSHOT@1a87d29 (Spring Boot 4.2.0)"
+source: https://github.com/spring-projects/spring-petclinic/tree/1a87d2987d2cb7bd4247859db286b068cad1c40c
+# Ung vien endpoint: heldout/v3_sources.json. Tep nay chi mang route_tag co nguon tai lieu (nhat ky B) cho luat exposure da khoa.
+routes:
+  - {path: "/actuator/info", tags: [version_disclosure], src: "https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.info.build-information (pom.xml:240 goal build-info -> META-INF/build-info.properties trong jar)"}
+coverage_only:
+  - {pattern: "/resources/**"}
+  - {pattern: "/webjars/**"}
