@@ -69,6 +69,15 @@ def _build_dirs(root, v):
     return sorted(ds, key=os.path.getmtime, reverse=True)
 
 
+def _roe_module():
+    """gateway/roe.py của repo chứa CLI: --lib-root có thể trỏ về commit cũ chưa có tệp này (TASK 32f)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("reconf_cli_roe", os.path.join(HERE, "src", "reconf", "gateway", "roe.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _variant(s):
     tid, seed = s.split("-s") if "-s" in s else s.split(":")
     return tid, int(seed)
@@ -110,7 +119,7 @@ def cmd_validate_roe(a):
     checks.append(("trần tốc độ ROE", L.RATE_LIMIT == 40, f"R = {L.RATE_LIMIT} req/s"))
     # TASK 32f: ROE đầy đủ (owner, cửa sổ thời gian, allowed_actions/protocols, budget theo chiều, concurrency, stop)
     import time
-    from reconf.gateway import roe as R
+    R = _roe_module()
     if a.roe:
         with open(a.roe, encoding="utf-8") as f:
             full = json.load(f)

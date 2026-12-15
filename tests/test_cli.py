@@ -20,6 +20,16 @@ def test_validate_roe_ok(capsys):
     assert "ngoài ROE bị từ chối (8.8.8.8, example.com)" in names
 
 
+def test_validate_roe_lib_root_without_roe_module(capsys, monkeypatch):
+    """TASK 42: --lib-root ở commit pilot chưa có gateway/roe.py -> CLI dùng tệp của chính nó."""
+    import sys
+    import reconf.gateway as G
+    monkeypatch.setitem(sys.modules, "reconf.gateway.roe", None)      # import qua gói -> ImportError
+    monkeypatch.delattr(G, "roe", raising=False)
+    assert cli.main(["validate-roe", "--variant", "t01-s1"]) == 0
+    assert _out(capsys)["ok"]
+
+
 @pytest.mark.parametrize("v", ["t05-s1", "t06-s2"])
 def test_run_refuses_heldout(v, monkeypatch):
     monkeypatch.setattr(cli.subprocess, "call", lambda *a, **k: pytest.fail("không được gọi lab"))
