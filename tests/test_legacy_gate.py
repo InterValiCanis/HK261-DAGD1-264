@@ -258,3 +258,50 @@ def test_b_hardcoded_resolver_never_on_bridge():
     # cổng khác trên lo vẫn bị chặn; proxy L7 vẫn mở
     assert G.chain_verdict(r, {"o": "lo", "d": "8.8.8.8", "p": "tcp", "dport": 80}) == "REJECT"
     assert G.chain_verdict(r, {"o": "lo", "d": "127.0.0.1", "p": "tcp", "dport": 15001}) == "ACCEPT"
+
+
+# ---------------------------------------------------------------- sửa đổi 15/12 (sau kiểm thành phần hỏng 03:40)
+# Độ trễ đặt chỗ -> lên dây đo được ở phần (a) lần hỏng: (gói đầu cụm, gói cuối cụm) so với slot, tính bằng giây.
+LAG_0340 = [(0.0010, 0.0022), (0.0059, 0.0234), (0.0038, 0.0052), (0.0037, 0.0048), (0.0039, 0.0120)]
+
+
+def _wire(guard):
+    p = G.Pacer(40, b_max=200, guard=guard)
+    slots = [p.take(i * 12.4e-3 / 40 if i < 40 else 12.4e-3)[0] for i in range(200)]
+    out = []
+    for i, t in enumerate(slots):
+        a, b = LAG_0340[i // 40]
+        out.append(t + a + (b - a) * (i % 40) / 39)
+    return slots, out
+
+
+def test_rate_old_window_exceeds_on_wire_reproduced():
+    slots, wire = _wire(0.0)
+    assert G.max_in_window(slots) == 40 and G.max_in_window(wire) > 41     # đúng nhịp ở slot, sai trên dây
+
+
+def test_rate_guard_holds_on_wire():
+    _, wire = _wire(G.GUARD_S)
+    assert G.max_in_window(wire) <= 40
+
+
+def _web_pkt():                 # sau REDIRECT: đích 127.0.0.1:15001 nhưng -o vẫn là eth0 (kernel thật: cc33b_redirect.py)
+    return {"o": "eth0", "d": "127.0.0.1", "p": "tcp", "dport": 15001, "ct": "NEW"}
+
+
+def test_web_redirect_old_rejected_new_accepted():
+    new = G.shared_ns_rules(cfg(), {("10.10.0.237", 443): {}})
+    assert G.chain_verdict(OLD_TOOL, _web_pkt()) == "REJECT"
+    assert G.chain_verdict(new, _web_pkt()) == "ACCEPT"
+    assert G.chain_verdict(new, _web_pkt(), extra={"BUDGET": BUDGET_CUT}) == "ACCEPT"     # proxy tự từ chối request
+    assert G.chain_verdict(new, {**_web_pkt(), "dport": 22}) == "REJECT"
+
+
+def test_admitted_packet_survives_cut_others_do_not():
+    new = G.shared_ns_rules(cfg(), {})
+    pkt = {"o": "eth0", "d": "10.10.0.53", "p": "udp", "dport": 53, "ct": "ESTABLISHED"}
+    cut = {"BUDGET": BUDGET_CUT}
+    assert G.chain_verdict(OLD_TOOL, {**pkt, "mark": G.MARK_ALLOW}, extra=cut) == "REJECT"   # tái hiện 199/200
+    assert G.chain_verdict(new, {**pkt, "mark": G.MARK_ALLOW}, extra=cut) == "ACCEPT"
+    for mark in (0, G.MARK_DENY):
+        assert G.chain_verdict(new, {**pkt, "mark": mark}, extra=cut) == "REJECT"

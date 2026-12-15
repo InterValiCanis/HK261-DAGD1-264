@@ -20,6 +20,9 @@ HARDCODED_RESOLVERS = ("8.8.8.8", "8.8.4.4", "1.1.1.1", "76.76.19.19")   # legac
 B_MAX = 10000
 RATE = 40
 NFQ_NUM = 0
+# Pacer giữ nhịp 40 đơn vị / (1 s + GUARD_S): gói lên dây trễ hơn thời điểm đặt chỗ một lượng thay đổi (kiểm 15/12: 1-36 ms),
+# hai cụm 40 gói cách nhau đúng 1,000 s nên có lúc lọt chung một cửa sổ 1 s trên dây (75 gói). Trễ lệch < GUARD_S -> <= 40/1 s.
+GUARD_S = 0.1
 
 
 # ------------------------------------------------------------------ cấu hình + quyết định ROE
@@ -249,7 +252,12 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
       Các IP đó được gắn vào lo của netns cổng; bộ chuyển tiếp DNS của cổng (dns_fwd.DnsForwarder) nghe trên đó, giữ
       nhịp + ngân sách + log 'redirect', rồi hỏi CoreDNS. Gói công cụ tới các IP đó đi lo; ra lab_if thì REJECT (lưới an toàn).
     - Nhãn DENY bị REJECT TRƯỚC BUDGET và ESTABLISHED (trước đây ESTABLISHED đứng trước -> gói UDP xếp chờ bị từ chối lúc
-      cạn ngân sách vẫn lọt ra)."""
+      cạn ngân sách vẫn lọt ra).
+    Sửa đổi 15/12 (sau kiểm thành phần hỏng 03:40):
+    - Luật tới proxy L7 khớp theo đích 127.0.0.1, KHÔNG theo -o lo: sau REDIRECT ở nat OUTPUT, bảng filter vẫn thấy giao
+      diện ra ban đầu (eth0) -> luật cũ không khớp, mọi kết nối web của công cụ bị REJECT (l7.requests = 0 ở thử 1, 2).
+    - Nhãn ALLOW được nhận TRƯỚC BUDGET: gói đã được cấp đơn vị nhưng còn chờ tới lượt phát không bị luật cắt chặn. Nhãn chỉ
+      do NFQUEUE đặt trên từng gói sau khi Pacer duyệt, nên không mở đường cho gói nào ngoài ngân sách."""
     own = f"-m owner --uid-owner {uid}"
     L = ["*mangle", ":PREROUTING ACCEPT [0:0]", ":OUTPUT ACCEPT [0:0]"]
     for ip, p in sorted(endpoints):                                    # web: L7 giữ nhịp theo request, không queue L3
@@ -265,7 +273,7 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
     L += ["COMMIT", "*filter", ":INPUT ACCEPT [0:0]", ":FORWARD DROP [0:0]", ":OUTPUT ACCEPT [0:0]",
           ":BUDGET - [0:0]", ":TOOL - [0:0]", "-A BUDGET -j RETURN",
           f"-A OUTPUT {own} -j TOOL",
-          "-A TOOL -o lo -p tcp --dport %d -j ACCEPT" % proxy_port]
+          "-A TOOL -d 127.0.0.1/32 -p tcp --dport %d -j ACCEPT" % proxy_port]
     for ip in HARDCODED_RESOLVERS:
         for pr in ("udp", "tcp"):
             L.append(f"-A TOOL -o lo -d {ip}/32 -p {pr} --dport 53 -j ACCEPT")
@@ -274,9 +282,9 @@ def shared_ns_rules(cfg, endpoints, proxy_port=15001, lab_if="eth0", uid=TOOL_UI
           f"-A TOOL -m mark --mark {MARK_DENY} -j REJECT --reject-with icmp-port-unreachable"]
     for ip in HARDCODED_RESOLVERS:                                     # lưới an toàn: không bao giờ lên bridge
         L.append(f"-A TOOL -d {ip}/32 -j REJECT --reject-with icmp-port-unreachable")
-    L += ["-A TOOL -j BUDGET",
+    L += [f"-A TOOL -m mark --mark {MARK_ALLOW} -j ACCEPT",
+          "-A TOOL -j BUDGET",
           "-A TOOL -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
-          f"-A TOOL -m mark --mark {MARK_ALLOW} -j ACCEPT",
           "-A TOOL -j REJECT --reject-with icmp-port-unreachable",
           "COMMIT"]
     return "\n".join(L) + "\n"
@@ -357,9 +365,9 @@ class Pacer:
     """Giữ nhịp + ngân sách DÙNG CHUNG giữa luồng NFQUEUE (L3) và proxy L7 (asyncio): take(now) dưới khoá ->
     (t_phát, được_cho_qua, spent). Người gọi tự chờ tới t_phát (time.sleep / asyncio.sleep) NGOÀI khoá."""
 
-    def __init__(self, rate=RATE, b_max=B_MAX, on_exhausted=None):
+    def __init__(self, rate=RATE, b_max=B_MAX, on_exhausted=None, guard=GUARD_S):
         import threading
-        self.lim, self.budget, self.lock = WindowLimiter(rate), Budget(b_max), threading.Lock()
+        self.lim, self.budget, self.lock = WindowLimiter(rate, 1.0 + guard), Budget(b_max), threading.Lock()
         self.on_exhausted, self._fired = on_exhausted, False
 
     def take(self, now):

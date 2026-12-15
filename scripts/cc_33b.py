@@ -134,7 +134,8 @@ def main(argv=None):
         res["b_redirect"] = {
             "ok": (all(x.get("answered") == x.get("sent") == 300 for x in per.values()) and len(per) == 2
                    and all(v == 300 for v in lab_answered.values()) and wb["hardcoded_dst"] == 0
-                   and wb["outside_lab"] == 0 and len(redirected) == 600 and wb["dns_packets"] == 600),
+                   and wb["outside_lab"] == 0 and len(redirected) == 600 and wb["dns_packets"] == 600
+                   and wb["dns_max_1s"] <= 40),
             "client": per, "answered_by_lab": lab_answered, "redirect_logged": len(redirected),
             "dns_packets_on_bridge_to_lab": wb["dns_packets"], "hardcoded_dst_on_bridge": wb["hardcoded_dst"],
             "outside_lab_on_bridge": wb["outside_lab"], "dns_max_1s_bridge": wb["dns_max_1s"],
@@ -148,6 +149,10 @@ def main(argv=None):
                                        os.path.join(certs, "ca.crt") + ":/labca/ca.crt:ro", CC_IMG, m["domain"]], edir)
             pp = [json.loads(x) for x in open(ppl, encoding="utf-8")][n0:] if os.path.exists(ppl) else []
             h = _json(rc.stdout) or {}
+            for nm, tx in (("harness_stdout.txt", rc.stdout), ("harness_stderr.txt", rc.stderr)):
+                ST.write_text_atomic(os.path.join(edir, "iii_a", nm), tx or "")
+            dl = sh(["docker", "compose", "-f", cf, "logs", "--no-color", "dns"], check=False)
+            ST.write_text_atomic(os.path.join(edir, "iii_a", "coredns.log"), dl.stdout or "")
             crt = [x for x in pp if "crt.sh" in str(x.get("host")) and x.get("code") == 200]
             cdx = [x for x in pp if "archive" in str(x.get("host")) and "/cdx" in str(x.get("path"))
                    and x.get("code") == 200]
