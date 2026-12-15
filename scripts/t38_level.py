@@ -124,12 +124,13 @@ def main(argv=None):
         cell = [f"{c(x['k0'])} / {c(x['mean'])} ± {c(x['sd'])} ({c(x['min'])}–{c(x['max'])})" for x in (sm["macro"][p]["per_variant"][v] for p in POL)]
         L.append(f"| {v} | {', '.join(ms)} | {cell[0]} | {cell[1]} |")
     L += ["", "## Chi phí, request, cảnh báo (gộp mọi máy, trung vị 72 lượt k = 1–9)", "",
-          "CRS chỉ tính lượt có WAF (t01, t02).", "", "| Phương pháp | Chi phí | Request qua proxy | Gửi (MB) | Nhận (MB) | Suricata | CRS ghi / chặn | 403 | 429 | 5xx |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+          "CRS chỉ tính lượt có WAF (t01, t02)." + (f" Chi phí tính mọi lượt; các cột còn lại loại {len(nofp)} lượt có bước nhảy đồng hồ: {', '.join(nofp)}." if nofp else ""), "", "| Phương pháp | Chi phí | Request qua proxy | Gửi (MB) | Nhận (MB) | Suricata | CRS ghi / chặn | 403 | 429 | 5xx |", "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for p in POL:
-        rs = [r for k, r in rows.items() if f"/{p}_" in k]
+        al = [r for k, r in rows.items() if f"/{p}_" in k]
+        rs = [r for r in al if r["footprint_valid"] is True]           # dấu vết: loại lượt có bước nhảy đồng hồ; chi phí: mọi lượt
         st = lambda z: med([(r["proxy"] or {"status": {}})["status"].get(z, 0) for r in rs])  # noqa: E731,B023
         w = [r for r in rs if r["waf"]]
-        L.append(f"| {p} | {med([r['spent'] for r in rs])} | {med([r['proxy']['n'] for r in rs if r['proxy']])} | {med([r['bytes']['sent'] / 1e6 for r in rs if r['bytes']], 2)} | "
+        L.append(f"| {p} | {med([r['spent'] for r in al])} | {med([r['proxy']['n'] for r in rs if r['proxy']])} | {med([r['bytes']['sent'] / 1e6 for r in rs if r['bytes']], 2)} | "
                  f"{med([r['bytes']['recv'] / 1e6 for r in rs if r['bytes']], 2)} | {med([r['suricata_total'] for r in rs])} | {med([r['measure']['crs_tx'] for r in w])} / {med([r['measure']['crs_blocked'] for r in w])} | "
                  f"{st('403')} | {st('429')} | {st('5xx')} |")
     L += ["", "## Thời gian, CPU, RAM theo loại máy (trung vị)", "",
@@ -144,7 +145,7 @@ def main(argv=None):
     L += ["", "## Từng lượt", "", "| Lượt | Máy | Macro | Micro | Chi phí | Thời gian (s) | CPU (%) | RAM (MiB) | Hợp lệ |", "|---|---|---:|---:|---:|---:|---:|---:|---|"]
     for k, r in sorted(rows.items(), key=lambda z: (z[0].split("_k")[0], int(re.search(r"_k(\d+)$", z[0]).group(1)))):
         m = r["measure"]
-        L.append(f"| {k} | {r['machine']} | {c(r['macro'])} | {c(r['micro'])} | {r['spent']} | {c(r['wall_s'], 0)} | {c(m['attacker_cpu_mean_pct'], 1)} | {c(m['attacker_ram_max_mib'], 0)} | {'có' if r['valid'] else 'KHÔNG'} |")
+        L.append(f"| {k} | {r['machine']} | {c(r['macro'])} | {c(r['micro'])} | {r['spent']} | {c(r['wall_s'], 0)} | {c(m['attacker_cpu_mean_pct'], 1)} | {c(m['attacker_ram_max_mib'], 0)} | {('có' if r['footprint_valid'] is True else 'chỉ recall, chi phí') if r['valid'] else 'KHÔNG'} |")
     ST.write_text_atomic(out + ".md", "\n".join(L) + "\n")
     print(out + ".md", "hợp lệ", len(rows) - len(bad), "footprint không hợp lệ", len(nofp), "thiếu số đo", len(miss))
     return 0
