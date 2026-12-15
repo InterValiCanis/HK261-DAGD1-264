@@ -1,0 +1,76 @@
+start 2026-12-15T04:48:35Z
+Total reclaimed space: 3.495GB
+image con lai: 0
+349f51f feat(range-v2): TASK 37a repro package compares the fact set with the pilot run, documents manual stops on a blank machine
+== 1. Ma nguon pilot 8c5fa25
+Preparing worktree (detached HEAD 8c5fa25)
+HEAD is now at 8c5fa25 feat(round2-prep): pilot P7 on home + Azure (pilot2 plan) with policy tables rebuilt from round-2 ceiling runs scored by GT v3
+== 2. Chuan bi may (Docker, image ghim digest, wordlist, template, test, canary)
+== may azure4-repro, du lieu /home/azureuser/repro-clean/data, commit 8c5fa251fdbc3548512932733d13bc0e8c313139
+kho image: containerd (= may tham chieu)
+docker.io/library/adminer@sha256:2bfb3d6874046c6323f853a22c4bd744ac707219636074fb9f2e042b9668a370
+docker.io/bkimminich/juice-shop@sha256:bf5cb00387fe6dee800d8171cd99ede78a9096d59aa88875d39ad48e9558148f
+docker.io/library/caddy@sha256:4851e54a46b206517c574821bb5cc67f170d2156041e9fbc4c9193b45e84a75b
+docker.io/coredns/coredns@sha256:9caabbf6238b189a65d0d6e6ac138de60d6a1c419e5a341fbbb7c78382559c6e
+docker.io/library/ghost@sha256:f95d7870fe68a6f3724f63d54358323501e0a733b408b6980d354025dfe5fff3
+docker.io/gitea/gitea@sha256:87a67ee09d3ae0d1df5fda5dcda3e2a1f9236a45b0a59025d6e00e46adc43bef
+docker.io/grafana/grafana-oss@sha256:5dad0df181cb644a14e13617b913b261a54f7d4fd4510721dba420929f35bea2
+docker.io/library/httpd@sha256:070da7661f0be8a05430b2c125c0cde9e53176b4048c813024021969a0e3893c
+docker.io/jasonish/suricata@sha256:b76d6bc42a572757d01b9289f1da250c6414ae69183505f694f75cd14025129f
+docker.io/library/mariadb@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+docker.io/library/mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+docker.io/library/nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
+docker.io/owasp/modsecurity-crs@sha256:7698c48a41a43138ae317feeec964d1515b861cc1d9e50617bc1cdfe9f314e1d
+docker.io/owasp/modsecurity-crs@sha256:e387db49158de654328b5cc5eff9588ff03131d9b081ddfae29a953ecf92b66a
+docker.io/library/phpmyadmin@sha256:fdc649bd0f1aeef696807e6fe26fb727ccb82aea8505cf2740719b0132ab4fcd
+docker.io/projectdiscovery/dnsx@sha256:8fced0bedf3655e06c9f1805f6277d60d4988a4b13209e24b3d7cde7baa656ec
+docker.io/projectdiscovery/httpx@sha256:f8275a7c6aaec187249df9eaf4ad9196f4677adfc6a51a47b4aaa1d4db4f8ffc
+docker.io/projectdiscovery/naabu@sha256:67c120a669954b768354197fc04328e08027898dc821bc8f276b3e26cd21f6aa
+docker.io/projectdiscovery/nuclei@sha256:582d5546902e67052097cb2d07296c642d50a1afc5e44623cb038845df9a32eb
+docker.io/prom/prometheus@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+docker.io/library/python@sha256:f78d4aeebc7903c6a445e7480e2d765dc0f67e6d235564e66f1f556172e60612
+docker.io/swaggerapi/petstore3@sha256:7013040e865d642be5ddafd113116710acdb16addb0c4c59d29f0a6d68d2aa93
+docker.io/library/traefik@sha256:e7db1d52872c35deece0a5094549bd49ff8f63f940b88b92b9fc6a48a80c729a
+docker.io/library/wordpress@sha256:06b0e31efc424ad870f9c536eb9cf9f10073d854ef8fa7f33d3702d340218df8
+docker.io/library/wordpress@sha256:5d2c212561c4b5442ebc4d98933a9cbadcf3dee8888ed3fd9ed44667c27cc905
+docker.io/zeek/zeek@sha256:0e2627b9cdad9a3c6f130f67693f79da822cfff61d7c995b575d104454f0f070
+loaded caddy-ratelimit.tar
+loaded minio.tar
+loaded petclinic.tar
+caddy-ratelimit: skipped build (ID khop ghim, tu tar) sha256:2ff510055983
+minio: skipped build (ID khop ghim, tu tar) sha256:39b48eb4bec5
+petclinic: skipped build (ID khop ghim, tu tar) sha256:41c03b678aaa
+wordlist + allowlist Nuclei: khop git
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+....................................s................................... [ 68%]
+........................................................................ [ 77%]
+..s..................................................................... [ 87%]
+........................................................................ [ 97%]
+........s..........                                                      [100%]
+736 passed, 3 skipped, 15 deselected in 143.31s (0:02:23)
+{"ok": true, "clean": true, "checks": {"adapter_to_canary_in == 0": true, "positive_control_in == 1": true, "egress_probes_to_canary_out == 0": true, "positive_control_out == 1": true, "no_container_reaches_canary_out": true, "socket_census_clean": true}}
+{"machine_id": "azure4-repro", "commit": "8c5fa251fdbc3548512932733d13bc0e8c313139", "ready": true, "images_missing": [], "local_images": {"range/caddy-ratelimit@sha256:2ff51005598349e62ae9e411f6a4e2f4f296926270e65da3fb1df82c64ee7b7a": "khop", "range/minio@sha256:39b48eb4bec59bc5c96699166c063b3e271a1470bda7b8ae224c41324ba9c923": "khop", "range/petclinic@sha256:41c03b678aaae26d04915d6094c58a4d56c0a85fad41cacc21644a6904af9801": "khop"}}
+== san sang: exports/machine_profile.json
+== 3. Chay greedy_static, B=1000 tren t01-s1
+chạy: /home/azureuser/repro-clean/recon-pilot-8c5fa25/scripts/p7_run.py greedy_static t01:1 --B 1000
+{"status": "ok", "policy": "greedy_static", "variant": "t01-s1", "B": 1000, "spent": 915, "macro_main": 0.4514, "cuts": null, "error": null}
+== 4. Cham GT v3 va so voi pilot
+| t01-s1/greedy_static_B1000 | pilot | lượt này | khớp |
+|---|---:|---:|---|
+| macro GT v3 | 0.4968 | 0.4968 | có |
+| micro GT v3 | 0.2174 | 0.2174 | có |
+| chi phí (đơn vị) | 915 | 915 | có |
+| số lần gọi | 43 | 43 | có |
+
+Tập fact (loại, giá trị): pilot 40, lượt này 40, thiếu 0, thừa 0; cùng giá trị nhưng khác thuộc tính: 0.
+
+recall: TRUNG | tap fact: TRUNG
+
+KET QUA: TRUNG pilot | bang: /home/azureuser/repro-clean/recon/../recon-pilot-8c5fa25/exports/p7/runs/t01-s1/greedy_static_B1000/repro_compare.md
+end 2026-12-15T05:02:49Z
+exit=0

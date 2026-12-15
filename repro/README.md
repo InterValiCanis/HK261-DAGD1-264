@@ -2,7 +2,7 @@
 
 Lệnh dưới đây dựng lab, chạy một chính sách trên một biến thể, chấm bằng GT v3 và in bảng so với số của pilot.
 
-**Trạng thái:** CHƯA chạy thử trên một máy sạch. Phần chấm và so sánh đã kiểm trên dữ liệu pilot có sẵn.
+**Trạng thái:** đã chạy trọn một lần ngày 15/12/2026 trên VM azure4 (4 vCPU AMD, 16 GB, Ubuntu 24.04), ô mặc định, hết 14 phút: trùng pilot ở recall, chi phí, số lần gọi và cả 40 fact. Trước khi chạy đã xoá mọi image Docker, dùng clone, venv và thư mục dữ liệu mới; Docker và kho containerd có sẵn từ trước. Log và bảng so: `exports/kpi/repro_t37/`.
 
 ## Cần có
 
@@ -38,6 +38,8 @@ Kết quả mong đợi cho ô mặc định:
 | số lần gọi | 43 |
 
 Script cũng so tập fact (loại, giá trị) với lượt pilot và liệt kê từng fact thiếu hoặc thừa.
+
+Ở bước 3, dòng JSON in `macro_main` (0.4514 ở ô mặc định). Số đó tính theo GT cũ; số để so là macro GT v3 ở bước 4.
 
 Dòng cuối là `TRUNG pilot` (exit 0) hoặc `LECH pilot` (exit 1).
 
