@@ -129,7 +129,7 @@ def collect():
     for p in glob.glob("D:/lab-cache/kpiq/*/exports/p7/runs/*/*/run_manifest.json"):
         q = p.replace("\\", "/").split("/")
         s[f"{q[-3]}/{q[-2]}"] = (f"{q[3]} (kpiq)", json.load(open(p, encoding="utf-8")))
-    for name, rx, n in (("32c B=1000", r"_k\d+$", 144), ("32d", r"_r[12]$", 144)):
+    for name, rx, n in (("32c B=1000", r"_B1000_k\d+$", 144), ("32d", r"_r[12]$", 144), ("supp32m", r"_r3$", 200)):
         exps.append({"exp": name, "expect": n, "runs": {k: v for k, v in s.items() if re.search(rx, k)}, "note": ""})
     return exps, have
 
@@ -155,7 +155,7 @@ def render(rep, path):
     for e in rep:
         md.append(f"| {e['exp']} | {e['n_results']} | {e['n_ok']} | {pct(e['n_ok'], e['n_results'])} | {NOTE.get(e['exp'], '')} |")
     md += [f"| **Tổng** | **{T['n_results']}** | **{T['n_ok']}** | **{pct(T['n_ok'], T['n_results'])}** | |", "",
-           "supp32m chưa tính: đang chạy, thêm vào khi xong.", "", "## Phần mất", "",
+           f"Không tính supp32m: {sum(e['n_ok'] for e in rep if e['exp'] != 'supp32m')}/{sum(e['n_results'] for e in rep if e['exp'] != 'supp32m')}. 32c B=2500/5000/10000 (TASK 38) đang chạy, chưa tính.", "", "## Phần mất", "",
            "- Vòng 0: 7/8 lượt. Số vòng 0 theo GT v3 là bản xấp xỉ, tính từ fact đã commit.",
            "- EV6: 19/20 lượt. Kết luận EV6 dựa trên số đếm đã trích (`ev6_row.json`); không tính lại được từ cảnh báo gốc, trừ lượt r05_10.",
            "- Mọi lượt: sự kiện của bộ bắt gói trên bridge bị xoá theo chính sách sau khi ghi sha256 và số đếm, nên không kiểm lại được từng gói.", "",

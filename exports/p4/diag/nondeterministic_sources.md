@@ -29,3 +29,5 @@ Chỉ dùng khi đối chiếu lượt lặp 32d với pilot. `compare_runs --ca
 
 3. **Số đơn vị chi phí ở t03-s2 (5 lượt).** `extracted_verify` và `cd_tech_specific` lệch 1–3 đơn vị: fixed_all 7720 → 7719 (`_r2`), greedy_static 900 → 903 và ucb 925 → 926 (giống nhau ở `_r1` và `_r2`). Nguyên nhân gốc chưa xác định.
 4. **Id tự tăng của WordPress ở t02-s2 (1 lượt, greedy_static `_r2`).** `/wp-json/wp/v2/navigation/51/*` ở pilot thành `/navigation/48/*` ở lượt lặp. Chi phí và số fact (340) không đổi.
+
+**Nguyên nhân của nguồn 3 (xác định tối 15/12/2026 khi đối chiếu supp32m, đã xem dữ liệu):** số lần gửi lại sau 429 của Caddy ở t03. Ở cả 5 lượt 32d và 34 bước supp32m lệch chi phí tại t03, số quan sát (`obs_n`) bằng nhau, chỉ số request gửi khác. Ngưỡng 1–3 đơn vị ở trên chỉ đúng cho 32d; ở supp32m mức lệch lớn nhất là 42 đơn vị mỗi hành động (`cd_backup_config`, ~2700 đơn vị). Khi ngân sách sắp hết, phần lệch này có thể đổi hành động kế tiếp (3/200 lượt). Bằng chứng: `exports/p7/supp32m_summary.md`.

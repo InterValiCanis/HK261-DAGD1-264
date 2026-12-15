@@ -21,7 +21,7 @@ def seq(txt):
     for l in txt.splitlines():
         if not l.strip(): continue
         r = json.loads(l)
-        out.append((r.get("action") or r.get("name"), r.get("cost"), r.get("event") or r.get("kind")))
+        out.append((r.get("action"), r.get("target"), r.get("decision"), r.get("actual")))
     return out
 KEYS = ["order", "spent", "n_invocations", "recall_main", "recall_relaxed", "C_lib_actual", "stop", "cuts"]
 rows = []
