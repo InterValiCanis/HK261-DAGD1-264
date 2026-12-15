@@ -145,6 +145,7 @@ Mã: supp32-prep ec2e58f; test cổng + chuyển tiếp + giai đoạn + passive
 | 3 | Thứ tự: supp32m (gồm 41 job) trước, 32c B = 2500 (144 lượt) sau | 32c B = 1000 và 32d đã xong |
 | 4 | Đưa kết quả best_fixed_dev theo bao đóng (36 f) vào báo cáo, dạng thăm dò | RESULT 36 |
 | 5 | Gitea t05 ở trạng thái chưa cài, không ghi log request → mọi mục Gitea trung tính, vượt mốc 10% trung tính; SV chọn giữ nguyên 15/12 ~11:00, đã xem đầu ra bộ dựng GT (không xem kết quả trinh sát) | Ghi chú của bên thực thi: lúc SV quyết, GT held-out CHƯA dựng. Căn cứ thật là cấu hình image và mã nguồn Gitea (INSTALL_LOCK = false, router trang cài đặt); con số > 10% khi đó là dự báo, số đo ghi ở RESULT held-out |
+| 6 | Sửa phép kiểm kill switch (TASK 37a mục 4a) SAU KHI thấy kết quả không đạt, 15/12: tìm lời từ chối `kill_switch` trong AuditLog thay vì policy_log; chấm lại offline trên dữ liệu cũ; SV duyệt ~11:55 thêm MỘT lượt kiểm mới bằng mã đã sửa. Bản không đạt gốc và bản chấm lại giữ nguyên | Lần gốc 15/12 11:25, phép kiểm `7b6b4e0`: không đạt vì đọc nhầm tệp log (policy_log chỉ ghi lần gọi đã chạy); Gateway vẫn dừng sau một lần gọi. Phép kiểm sau sửa: `55ca0f2`. Kết quả: `exports/kpi/safety_t37/` trên nhánh `results/azure4-safety-20261215` |
 
 ## Kết thúc 33b (15/12 11:21)
 Kiểm thành phần @fc9f2a4 đạt (a), (b), (iii-a). Thử lần 3 (t01-s1 basic) đạt (i), (ii), (iii-a), (v), KHÔNG đạt (iv): cổng 72 đơn vị/1 s, bộ bắt gói 40/1 s.
