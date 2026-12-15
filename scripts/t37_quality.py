@@ -38,7 +38,8 @@ from v2 import generate as gen  # noqa: E402
 from v2.gt import routes as R  # noqa: E402
 
 B_GRID = (1000, 2500, 5000, 10000)
-WORDLIST = frozenset(L.CD_LIST) | {"cd_tech_specific", "vhost_enum"}
+# dns_brute_*: ở vùng có DNS wildcard, mỗi tên trong wordlist được xác minh bằng một GET HTTP -> cũng là dò theo wordlist
+WORDLIST = frozenset(L.CD_LIST) | {"cd_tech_specific", "vhost_enum", "dns_brute_small", "dns_brute_large"}
 SWEEP_PORTS = sorted(set(L.PORT_SETS["ports_web"]) | set(L.PORT_SETS["ports_web_alt"]))      # như thư viện 6f995179
 NUCLEI = frozenset({"nuclei_tech", "nuclei_exposure_info"})
 LOGS = {"logs/proxy/access.log.zst": "proxy", "zeek/logs/http.log.zst": "http", "zeek/logs/dns.log.zst": "dns"}
@@ -195,7 +196,7 @@ def analyse(log, http_p, http_d, dns, gt, cuts, dns_ip=None):
     for B, k in cuts.items():
         seen, n, dup = set(), collections.Counter(), collections.Counter()
         grp, bad, tiers = collections.Counter(), collections.Counter(), collections.Counter()
-        dact = collections.Counter()
+        dact, bact = collections.Counter(), collections.Counter()
         for i, typ, key, a in ev:
             if i >= k:
                 break
@@ -210,8 +211,9 @@ def analyse(log, http_p, http_d, dns, gt, cuts, dns_ip=None):
                 grp[g] += 1
                 tiers[t or "none"] += 1
                 bad[g] += t is None
+                bact[a] += t is None
         out[B] = {"n": dict(n), "dup": dict(dup), "http_by_group": dict(grp), "invalid": dict(bad), "tiers": dict(tiers),
-                  "dup_by_action": dict(dact)}
+                  "dup_by_action": dict(dact), "invalid_by_action": dict(bact)}
     return chk, out
 
 
@@ -300,7 +302,8 @@ def fmt(x):
 def render(res):
     md = ["# KPI Quality: tỉ lệ request trùng và request sai (TASK 37a mục 2)", "",
           "**Bổ sung sau pilot.** Định nghĩa do SV đặt 15/12/2026 09:40, trước khi tính chỉ số này; các số khác của pilot đã xem.",
-          "Trung vị [tứ phân vị 1; 3] theo lượt, đơn vị %. Dấu — : phương pháp không gửi loại request đó trong ngân sách này.", "",
+          "Trung vị [tứ phân vị 1; 3] theo lượt, đơn vị %. Dấu — : phương pháp không gửi loại request đó trong ngân sách này; "
+          "lượt không gửi loại đó không vào trung vị (số lượt có dữ liệu: phần tử thứ 4 trong JSON).", "",
           f"Số lượt: {res['n_runs']}; khớp tuyệt đối số request giữa log thô và policy_log: {res['n_exact']}/{res['n_runs']}.", ""]
     if res["missing"]:
         md += ["Lượt không có log thô: " + ", ".join(res["missing"]), ""]
