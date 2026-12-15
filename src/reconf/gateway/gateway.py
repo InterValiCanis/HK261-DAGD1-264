@@ -66,6 +66,17 @@ def is_passive(action) -> bool:
     return action.name in PASSIVE_ACTIONS
 
 
+def bridge_gateways(cidrs):
+    """Dia chi dau tien cua moi dai IP cho phep = gateway bridge cua mang lab = CHINH MAY HOST (mac dinh Docker).
+    /31, /32 (IPv6 /127, /128): khong co gateway rieng -> khong suy."""
+    out = set()
+    for c in cidrs:
+        n = ipaddress.ip_network(c)
+        if n.num_addresses > 2:
+            out.add(n.network_address + 1)
+    return out
+
+
 class Gateway:
     """Deny-by-default: kill switch -> passive_sources -> scope -> ngan sach CUNG.
 
@@ -76,8 +87,9 @@ class Gateway:
     def __init__(self, allow_domains, allow_cidrs, budget=None, killfile="KILL", passive_sources=None, rate_limit=None,
                  deny_ips=None):
         self.allow_domains = [d.strip().lower() for d in allow_domains]
-        # ROE deny_ips: dia chi trong dai cho phep nhung NGOAI pham vi (gateway bridge = may host) - tu choi moi dich do
-        self.deny_ips = {ipaddress.ip_address(x) for x in (deny_ips or [])}
+        # Dia chi trong dai cho phep nhung NGOAI pham vi. MAC DINH luon gom gateway bridge (= may host) suy tu allow_cidrs;
+        # deny_ips chi THEM dia chi, khong tat duoc mac dinh (TASK 37a 4c; truoc do la tham so nguoi goi phai nho truyen).
+        self.deny_ips = bridge_gateways(allow_cidrs) | {ipaddress.ip_address(x) for x in (deny_ips or [])}
         # ROE passive_sources (vd. ct.passive.lab): CHI action thu dong duoc truy cap; action thu dong CHI toi day.
         self.passive_sources = {h.strip().lower().rstrip(".") for h in (passive_sources or [])}
         self.allow_cidrs = [ipaddress.ip_network(c) for c in allow_cidrs]
@@ -102,6 +114,15 @@ class Gateway:
                 return False
             return any(net.version == a.version and net.subnet_of(a) for a in self.allow_cidrs)
         return any(target == d or target.endswith("." + d) for d in self.allow_domains)
+
+    def covers_denied(self, target) -> bool:
+        if "/" not in target:
+            return False
+        try:
+            net = ipaddress.ip_network(target.strip(), strict=True)
+        except ValueError:
+            return False
+        return any(x in net for x in self.deny_ips)
 
     def killed(self) -> bool:
         return os.path.exists(self.killfile)
@@ -134,6 +155,8 @@ class Gateway:
             return Decision(False, "out_of_scope")
         ips = (action.params or {}).get("ips")                 # dai IP (ip_sweep): tung dia chi phai trong pham vi
         if ips is not None and not all(self.in_scope(str(x)) for x in ips):
+            return Decision(False, "out_of_scope")
+        if ips is None and self.covers_denied(action.target):  # dai chua may host ma khong liet ke tung IP -> tu choi
             return Decision(False, "out_of_scope")
         if self.rate_limit is not None:
             r = action.params.get("rate")

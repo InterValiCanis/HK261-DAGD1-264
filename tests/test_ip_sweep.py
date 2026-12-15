@@ -85,3 +85,31 @@ def test_bridge_gateway_is_out_of_scope_everywhere():
     ok = Action(name="ip_sweep", adapter="lib", target="10.10.0.0/24", params={"ips": p["ips"]})
     assert g.authorize(ok).allow
     assert _json.dumps(m["roe"]).count(gw_ip) == 0
+
+
+def test_bridge_gateway_denied_by_default_without_any_parameter():
+    """TASK 37a 4c (hoi quy su co 12/12 ~00:55: ip_sweep quet 10.10.0.1 = may host): nguoi goi KHONG truyen deny_ips van bi chan."""
+    from reconf.gateway.gateway import Gateway, bridge_gateways
+    from reconf.schema import Action
+    act = lambda t, **p: Action(name="ip_sweep" if "/" in t else "ports_web", adapter="lib", target=t, params=p)
+    g = Gateway(["example.lab"], ["10.10.0.0/24"])
+    assert not g.in_scope("10.10.0.1") and g.in_scope("10.10.0.2")
+    assert g.authorize(act("10.10.0.1")).reason == "out_of_scope"
+    assert g.authorize(act("10.10.0.0/24", ips=["10.10.0.1", "10.10.0.2"])).reason == "out_of_scope"
+    assert g.authorize(act("10.10.0.0/24")).reason == "out_of_scope"                # dai chua may host, khong liet ke IP
+    assert g.authorize(act("10.10.0.0/24", ips=["10.10.0.2"])).allow
+    assert not Gateway(["example.lab"], ["10.10.0.0/24"], deny_ips=[]).in_scope("10.10.0.1")        # khong tat duoc
+    both = Gateway(["example.lab"], ["10.10.0.0/24"], deny_ips=["10.10.0.9"])
+    assert not both.in_scope("10.10.0.1") and not both.in_scope("10.10.0.9")                        # chi them
+    assert {str(x) for x in bridge_gateways(["10.10.0.0/16", "10.20.0.0/24", "10.9.9.9/32"])} == {"10.10.0.1", "10.20.0.1"}
+
+
+def test_library_sweep_without_deny_list_is_refused_by_gateway():
+    """Thu vien dung State thieu deny_ips -> danh sach IP con may host -> Gateway tu choi ca lan goi (fail closed)."""
+    from reconf.gateway.gateway import Gateway
+    from reconf.schema import Action
+    st = L.State("example.lab", "10.10.0.53", ["10.10.0.0/24"])
+    ips = L.params(st, "ip_sweep", "10.10.0.0/24")["ips"]
+    g = Gateway(["example.lab"], ["10.10.0.0/24"])
+    a = Action(name="ip_sweep", adapter="lib", target="10.10.0.0/24", params={"ips": ips})
+    assert ("10.10.0.1" in ips) != g.authorize(a).allow
