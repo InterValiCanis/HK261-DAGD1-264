@@ -1,0 +1,307 @@
+[
+ {
+  "variant": "t01-s1",
+  "preset": "basic",
+  "proxy": "traefik",
+  "gate_https": 2655,
+  "target_https": 2649,
+  "gate_http": 20029,
+  "target_http": 20029,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "SSLError:443": 94,
+   "ConnectionResetError:443": 6,
+   "ValueError:3000": 1,
+   "ConnectionResetError:80": 2,
+   "ConnectionResetError:3000": 1
+  }
+ },
+ {
+  "variant": "t01-s2",
+  "preset": "basic",
+  "proxy": "traefik",
+  "gate_https": 3826,
+  "target_https": 3853,
+  "gate_http": 20033,
+  "target_http": 20045,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "SSLError:443": 120,
+   "SSLError:8443": 112,
+   "ConnectionResetError:8443": 8,
+   "ConnectionResetError:443": 8,
+   "ConnectionResetError:80": 3
+  }
+ },
+ {
+  "variant": "t02-s1",
+  "preset": "basic",
+  "proxy": "nginx",
+  "gate_https": 2887,
+  "target_https": 2886,
+  "gate_http": 20001,
+  "target_http": 20001,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "ConnectionResetError:443": 5
+  }
+ },
+ {
+  "variant": "t02-s2",
+  "preset": "basic",
+  "proxy": "nginx",
+  "gate_https": 2897,
+  "target_https": 2893,
+  "gate_http": 20003,
+  "target_http": 20003,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "SSLError:443": 2,
+   "ValueError:8080": 3,
+   "IncompleteReadError:8080": 9,
+   "ConnectionResetError:8080": 1
+  }
+ },
+ {
+  "variant": "t03-s1",
+  "preset": "basic",
+  "proxy": "caddy",
+  "gate_https": 1923,
+  "target_https": 1916,
+  "gate_http": 32,
+  "target_http": 10,
+  "https_pages_missing_at_target": 3,
+  "examples": [
+   "3nveiy5fv7ejutco9wscu6yxcxt.com b'/'",
+   "3nveizttkkkgxua6kwlrwumsdgh.com b'/'",
+   " b'/'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 60,
+   "ConnectionResetError:443": 4
+  }
+ },
+ {
+  "variant": "t03-s2",
+  "preset": "basic",
+  "proxy": "caddy",
+  "gate_https": 2832,
+  "target_https": 970,
+  "gate_http": 18,
+  "target_http": 7,
+  "https_pages_missing_at_target": 812,
+  "examples": [
+   "storage.example.lab b'/'",
+   "storage.example.lab b'/graphiql.php'",
+   "storage.example.lab b'/servlet/taskProc/'",
+   "storage.example.lab b'/swagger/swagger-ui.html'",
+   "storage.example.lab b'/aplicacao/routes/configs/routes.ini'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 1929,
+   "ValueError:3000": 3,
+   "ConnectionResetError:443": 4,
+   "IncompleteReadError:3000": 24
+  }
+ },
+ {
+  "variant": "t04-s1",
+  "preset": "basic",
+  "proxy": "nginx",
+  "gate_https": 4328,
+  "target_https": 4326,
+  "gate_http": 86,
+  "target_http": 86,
+  "https_pages_missing_at_target": 1,
+  "examples": [
+   " b'/'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 154,
+   "ValueError:8000": 5,
+   "SSLError:8443": 140,
+   "ConnectionResetError:8443": 10,
+   "ConnectionResetError:443": 10,
+   "ConnectionResetError:8000": 4,
+   "ConnectionResetError:80": 2
+  }
+ },
+ {
+  "variant": "t04-s2",
+  "preset": "basic",
+  "proxy": "nginx",
+  "gate_https": 3813,
+  "target_https": 3813,
+  "gate_http": 98,
+  "target_http": 98,
+  "https_pages_missing_at_target": 1,
+  "examples": [
+   " b'/'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 122,
+   "ConnectionResetError:443": 28,
+   "ValueError:3000": 4
+  }
+ },
+ {
+  "variant": "t01-s1",
+  "preset": "moderate",
+  "proxy": "traefik",
+  "gate_https": 2884,
+  "target_https": 2884,
+  "gate_http": 114635,
+  "target_http": 114635,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "SSLError:443": 94,
+   "ConnectionResetError:443": 6,
+   "ConnectionResetError:80": 2,
+   "ValueError:3000": 1,
+   "ConnectionResetError:3000": 1,
+   "TimeoutError:80": 100
+  }
+ },
+ {
+  "variant": "t01-s2",
+  "preset": "moderate",
+  "proxy": "traefik",
+  "gate_https": 3182,
+  "target_https": 3210,
+  "gate_http": 114639,
+  "target_http": 114651,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "SSLError:443": 120,
+   "SSLError:8443": 112,
+   "ConnectionResetError:8443": 8,
+   "ConnectionResetError:443": 8,
+   "ConnectionResetError:80": 4,
+   "TimeoutError:80": 40
+  }
+ },
+ {
+  "variant": "t02-s1",
+  "preset": "moderate",
+  "proxy": "nginx",
+  "gate_https": 2549,
+  "target_https": 2547,
+  "gate_http": 114607,
+  "target_http": 114607,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "ConnectionResetError:443": 8
+  }
+ },
+ {
+  "variant": "t02-s2",
+  "preset": "moderate",
+  "proxy": "nginx",
+  "gate_https": 2897,
+  "target_https": 2896,
+  "gate_http": 114609,
+  "target_http": 114609,
+  "https_pages_missing_at_target": 0,
+  "examples": [],
+  "gate_errors": {
+   "ValueError:8080": 3,
+   "IncompleteReadError:8080": 9,
+   "SSLError:443": 2,
+   "ConnectionResetError:443": 5
+  }
+ },
+ {
+  "variant": "t03-s1",
+  "preset": "moderate",
+  "proxy": "caddy",
+  "gate_https": 1933,
+  "target_https": 1919,
+  "gate_http": 52,
+  "target_http": 17,
+  "https_pages_missing_at_target": 6,
+  "examples": [
+   "3nvjhzvxqtos9hv3szvudjlfmde.com b'/'",
+   " b'/'",
+   "grafana.example.lab b'/nmaplowercheck1797326497'",
+   "grafana.example.lab b'/sdk'",
+   "grafana.example.lab b'/evox/about'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 109,
+   "ConnectionResetError:443": 6,
+   "ConnectionResetError:8080": 1
+  }
+ },
+ {
+  "variant": "t03-s2",
+  "preset": "moderate",
+  "proxy": "caddy",
+  "gate_https": 2807,
+  "target_https": 966,
+  "gate_http": 18,
+  "target_http": 7,
+  "https_pages_missing_at_target": 809,
+  "examples": [
+   "storage.example.lab b'/'",
+   "storage.example.lab b'/shop/routes/configs/routes.ini'",
+   "storage.example.lab b'/HyperGraphQL'",
+   "storage.example.lab b'/common/admin/Calendar/Telerik.Web.UI.DialogHandler.aspx?dp=1'",
+   "storage.example.lab b'/servlet/mstrWebAdmin'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 1906,
+   "ValueError:3000": 3,
+   "IncompleteReadError:443": 2,
+   "BrokenPipeError:443": 1,
+   "ConnectionResetError:443": 4,
+   "IncompleteReadError:3000": 24
+  }
+ },
+ {
+  "variant": "t04-s1",
+  "preset": "moderate",
+  "proxy": "nginx",
+  "gate_https": 4371,
+  "target_https": 4371,
+  "gate_http": 86,
+  "target_http": 86,
+  "https_pages_missing_at_target": 1,
+  "examples": [
+   " b'/'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 154,
+   "ConnectionResetError:443": 45,
+   "ValueError:8000": 5,
+   "SSLError:8443": 140,
+   "ConnectionResetError:8443": 10,
+   "ConnectionResetError:8000": 3
+  }
+ },
+ {
+  "variant": "t04-s2",
+  "preset": "moderate",
+  "proxy": "nginx",
+  "gate_https": 4376,
+  "target_https": 4376,
+  "gate_http": 124,
+  "target_http": 124,
+  "https_pages_missing_at_target": 1,
+  "examples": [
+   " b'/'"
+  ],
+  "gate_errors": {
+   "SSLError:443": 154,
+   "ConnectionResetError:443": 47,
+   "ValueError:3000": 5,
+   "ConnectionResetError:3000": 1
+  }
+ }
+]
