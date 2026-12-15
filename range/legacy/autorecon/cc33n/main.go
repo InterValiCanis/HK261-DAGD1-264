@@ -9,11 +9,21 @@ import (
 	"os"
 	"time"
 
+	"recon/pkg/collector/port"
 	"recon/pkg/collector/vuln"
 	data "recon/pkg/data/type"
 )
 
 func main() {
+	// CC33N_PORTS=1: gọi thêm ĐÚNG port.ScanPortAndService (nmap -O -sV, đọc XML) cho từng đích
+	ports := map[string]map[string]string{}
+	if os.Getenv("CC33N_PORTS") == "1" {
+		for i, d := range os.Args[1:] {
+			var info data.InfoSubDomain
+			port.ScanPortAndService(i, d, &info, "/app")
+			ports[d] = info.PortAndService
+		}
+	}
 	ch := make(chan string, 100)
 	done := map[string]bool{}
 	res := map[string][]data.InfoVulnerability{}
@@ -29,6 +39,6 @@ func main() {
 			ids[r.TemplateID+"|"+r.Severity] = true
 		}
 	}
-	out, _ := json.Marshal(map[string]interface{}{"done": done, "ids": ids, "s": time.Since(t0).Seconds()})
+	out, _ := json.Marshal(map[string]interface{}{"done": done, "ids": ids, "ports": ports, "s": time.Since(t0).Seconds()})
 	fmt.Println("CC33N " + string(out))
 }
