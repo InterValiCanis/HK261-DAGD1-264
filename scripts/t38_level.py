@@ -134,7 +134,7 @@ def main(argv=None):
                  f"{med([r['bytes']['recv'] / 1e6 for r in rs if r['bytes']], 2)} | {med([r['suricata_total'] for r in rs])} | {med([r['measure']['crs_tx'] for r in w])} / {med([r['measure']['crs_blocked'] for r in w])} | "
                  f"{st('403')} | {st('429')} | {st('5xx')} |")
     L += ["", "## Thời gian, CPU, RAM theo loại máy (trung vị)", "",
-          "Mỗi loại máy chạy các biến thể khác nhau, nên chênh lệch giữa các hàng gồm cả khác biệt biến thể, không phải chỉ do máy.", "",
+          "Các loại máy không chạy cùng tập biến thể (xem cột Biến thể), nên chênh lệch giữa các hàng gồm cả khác biệt biến thể, không phải chỉ do máy.", "",
           "| Phương pháp | Loại máy | Biến thể | Lượt | Thời gian (s) | CPU TB công cụ (%) | RAM đỉnh công cụ (MiB) |", "|---|---|---|---:|---:|---:|---:|"]
     for p in POL:
         for kd in dict.fromkeys(KIND.values()):
