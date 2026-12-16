@@ -55,3 +55,23 @@ exports/calib/
 anchors/*.jsonl
 !anchors/audit_anchors.jsonl
 exports/machine/
+
+# Du lieu vong 2 gom tu nhanh results/* (scripts/gather_round2.py)
+/round2_src/
+
+# Goi ban giao GT v3 dev (SV duyet 16/12): ca log proxy cua 8 bien the dev
+!/exports/gt_v3/may-nha/gt3.log
+!/exports/gt_v3/may-nha/t0[1-4]-s[12]/run[12]/proxy_access.log
+# HELD-OUT: GT da dung va goi niem phong KHONG BAO GIO vao repo (de cuoi file de thang moi luat mo o tren; test_gt_handover.py)
+/exports/gt_v3/**/t05*
+/exports/gt_v3/**/t06*
+/exports/gt_v3/**/n01*
+/exports/gt_v3/**/*held*out*
+*heldout_gt*
+*gt_heldout*
+**/t05-s*/gt*.json*
+**/t06-s*/gt*.json*
+**/n01-s*/gt*.json*
+**/t05-s*/**/gt*.json*
+**/t06-s*/**/gt*.json*
+**/n01-s*/**/gt*.json*

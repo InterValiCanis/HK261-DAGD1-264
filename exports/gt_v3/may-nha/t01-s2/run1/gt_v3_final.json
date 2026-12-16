@@ -1,0 +1,2409 @@
+{
+ "counts": {
+  "domain_dns": 7,
+  "endpoint": 101,
+  "exposure": 6,
+  "ip": 3,
+  "service": 7,
+  "technology": 6
+ },
+ "exposure_status": {
+  "applied": [
+   "admin_login",
+   "backup_config",
+   "metrics_unauth",
+   "version_disclosure"
+  ],
+  "header_table_sha256": "b8470e2f04e99ef0fa3939a561ec69fad16d619c593d959a52253f57277cc4df",
+  "tag_khong_nguon_chua_ap_dung": [
+   "api_docs:https://scrape.example.lab:8443/api/v1/openapi.yaml",
+   "dir_listing:https://orders.example.lab/encryptionkeys",
+   "dir_listing:https://orders.example.lab/ftp",
+   "dir_listing:https://orders.example.lab/support/logs",
+   "metrics_unauth:https://scrape.example.lab:8443/metrics",
+   "version_disclosure:https://orders.example.lab/rest/admin/application-version"
+  ],
+  "tagged_not_main_v3": [
+   "http://10.10.0.165:8080/api/rawdata",
+   "http://10.10.0.165:8080/api/version",
+   "http://10.10.0.165:8080/dashboard",
+   "http://storage-admin.example.lab:9001/",
+   "http://storage-admin.example.lab:9001/login",
+   "https://orders.example.lab/ftp/quarantine"
+  ]
+ },
+ "facts": [
+  {
+   "attributes": {
+    "a": "10.10.0.165",
+    "ns": "ns.example.lab",
+    "wildcard": false,
+    "wildcard_target": null,
+    "zone": true
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.67"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "bucket.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.165"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "orders.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.165"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "scrape.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.165"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "site.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.67"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "storage-admin.example.lab"
+  },
+  {
+   "attributes": {
+    "a": "10.10.0.53"
+   },
+   "source": "construction",
+   "type": "domain_dns",
+   "value": "ns.example.lab"
+  },
+  {
+   "attributes": {
+    "names": [
+     "example.lab",
+     "orders.example.lab",
+     "scrape.example.lab",
+     "site.example.lab"
+    ],
+    "roles": [
+     "proxy:traefik"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.165"
+  },
+  {
+   "attributes": {
+    "names": [],
+    "roles": [
+     "dns"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.53"
+  },
+  {
+   "attributes": {
+    "names": [
+     "bucket.example.lab",
+     "storage-admin.example.lab"
+    ],
+    "roles": [
+     "minio"
+    ]
+   },
+   "source": "construction",
+   "type": "ip",
+   "value": "10.10.0.67"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "tls": true,
+    "tls_sans": [
+     "example.lab",
+     "orders.example.lab",
+     "site.example.lab"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.165:443/https"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.165:80/http"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "role": "dashboard",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.165:8080/http"
+  },
+  {
+   "attributes": {
+    "product": "traefik",
+    "tls": true,
+    "tls_sans": [
+     "scrape.example.lab"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.165:8443/https"
+  },
+  {
+   "attributes": {
+    "product": "coredns",
+    "transport": [
+     "udp",
+     "tcp"
+    ]
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.53:53/dns"
+  },
+  {
+   "attributes": {
+    "port_name": "api",
+    "product": "minio",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.67:9000/http"
+  },
+  {
+   "attributes": {
+    "port_name": "console",
+    "product": "minio",
+    "tls": false
+   },
+   "source": "construction",
+   "type": "service",
+   "value": "10.10.0.67:9001/http"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.165:443/https"
+    ],
+    "versions": [
+     "20.5.0"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "juice-shop"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.67:9000/http",
+     "10.10.0.67:9001/http"
+    ],
+    "versions": [
+     "RELEASE.2025-10-15T17-29-55Z"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "minio"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "waf"
+    ],
+    "services": [
+     "10.10.0.165:443/https"
+    ],
+    "versions": [
+     "CRS 4.30.0 (nginx 1.30.6)"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "modsecurity-crs"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app",
+     "waf-server"
+    ],
+    "services": [
+     "10.10.0.165:443/https"
+    ],
+    "versions": [
+     "1.27.5"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "nginx"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "app"
+    ],
+    "services": [
+     "10.10.0.165:8443/https"
+    ],
+    "versions": [
+     "3.16.0"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "prometheus"
+  },
+  {
+   "attributes": {
+    "roles": [
+     "proxy"
+    ],
+    "services": [
+     "10.10.0.165:443/https",
+     "10.10.0.165:80/http",
+     "10.10.0.165:8080/http",
+     "10.10.0.165:8443/https"
+    ],
+    "versions": [
+     "v3.8.1"
+    ]
+   },
+   "source": "catalog",
+   "type": "technology",
+   "value": "traefik"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://bucket.example.lab:9000",
+    "reason": "minio trace health.Cluster",
+    "ref": "cmd/healthcheck-router.go:41",
+    "route": "/minio/health/cluster",
+    "sample_path": "/minio/health/cluster"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://bucket.example.lab:9000/minio/health/cluster"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://bucket.example.lab:9000",
+    "reason": "minio trace health.ClusterRead",
+    "ref": "cmd/healthcheck-router.go:43",
+    "route": "/minio/health/cluster/read",
+    "sample_path": "/minio/health/cluster/read"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://bucket.example.lab:9000/minio/health/cluster/read"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://bucket.example.lab:9000",
+    "reason": "minio trace health.Liveness",
+    "ref": "cmd/healthcheck-router.go:47",
+    "route": "/minio/health/live",
+    "sample_path": "/minio/health/live"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://bucket.example.lab:9000/minio/health/live"
+  },
+  {
+   "attributes": {
+    "app": "minio",
+    "origin": "http://bucket.example.lab:9000",
+    "reason": "minio trace health.Readiness",
+    "ref": "cmd/healthcheck-router.go:51",
+    "route": "/minio/health/ready",
+    "sample_path": "/minio/health/ready"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "http://bucket.example.lab:9000/minio/health/ready"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "https://example.lab:443",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "https://example.lab/"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "https://example.lab:443",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/index.html",
+    "sample_path": "/index.html"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "https://example.lab/index.html"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware <anonymous>@/.well-known",
+    "ref": "express runtime mount /.well-known",
+    "route": "/.well-known",
+    "sample_path": "/.well-known"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/.well-known"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /.well-known/passkey-endpoints",
+    "ref": "express runtime route /.well-known/passkey-endpoints",
+    "route": "/.well-known/passkey-endpoints",
+    "sample_path": "/.well-known/passkey-endpoints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/.well-known/passkey-endpoints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware serveStatic@/api-docs",
+    "ref": "express runtime mount /api-docs",
+    "route": "/api-docs",
+    "sample_path": "/api-docs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api-docs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Challenges",
+    "ref": "express runtime route /api/Challenges",
+    "route": "/api/Challenges",
+    "sample_path": "/api/Challenges"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Challenges"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Deliverys",
+    "ref": "express runtime route /api/Deliverys",
+    "route": "/api/Deliverys",
+    "sample_path": "/api/Deliverys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Deliverys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Deliverys/:id",
+    "ref": "express runtime route /api/Deliverys/:id",
+    "route": "/api/Deliverys/{id}",
+    "sample_path": "/api/Deliverys/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Deliverys/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Feedbacks",
+    "ref": "express runtime route /api/Feedbacks",
+    "route": "/api/Feedbacks",
+    "sample_path": "/api/Feedbacks"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Feedbacks"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Hints",
+    "ref": "express runtime route /api/Hints",
+    "route": "/api/Hints",
+    "sample_path": "/api/Hints"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Hints"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Products",
+    "ref": "express runtime route /api/Products",
+    "route": "/api/Products",
+    "sample_path": "/api/Products"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Products"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Products/:id",
+    "ref": "express runtime route /api/Products/:id",
+    "route": "/api/Products/{id}",
+    "sample_path": "/api/Products/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Products/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Quantitys",
+    "ref": "express runtime route /api/Quantitys",
+    "route": "/api/Quantitys",
+    "sample_path": "/api/Quantitys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Quantitys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Recycles",
+    "ref": "express runtime route /api/Recycles",
+    "route": "/api/Recycles",
+    "sample_path": "/api/Recycles"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Recycles"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/Recycles/:id",
+    "ref": "express runtime route /api/Recycles/:id",
+    "route": "/api/Recycles/{id}",
+    "sample_path": "/api/Recycles/1"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/Recycles/{id}"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /api/SecurityQuestions",
+    "ref": "express runtime route /api/SecurityQuestions",
+    "route": "/api/SecurityQuestions",
+    "sample_path": "/api/SecurityQuestions"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/api/SecurityQuestions"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /dataerasure/, status 500",
+    "ref": "express runtime route /dataerasure/",
+    "route": "/dataerasure",
+    "sample_path": "/dataerasure/"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/dataerasure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware <anonymous>@/encryptionkeys",
+    "ref": "express runtime mount /encryptionkeys",
+    "route": "/encryptionkeys",
+    "sample_path": "/encryptionkeys"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/encryptionkeys"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware <anonymous>@/ftp",
+    "ref": "express runtime mount /ftp",
+    "route": "/ftp",
+    "sample_path": "/ftp"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/ftp"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware <anonymous>@/infrastructure",
+    "ref": "express runtime mount /infrastructure",
+    "route": "/infrastructure",
+    "sample_path": "/infrastructure"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/infrastructure"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /metrics",
+    "ref": "express runtime route /metrics",
+    "route": "/metrics",
+    "sample_path": "/metrics"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/metrics"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /profile, status 500",
+    "ref": "express runtime route /profile",
+    "route": "/profile",
+    "sample_path": "/profile"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/profile"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /promotion",
+    "ref": "express runtime route /promotion",
+    "route": "/promotion",
+    "sample_path": "/promotion"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/promotion"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/admin/application-configuration",
+    "ref": "express runtime route /rest/admin/application-configuration",
+    "route": "/rest/admin/application-configuration",
+    "sample_path": "/rest/admin/application-configuration"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/admin/application-configuration"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/admin/application-version",
+    "ref": "express runtime route /rest/admin/application-version",
+    "route": "/rest/admin/application-version",
+    "sample_path": "/rest/admin/application-version"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/admin/application-version"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/captcha",
+    "ref": "express runtime route /rest/captcha",
+    "route": "/rest/captcha",
+    "sample_path": "/rest/captcha"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/captcha"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/continue-code",
+    "ref": "express runtime route /rest/continue-code",
+    "route": "/rest/continue-code",
+    "sample_path": "/rest/continue-code"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/continue-code"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/continue-code-findIt",
+    "ref": "express runtime route /rest/continue-code-findIt",
+    "route": "/rest/continue-code-findIt",
+    "sample_path": "/rest/continue-code-findIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/continue-code-findIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/continue-code-fixIt",
+    "ref": "express runtime route /rest/continue-code-fixIt",
+    "route": "/rest/continue-code-fixIt",
+    "sample_path": "/rest/continue-code-fixIt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/continue-code-fixIt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/country-mapping, status 500",
+    "ref": "express runtime route /rest/country-mapping",
+    "route": "/rest/country-mapping",
+    "sample_path": "/rest/country-mapping"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/country-mapping"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/deluxe-membership, status 400",
+    "ref": "express runtime route /rest/deluxe-membership",
+    "route": "/rest/deluxe-membership",
+    "sample_path": "/rest/deluxe-membership"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/deluxe-membership"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/languages",
+    "ref": "express runtime route /rest/languages",
+    "route": "/rest/languages",
+    "sample_path": "/rest/languages"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/languages"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/memories",
+    "ref": "express runtime route /rest/memories",
+    "route": "/rest/memories",
+    "sample_path": "/rest/memories"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/memories"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/order-history, status 500",
+    "ref": "express runtime route /rest/order-history",
+    "route": "/rest/order-history",
+    "sample_path": "/rest/order-history"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/order-history"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/products/search",
+    "ref": "express runtime route /rest/products/search",
+    "route": "/rest/products/search",
+    "sample_path": "/rest/products/search"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/products/search"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/products/:id/reviews",
+    "ref": "express runtime route /rest/products/:id/reviews",
+    "route": "/rest/products/{id}/reviews",
+    "sample_path": "/rest/products/1/reviews"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/products/{id}/reviews"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/repeat-notification",
+    "ref": "express runtime route /rest/repeat-notification",
+    "route": "/rest/repeat-notification",
+    "sample_path": "/rest/repeat-notification"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/repeat-notification"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/tags",
+    "ref": "express runtime route /rest/tags",
+    "route": "/rest/tags",
+    "sample_path": "/rest/tags"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/tags"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/user/security-question, status 500",
+    "ref": "express runtime route /rest/user/security-question",
+    "route": "/rest/user/security-question",
+    "sample_path": "/rest/user/security-question"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/user/security-question"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/web3/nftMintListen",
+    "ref": "express runtime route /rest/web3/nftMintListen",
+    "route": "/rest/web3/nftMintListen",
+    "sample_path": "/rest/web3/nftMintListen"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/web3/nftMintListen"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /rest/web3/nftUnlocked",
+    "ref": "express runtime route /rest/web3/nftUnlocked",
+    "route": "/rest/web3/nftUnlocked",
+    "sample_path": "/rest/web3/nftUnlocked"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/rest/web3/nftUnlocked"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /robots.txt",
+    "ref": "express runtime route /robots.txt",
+    "route": "/robots.txt",
+    "sample_path": "/robots.txt"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/robots.txt"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware <anonymous>@/support/logs",
+    "ref": "express runtime mount /support/logs",
+    "route": "/support/logs",
+    "sample_path": "/support/logs"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/support/logs"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "ref": "express runtime route /the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "route": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg",
+    "sample_path": "/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/the/devs/are/so/funny/they/hid/an/easter/egg/within/the/easter/egg"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "ref": "express runtime route /this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "route": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us",
+    "sample_path": "/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/this/page/is/hidden/behind/an/incredibly/high/paywall/that/could/only/be/unlocked/by/sending/1btc/to/us"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/beercss",
+    "ref": "express runtime mount /vendor/beercss",
+    "route": "/vendor/beercss",
+    "sample_path": "/vendor/beercss"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/vendor/beercss"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/fontsource-roboto",
+    "ref": "express runtime mount /vendor/fontsource-roboto",
+    "route": "/vendor/fontsource-roboto",
+    "sample_path": "/vendor/fontsource-roboto"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/vendor/fontsource-roboto"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "middleware serveStatic@/vendor/material-icons",
+    "ref": "express runtime mount /vendor/material-icons",
+    "route": "/vendor/material-icons",
+    "sample_path": "/vendor/material-icons"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/vendor/material-icons"
+  },
+  {
+   "attributes": {
+    "app": "juice-shop",
+    "origin": "https://orders.example.lab:443",
+    "reason": "route /video",
+    "ref": "express runtime route /video",
+    "route": "/video",
+    "sample_path": "/video"
+   },
+   "source": "gt_v3_R",
+   "type": "endpoint",
+   "value": "https://orders.example.lab/video"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "web/web.go:474",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:612",
+    "route": "/-/healthy",
+    "sample_path": "/-/healthy"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/-/healthy"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 405 (S route list), status 405",
+    "ref": "web/web.go:600",
+    "route": "/-/quit",
+    "sample_path": "/-/quit"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/-/quit"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:619",
+    "route": "/-/ready",
+    "sample_path": "/-/ready"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/-/ready"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 405 (S route list), status 405",
+    "ref": "web/web.go:604",
+    "route": "/-/reload",
+    "sample_path": "/-/reload"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/-/reload"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:84 (newUIReactRouterPaths)",
+    "route": "/alertmanager-discovery",
+    "sample_path": "/alertmanager-discovery"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/alertmanager-discovery"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:103 (newUIReactRouterServerPaths)",
+    "route": "/alerts",
+    "sample_path": "/alerts"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/alerts"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:513",
+    "route": "/api/v1/alertmanagers",
+    "sample_path": "/api/v1/alertmanagers"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/alertmanagers"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:540",
+    "route": "/api/v1/alerts",
+    "sample_path": "/api/v1/alerts"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/alerts"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:524",
+    "route": "/api/v1/features",
+    "sample_path": "/api/v1/features"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/features"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:495",
+    "route": "/api/v1/format_query",
+    "sample_path": "/api/v1/format_query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/format_query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:501",
+    "route": "/api/v1/labels",
+    "sample_path": "/api/v1/labels"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/labels"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:515",
+    "route": "/api/v1/metadata",
+    "sample_path": "/api/v1/metadata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/metadata"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:526",
+    "route": "/api/v1/notifications",
+    "sample_path": "/api/v1/notifications"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/notifications"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:553",
+    "route": "/api/v1/openapi.yaml",
+    "sample_path": "/api/v1/openapi.yaml"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/openapi.yaml"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:498",
+    "route": "/api/v1/parse_query",
+    "sample_path": "/api/v1/parse_query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/parse_query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:478",
+    "route": "/api/v1/query",
+    "sample_path": "/api/v1/query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:482",
+    "route": "/api/v1/query_exemplars",
+    "sample_path": "/api/v1/query_exemplars"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/query_exemplars"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:480",
+    "route": "/api/v1/query_range",
+    "sample_path": "/api/v1/query_range"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/query_range"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:541",
+    "route": "/api/v1/rules",
+    "sample_path": "/api/v1/rules"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/rules"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:508",
+    "route": "/api/v1/scrape_pools",
+    "sample_path": "/api/v1/scrape_pools"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/scrape_pools"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:509",
+    "route": "/api/v1/scrape_pools/config",
+    "sample_path": "/api/v1/scrape_pools/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/scrape_pools/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:505",
+    "route": "/api/v1/series",
+    "sample_path": "/api/v1/series"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/series"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:519",
+    "route": "/api/v1/status/buildinfo",
+    "sample_path": "/api/v1/status/buildinfo"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/buildinfo"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:517",
+    "route": "/api/v1/status/config",
+    "sample_path": "/api/v1/status/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:520",
+    "route": "/api/v1/status/flags",
+    "sample_path": "/api/v1/status/flags"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/flags"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:518",
+    "route": "/api/v1/status/runtimeinfo",
+    "sample_path": "/api/v1/status/runtimeinfo"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/runtimeinfo"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:523",
+    "route": "/api/v1/status/self_metrics",
+    "sample_path": "/api/v1/status/self_metrics"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/self_metrics"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:521",
+    "route": "/api/v1/status/tsdb",
+    "sample_path": "/api/v1/status/tsdb"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/tsdb"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:522",
+    "route": "/api/v1/status/tsdb/blocks",
+    "sample_path": "/api/v1/status/tsdb/blocks"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/tsdb/blocks"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:525",
+    "route": "/api/v1/status/walreplay",
+    "sample_path": "/api/v1/status/walreplay"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/status/walreplay"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:510",
+    "route": "/api/v1/targets",
+    "sample_path": "/api/v1/targets"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/targets"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/api/v1/api.go:511",
+    "route": "/api/v1/targets/metadata",
+    "sample_path": "/api/v1/targets/metadata"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/targets/metadata"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 400 (S route list), status 400",
+    "ref": "web/api/v1/api.go:512",
+    "route": "/api/v1/targets/relabel_steps",
+    "sample_path": "/api/v1/targets/relabel_steps"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/api/v1/targets/relabel_steps"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:81 (newUIReactRouterPaths)",
+    "route": "/config",
+    "sample_path": "/config"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/config"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:508",
+    "route": "/federate",
+    "sample_path": "/federate"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/federate"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:82 (newUIReactRouterPaths)",
+    "route": "/flags",
+    "sample_path": "/flags"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/flags"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 302 (S route list)",
+    "ref": "web/web.go:495",
+    "route": "/graph",
+    "sample_path": "/graph"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/graph"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:506",
+    "route": "/metrics",
+    "sample_path": "/metrics"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/metrics"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:104 (newUIReactRouterServerPaths)",
+    "route": "/query",
+    "sample_path": "/query"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/query"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:105 (newUIReactRouterServerPaths)",
+    "route": "/rules",
+    "sample_path": "/rules"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/rules"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:83 (newUIReactRouterPaths)",
+    "route": "/service-discovery",
+    "sample_path": "/service-discovery"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/service-discovery"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:85 (newUIReactRouterPaths)",
+    "route": "/status",
+    "sample_path": "/status"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/status"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:86 (newUIReactRouterPaths)",
+    "route": "/targets",
+    "sample_path": "/targets"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/targets"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:106 (newUIReactRouterServerPaths)",
+    "route": "/tsdb-status",
+    "sample_path": "/tsdb-status"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/tsdb-status"
+  },
+  {
+   "attributes": {
+    "app": "prometheus",
+    "origin": "https://scrape.example.lab:8443",
+    "reason": "proxy upstream 200 (S route list)",
+    "ref": "web/web.go:505",
+    "route": "/version",
+    "sample_path": "/version"
+   },
+   "source": "gt_v3_S",
+   "type": "endpoint",
+   "value": "https://scrape.example.lab:8443/version"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "https://site.example.lab:443",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/",
+    "sample_path": "/"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "https://site.example.lab/"
+  },
+  {
+   "attributes": {
+    "app": "nginx",
+    "origin": "https://site.example.lab:443",
+    "reason": "proxy upstream 200 (manifest_a2 route list)",
+    "ref": "range/gen/v2/generate.py#render_static",
+    "route": "/index.html",
+    "sample_path": "/index.html"
+   },
+   "source": "gt_v3_manifest_a2",
+   "type": "endpoint",
+   "value": "https://site.example.lab/index.html"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://scrape.example.lab:8443/query",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/basics/ (UI quan ly khong xac thuc)",
+     "tier": "main"
+    },
+    "rule": "admin_login",
+    "rule_id": "a"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "admin_login:https://scrape.example.lab:8443/query"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://scrape.example.lab:8443/api/v1/status/config",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/api/#config",
+     "tier": "main"
+    },
+    "rule": "backup_config",
+    "rule_id": "f"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "backup_config:https://scrape.example.lab:8443/api/v1/status/config"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://orders.example.lab/metrics",
+    "evidence": {
+     "tag_src": "https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/metrics.ts",
+     "tier": "main"
+    },
+    "rule": "metrics_unauth",
+    "rule_id": "d"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "metrics_unauth:https://orders.example.lab/metrics"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend nginx server_tokens on qua traefik",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://example.lab:443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://example.lab:443#header:server"
+  },
+  {
+   "attributes": {
+    "endpoint": "https://scrape.example.lab:8443/api/v1/status/buildinfo",
+    "evidence": {
+     "status": 200,
+     "tag_src": "https://prometheus.io/docs/prometheus/latest/querying/api/#build-information",
+     "tier": "main"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://scrape.example.lab:8443/api/v1/status/buildinfo"
+  },
+  {
+   "attributes": {
+    "evidence": {
+     "header_default": "backend nginx server_tokens on qua traefik",
+     "table": "v3_header_defaults.yaml"
+    },
+    "rule": "version_disclosure",
+    "rule_id": "e",
+    "service": "https://site.example.lab:443"
+   },
+   "source": "gt_v3_exposure",
+   "type": "exposure",
+   "value": "version_disclosure:https://site.example.lab:443#header:server"
+  }
+ ],
+ "manifest_sha256": "10e81be98ece259d3e863bb4e56caf70782642219dfb85ca4cfa65981f25e50a",
+ "neutral": [
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/certificates",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:132",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/certificates/{certificateID}",
+   "reason": "param_not_in_map:certificateID",
+   "ref": "pkg/api/handler.go:133",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/entrypoints",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:110",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/entrypoints/{entryPointID}",
+   "reason": "param_not_in_map:entryPointID",
+   "ref": "pkg/api/handler.go:111",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/middlewares",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:117",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/middlewares/{middlewareID}",
+   "reason": "param_not_in_map:middlewareID",
+   "ref": "pkg/api/handler.go:118",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/routers",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:113",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/routers/{routerID}",
+   "reason": "param_not_in_map:routerID",
+   "ref": "pkg/api/handler.go:114",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/services",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:115",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/http/services/{serviceID}",
+   "reason": "param_not_in_map:serviceID",
+   "ref": "pkg/api/handler.go:116",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/overview",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:106",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/rawdata",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:103",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/support-dump",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:108",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/middlewares",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:124",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/middlewares/{middlewareID}",
+   "reason": "param_not_in_map:middlewareID",
+   "ref": "pkg/api/handler.go:125",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/routers",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:120",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/routers/{routerID}",
+   "reason": "param_not_in_map:routerID",
+   "ref": "pkg/api/handler.go:121",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/services",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:122",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/tcp/services/{serviceID}",
+   "reason": "param_not_in_map:serviceID",
+   "ref": "pkg/api/handler.go:123",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/udp/routers",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:127",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/udp/routers/{routerID}",
+   "reason": "param_not_in_map:routerID",
+   "ref": "pkg/api/handler.go:128",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/udp/services",
+   "reason": "no_server_log",
+   "ref": "pkg/api/handler.go:129",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/api/udp/services/{serviceID}",
+   "reason": "param_not_in_map:serviceID",
+   "ref": "pkg/api/handler.go:130",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://10.10.0.165:8080",
+   "pattern": "/dashboard",
+   "reason": "no_server_log",
+   "ref": "pkg/api/dashboard/dashboard.go:77",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console web-app (SPA goc)",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/admin/info",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:604",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:114",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/max-share-exp",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:589",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:169",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/download",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:340",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/metadata",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:472",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/objects/share",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:383",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/rewind/{date}",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:561",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{bucket_name}/versioning",
+   "reason": "param_not_in_map:bucket_name",
+   "ref": "console swagger.yml:519",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{name}",
+   "reason": "param_not_in_map:name",
+   "ref": "console swagger.yml:149",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/buckets/{name}/quota",
+   "reason": "param_not_in_map:name",
+   "ref": "console swagger.yml:499",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/download-shared-object/{url}",
+   "reason": "param_not_in_map:url",
+   "ref": "console swagger.yml:640",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/license/acknowledge",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:626",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/login",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:43",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "http://storage-admin.example.lab:9001",
+   "pattern": "/api/v1/session",
+   "reason": "minio console: khong co log may chu -> trung tinh (quyet dinh 21c muc 2, nhat ky E)",
+   "ref": "console swagger.yml:99",
+   "source": "S",
+   "tier": "neutral"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Addresss",
+   "reason": "auth_401 (route /api/Addresss)",
+   "ref": "express runtime route /api/Addresss",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Addresss/{id}",
+   "reason": "auth_401 (route /api/Addresss/:id)",
+   "ref": "express runtime route /api/Addresss/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/BasketItems",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime mount /api/BasketItems",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/BasketItems/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/BasketItems)",
+   "ref": "express runtime route /api/BasketItems/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Cards",
+   "reason": "auth_401 (route /api/Cards)",
+   "ref": "express runtime route /api/Cards",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Cards/{id}",
+   "reason": "auth_401 (route /api/Cards/:id)",
+   "ref": "express runtime route /api/Cards/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Challenges/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Challenges/1)",
+   "ref": "express runtime route /api/Challenges/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Complaints",
+   "reason": "auth_401 (route /api/Complaints)",
+   "ref": "express runtime route /api/Complaints",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Complaints/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Complaints/1)",
+   "ref": "express runtime route /api/Complaints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Feedbacks/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/Feedbacks/1)",
+   "ref": "express runtime route /api/Feedbacks/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Hints/{id}",
+   "reason": "auth_401 (route /api/Hints/:id)",
+   "ref": "express runtime route /api/Hints/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/PrivacyRequests",
+   "reason": "auth_401 (middleware <anonymous>@/api/PrivacyRequests)",
+   "ref": "express runtime mount /api/PrivacyRequests",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/PrivacyRequests/{id}",
+   "reason": "seed_value_missing:id",
+   "ref": "express runtime route /api/PrivacyRequests/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Quantitys/{id}",
+   "reason": "auth_403 (middleware <anonymous>@/api/Quantitys/1)",
+   "ref": "express runtime route /api/Quantitys/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/SecurityAnswers",
+   "reason": "auth_401 (route /api/SecurityAnswers)",
+   "ref": "express runtime route /api/SecurityAnswers",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/SecurityAnswers/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityAnswers/1)",
+   "ref": "express runtime route /api/SecurityAnswers/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/SecurityQuestions/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/api/SecurityQuestions/1)",
+   "ref": "express runtime route /api/SecurityQuestions/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Users",
+   "reason": "auth_401 (route /api/Users)",
+   "ref": "express runtime route /api/Users",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/api/Users/{id}",
+   "reason": "auth_401 (route /api/Users/:id)",
+   "ref": "express runtime route /api/Users/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/b2b/v2",
+   "reason": "auth_401 (middleware <anonymous>@/b2b/v2)",
+   "ref": "express runtime mount /b2b/v2",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/redirect",
+   "reason": "crs_block",
+   "ref": "express runtime route /redirect",
+   "source": "R",
+   "tier": "waf_protected"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/2fa/status",
+   "reason": "auth_401 (route /rest/2fa/status)",
+   "ref": "express runtime route /rest/2fa/status",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/basket",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime mount /rest/basket",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/basket/{id}",
+   "reason": "auth_401 (middleware <anonymous>@/rest/basket)",
+   "ref": "express runtime route /rest/basket/:id",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/image-captcha",
+   "reason": "auth_401 (route /rest/image-captcha)",
+   "ref": "express runtime route /rest/image-captcha",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/order-history/orders",
+   "reason": "auth_403 (route /rest/order-history/orders)",
+   "ref": "express runtime route /rest/order-history/orders",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/passkey/credentials",
+   "reason": "auth_401 (route /rest/passkey/credentials)",
+   "ref": "express runtime route /rest/passkey/credentials",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/passkey/register-options",
+   "reason": "auth_401 (route /rest/passkey/register-options)",
+   "ref": "express runtime route /rest/passkey/register-options",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/saveLoginIp",
+   "reason": "auth_401 (route /rest/saveLoginIp)",
+   "ref": "express runtime route /rest/saveLoginIp",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/track-order/{id}",
+   "reason": "param_not_in_map:id",
+   "ref": "express runtime route /rest/track-order/:id",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/user/authentication-details",
+   "reason": "auth_401 (middleware <anonymous>@/rest/user/authentication-details)",
+   "ref": "express runtime mount /rest/user/authentication-details",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/user/change-password",
+   "reason": "auth_401 (route /rest/user/change-password)",
+   "ref": "express runtime route /rest/user/change-password",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/user/whoami",
+   "reason": "crs_block",
+   "ref": "express runtime route /rest/user/whoami",
+   "source": "R",
+   "tier": "waf_protected"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": "/rest/wallet/balance",
+   "reason": "auth_401 (route /rest/wallet/balance)",
+   "ref": "express runtime route /rest/wallet/balance",
+   "source": "R",
+   "tier": "auth_only"
+  },
+  {
+   "origin": "https://orders.example.lab:443",
+   "pattern": null,
+   "reason": "non_literal_route",
+   "ref": "express runtime /.well-known/security.txt,/security.txt",
+   "source": "R",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://scrape.example.lab:8443",
+   "pattern": "/api/v1/label/{name}/values",
+   "reason": "param_not_in_map:name",
+   "ref": "web/api/v1/api.go:503",
+   "source": "S",
+   "tier": "neutral_unmapped"
+  },
+  {
+   "origin": "https://scrape.example.lab:8443",
+   "pattern": "/api/v1/notifications/live",
+   "reason": "no_server_log",
+   "ref": "web/api/v1/api.go:527",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "https://scrape.example.lab:8443",
+   "pattern": "/api/v1/search/label_names",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:535",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "https://scrape.example.lab:8443",
+   "pattern": "/api/v1/search/label_values",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:537",
+   "source": "S",
+   "tier": "undetermined"
+  },
+  {
+   "origin": "https://scrape.example.lab:8443",
+   "pattern": "/api/v1/search/metric_names",
+   "reason": "status_500 (proxy upstream 500 (S route list))",
+   "ref": "web/api/v1/api.go:533",
+   "source": "S",
+   "tier": "undetermined"
+  }
+ ],
+ "params_sha256": "3ce7ee8e96fe685ec7433ed35c1560e3601b67fa65a8d8942b68c7324dc33d4f",
+ "schema": "range-v2/gt/3.1",
+ "sources_sha256": "83da8703b6285526b05361d7b9a2c08f13b883316d434f7a1411ac35ab77e749",
+ "spec": "notes/gt_v3_spec.md (+ Nhat ky G1-G5) + Nhat ky A-E",
+ "tiers_per_app": {
+  "juice-shop": {
+   "auth_only": 30,
+   "main": 47,
+   "neutral": 0,
+   "not_endpoint": 9,
+   "undetermined": 0,
+   "waf_protected": 2
+  },
+  "minio": {
+   "auth_only": 0,
+   "main": 4,
+   "neutral": 7,
+   "not_endpoint": 7,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "nginx": {
+   "auth_only": 0,
+   "main": 4,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 0,
+   "waf_protected": 0
+  },
+  "prometheus": {
+   "auth_only": 0,
+   "main": 46,
+   "neutral": 0,
+   "not_endpoint": 2,
+   "undetermined": 4,
+   "waf_protected": 0
+  },
+  "traefik": {
+   "auth_only": 0,
+   "main": 0,
+   "neutral": 0,
+   "not_endpoint": 0,
+   "undetermined": 14,
+   "waf_protected": 0
+  }
+ },
+ "undetermined_over_10pct": {
+  "traefik": 1.0
+ },
+ "variant": "t01-s2"
+}
