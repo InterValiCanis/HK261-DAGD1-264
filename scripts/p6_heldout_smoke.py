@@ -84,7 +84,7 @@ def main(argv):
         print(json.dumps({"variant": r["variant"], "ok": r["ok"]}), flush=True)
     rep["ok"] = all(v["ok"] for v in rep["variants"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    out = OUT + (f"_{only}" if only else "")
+    out = opt("--out", OUT + (f"_{only}" if only else ""))
     ST.write_json_atomic(out + ".json", rep)
     md = ["# P6/EV7 held-out — smoke hạ tầng + niêm phong (KHÔNG trinh sát, KHÔNG recall)", "",
           "| biến thể | EV7 | khỏe | không route mặc định | dọn sạch | canary ok/sạch | manifest sha256 | GT |",

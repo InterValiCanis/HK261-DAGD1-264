@@ -1,9 +1,14 @@
 app: gitea
-version: "1.27.3 (INSTALL_LOCK = false: trang cai dat)"
-source: https://github.com/go-gitea/gitea/blob/v1.27.3/routers/install/routes.go
-# Ung vien endpoint: heldout/v3_sources.json. Trang cai dat KHONG duoc gan admin_login: luat khoa noi "trang dang nhap hoac UI quan ly
-# khong xac thuc", tai lieu khong goi trang cai dat nhu vay -> khong tu suy (cho SV quyet).
+version: "1.27.3 (INSTALL_LOCK = true + du lieu mau gitea_seed.sh; TASK 43, 16/12, bo sung sau pilot)"
+source: https://github.com/go-gitea/gitea/blob/v1.27.3/routers/init.go
+# Ung vien endpoint GT v3: heldout/v3_sources.json (go_routes.py doc ma nguon dung tag). O day chi ghi route co tag exposure theo tai
+# lieu/ma cua app, cung cach danh dau nhu Grafana /login, /api/health, /swagger.
 routes:
   - {path: "/"}
+  - {path: "/user/login", tags: [admin_login], src: "https://github.com/go-gitea/gitea/blob/v1.27.3/routers/web/web.go (auth.SignIn)"}
+  - {path: "/api/v1/version", tags: [version_disclosure], src: "https://docs.gitea.com/api/1.27/#tag/miscellaneous/operation/getVersion"}
+  - {path: "/api/swagger", tags: [api_docs], src: "https://docs.gitea.com/development/api-usage#api-guide"}
+  - {path: "/swagger.v1.json", tags: [api_docs], src: "https://github.com/go-gitea/gitea/blob/v1.27.3/routers/web/web.go (SwaggerV1Json)"}
+  - {path: "/openapi3.v1.json", tags: [api_docs], src: "https://github.com/go-gitea/gitea/blob/v1.27.3/routers/web/web.go (OpenAPI3Json)"}
 coverage_only:
   - {pattern: "/assets/**"}

@@ -114,3 +114,25 @@ Luật nào cần nội dung phản hồi mà không suy được từ dữ li�
     `LOGGER_ROUTER_MODE`) → khi mở thẳng (t05) mục Gitea = trung tính "không có log máy chủ", như MinIO console; qua proxy (t06) theo
     log proxy. Tỉ lệ > 10% → báo SV trước khi dùng.
   - Oracle của bộ dựng (một GET mỗi ứng viên, §2.3) là một phần của bộ dựng GT, không phải hành động của thư viện; không in đường dẫn.
+
+- 16/12/2026 ~13:30 (TASK 43, SV duyệt 12:58; BỔ SUNG SAU PILOT). Lý do: ở GT held-out dựng 15/12, tỉ lệ trung tính quá cao (Gitea t05 100 %,
+  MinIO t05 38,9 %, Prometheus t06 100 %). ĐÃ xem tỉ lệ trung tính held-out và toàn bộ dữ liệu pilot dev; CHƯA có lượt trinh sát held-out nào,
+  CHƯA có recall held-out. Commit TRƯỚC khi dựng. Chỉ áp cho held-out; GT dev đã khoá không đổi. **Chốt trước:** nếu sau lần dựng này tỉ lệ
+  vẫn > 10 % ở biến thể nào thì vẫn dùng và báo đúng số, không sửa thêm vòng nào.
+  - (Cấu hình) Gitea chạy với `INSTALL_LOCK = true` và dữ liệu mẫu cố định của `range/gen/v2/gitea_seed.sh` (2 người dùng, 2 kho công khai,
+    1 kho riêng, 4 issue; tên theo fixture kiểm thử của chính Gitea, không chọn theo wordlist hay hành vi công cụ). Cổng, host, TLS, route
+    proxy, số container không đổi. Dữ liệu tạo xong trước khi cổng của ứng dụng mở. Hash manifest t05, t06 đổi (mục `seed_data`).
+  - (§2.1 S, Gitea) Danh sách route đọc từ mã nguồn đúng v1.27.3: `routers/web`, `routers/api/v1`, `routers/api/packages`,
+    `routers/private`, git HTTP, LFS (bộ đọc `range/gen/v2/gt/go_routes.py`). Không lấy `/api/actions*` (giao thức runner) và một route
+    `MatchPattern` (api.go:589). Đăng ký trùng mẫu: lấy bản sau. `{x:chữ}` → chính chữ đó; `{x:a|b}` → liệt kê (G3).
+  - (§2.2, Gitea) `*` ở CUỐI một route có tiền tố cụ thể là tham số phần đuôi đường dẫn, không phải route bắt-tất-cả; mẫu ghi `**`.
+    Tham số lấy từ dữ liệu mẫu (G1/G2); đối tượng không có trong dữ liệu mẫu (tổ chức, nhãn, PR, tag, gói, webhook…) → trung tính.
+  - (§2.3 và luật A, Gitea) Trạng thái lấy từ access log của chính Gitea (mở thẳng, chỉ bật ở build gt3) hoặc log proxy. `auth_only`
+    suy từ middleware xác thực trong mã nguồn (`reqSignIn`, `adminReq`, `reqToken`, `reqSelfOrAdmin`, `reqBasicOrRevProxyAuth`, `reqSiteAdmin`).
+  - (§2.3, Prometheus mở thẳng) Bằng chứng là bộ đếm có sẵn `prometheus_http_requests_total{handler, code}`, đọc trước và sau mỗi
+    request oracle. Nhãn `handler` trùng mẫu route → khớp route đó, trạng thái là `code`. CHI TIẾT THEO HANDLER, KHÔNG THEO ĐƯỜNG DẪN.
+    Handler khác tăng → fallback, không phải endpoint. Không handler nào tăng → không xác định.
+  - (§2.3, MinIO console mở thẳng, không TLS) Dùng bản ghi HTTP của Zeek (đường dẫn, trạng thái). Đây là **bằng chứng mạng, không phải
+    nhật ký máy chủ**: không cho biết route nào khớp, chỉ cho biết trạng thái trả về của route có trong danh sách S. Có TLS → giữ trung tính.
+  - Giới hạn khai báo: mẫu `/{username}` và `/{username}/{reponame}` của Gitea rộng, bộ chấm khớp chúng với MỌI đường dẫn một hoặc hai đoạn
+    trên origin Gitea (§2.2, cùng cách với `/{slug}` của Ghost). Không đổi bộ chấm.

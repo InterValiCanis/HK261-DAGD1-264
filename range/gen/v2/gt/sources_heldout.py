@@ -15,6 +15,9 @@ import sys
 
 import yaml
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from v2.gt.go_routes import Walker  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "..", "..", "catalog", "gt", "heldout", "v3_sources.json")
 
@@ -27,8 +30,21 @@ PINS = {
                   "spec_sha256_image": "3e9ce213a8fa1fadce1a02313e6458e364af5410609ae5cf4fbf0e64cf2c42ab",
                   "url": "https://github.com/swagger-api/swagger-petstore"},
     "gitea": {"revision": "146cc3eec57174711eac0e0a0c7b38670c6e3922", "tag": "v1.27.3", "dir": "gitea",
-              "file": "routers/install/routes.go", "url": "https://github.com/go-gitea/gitea"},
+              "url": "https://github.com/go-gitea/gitea"},
 }
+# TASK 43 (16/12, bo sung sau pilot): Gitea DA cai dat -> routers.NormalRoutes() (routers/init.go). (tep, ham Go, tien to mount).
+# KHONG lay /api/actions, /api/actions_pipeline (giao thuc runner, tien to khong phai chuoi literal) - khai trong dac ta.
+GITEA_FILES = ("routers/web/web.go", "routers/web/githttp.go", "routers/common/lfs.go", "routers/api/v1/api.go",
+               "routers/api/packages/api.go", "routers/private/internal.go")
+GITEA_MOUNTS = (("routers/web/web.go", "Routes", ""), ("routers/api/v1/api.go", "Routes", "/api/v1"),
+                ("routers/private/internal.go", "Routes", "/api/internal"),
+                ("routers/api/packages/api.go", "CommonRoutes", "/api/packages"),
+                ("routers/api/packages/api.go", "ContainerRoutes", "/v2"))
+GITEA_EXTERNAL = {"registerWebRoutes": ("routers/web/web.go", "registerWebRoutes"),
+                  "common.AddOwnerRepoGitLFSRoutes": ("routers/common/lfs.go", "AddOwnerRepoGitLFSRoutes"),
+                  "addOwnerRepoGitHTTPRouters": ("routers/web/githttp.go", "addOwnerRepoGitHTTPRouters")}
+# middleware XAC THUC (luat A, nhu Grafana): web.go registerWebRoutes (verifyAuthWithOptions SignInRequired), api.go reqXxx()
+GITEA_AUTH_MW = ("reqSignIn", "adminReq", "reqToken", "reqSelfOrAdmin", "reqBasicOrRevProxyAuth", "reqSiteAdmin")
 
 
 def _read(path):
@@ -89,13 +105,13 @@ def petstore3(root):
 
 
 def gitea(root):
-    """Image Gitea ghim chay voi INSTALL_LOCK = false (app.ini trong container, cau hinh range) -> bo dinh tuyen dang chay
-    la install.Routes() (cmd/web.go serveInstall), KHONG phai routers/web. Bo dung GT kiem INSTALL_LOCK (fail-fast)."""
-    rel = PINS["gitea"]["file"]
-    text = _read(os.path.join(root, PINS["gitea"]["dir"], rel))
-    items = [{"pattern": mo.group(1), "source": "S", "ref": f"{rel}:{text.count(chr(10), 0, mo.start()) + 1}"}
-             for mo in re.finditer(r'\br\.Get\("(/[^"]*)"', text)]
-    return items, {rel: _sha(text)}
+    """Image Gitea ghim chay voi INSTALL_LOCK = true (generate.py + gitea_seed.sh) -> routers.NormalRoutes(). Bo dung GT kiem
+    INSTALL_LOCK va commit mau trong container (fail-fast). Doc Group/Combo/PathGroup long nhau: go_routes.Walker."""
+    text = {f: _read(os.path.join(root, PINS["gitea"]["dir"], f)) for f in GITEA_FILES}
+    w = Walker(text, GITEA_AUTH_MW, GITEA_EXTERNAL)
+    for rel, fn, prefix in GITEA_MOUNTS:
+        w.func(rel, fn, prefix)
+    return list(w.out.values()), {f: _sha(t) for f, t in text.items()}
 
 
 def build(root):

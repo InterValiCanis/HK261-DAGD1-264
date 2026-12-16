@@ -263,6 +263,13 @@ def _resolve_once(tpl, seed, draw):
                                     "site_title": rng.choice(words["titles"]),
                                     "url": (_site_url(url_host["scheme"], url_host["fqdn"], url_host["listen"])
                                             if url_host else _site_url("http", host["fqdn"], ports["http"]))}
+        if app_id == "gitea":                              # TASK 43 (bo sung sau pilot): Gitea DA cai dat + du lieu mau co dinh
+            url_host = host["vhosts"][0] if host["vhosts"] else None
+            seed_data[h["role"]] = {"install_lock": True, "script": "range/gen/v2/gitea_seed.sh",
+                                    "script_sha256": _sha(GITEA_SEED), "users": 2, "public_repos": 2,
+                                    "private_repos": 1, "issues": 4,
+                                    "url": (_site_url(url_host["scheme"], url_host["fqdn"], url_host["listen"])
+                                            if url_host else _site_url("http", host["fqdn"], ports["http"]))}
         hosts.append(host)
 
     if px["app"] == "traefik" and proxy_opts.get("dashboard"):
@@ -605,6 +612,7 @@ def sensors_for(m, mode="full"):
     return {"suricata": mode == "full", "zeek": mode == "full" or needs_zeek(m)}
 
 
+GITEA_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gitea_seed.sh")
 GT3_RUNTIME = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gt", "runtime")
 GT3_FILES = ("express_preload.js", "express_probe.js", "wp_routes.php", "gt_wp_log.php")
 
@@ -721,7 +729,16 @@ def render_compose(m, out, sec, et_open, mode="full", gt3=False):
                             f"./www/{h['role']}.conf:/etc/nginx/conf.d/default.conf:ro"]
         elif app == "gitea":
             env.update({"GITEA__server__HTTP_PORT": str(h["ports"]["http"]),
-                        "GITEA__api__ENABLE_SWAGGER": str(bool(o.get("api_swagger", True))).lower()})
+                        "GITEA__api__ENABLE_SWAGGER": str(bool(o.get("api_swagger", True))).lower(),
+                        "GITEA__security__INSTALL_LOCK": "true",
+                        "GITEA__server__ROOT_URL": m["seed_data"][h["role"]]["url"] + "/",
+                        "RANGE_SEED_PW": sec[f"{h['role']}_admin_pw"]})
+            with open(GITEA_SEED, encoding="utf-8") as fh:
+                _w(os.path.join(out, "seed", f"{h['role']}_gitea.sh"), fh.read())
+            s["volumes"] = [f"./seed/{h['role']}_gitea.sh:/range-seed.sh:ro"]
+            s["command"] = ["/bin/bash", "/range-seed.sh"]
+            if gt3:                                        # CHI ghi log (nhu G5): access log cua chinh Gitea ra console
+                env["GITEA__log__logger_0x2E_access_0x2E_MODE"] = "console"
         elif app == "petclinic":
             env["SERVER_PORT"] = str(h["ports"]["http"])
             if "actuator_exposure" in o:

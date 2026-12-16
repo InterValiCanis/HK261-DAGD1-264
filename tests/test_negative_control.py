@@ -11,7 +11,8 @@ from v2 import generate as gen  # noqa: E402
 import p6_heldout_smoke as P6  # noqa: E402
 import shard_jobs as SJ  # noqa: E402
 
-HELDOUT_HASH10 = {"t05": "5424612268", "t06": "d9a5f37bf4"}          # da niem phong o RESULT 16 (a7f3559)
+# TASK 43 (16/12, SV duyet 12:58): Gitea da cai dat + du lieu mau -> manifest t05, t06 moi. Cu: t05 5424612268, t06 d9a5f37bf4
+HELDOUT_HASH10 = {"t05": "31667ea21a", "t06": "69ccfeaa33"}          # da niem phong o RESULT 16 (a7f3559)
 
 
 def test_n01_structure_is_negative_control():

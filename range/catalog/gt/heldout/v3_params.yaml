@@ -1,6 +1,8 @@
 # GT v3 held-out (t05, t06) - BANG ANH XA THAM SO -> DU LIEU MOI, cung quy tac G1/G2 cua ../v3_params.yaml. Commit TRUOC khi dung GT.
 # Du lieu moi cua 2 app nay nam trong bo nho (H2 trong JVM / lop tinh Java), khong truy van duoc bang SQL tu ngoai -> gia tri
-# `const` = khoa chinh nho nhat doc tu fixture trong image (ref). Mau KHONG co o day -> TRUNG TINH. Gitea: khong co tham so.
+# `const` = khoa chinh nho nhat doc tu fixture trong image (ref). Mau KHONG co o day -> TRUNG TINH.
+# Gitea (TASK 43, 16/12, bo sung sau pilot): du lieu mau do range/gen/v2/gitea_seed.sh tao (co dinh, commit truoc khi dung); chi
+# dien tham so khi du lieu mau CO doi tuong do (nguoi dung, kho, issue, commit, tep). Khong co to chuc, nhan, PR, goi, hook -> trung tinh.
 petclinic:
   image: "range/petclinic@sha256:41c03b678aaae26d04915d6094c58a4d56c0a85fad41cacc21644a6904af9801 (1a87d29)"
   fixture: "app.jar!/BOOT-INF/classes/db/h2/data.sql sha256 62cda6f8e2178ae18ff3cf5a4dc4ed5d3f0643c494f29aa30f0c94e22d5fff34"
@@ -16,3 +18,275 @@ petstore3:
     - {pattern: "/api/v3/pet/{petId}", const: {petId: 1}, ref: "src/main/java/io/swagger/petstore/data/PetData.java:37 (id nho nhat = 1)"}
     - {pattern: "/api/v3/store/order/{orderId}", const: {orderId: 1}, ref: "src/main/java/io/swagger/petstore/data/OrderData.java:27"}
     - {pattern: "/api/v3/user/{username}", const: {username: user1}, ref: "src/main/java/io/swagger/petstore/data/UserData.java:28 (user id 1)"}
+gitea:
+  image: "gitea/gitea@sha256:87a67ee09d3ae0d1df5fda5dcda3e2a1f9236a45b0a59025d6e00e46adc43bef (1.27.3)"
+  fixture: "range/gen/v2/gitea_seed.sh"
+  commit_sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"   # commit dau cua repo1 (ngay co dinh); bo dung GT kiem trong container
+  rows:
+    - {pattern: "/-/admin/users/{userid}", const: {userid: 1}, ref: "gitea_seed.sh; user.id 1"}
+    - {pattern: "/-/admin/users/{userid}/edit", const: {userid: 1}, ref: "gitea_seed.sh; user.id 1"}
+    - {pattern: "/{username}", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/packages", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/mentions-in-owner", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/repositories", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/heatmap", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/projects", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/projects/new", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/-/code", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/{username}/{reponame}/-/migrate/status", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/-/mentions-in-repo", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/public_access", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/collaboration", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/branches", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/branches/edit", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/tags", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/hooks/git", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/hooks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/keys", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/lfs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/lfs/pointers", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/lfs/find", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/lfs/locks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/actions/general", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/actions", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/actions/runners", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/actions/secrets", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/settings/actions/variables", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/tree-list/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/tree-list/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/tree-view/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/tree-view/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/compare", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/posters", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}/info", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}/attachments", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}/content-history/overview", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}/content-history/list", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}/content-history/detail", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/pulls/posters", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/labels", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/milestones", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/suggestions", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/{index}", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/new", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/new/choose", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/issues/search", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/milestones/new", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/_edit/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/_new/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/_delete/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/_upload/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/_diffpatch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/_cherrypick/{sha}/{tail}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/fork", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/tags", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/tags.rss", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/tags.atom", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/tags/list", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/releases", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/releases.rss", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/releases.atom", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/releases/latest", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/releases/new", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/packages", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/projects", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/projects/new", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/actions", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/actions/workflow-dispatch-inputs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/wiki", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/contributors", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/contributors/data", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/code-frequency", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/code-frequency/data", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/recent-commits", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity/recent-commits/data", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/pulls", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/activity_author_data", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/archive/{tail}", const: {username: "user2", reponame: "repo1", tail: "main.zip"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/branches/list", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/branches", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/media/blob/{sha}", const: {username: "user2", reponame: "repo1", sha: "119a031101ea791e8204278dbbe690a492f10ca5"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/media/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/media/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/media/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/raw/blob/{sha}", const: {username: "user2", reponame: "repo1", sha: "119a031101ea791e8204278dbbe690a492f10ca5"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/raw/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/raw/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/raw/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/render/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/render/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/render/blob/{sha}", const: {username: "user2", reponame: "repo1", sha: "119a031101ea791e8204278dbbe690a492f10ca5"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/commits/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/commits/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/commits/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/blame/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/blame/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/blob_excerpt/{sha}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/graph", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/commit/{sha}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/commit/{sha}/load-branches-and-tags", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/cherry-pick/{sha}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/rss/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/atom/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/src", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/src/branch/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/src/commit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/src/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/tree/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/blob/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389/README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/forks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/commit/{sha}.{ext}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/lastcommit/{tail}", const: {username: "user2", reponame: "repo1", tail: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/{username}/{reponame}/stars", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/watchers", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/search", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/info/lfs/locks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/info/refs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/HEAD", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/objects/info/alternates", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/objects/info/http-alternates", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/{username}/{reponame}/objects/info/packs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/users/{username}", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/heatmap", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/repos", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/tokens", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/activities/feeds", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/keys", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/gpg_keys", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/followers", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/following", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/starred", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/subscriptions", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/user/following/{username}", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/user/starred/{username}/{reponame}", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/user/blocks/{username}", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/repositories/{id}", const: {id: 1}, ref: "gitea_seed.sh; repository.id 1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/secrets", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/variables", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/runners", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/runs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/jobs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/workflows", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/hooks/git", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/hooks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/collaborators", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/assignees", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/reviewers", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/teams", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/raw/{tail}", const: {username: "user2", reponame: "repo1", tail: "README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/media/{tail}", const: {username: "user2", reponame: "repo1", tail: "README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/archive/{tail}", const: {username: "user2", reponame: "repo1", tail: "main.zip"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/forks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/branches", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/branches/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/branch_protections", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/tags", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/tag_protections", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/tasks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/actions/artifacts", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/keys", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/times", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/stargazers", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/subscribers", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/subscription", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/releases", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/releases/latest", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/push_mirrors", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/pulls", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/pulls/pinned", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/statuses/{sha}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/commits", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/commits/{ref}/status", const: {username: "user2", reponame: "repo1", ref: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/commits/{ref}/statuses", const: {username: "user2", reponame: "repo1", ref: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/commits/{sha}/pull", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/commits/{sha}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/commits/{sha}.{diffType}", const: {username: "user2", reponame: "repo1", sha: "8f8364ad3d30276daf2bf3b789f38202b3048389"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/refs", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/refs/{tail}", const: {username: "user2", reponame: "repo1", tail: "heads/main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/trees/{sha}", const: {username: "user2", reponame: "repo1", sha: "eafb035087079009af4899a0a917a9b181667388"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/git/blobs/{sha}", const: {username: "user2", reponame: "repo1", sha: "119a031101ea791e8204278dbbe690a492f10ca5"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/contents", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/contents/{tail}", const: {username: "user2", reponame: "repo1", tail: "README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/contents-ext", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/contents-ext/{tail}", const: {username: "user2", reponame: "repo1", tail: "README.md"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/file-contents", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/signing-key.gpg", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/signing-key.pub", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/topics", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issue_templates", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issue_config", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issue_config/validate", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/languages", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/licenses", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/activities/feeds", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/new_pin_allowed", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/{ball_type}/{tail}", const: {username: "user2", reponame: "repo1", tail: "main"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); commit/nhanh/tep dau cua repo1"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/notifications", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/pinned", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/comments", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/comments", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/timeline", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/labels", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/times", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/subscriptions", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/subscriptions/check", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/reactions", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/assets", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/dependencies", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/issues/{index}/blocks", const: {username: "user2", reponame: "repo1", index: 1}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1); issue 1 (issue.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/labels", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/repos/{username}/{reponame}/milestones", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/v1/packages/{username}", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/users/{username}/orgs", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/admin/users/{username}/orgs", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/v1/admin/users/{username}/badges", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/internal/repo/{username}/{reponame}/info/lfs/locks", const: {username: "user2", reponame: "repo1"}, ref: "gitea_seed.sh; repo1 cua user2 (repository.id 1)"}
+    - {pattern: "/api/packages/{username}/alpine/key", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/arch/repository.key", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/cargo/api/v1/crates", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/cargo/config.json", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/chef/api/v1/universe", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/chef/api/v1/search", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/chef/api/v1/cookbooks", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/composer/packages.json", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/composer/search.json", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/composer/list.json", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v1/ping", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v1/users/authenticate", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v1/users/check_credentials", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v1/conans/search", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v2/ping", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v2/users/authenticate", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v2/users/check_credentials", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/conan/v2/conans/search", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/cran/src/contrib/PACKAGES", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/debian/repository.key", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/go/sumdb/sum.golang.org/supported", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/helm/index.yaml", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/index.json", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/$metadata", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/query", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/Packages()", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/Packages()/$count", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/FindPackagesById()", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/FindPackagesById()/$count", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/Search()", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/nuget/Search()/$count", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/npm/-/v1/search", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/pub/api/packages/versions/new", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rpm.repo", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rpm/repository.key", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rubygems/specs.4.8.gz", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rubygems/latest_specs.4.8.gz", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rubygems/prerelease_specs.4.8.gz", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/rubygems/versions", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/swift/identifiers", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}
+    - {pattern: "/api/packages/{username}/vagrant/authenticate", const: {username: "user1"}, ref: "gitea_seed.sh; user1 (user.id 1)"}

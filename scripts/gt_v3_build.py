@@ -106,12 +106,17 @@ def load_sources(m):
     return d
 
 
-def check_gitea_install_mode(h):
-    """Nguon route Gitea held-out = routers/install -> chi dung khi container THAT chay voi INSTALL_LOCK = false."""
+def check_gitea_installed(h, want_sha):
+    """Nguon route Gitea = routers.NormalRoutes() va tham so = du lieu cua gitea_seed.sh -> chi dung khi container THAT chay
+    voi INSTALL_LOCK = true va commit dau cua repo1 dung sha trong bang tham so (fail-fast)."""
     ini = exec_text(h["container"], ["cat", "/data/gitea/conf/app.ini"])
     mo = re.search(r"(?m)^INSTALL_LOCK\s*=\s*(\S+)", ini)
-    if not mo or mo.group(1).lower() != "false":
-        raise RuntimeError("gitea: INSTALL_LOCK khac false -> danh sach route install khong con dung (fail-fast)")
+    if not mo or mo.group(1).lower() != "true":
+        raise RuntimeError("gitea: INSTALL_LOCK khac true -> danh sach route NormalRoutes khong dung (fail-fast)")
+    sha = exec_text(h["container"], ["su-exec", "git", "git", "-C", "/data/git/repositories/user2/repo1.git", "rev-parse",
+                                     "main"]).strip()
+    if sha != want_sha:
+        raise RuntimeError(f"gitea: commit mau {sha[:12]} khac bang tham so {str(want_sha)[:12]} (fail-fast)")
 
 
 def candidates_for_host(m, h, sec, pmap, src_lists, raw):
@@ -192,10 +197,11 @@ def candidates_for_host(m, h, sec, pmap, src_lists, raw):
             add(it["pattern"], params, "S", it["ref"], it.get("port") or "http")
     elif app in HELDOUT_APPS:
         if app == "gitea":
-            check_gitea_install_mode(h)
+            check_gitea_installed(h, pmap["gitea"]["commit_sha"])
         for it in src_lists["apps"][app]:
-            params = [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
+            params = it.get("params") or [{"name": n, "kind": "data"} for n in re.findall(r"\{(\w+)\}", it["pattern"])]
             add(it["pattern"], params, it["source"], it["ref"])
+            out[-1]["pattern"] = out[-1]["pattern"].replace("{tail}", "**")     # duoi duong dan (nhieu doan, pattern_regex)
     return out
 
 
@@ -382,6 +388,93 @@ def waf_records(m, t0):
     return out
 
 
+# ---------------------------------------------------------------- TASK 43: bang chung bo sung (nhat ky dac ta 16/12)
+def prom_counters(text):
+    """Trang /metrics cua Prometheus -> {(handler, code): so dem} cua prometheus_http_requests_total."""
+    out = {}
+    for mo in re.finditer(r'(?m)^prometheus_http_requests_total\{([^}]*)\} (\S+)', text or ""):
+        lb = dict(re.findall(r'(\w+)="([^"]*)"', mo.group(1)))
+        out[(lb["handler"], lb["code"])] = float(mo.group(2))
+    return out
+
+
+def prom_evidence(orc, reqs):
+    """Moi request oracle toi Prometheus mo thang nam giua hai lan doc bo dem (tuan tu, cung container). -> (ket qua oracle,
+    {rid: {handler: {code: tang}}}); da tru 1 lan doc /metrics cua chinh bo dung. Chi tiet theo HANDLER, khong theo duong dan."""
+    if not reqs:
+        return {}, {}
+    plan = []
+    for i, r in enumerate(reqs):
+        plan += [dict(r, rid=f"snap{i}", path="/metrics", headers={}), r]
+    plan.append(dict(reqs[-1], rid=f"snap{len(reqs)}", path="/metrics", headers={}))
+    res = orc.run(plan)
+    snaps = []
+    for i in range(len(reqs) + 1):
+        s = res[f"snap{i}"]
+        c = prom_counters(s.get("body_head"))
+        if s.get("status") != 200 or s.get("truncated") or not c:
+            raise RuntimeError(f"prometheus: khong doc duoc bo dem lan {i} (fail-fast)")
+        snaps.append(c)
+    ev = {}
+    for i, r in enumerate(reqs):
+        d = {}
+        for k, v in snaps[i + 1].items():
+            inc = v - snaps[i].get(k, 0) - (1 if k == ("/metrics", "200") else 0)
+            if inc > 0:
+                d.setdefault(k[0], {})[k[1]] = int(inc)
+        ev[r["rid"]] = d
+    return {r["rid"]: res[r["rid"]] for r in reqs}, ev
+
+
+def decide_prom(cand, delta):
+    """Nhan `handler` cua Prometheus = mau route dang ky. Nhan trung mau ung vien -> route khop, trang thai = code."""
+    own = {re.sub(r":(\w+)", r"{\1}", h): c for h, c in delta.items()}
+    codes = own.get(cand["pattern"])
+    if codes and len(codes) == 1:
+        code = next(iter(codes))
+        return v3._tier(True, int(code), None, f"prometheus counter handler={cand['pattern']} code={code}") \
+            + ({"prom_counter": delta},)
+    others = sorted(h for h in delta if h != "/metrics")
+    if others and not codes:
+        return "not_endpoint", f"fallback (prometheus handler {others[0]})", {"prom_counter": delta}
+    return "undetermined", "no_server_log (prometheus: bo dem khong tang cho route nay)", {"prom_counter": delta}
+
+
+def zeek_http(out_dir, ip, port, client_ip, t0=0.0):
+    """Zeek http.log (BANG CHUNG MANG, khong phai nhat ky may chu): {uri: [status]} cua request tu client_ip toi ip:port."""
+    path, fields, recs = os.path.join(out_dir, "zeek", "logs", "http.log"), None, {}
+    if not os.path.exists(path):
+        return recs
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        for ln in fh:
+            if ln.startswith("#fields"):
+                fields = ln.rstrip("\n").split("\t")[1:]
+                continue
+            if ln.startswith("#") or not fields:
+                continue
+            r = dict(zip(fields, ln.rstrip("\n").split("\t")))
+            if (r.get("id.resp_h"), r.get("id.resp_p"), r.get("id.orig_h"), r.get("method")) != (ip, str(port), client_ip, "GET") \
+                    or float(r["ts"]) < t0 or not (r.get("status_code") or "-").isdigit():
+                continue
+            recs.setdefault(r["uri"], []).append(int(r["status_code"]))
+    return recs
+
+
+def console_evidence(m, out_dir, want, t0, wait_s=30):
+    """{role: {uri: [status]}} cho cong console MinIO mo thang, HTTP thuong. Cho Zeek ghi du `want` = {role: so duong dan}."""
+    ev = {}
+    for h in m["hosts"]:
+        if h["app"] != "minio" or h["net"] != "front" or not want.get(h["role"]):
+            continue
+        end = time.monotonic() + wait_s
+        while True:
+            ev[h["role"]] = zeek_http(out_dir, h["ip"], h["ports"]["console"], gt_oracle.ORACLE_IP, t0)
+            if len(ev[h["role"]]) >= want[h["role"]] or time.monotonic() > end:
+                break
+            time.sleep(1)
+    return ev
+
+
 def app_log(h, app):
     if app in EXPRESS or app == "wordpress":
         try:
@@ -396,7 +489,7 @@ def app_log(h, app):
                 continue
             recs.setdefault(d.get("rid"), []).append(d)
         return recs
-    if app in ("phpmyadmin", "adminer", "nginx", "petstore3"):   # access log cua Apache / php -S / nginx (docker logs)
+    if app in ("phpmyadmin", "adminer", "nginx", "petstore3", "gitea"):   # access log cua Apache / php -S / nginx (docker logs)
         r = sh(["docker", "logs", h["container"]], check=False) if app != "petstore3" else \
             sh(["docker", "exec", h["container"], "sh", "-c", "cat /var/log/*-requests.log"], check=False)   # Jetty NCSA
         recs = {}
@@ -417,8 +510,8 @@ def app_log(h, app):
     return {}
 
 
-def decide(app, origin, cand, rid, applog, prox, waf):
-    """§2.3 -> (tier, ly do, bang chung)."""
+def decide(app, origin, cand, rid, applog, prox, waf, prom=None, wire=None):
+    """§2.3 -> (tier, ly do, bang chung). prom / wire: bang chung TASK 43 (None = luat cu, GT dev da khoa)."""
     w = waf.get(rid)
     p = prox.get(rid)
     if w and w["blocked"]:
@@ -439,7 +532,14 @@ def decide(app, origin, cand, rid, applog, prox, waf):
         t2, why = v3._tier(t.get("funcname") not in (None, "", "<unknown>"), t.get("status") or 0,
                            loc[0] if isinstance(loc, list) else loc, f"minio trace {t.get('funcname')}")
         return t2, why, {"minio_trace": t}
-    elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx", "petstore3"):
+    elif prom is not None and app == "prometheus" and origin["via"] == "direct":
+        return decide_prom(cand, prom.get(rid) or {})
+    elif wire is not None and app == "minio" and origin["via"] == "direct" and origin["scheme"] == "http" \
+            and cand.get("port_name", origin.get("port_name")) == "console" and wire.get(cand["path"]):
+        st = wire[cand["path"]][-1]
+        t, why = v3._tier(True, st, None, f"zeek http.log {st} ({cand['source']} route list; bang chung mang)", app_log=False)
+        return t, why, {"zeek_http_status": st}
+    elif origin["via"] == "direct" and app in ("grafana", "phpmyadmin", "adminer", "nginx", "petstore3", "gitea"):
         sts = applog.get(cand["path"]) or applog.get(cand["path"].split("?")[0]) or []
         if sts:                       # access log cua chinh app (khop theo duong dan: moi duong dan 1 lan / origin)
             st = sts[-1]
@@ -461,7 +561,7 @@ def decide(app, origin, cand, rid, applog, prox, waf):
 
 
 # ---------------------------------------------------------------- mot lan dung GT
-def build_once(tid, seed, run_dir):
+def build_once(tid, seed, run_dir, t43=False):
     os.makedirs(run_dir, exist_ok=True)
     res = {"variant": f"{tid}-s{seed}", "started": datetime.now(timezone.utc).isoformat()}
     # thu muc RIENG theo che do/luot (su co 11/12: build/<v> chung da ghi de log tho vong 0)
@@ -469,6 +569,7 @@ def build_once(tid, seed, run_dir):
     sec = json.load(open(os.path.join(out, "secrets.json"), encoding="utf-8"))
     cat = gen.catalog()
     cf = os.path.join(out, "docker-compose.yml")
+    t43 = t43 or is_heldout(m)                               # dev: chi khi --t43 (do nhay), GT dev khoa khong doi
     pmap = load_params(m)
     src_lists = load_sources(m)
     raw = {}
@@ -521,8 +622,13 @@ def build_once(tid, seed, run_dir):
             reqs.append({"rid": rid, "scheme": o["scheme"], "connect": o["host"], "port": o["port"], "path": c["path"],
                          "host": o["host"], "headers": {"X-GT-RID": rid}})
         tdir = minio_trace_start(m, sec, out)
+        preqs = [r for r in reqs if t43 and rid_of[r["rid"]][0]["app"] == "prometheus" and rid_of[r["rid"]][0]["via"] == "direct"]
+        prids = {r["rid"] for r in preqs}
+        to = time.time() - 1
         with gt_oracle.Oracle(out, m) as orc:
-            resp = orc.run(reqs)
+            resp = orc.run([r for r in reqs if r["rid"] not in prids])
+            presp, pev = prom_evidence(orc, preqs)
+            resp = {**resp, **presp}
             res["oracle_requests"] = orc.requests
         time.sleep(3)
         mtrace = minio_trace_stop(m, tdir)
@@ -530,6 +636,11 @@ def build_once(tid, seed, run_dir):
         ptext = proxy_log_text(m, out)
         prox = proxy_records(m, out, ptext)
         waf = waf_records(m, tw0)
+        want = {}
+        for o, c in rid_of.values():
+            if o["app"] == "minio" and o["port_name"] == "console" and o["via"] == "direct" and o["scheme"] == "http":
+                want[o["role"]] = want.get(o["role"], 0) + 1
+        wire = console_evidence(m, out, want, to) if t43 else {}
         logs = {h["role"]: (mtrace if h["app"] == "minio" else app_log(h, h["app"])) for h in m["hosts"]}
         audit, endpoints, neutral = [], {}, []
         for o, c in items:
@@ -540,7 +651,8 @@ def build_once(tid, seed, run_dir):
                                 "reason": c["neutral_reason"], "source": c["source"], "ref": c["ref"]})
                 continue
             rid = _rid(k, c["path"])
-            tier, why, ev = decide(app, o, c, rid, logs.get(o["role"], {}), prox, waf)
+            tier, why, ev = decide(app, o, c, rid, logs.get(o["role"], {}), prox, waf,
+                                   **({"prom": pev, "wire": wire.get(o["role"], {})} if t43 else {}))
             row = {"origin": k, "app": app, "pattern": c["pattern"], "path": c["path"], "tier": tier, "reason": why,
                    "source": c["source"], "ref": c["ref"], "rid": rid,
                    "oracle_status": (resp.get(rid) or {}).get("status"), "evidence": ev,
@@ -579,6 +691,7 @@ def build_once(tid, seed, run_dir):
               **({"heldout_params_sha256": _sha(open(os.path.join(GT_DIR, "heldout", "v3_params.yaml"), "rb").read()),
                   "heldout_sources_sha256": _sha(open(os.path.join(GT_DIR, "heldout", "v3_sources.json"), "rb").read())}
                  if is_heldout(m) else {}),
+              **({"evidence_rules": "t43"} if t43 else {}),
               "exposure_status": exp_status,
               "facts": facts, "neutral": sorted(neutral, key=lambda r: (r["origin"], str(r["pattern"]))),
               "counts": {t: sum(1 for f in facts if f["type"] == t) for t in B.FACT_TYPES},
@@ -620,6 +733,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("variants", nargs="+")
     ap.add_argument("--runs", type=int, default=2)
+    ap.add_argument("--t43", action="store_true", help="dev: ap bang chung TASK 43 (chi do nhay, KHONG thay GT khoa)")
     ap.add_argument("--out", default=os.path.join(ROOT, "exports", "gt_v3", os.environ.get("RECON_MACHINE_ID", "may-nha")))
     a = ap.parse_args(argv)
     summary = []
@@ -627,7 +741,7 @@ def main(argv=None):
         tid, seed = v.split(":")
         runs = []
         for k in range(1, a.runs + 1):
-            r = build_once(tid, int(seed), os.path.join(a.out, f"{tid}-s{seed}", f"run{k}"))
+            r = build_once(tid, int(seed), os.path.join(a.out, f"{tid}-s{seed}", f"run{k}"), t43=a.t43)
             print(json.dumps({kk: r.get(kk) for kk in ("variant", "status", "endpoints_main", "neutral", "wall_s",
                                                          "undetermined_over_10pct", "error")}), flush=True)
             runs.append(r)

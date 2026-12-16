@@ -38,12 +38,20 @@ def load_inputs():
     return src, hdr, R.load_exposure_rules()
 
 
+def load_gitea():
+    """Nguon route Gitea (chi held-out) -> {mau nhu trong audit: muc}; khong nam trong load_inputs de dev khong doi."""
+    d = json.load(open(os.path.join(GT_DIR, "heldout", "v3_sources.json"), encoding="utf-8"))
+    return {it["pattern"].replace("{tail}", "**"): it for it in d["apps"]["gitea"]}
+
+
 # ---------------------------------------------------------------- A, E: phân tầng lại
 def retier(audit, m, src):
     """-> (audit mới, báo cáo A). Chỉ đổi tier/reason; giữ bằng chứng gốc trong 'tier_v3_raw'."""
     gref = {it["ref"]: it for it in src["apps"].get("grafana", [])}
     anon = {h["role"]: bool((h.get("options") or {}).get("anonymous_viewer")) for h in m["hosts"]}
     omap = {R.origin_key(o): o for o in R.origins(m)}
+    gitea = load_gitea() if any(r["app"] == "gitea" for r in audit) else {}
+    grep = {"rows": 0, "agree": 0, "mismatch": [], "changed": 0}
     rep = {"rows": 0, "agree": 0, "mismatch": [], "anonymous_skipped": [], "changed": 0}
     out = []
     for r in audit:
@@ -68,10 +76,25 @@ def retier(audit, m, src):
                     r["tier_v3_raw"] = [r["tier"], r["reason"]]
                     r["tier"], r["reason"] = "auth_only", f"grafana middleware {'+'.join(auth)} ({mo.group(1)})"
                     rep["changed"] += 1
+        if r["app"] == "gitea" and r["tier"] != "not_endpoint":      # luat A ap cho Gitea (nhat ky 16/12): middleware trong ma nguon
+            auth = (gitea.get(r["pattern"]) or {}).get("auth") or []
+            st, loc = r.get("oracle_status"), r.get("oracle_location") or ""
+            seen_auth = st in (401, 403) or (st is not None and 300 <= st < 400 and "/user/login" in loc)
+            grep["rows"] += 1
+            if bool(auth) == seen_auth:
+                grep["agree"] += 1
+            else:
+                grep["mismatch"].append({"path": r["path"], "auth_mw": auth, "oracle_status": st, "ref": r["ref"]})
+            if auth and r["tier"] != "auth_only":
+                r["tier_v3_raw"] = [r["tier"], r["reason"]]
+                r["tier"], r["reason"] = "auth_only", f"gitea middleware {'+'.join(auth)} ({r['ref']})"
+                grep["changed"] += 1
         if r["app"] == "minio" and o.get("port_name") == "console" and r["tier"] == "undetermined":
             r["tier_v3_raw"] = [r["tier"], r["reason"]]
             r["tier"], r["reason"] = "neutral", CONSOLE_REASON
         out.append(r)
+    if gitea:
+        rep["gitea"] = grep
     rep["agree_rate"] = round(rep["agree"] / max(1, rep["rows"] - len(rep["anonymous_skipped"])), 4)
     return out, rep
 

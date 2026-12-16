@@ -36,8 +36,10 @@ def test_heldout_sources_and_params_are_consistent():
         assert len(pats) == len(set(pats)) and all(p.startswith("/") and "*" not in p for p in pats)
         assert all(x["ref"] and x["source"] in ("S", "F") for x in items)
         for r in (par.get(app) or {}).get("rows", []):
-            assert r["pattern"] in pats and set(re.findall(r"\{(\w+)\}", r["pattern"])) == set(r["const"]) and r["ref"]
-            path, why = v3.instance(r["pattern"], [{"name": n, "kind": "data"} for n in r["const"]], r["const"])
+            prm = next(x for x in items if x["pattern"] == r["pattern"]).get("params") or []
+            enum = {p["name"] for p in prm if p["kind"] == "enum"}             # G3: liet ke -> phan tu dau, khong can dong
+            assert set(re.findall(r"\{(\w+)\}", r["pattern"])) - enum == set(r["const"]) and r["ref"]
+            path, why = v3.instance(r["pattern"], prm or [{"name": n, "kind": "data"} for n in r["const"]], r["const"])
             assert why is None and "{" not in path
 
 
@@ -52,17 +54,30 @@ def test_petstore_access_log_and_gitea_without_server_log(monkeypatch):
     o = {"via": "direct", "port_name": "http"}
     assert GB.decide("petstore3", o, {"path": "/index.html", "source": "F"}, "r", recs, {}, {})[0] == "main"
     assert GB.decide("petstore3", o, {"path": "/zz-not-there", "source": "S"}, "r", recs, {}, {})[0] == "not_endpoint"
-    # Gitea o trang cai dat khong ghi log request -> mo thang = khong xac dinh (§2.3), qua proxy = theo upstream status
-    assert GB.app_log({"container": "x"}, "gitea") == {}
-    assert GB.decide("gitea", o, {"path": "/", "source": "S"}, "r", {}, {}, {})[0] == "undetermined"
+
+
+def test_gitea_access_log_direct_and_proxy(monkeypatch):
+    log = ('172.18.0.1 - - [16/Dec/2026:06:07:05 +0000] "GET /user/login HTTP/1.1" 200 12511 "" "curl/8.5.0"\n'
+           '2026/12/16 06:07:05 HTTPRequest [I] router: completed GET /user/login for 172.18.0.1:38598, 200 OK in 4.0ms\n'
+           '172.18.0.1 - - [16/Dec/2026:06:07:05 +0000] "GET /zz-none HTTP/1.1" 404 11 "" "curl/8.5.0"\n')   # dong that
+
+    class P:
+        stdout, stderr = log, ""
+    monkeypatch.setattr(GB, "sh", lambda a, **k: P())
+    recs = GB.app_log({"container": "x"}, "gitea")
+    assert recs == {"/user/login": [200], "/zz-none": [404]}
+    o = {"via": "direct", "port_name": "http", "scheme": "http"}
+    assert GB.decide("gitea", o, {"path": "/user/login", "source": "S"}, "r", recs, {}, {})[0] == "main"
+    assert GB.decide("gitea", o, {"path": "/zz-none", "source": "S"}, "r", recs, {}, {})[0] == "not_endpoint"
     assert GB.decide("gitea", {"via": "proxy"}, {"path": "/", "source": "S"}, "r", {}, {"r": {"upstream_status": 200}}, {})[0] == "main"
 
 
-def test_gitea_source_list_refuses_installed_instance(monkeypatch):
-    for ini, ok in (("[security]\nINSTALL_LOCK = false\n", True), ("[security]\nINSTALL_LOCK = true\n", False), ("", False)):
-        monkeypatch.setattr(GB, "exec_text", lambda *a, **k: ini)
+def test_gitea_source_list_requires_installed_instance_and_fixed_commit(monkeypatch):
+    for ini, sha, ok in (("INSTALL_LOCK = true\n", "abc", True), ("INSTALL_LOCK = true\n", "zzz", False),
+                         ("INSTALL_LOCK = false\n", "abc", False), ("", "abc", False)):
+        monkeypatch.setattr(GB, "exec_text", lambda c, argv, env=None: ini if argv[0] == "cat" else sha + "\n")
         try:
-            GB.check_gitea_install_mode({"container": "x"})
+            GB.check_gitea_installed({"container": "x"}, "abc")
             assert ok
         except RuntimeError:
             assert not ok
