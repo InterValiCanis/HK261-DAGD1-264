@@ -1,0 +1,192 @@
+$ python -m reconf validate-roe --variant t01-s1
+exit=0
+--- stdout
+{
+ "variant": "t01-s1",
+ "roe": {
+  "allow_domains": [
+   "example.lab"
+  ],
+  "allow_cidrs": [
+   "10.10.0.0/24"
+  ],
+  "passive_sources": [
+   "ct.passive.lab",
+   "pdns.passive.lab"
+  ]
+ },
+ "roe_full": {
+  "owner": "range-v2 lab owner (đồ án GĐ1)",
+  "valid_from": "2026-12-16T03:07:59Z",
+  "valid_until": "2026-12-17T03:07:59Z",
+  "allow_domains": [
+   "example.lab"
+  ],
+  "allow_cidrs": [
+   "10.10.0.0/24"
+  ],
+  "passive_sources": [
+   "ct.passive.lab",
+   "pdns.passive.lab"
+  ],
+  "allowed_actions": [
+   "ct_log_query",
+   "passive_dns",
+   "dns_brute_small",
+   "dns_brute_large",
+   "ports_web",
+   "ports_web_alt",
+   "ports_admin",
+   "ports_top1000",
+   "http_probe",
+   "tls_san",
+   "vhost_enum",
+   "tech_fingerprint",
+   "robots_sitemap",
+   "crawl_shallow",
+   "openapi_probe",
+   "js_link_extract",
+   "crawl_deep",
+   "crawl_deep_large",
+   "cd_generic",
+   "cd_api",
+   "cd_admin",
+   "cd_backup_config",
+   "cd_tech_specific",
+   "dirlist_expand",
+   "nuclei_tech",
+   "nuclei_exposure_info"
+  ],
+  "allowed_protocols": [
+   "dns",
+   "tcp",
+   "tls",
+   "http",
+   "https"
+  ],
+  "budget": {
+   "requests": 10000,
+   "bytes": 42106880000,
+   "wall_s": 86400
+  },
+  "rate_limit": 40,
+  "concurrency": 1,
+  "stop_conditions": [
+   "kill_switch",
+   "budget_exhausted",
+   "roe_expired"
+  ],
+  "max_bytes_per_request": 4210688
+ },
+ "deny_ips": [],
+ "checks": [
+  {
+   "check": "allow_cidrs hợp lệ",
+   "ok": true,
+   "detail": "10.10.0.0/24"
+  },
+  {
+   "check": "allow_domains khác rỗng",
+   "ok": true,
+   "detail": "example.lab"
+  },
+  {
+   "check": "host mục tiêu trong ROE",
+   "ok": true,
+   "detail": "2 host /24 mục tiêu"
+  },
+  {
+   "check": "domain trong ROE",
+   "ok": true,
+   "detail": "example.lab"
+  },
+  {
+   "check": "IP loại trừ ngoài phạm vi Gateway",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "check": "nguồn thụ động khai báo",
+   "ok": true,
+   "detail": "ct.passive.lab, pdns.passive.lab"
+  },
+  {
+   "check": "ngoài ROE bị từ chối (8.8.8.8, example.com)",
+   "ok": true,
+   "detail": "deny-by-default"
+  },
+  {
+   "check": "trần tốc độ ROE",
+   "ok": true,
+   "detail": "R = 40 req/s"
+  },
+  {
+   "check": "đủ trường ROE",
+   "ok": true,
+   "detail": "13 trường"
+  },
+  {
+   "check": "owner khác rỗng",
+   "ok": true,
+   "detail": "range-v2 lab owner (đồ án GĐ1)"
+  },
+  {
+   "check": "valid_from < valid_until",
+   "ok": true,
+   "detail": "2026-12-16T03:07:59Z → 2026-12-17T03:07:59Z"
+  },
+  {
+   "check": "allow_cidrs hợp lệ",
+   "ok": true,
+   "detail": "10.10.0.0/24"
+  },
+  {
+   "check": "allow_domains khác rỗng",
+   "ok": true,
+   "detail": "example.lab"
+  },
+  {
+   "check": "allowed_actions khác rỗng, đều thuộc thư viện",
+   "ok": true,
+   "detail": "26 action"
+  },
+  {
+   "check": "allowed_protocols hợp lệ",
+   "ok": true,
+   "detail": "dns, tcp, tls, http, https"
+  },
+  {
+   "check": "budget theo chiều (requests, bytes > 0)",
+   "ok": true,
+   "detail": "bytes=42106880000, requests=10000, wall_s=86400"
+  },
+  {
+   "check": "rate_limit > 0",
+   "ok": true,
+   "detail": "40/s"
+  },
+  {
+   "check": "concurrency = 1",
+   "ok": true,
+   "detail": "1"
+  },
+  {
+   "check": "stop_conditions đủ",
+   "ok": true,
+   "detail": "kill_switch, budget_exhausted, roe_expired"
+  },
+  {
+   "check": "max_bytes_per_request > 0",
+   "ok": true,
+   "detail": "4210688"
+  },
+  {
+   "check": "ROE đầy đủ cùng phạm vi manifest",
+   "ok": true,
+   "detail": "allow_domains/allow_cidrs"
+  }
+ ],
+ "ok": true
+}
+
+--- stderr
